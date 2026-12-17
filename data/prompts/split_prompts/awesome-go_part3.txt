@@ -1,0 +1,1443 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: pkg/markdown/convert.go ---
+package markdown
+
+import (
+	"bytes"
+	"html/template"
+	"strconv"
+
+	"github.com/avelino/awesome-go/pkg/slug"
+	"github.com/microcosm-cc/bluemonday"
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/util"
+)
+
+// sanitizer is shared by ToHTML; bluemonday policies are safe for concurrent use.
+var sanitizer = newSanitizer()
+
+// ToHTML converts a markdown byte slice to sanitized HTML.
+//
+// README.md relies on inline HTML (the logo, the sponsors table, the collapsible
+// contents list), so the renderer runs with html.WithUnsafe and the raw output is
+// untrusted. It is passed through an allow-list sanitizer before being returned.
+//
+// This is the only place where unsanitized markup becomes template.HTML, so
+// html/template renders the result as is, without escaping it again.
+func ToHTML(markdown []byte) (template.HTML, error) {
+	md := goldmark.New(
+		goldmark.WithExtensions(extension.GFM),
+		goldmark.WithParserOptions(
+			parser.WithAutoHeadingID(), // generate heading IDs for content navigation
+		),
+		goldmark.WithRendererOptions(
+			html.WithXHTML(),
+			html.WithUnsafe(), // allow inline HTML
+		),
+	)
+
+	ctx := parser.NewContext(
+		parser.WithIDs(&IDGenerator{}), // register custom ID generator
+	)
+
+	var buf bytes.Buffer
+	if err := md.Convert(markdown, &buf, parser.WithContext(ctx)); err != nil {
+		return "", err
+	}
+
+	return template.HTML(sanitizer.SanitizeBytes(buf.Bytes())), nil
+}
+
+// newSanitizer builds the allow-list used on the rendered markdown.
+//
+// The starting point is bluemonday's user-generated-content policy, which keeps
+// the list's real markup (links, headings, lists, tables, images) and strips
+// scripts, event handlers and dangerous URL schemes. The additions below restore
+// the presentational attributes README.md already uses, so the homepage markup
+// does not change.
+func newSanitizer() *bluemonday.Policy {
+	p := bluemonday.UGCPolicy()
+	// UGCPolicy appends rel="nofollow" to every link; the list's own links keep
+	// their original form.
+	p.RequireNoFollowOnLinks(false)
+	p.AllowAttrs("align").Globally()
+	p.AllowAttrs("colspan", "rowspan").OnElements("td", "th")
+	p.AllowAttrs("cellpadding", "cellspacing", "border").OnElements("table")
+	return p
+}
+
+// IDGenerator for goldmark to provide IDs more similar to GitHub's IDs on markdown parsing
+type IDGenerator struct {
+	used map[string]bool
+}
+
+// Generate an ID. Like GitHub, a heading whose slug was already used gets a
+// numeric suffix: "tools", "tools-1", "tools-2".
+func (g *IDGenerator) Generate(value []byte, _ ast.NodeKind) []byte {
+	id := slug.Generate(string(value))
+	if id == "" {
+		return nil
+	}
+	if g.used == nil {
+		g.used = map[string]bool{}
+	}
+	unique := id
+	for i := 1; g.used[unique]; i++ {
+		unique = id + "-" + strconv.Itoa(i)
+	}
+	g.used[unique] = true
+	return []byte(unique)
+}
+
+// Put an ID to the list of already used IDs
+func (g *IDGenerator) Put(value []byte) {
+	if g.used == nil {
+		g.used = map[string]bool{}
+	}
+	g.used[util.BytesToReadOnlyString(value)] = true
+}
+
+
+
+--- File: tmpl/assets/normalize.css ---
+/*! normalize.css v3.0.1 | MIT License | git.io/normalize */
+
+/**
+ * 1. Set default font family to sans-serif.
+ * 2. Prevent iOS text size adjust after orientation change, without disabling
+ *    user zoom.
+ */
+
+html {
+  font-family: sans-serif; /* 1 */
+  -ms-text-size-adjust: 100%; /* 2 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+}
+
+/**
+ * Remove default margin.
+ */
+
+body {
+  margin: 0;
+}
+
+/* HTML5 display definitions
+   ========================================================================== */
+
+/**
+ * Correct `block` display not defined for any HTML5 element in IE 8/9.
+ * Correct `block` display not defined for `details` or `summary` in IE 10/11 and Firefox.
+ * Correct `block` display not defined for `main` in IE 11.
+ */
+
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+main,
+nav,
+section,
+summary {
+  display: block;
+}
+
+/**
+ * 1. Correct `inline-block` display not defined in IE 8/9.
+ * 2. Normalize vertical alignment of `progress` in Chrome, Firefox, and Opera.
+ */
+
+audio,
+canvas,
+progress,
+video {
+  display: inline-block; /* 1 */
+  vertical-align: baseline; /* 2 */
+}
+
+/**
+ * Prevent modern browsers from displaying `audio` without controls.
+ * Remove excess height in iOS 5 devices.
+ */
+
+audio:not([controls]) {
+  display: none;
+  height: 0;
+}
+
+/**
+ * Address `[hidden]` styling not present in IE 8/9/10.
+ * Hide the `template` element in IE 8/9/11, Safari, and Firefox < 22.
+ */
+
+[hidden],
+template {
+  display: none;
+}
+
+/* Links
+   ========================================================================== */
+
+/**
+ * Remove the gray background color from active links in IE 10.
+ */
+
+a {
+  background: transparent;
+}
+
+/**
+ * Improve readability when focused and also mouse hovered in all browsers.
+ */
+
+a:active,
+a:hover {
+  outline: 0;
+}
+
+/* Text-level semantics
+   ========================================================================== */
+
+/**
+ * Address styling not present in IE 8/9/10/11, Safari, and Chrome.
+ */
+
+abbr[title] {
+  border-bottom: 1px dotted;
+}
+
+/**
+ * Address style set to `bolder` in Firefox 4+, Safari, and Chrome.
+ */
+
+b,
+strong {
+  font-weight: bold;
+}
+
+/**
+ * Address styling not present in Safari and Chrome.
+ */
+
+dfn {
+  font-style: italic;
+}
+
+/**
+ * Address variable `h1` font-size and margin within `section` and `article`
+ * contexts in Firefox 4+, Safari, and Chrome.
+ */
+
+h1 {
+  font-size: 2em;
+  margin: 0.67em 0;
+}
+
+/**
+ * Address styling not present in IE 8/9.
+ */
+
+mark {
+  background: #ff0;
+  color: #000;
+}
+
+/**
+ * Address inconsistent and variable font size in all browsers.
+ */
+
+small {
+  font-size: 80%;
+}
+
+/**
+ * Prevent `sub` and `sup` affecting `line-height` in all browsers.
+ */
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sup {
+  top: -0.5em;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+/* Embedded content
+   ========================================================================== */
+
+/**
+ * Remove border when inside `a` element in IE 8/9/10.
+ */
+
+img {
+  border: 0;
+}
+
+/**
+ * Correct overflow not hidden in IE 9/10/11.
+ */
+
+svg:not(:root) {
+  overflow: hidden;
+}
+
+/* Grouping content
+   ========================================================================== */
+
+/**
+ * Address margin not present in IE 8/9 and Safari.
+ */
+
+figure {
+  margin: 1em 40px;
+}
+
+/**
+ * Address differences between Firefox and other browsers.
+ */
+
+hr {
+  -moz-box-sizing: content-box;
+  box-sizing: content-box;
+  height: 0;
+}
+
+/**
+ * Contain overflow in all browsers.
+ */
+
+pre {
+  overflow: auto;
+}
+
+/**
+ * Address odd `em`-unit font size rendering in all browsers.
+ */
+
+code,
+kbd,
+pre,
+samp {
+  font-family: monospace, monospace;
+  font-size: 1em;
+}
+
+/* Forms
+   ========================================================================== */
+
+/**
+ * Known limitation: by default, Chrome and Safari on OS X allow very limited
+ * styling of `select`, unless a `border` property is set.
+ */
+
+/**
+ * 1. Correct color not being inherited.
+ *    Known issue: affects color of disabled elements.
+ * 2. Correct font properties not being inherited.
+ * 3. Address margins set differently in Firefox 4+, Safari, and Chrome.
+ */
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  color: inherit; /* 1 */
+  font: inherit; /* 2 */
+  margin: 0; /* 3 */
+}
+
+/**
+ * Address `overflow` set to `hidden` in IE 8/9/10/11.
+ */
+
+button {
+  overflow: visible;
+}
+
+/**
+ * Address inconsistent `text-transform` inheritance for `button` and `select`.
+ * All other form control elements do not inherit `text-transform` values.
+ * Correct `button` style inheritance in Firefox, IE 8/9/10/11, and Opera.
+ * Correct `select` style inheritance in Firefox.
+ */
+
+button,
+select {
+  text-transform: none;
+}
+
+/**
+ * 1. Avoid the WebKit bug in Android 4.0.* where (2) destroys native `audio`
+ *    and `video` controls.
+ * 2. Correct inability to style clickable `input` types in iOS.
+ * 3. Improve usability and consistency of cursor style between image-type
+ *    `input` and others.
+ */
+
+button,
+html input[type="button"], /* 1 */
+input[type="reset"],
+input[type="submit"] {
+  -webkit-appearance: button; /* 2 */
+  cursor: pointer; /* 3 */
+}
+
+/**
+ * Re-set default cursor for disabled elements.
+ */
+
+button[disabled],
+html input[disabled] {
+  cursor: default;
+}
+
+/**
+ * Remove inner padding and border in Firefox 4+.
+ */
+
+button::-moz-focus-inner,
+input::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+
+/**
+ * Address Firefox 4+ setting `line-height` on `input` using `!important` in
+ * the UA stylesheet.
+ */
+
+input {
+  line-height: normal;
+}
+
+/**
+ * It's recommended that you don't attempt to style these elements.
+ * Firefox's implementation doesn't respect box-sizing, padding, or width.
+ *
+ * 1. Address box sizing set to `content-box` in IE 8/9/10.
+ * 2. Remove excess padding in IE 8/9/10.
+ */
+
+input[type="checkbox"],
+input[type="radio"] {
+  box-sizing: border-box; /* 1 */
+  padding: 0; /* 2 */
+}
+
+/**
+ * Fix the cursor style for Chrome's increment/decrement buttons. For certain
+ * `font-size` values of the `input`, it causes the cursor style of the
+ * decrement button to change from `default` to `text`.
+ */
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/**
+ * 1. Address `appearance` set to `searchfield` in Safari and Chrome.
+ * 2. Address `box-sizing` set to `border-box` in Safari and Chrome
+ *    (include `-moz` to future-proof).
+ */
+
+input[type="search"] {
+  -webkit-appearance: textfield; /* 1 */
+  -moz-box-sizing: content-box;
+  -webkit-box-sizing: content-box; /* 2 */
+  box-sizing: content-box;
+}
+
+/**
+ * Remove inner padding and search cancel button in Safari and Chrome on OS X.
+ * Safari (but not Chrome) clips the cancel button when the search input has
+ * padding (and `textfield` appearance).
+ */
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/**
+ * Define consistent border, margin, and padding.
+ */
+
+fieldset {
+  border: 1px solid #c0c0c0;
+  margin: 0 2px;
+  padding: 0.35em 0.625em 0.75em;
+}
+
+/**
+ * 1. Correct `color` not being inherited in IE 8/9/10/11.
+ * 2. Remove padding so people aren't caught out if they zero out fieldsets.
+ */
+
+legend {
+  border: 0; /* 1 */
+  padding: 0; /* 2 */
+}
+
+/**
+ * Remove default vertical scrollbar in IE 8/9/10/11.
+ */
+
+textarea {
+  overflow: auto;
+}
+
+
+... [file ini memiliki total 425 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: pkg/slug/generator_test.go ---
+package slug
+
+import "testing"
+
+func TestGenerate(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		expected string
+	}{
+		{
+			name:     "with spaces",
+			input:    "some string with spaces",
+			expected: "some-string-with-spaces",
+		},
+		{
+			name:     "with out any non-literal chars",
+			input:    "inputstring",
+			expected: "inputstring",
+		},
+		{
+			name:     "with whitespace prefix and suffix",
+			input:    "   inputstring   ",
+			expected: "inputstring",
+		},
+		{
+			name:     "a mix of special characters",
+			input:    "   an input string (with.special/chars,such_as:§\\?$/§&!)   ",
+			expected: "an-input-string-with-specialchars-such-as",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := Generate(tt.input); got != tt.expected {
+				t.Errorf("Generate() = %v, want %v", got, tt.expected)
+			}
+		})
+	}
+}
+
+
+
+--- File: stale_repositories_test.go ---
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+	"text/template"
+	"time"
+
+	"github.com/PuerkitoBio/goquery"
+	"golang.org/x/oauth2"
+)
+
+const issueTemplateContent = `
+{{range .}}
+- [ ] {{.}}
+{{end}}
+`
+
+var issueTemplate = template.Must(template.New("issue").Parse(issueTemplateContent))
+
+var reGithubRepo = regexp.MustCompile(`^https://github\.com/([-a-zA-Z0-9_.]+)/([-a-zA-Z0-9_.]+)/?$`)
+var githubGETREPO = "https://api.github.com/repos/%s/%s"
+var githubGETCOMMITS = "https://api.github.com/repos/%s/%s/commits"
+var githubPOSTISSUES = "https://api.github.com/repos/avelino/awesome-go/issues"
+var awesomeGoGETISSUES = "https://api.github.com/repos/avelino/awesome-go/issues"
+
+var numberOfYears = 1
+var timeNow = time.Now()
+var issueTitle = fmt.Sprintf("Investigate repositories with more than 1 year without update - %s", timeNow.Format(time.DateOnly))
+
+const deadLinkMessage = " this repository might no longer exist! (status code 404/410 returned)"
+const movedPermanently = " status code 301 received"
+const status302 = " status code 302 received"
+const archived = " repository has been archived"
+const noRecentCommits = " repository has not received any commits in over 1 year"
+
+var LIMIT = 10
+var ctr = 0
+
+type tokenSource struct {
+	AccessToken string
+}
+
+type issue struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+func (t *tokenSource) Token() (*oauth2.Token, error) {
+	return &oauth2.Token{
+		AccessToken: t.AccessToken,
+	}, nil
+}
+
+func getRepositoriesFromBody(body string) []string {
+	links := strings.Split(body, "- ")
+	for i, link := range links {
+		link = strings.ReplaceAll(link, "\r", "")
+		link = strings.ReplaceAll(link, "[ ]", "")
+		link = strings.ReplaceAll(link, "[x]", "")
+		link = strings.ReplaceAll(link, " ", "")
+		link = strings.ReplaceAll(link, "\n", "")
+		link = strings.ReplaceAll(link, deadLinkMessage, "")
+		link = strings.ReplaceAll(link, movedPermanently, "")
+		link = strings.ReplaceAll(link, status302, "")
+		link = strings.ReplaceAll(link, archived, "")
+		link = strings.ReplaceAll(link, noRecentCommits, "")
+		links[i] = link
+	}
+	return links
+}
+
+func generateIssueBody(t *testing.T, repositories []string) (string, error) {
+	t.Helper()
+	buf := bytes.NewBuffer(nil)
+	err := issueTemplate.Execute(buf, repositories)
+	requireNoErr(t, err, "Failed to generate template")
+	return buf.String(), nil
+}
+
+func createIssue(t *testing.T, staleRepos []string, client *http.Client) {
+	t.Helper()
+	if len(staleRepos) == 0 {
+		t.Log("NO STALE REPOSITORIES")
+		return
+	}
+	body, err := generateIssueBody(t, staleRepos)
+	requireNoErr(t, err, "failed to generate issue body")
+
+	newIssue := &issue{
+		Title: issueTitle,
+		Body:  body,
+	}
+	buf := bytes.NewBuffer(nil)
+	requireNoErr(t, json.NewEncoder(buf).Encode(newIssue), "failed to encode json req")
+
+	req, err := http.NewRequest(http.MethodPost, githubPOSTISSUES, buf)
+	requireNoErr(t, err, "failed to create request")
+
+	resp, roundTripErr := client.Do(req)
+	requireNoErr(t, roundTripErr, "failed to send request")
+	defer resp.Body.Close()
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		respBody, _ := io.ReadAll(resp.Body)
+		t.Fatalf("create issue failed: status %d, body: %s", resp.StatusCode, string(respBody))
+	}
+}
+
+func getAllFlaggedRepositories(t *testing.T, client *http.Client) map[string]bool {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodGet, awesomeGoGETISSUES, nil)
+	requireNoErr(t, err, "failed to create request")
+
+	res, err := client.Do(req)
+	requireNoErr(t, err, "failed to send request")
+	defer res.Body.Close()
+
+	if res.StatusCode == http.StatusForbidden || res.StatusCode == http.StatusUnauthorized {
+		t.Fatalf("getAllFlaggedRepositories: rate limit or auth failure (status %d)", res.StatusCode)
+	}
+
+	var issues []issue
+	requireNoErr(t, json.NewDecoder(res.Body).Decode(&issues), "failed to unmarshal response")
+
+	addressedRepositories := make(map[string]bool)
+	for _, issue := range issues {
+		if issue.Title != issueTitle {
+			continue
+		}
+		repos := getRepositoriesFromBody(issue.Body)
+		for _, repo := range repos {
+			addressedRepositories[repo] = true
+		}
+	}
+	return addressedRepositories
+}
+
+func checkRepoAvailability(t *testing.T, toRun bool, href string, client *http.Client) (warnings []string, aborted bool) {
+	t.Helper()
+	if !toRun {
+		return nil, false
+	}
+
+	matches := reGithubRepo.FindStringSubmatch(href)
+	if len(matches) < 3 {
+		t.Logf("Invalid github repo url format: %s", href)
+		return nil, false
+	}
+	owner, repo := matches[1], matches[2]
+	apiCall := fmt.Sprintf(githubGETREPO, owner, repo)
+
+	req, err := http.NewRequest(http.MethodGet, apiCall, nil)
+	if err != nil {
+		t.Logf("Failed to create request for repository %s\n", href)
+		return nil, false
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Logf("Failed at repository %s\n", href)
+		return nil, false
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
+		t.Logf("GitHub API rate limit exceeded or unauthorized (Status: %d). Signal abort.", resp.StatusCode)
+		return nil, true
+	}
+
+	var repoResp struct {
+		Archived bool `json:"archived"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&repoResp); err != nil {
+		return nil, false
+	}
+
+	if resp.StatusCode == http.StatusMovedPermanently {
+		warnings = append(warnings, href+movedPermanently)
+		t.Logf("%s returned %d", href, resp.StatusCode)
+	} else if resp.StatusCode == http.StatusFound {
+		warnings = append(warnings, href+status302)
+		t.Logf("%s returned %d", href, resp.StatusCode)
+	} else if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
+		warnings = append(warnings, href+deadLinkMessage)
+		t.Logf("%s might not exist! (Status: %d)", href, resp.StatusCode)
+	}
+
+	if repoResp.Archived && len(warnings) == 0 {
+		warnings = append(warnings, href+archived)
+		t.Logf("%s is archived!", href)
+	}
+
+	return warnings, false
+}
+
+func checkRepoCommitActivity(t *testing.T, toRun bool, href string, client *http.Client) (warnings []string, aborted bool) {
+	t.Helper()
+	if !toRun {
+		return nil, false
+	}
+
+	matches := reGithubRepo.FindStringSubmatch(href)
+	if len(matches) < 3 {
+		return nil, false
+	}
+	owner, repo := matches[1], matches[2]
+	apiCall := fmt.Sprintf(githubGETCOMMITS, owner, repo)
+
+	req, err := http.NewRequest(http.MethodGet, apiCall, nil)
+	if err != nil {
+		t.Logf("Failed to create request for repository %s\n", href)
+		return nil, false
+	}
+
+	since := timeNow.Add(-1 * time.Duration(numberOfYears) * 365 * 24 * time.Hour)
+	sinceQuery := since.Format(time.RFC3339)
+
+	q := req.URL.Query()
+	q.Add("since", sinceQuery)
+	req.URL.RawQuery = q.Encode()
+
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Logf("Failed at repository %s\n", href)
+		return nil, false
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
+		t.Logf("GitHub API rate limit exceeded or unauthorized (Status: %d). Signal abort.", resp.StatusCode)
+		return nil, true
+	}
+
+	var respObj []map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&respObj); err != nil {
+		return nil, false
+	}
+
+	if len(respObj) == 0 {
+		t.Logf("%s has not had a commit in a while", href)
+		warnings = append(warnings, href+noRecentCommits)
+	}
+
+	return warnings, false
+}
+
+func TestStaleRepository(t *testing.T) {
+	doc := goqueryFromReadme(t)
+
+	oauth := os.Getenv("OAUTH_TOKEN")
+	client := &http.Client{
+		Transport: &http.Transport{},
+	}
+
+	if oauth == "" {
+		t.Log("No oauth token found. Using unauthenticated client ...")
+	} else {
+		tokenSource := &tokenSource{
+			AccessToken: oauth,
+		}
+		client = oauth2.NewClient(context.Background(), tokenSource)
+	}
+
+	addressedRepositories := getAllFlaggedRepositories(t, client)
+
+	var staleRepos []string
+	doc.
+		Find("body li > a:first-child").
+		EachWithBreak(func(_ int, s *goquery.Selection) bool {
+			href, ok := s.Attr("href")
+			if !ok {
+				t.Log("expected to have href")
+				return true
+			}
+
+			if strings.HasPrefix(href, "#") {
+				return true
+			}
+
+			u, parseErr := url.Parse(href)
+			if parseErr == nil {
+				u.RawQuery = ""
+				u.Fragment = ""
+				href = u.String()
+			}
+
+			if ctr >= LIMIT && LIMIT != -1 {
+				t.Log("Max number of issues created")
+				return false
+			}
+
+			if _, issueExists := addressedRepositories[href]; issueExists {
+				t.Logf("issue already exists for %s\n", href)
+				return true
+			}
+
+			if !reGithubRepo.MatchString(href) {
+				t.Logf("%s non-github repo not currently handled", href)
+				return true
+			}
+
+			var aborted bool
+			var availWarnings []string
+			availWarnings, aborted = checkRepoAvailability(t, true, href, client)
+			if aborted {
+				t.Logf("Scan aborted due to API limits. Proceeding to create issue with %d records.", len(staleRepos))
+				return false
+			}
+			staleRepos = append(staleRepos, availWarnings...)
+
+			isRepoAdded := len(availWarnings) > 0
+			var commitWarnings []string
+			commitWarnings, aborted = checkRepoCommitActivity(t, !isRepoAdded, href, client)
+			if aborted {
+				t.Logf("Scan aborted due to API limits. Proceeding to create issue with %d records.", len(staleRepos))
+				return false
+			}
+			staleRepos = append(staleRepos, commitWarnings...)
+
+			if len(availWarnings)+len(commitWarnings) > 0 {
+				ctr++
+			}
+
+			return true
+		})
+
+	createIssue(t, staleRepos, client)
+}
+
+
+
+--- File: tmpl/assets/awesome-go.css ---
+/* ==========================================================================
+   Awesome Go — Design System v2
+   ========================================================================== */
+
+/* --- 1. Variables -------------------------------------------------------- */
+
+:root {
+  /* Colors — Light (default) */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f8f9fa;
+  --color-surface: #f1f3f5;
+  --color-surface-hover: #e9ecef;
+  --color-border: #dee2e6;
+  --color-border-subtle: #e9ecef;
+  --color-text: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-accent: #00ADD8;
+  --color-accent-hover: #0891b2;
+  --color-accent-soft: rgba(0, 173, 216, 0.08);
+  --color-accent-glow: rgba(0, 173, 216, 0.15);
+  --color-header-bg: rgba(255, 255, 255, 0.85);
+  --color-header-border: rgba(0, 0, 0, 0.06);
+  --color-code-bg: #f1f3f5;
+  --color-code-text: #1e293b;
+  --color-link-visited: #0e7490;
+  --color-hero-gradient-1: rgba(0, 173, 216, 0.06);
+  --color-hero-gradient-2: rgba(99, 102, 241, 0.04);
+  --color-hero-gradient-3: transparent;
+  --color-card-shadow: rgba(0, 0, 0, 0.04);
+  --color-card-shadow-hover: rgba(0, 0, 0, 0.08);
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono",
+    Menlo, Consolas, monospace;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+
+  /* Layout */
+  --max-width: 900px;
+  --header-height: 60px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0a0a0b;
+    --color-bg-subtle: #111114;
+    --color-surface: #18181b;
+    --color-surface-hover: #1f1f23;
+    --color-border: #27272a;
+    --color-border-subtle: #1e1e21;
+    --color-text: #f4f4f5;
+    --color-text-secondary: #a1a1aa;
+    --color-text-muted: #71717a;
+    --color-accent: #22d3ee;
+    --color-accent-hover: #67e8f9;
+    --color-accent-soft: rgba(34, 211, 238, 0.08);
+    --color-accent-glow: rgba(34, 211, 238, 0.12);
+    --color-header-bg: rgba(10, 10, 11, 0.85);
+    --color-header-border: rgba(255, 255, 255, 0.06);
+    --color-code-bg: #1e1e21;
+    --color-code-text: #d4d4d8;
+    --color-link-visited: #67e8f9;
+    --color-hero-gradient-1: rgba(34, 211, 238, 0.06);
+    --color-hero-gradient-2: rgba(99, 102, 241, 0.04);
+    --color-hero-gradient-3: transparent;
+    --color-card-shadow: rgba(0, 0, 0, 0.2);
+    --color-card-shadow-hover: rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* --- 2. Reset ------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* --- 3. Base ------------------------------------------------------------- */
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-padding-top: calc(var(--header-height) + var(--space-xl));
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-height: 100vh;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+/* --- 4. Typography ------------------------------------------------------- */
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 2.25rem;
+  margin-top: var(--space-3xl);
+  margin-bottom: var(--space-lg);
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin-top: var(--space-3xl);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 2px solid var(--color-border-subtle);
+  position: relative;
+}
+
+h2::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 48px;
+  height: 2px;
+  background: var(--color-accent);
+  border-radius: 1px;
+}
+
+h3 {
+  font-size: 1.2rem;
+  margin-top: var(--space-2xl);
+  margin-bottom: var(--space-sm);
+}
+
+h4 { font-size: 1.05rem; margin-top: var(--space-xl); margin-bottom: var(--space-sm); }
+h5 { font-size: 1rem; font-weight: 600; margin-top: var(--space-lg); margin-bottom: var(--space-sm); }
+h6 { font-size: 0.875rem; font-weight: 600; color: var(--color-text-secondary); margin-top: var(--space-lg); margin-bottom: var(--space-sm); }
+
+p {
+  margin-bottom: var(--space-md);
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+}
+
+blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding: var(--space-md) var(--space-lg);
+  margin: var(--space-xl) 0;
+  background-color: var(--color-accent-soft);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--color-code-bg);
+  color: var(--color-code-text);
+  padding: 0.2em 0.45em;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-subtle);
+}
+
+pre {
+  background-color: var(--color-code-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  padding: var(--space-lg);
+  overflow-x: auto;
+  margin: var(--space-xl) 0;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  font-size: 0.875rem;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: var(--space-3xl) 0;
+}
+
+/* --- 5. Links ------------------------------------------------------------ */
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-fast), opacity var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+a:visited {
+  color: var(--color-link-visited);
+}
+
+/* --- 6. Lists ------------------------------------------------------------ */
+
+ul, ol {
+  padding-left: var(--space-xl);
+  margin-bottom: var(--space-md);
+}
+
+li {
+  margin-bottom: var(--space-xs);
+  line-height: 1.75;
+}
+
+li > ul,
+li > ol {
+  margin-top: var(--space-xs);
+  margin-bottom: 0;
+}
+
+/* Style the "back to top" links */
+#content > p > strong > a[href="#contents"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  transition: all var(--transition-fast);
+  text-decoration: none;
+}
+
+#content > p > strong > a[href="#contents"]:hover {
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+/* --- 7. Tables (sponsor table) ------------------------------------------- */
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: var(--space-xl) 0;
+  font-size: 0.9375rem;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+th, td {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+}
+
+th {
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+td {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* --- 8. Images ----------------------------------------------------------- */
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* --- 9. Details / Summary (TOC) ------------------------------------------ */
+
+details {
+  margin: var(--space-xl) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  background-color: var(--color-bg-subtle);
+  overflow: hidden;
+  transition: border-color var(--transition-base);
+}
+
+details:hover {
+  border-color: var(--color-accent);
+}
+
+details[open] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent-glow);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-xl);
+  transition: background-color var(--transition-fast);
+  user-select: none;
+}
+
+summary:hover {
+  background-color: var(--color-surface);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7280'%3E%3Cpath d='M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  transition: transform var(--transition-base);
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+details[open] > summary {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+details > ul,
+details > ul > li > ul {
+  padding: var(--space-md) var(--space-xl) var(--space-md) var(--space-3xl);
+}
+
+details > ul > li > ul > li > ul {
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-lg);
+}
+
+details li a {
+  display: inline-block;
+  padding: 2px 0;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+details li a:hover {
+  transform: translateX(2px);
+}
+
+/* --- 10. Site Header ----------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+
+... [file ini memiliki total 1039 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: pkg/markdown/convert_test.go ---
+package markdown
+
+import (
+	"html/template"
+	"strings"
+	"testing"
+)
+
+func TestToHTML(t *testing.T) {
+	input := []byte(
+		`## some headline
+followed by some paragraph with [a link](https://example.local)
+and some list:
+- first
+- second
+  - nested on second level
+	- nested on third level
+	- ~~strikethrough~~
+  - yet another second level item, **but** with a [a link](https://example.local)
+- end
+
+### h3 headline/header
+
+<a href="https://example.local">embedded HTML is allowed</a>
+  `,
+	)
+	expected := []byte(
+		`<h2 id="some-headline">some headline</h2>
+<p>followed by some paragraph with <a href="https://example.local">a link</a>
+and some list:</p>
+<ul>
+<li>first</li>
+<li>second
+<ul>
+<li>nested on second level
+<ul>
+<li>nested on third level</li>
+<li><del>strikethrough</del></li>
+</ul>
+</li>
+<li>yet another second level item, <strong>but</strong> with a <a href="https://example.local">a link</a></li>
+</ul>
+</li>
+<li>end</li>
+</ul>
+<h3 id="h3-headlineheader">h3 headline/header</h3>
+<p><a href="https://example.local">embedded HTML is allowed</a></p>`,
+	)
+
+	got, err := ToHTML(input)
+	if err != nil {
+		t.Errorf("ToHTML() error = %v", err)
+		return
+	}
+	if strings.TrimSpace(string(got)) != strings.TrimSpace(string(expected)) {
+		t.Errorf("ToHTML() got = %v, want %v", string(got), string(expected))
+	}
+}
+
+// TestToHTMLSanitizesInlineHTML guards the allow-list: inline HTML in the source
+// is rendered, but scripts, event handlers and executable URL schemes are stripped.
+func TestToHTMLSanitizesInlineHTML(t *testing.T) {
+	input := []byte(`## headline
+
+<script>alert("xss")</script>
+
+<img src="https://example.local/x.png" onerror="alert(1)">
+
+<a href="javascript:alert(1)">executable</a>
+
+<a href="https://example.local/">safe</a>
+`)
+
+	got, err := ToHTML(input)
+	if err != nil {
+		t.Fatalf("ToHTML() error = %v", err)
+	}
+
+	for _, dangerous := range []string{"<script", "onerror", "javascript:"} {
+		if strings.Contains(string(got), dangerous) {
+			t.Errorf("ToHTML() kept %q in the output:\n%s", dangerous, got)
+		}
+	}
+
+	for _, want := range []string{
+		`<img src="https://example.local/x.png"`,
+		`<a href="https://example.local/">safe</a>`,
+	} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("ToHTML() dropped %q from the output:\n%s", want, got)
+		}
+	}
+}
+
+// TestToHTMLIsTrustedByHTMLTemplate checks that the sanitized output is already
+// template.HTML, so html/template emits it verbatim instead of escaping it again.
+func TestToHTMLIsTrustedByHTMLTemplate(t *testing.T) {
+	got, err := ToHTML([]byte("[safe](https://example.local/) <script>alert(1)</script>"))
+	if err != nil {
+		t.Fatalf("ToHTML() error = %v", err)
+	}
+
+	var out strings.Builder
+	tpl := template.Must(template.New("body").Parse("{{.Body}}"))
+	if err := tpl.Execute(&out, map[string]any{"Body": got}); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+
+	if out.String() != string(got) {
+		t.Errorf("template re-escaped the body:\n got %s\nwant %s", out.String(), got)
+	}
+	if !strings.Contains(out.String(), `<a href="https://example.local/">safe</a>`) {
+		t.Errorf("link was not rendered as markup: %s", out.String())
+	}
+	if strings.Contains(out.String(), "<script") {
+		t.Errorf("sanitizer let a script through: %s", out.String())
+	}
+}
+
+func TestToHTMLDuplicateHeadingIDs(t *testing.T) {
+	got, err := ToHTML([]byte("## Tools\n\n## Tools\n\n## Tools\n"))
+	if err != nil {
+		t.Fatalf("ToHTML() error = %v", err)
+	}
+	for _, id := range []string{`id="tools"`, `id="tools-1"`, `id="tools-2"`} {
+		if !strings.Contains(string(got), id) {
+			t.Errorf("ToHTML() = %v, want it to contain %s", string(got), id)
+		}
+	}
+}
+
+func TestIDGeneratorPutOnZeroValue(t *testing.T) {
+	g := &IDGenerator{}
+	g.Put([]byte("tools"))
+	if got := string(g.Generate([]byte("Tools"), 0)); got != "tools-1" {
+		t.Errorf("Generate() after Put = %q, want %q", got, "tools-1")
+	}
+}
+
+
+

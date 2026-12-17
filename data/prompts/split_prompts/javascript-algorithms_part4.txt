@@ -1,0 +1,1383 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: src/algorithms/graph/bridges/graphBridges.js ---
+import depthFirstSearch from '../depth-first-search/depthFirstSearch';
+
+/**
+ * Helper class for visited vertex metadata.
+ */
+class VisitMetadata {
+  constructor({ discoveryTime, lowDiscoveryTime }) {
+    this.discoveryTime = discoveryTime;
+    this.lowDiscoveryTime = lowDiscoveryTime;
+  }
+}
+
+/**
+ * @param {Graph} graph
+ * @return {Object}
+ */
+export default function graphBridges(graph) {
+  // Set of vertices we've already visited during DFS.
+  const visitedSet = {};
+
+  // Set of bridges.
+  const bridges = {};
+
+  // Time needed to discover to the current vertex.
+  let discoveryTime = 0;
+
+  // Peek the start vertex for DFS traversal.
+  const startVertex = graph.getAllVertices()[0];
+
+  const dfsCallbacks = {
+    /**
+     * @param {GraphVertex} currentVertex
+     */
+    enterVertex: ({ currentVertex }) => {
+      // Tick discovery time.
+      discoveryTime += 1;
+
+      // Put current vertex to visited set.
+      visitedSet[currentVertex.getKey()] = new VisitMetadata({
+        discoveryTime,
+        lowDiscoveryTime: discoveryTime,
+      });
+    },
+    /**
+     * @param {GraphVertex} currentVertex
+     * @param {GraphVertex} previousVertex
+     */
+    leaveVertex: ({ currentVertex, previousVertex }) => {
+      if (previousVertex === null) {
+        // Don't do anything for the root vertex if it is already current (not previous one).
+        return;
+      }
+
+      // Check if current node is connected to any early node other then previous one.
+      visitedSet[currentVertex.getKey()].lowDiscoveryTime = currentVertex.getNeighbors()
+        .filter((earlyNeighbor) => earlyNeighbor.getKey() !== previousVertex.getKey())
+        .reduce(
+          /**
+           * @param {number} lowestDiscoveryTime
+           * @param {GraphVertex} neighbor
+           */
+          (lowestDiscoveryTime, neighbor) => {
+            const neighborLowTime = visitedSet[neighbor.getKey()].lowDiscoveryTime;
+            return neighborLowTime < lowestDiscoveryTime ? neighborLowTime : lowestDiscoveryTime;
+          },
+          visitedSet[currentVertex.getKey()].lowDiscoveryTime,
+        );
+
+      // Compare low discovery times. In case if current low discovery time is less than the one
+      // in previous vertex then update previous vertex low time.
+      const currentLowDiscoveryTime = visitedSet[currentVertex.getKey()].lowDiscoveryTime;
+      const previousLowDiscoveryTime = visitedSet[previousVertex.getKey()].lowDiscoveryTime;
+      if (currentLowDiscoveryTime < previousLowDiscoveryTime) {
+        visitedSet[previousVertex.getKey()].lowDiscoveryTime = currentLowDiscoveryTime;
+      }
+
+      // Compare current vertex low discovery time with parent discovery time. Check if there
+      // are any short path (back edge) exists. If we can't get to current vertex other then
+      // via parent then the parent vertex is articulation point for current one.
+      const parentDiscoveryTime = visitedSet[previousVertex.getKey()].discoveryTime;
+      if (parentDiscoveryTime < currentLowDiscoveryTime) {
+        const bridge = graph.findEdge(previousVertex, currentVertex);
+        bridges[bridge.getKey()] = bridge;
+      }
+    },
+    allowTraversal: ({ nextVertex }) => {
+      return !visitedSet[nextVertex.getKey()];
+    },
+  };
+
+  // Do Depth First Search traversal over submitted graph.
+  depthFirstSearch(graph, startVertex, dfsCallbacks);
+
+  return bridges;
+}
+
+
+
+--- File: src/algorithms/math/bits/multiplyUnsigned.js ---
+/**
+ * Multiply to unsigned numbers using bitwise operator.
+ *
+ * The main idea of bitwise multiplication is that every number may be split
+ * to the sum of powers of two:
+ *
+ * I.e. 19 = 2^4 + 2^1 + 2^0
+ *
+ * Then multiplying number x by 19 is equivalent of:
+ *
+ * x * 19 = x * 2^4 + x * 2^1 + x * 2^0
+ *
+ * Now we need to remember that (x * 2^4) is equivalent of shifting x left by 4 bits (x << 4).
+ *
+ * @param {number} number1
+ * @param {number} number2
+ * @return {number}
+ */
+export default function multiplyUnsigned(number1, number2) {
+  let result = 0;
+
+  // Let's treat number2 as a multiplier for the number1.
+  let multiplier = number2;
+
+  // Multiplier current bit index.
+  let bitIndex = 0;
+
+  // Go through all bits of number2.
+  while (multiplier !== 0) {
+    // Check if current multiplier bit is set.
+    if (multiplier & 1) {
+      // In case if multiplier's bit at position bitIndex is set
+      // it would mean that we need to multiply number1 by the power
+      // of bit with index bitIndex and then add it to the result.
+      result += (number1 << bitIndex);
+    }
+
+    bitIndex += 1;
+    multiplier >>= 1;
+  }
+
+  return result;
+}
+
+
+
+--- File: src/algorithms/math/radian/degreeToRadian.js ---
+/**
+ * @param {number} degree
+ * @return {number}
+ */
+export default function degreeToRadian(degree) {
+  return degree * (Math.PI / 180);
+}
+
+
+
+--- File: src/algorithms/math/radian/radianToDegree.js ---
+/**
+ * @param {number} radian
+ * @return {number}
+ */
+export default function radianToDegree(radian) {
+  return radian * (180 / Math.PI);
+}
+
+
+
+--- File: src/algorithms/sorting/__test__/Sort.test.js ---
+import Sort from '../Sort';
+
+describe('Sort', () => {
+  it('should throw an error when trying to call Sort.sort() method directly', () => {
+    function doForbiddenSort() {
+      const sorter = new Sort();
+      sorter.sort();
+    }
+
+    expect(doForbiddenSort).toThrow();
+  });
+});
+
+
+
+--- File: src/algorithms/sorting/heap-sort/HeapSort.js ---
+import Sort from '../Sort';
+import MinHeap from '../../../data-structures/heap/MinHeap';
+
+export default class HeapSort extends Sort {
+  sort(originalArray) {
+    const sortedArray = [];
+    const minHeap = new MinHeap(this.callbacks.compareCallback);
+
+    // Insert all array elements to the heap.
+    originalArray.forEach((element) => {
+      // Call visiting callback.
+      this.callbacks.visitingCallback(element);
+
+      minHeap.add(element);
+    });
+
+    // Now we have min heap with minimal element always on top.
+    // Let's poll that minimal element one by one and thus form the sorted array.
+    while (!minHeap.isEmpty()) {
+      const nextMinElement = minHeap.poll();
+
+      // Call visiting callback.
+      this.callbacks.visitingCallback(nextMinElement);
+
+      sortedArray.push(nextMinElement);
+    }
+
+    return sortedArray;
+  }
+}
+
+
+
+--- File: src/data-structures/tree/avl-tree/AvlTree.js ---
+import BinarySearchTree from '../binary-search-tree/BinarySearchTree';
+
+export default class AvlTree extends BinarySearchTree {
+  /**
+   * @param {*} value
+   */
+  insert(value) {
+    // Do the normal BST insert.
+    super.insert(value);
+
+    // Let's move up to the root and check balance factors along the way.
+    let currentNode = this.root.find(value);
+    while (currentNode) {
+      this.balance(currentNode);
+      currentNode = currentNode.parent;
+    }
+  }
+
+  /**
+   * @param {*} value
+   * @return {boolean}
+   */
+  remove(value) {
+    // Do standard BST removal.
+    super.remove(value);
+
+    // Balance the tree starting from the root node.
+    this.balance(this.root);
+  }
+
+  /**
+   * @param {BinarySearchTreeNode} node
+   */
+  balance(node) {
+    // If balance factor is not OK then try to balance the node.
+    if (node.balanceFactor > 1) {
+      // Left rotation.
+      if (node.left.balanceFactor > 0) {
+        // Left-Left rotation
+        this.rotateLeftLeft(node);
+      } else if (node.left.balanceFactor < 0) {
+        // Left-Right rotation.
+        this.rotateLeftRight(node);
+      }
+    } else if (node.balanceFactor < -1) {
+      // Right rotation.
+      if (node.right.balanceFactor < 0) {
+        // Right-Right rotation
+        this.rotateRightRight(node);
+      } else if (node.right.balanceFactor > 0) {
+        // Right-Left rotation.
+        this.rotateRightLeft(node);
+      }
+    }
+  }
+
+  /**
+   * @param {BinarySearchTreeNode} rootNode
+   */
+  rotateLeftLeft(rootNode) {
+    // Detach left node from root node.
+    const leftNode = rootNode.left;
+    rootNode.setLeft(null);
+
+    // Make left node to be a child of rootNode's parent.
+    if (rootNode.parent) {
+      rootNode.parent.setLeft(leftNode);
+    } else if (rootNode === this.root) {
+      // If root node is root then make left node to be a new root.
+      this.root = leftNode;
+    }
+
+    // If left node has a right child then detach it and
+    // attach it as a left child for rootNode.
+    if (leftNode.right) {
+      rootNode.setLeft(leftNode.right);
+    }
+
+    // Attach rootNode to the right of leftNode.
+    leftNode.setRight(rootNode);
+  }
+
+  /**
+   * @param {BinarySearchTreeNode} rootNode
+   */
+  rotateLeftRight(rootNode) {
+    // Detach left node from rootNode since it is going to be replaced.
+    const leftNode = rootNode.left;
+    rootNode.setLeft(null);
+
+    // Detach right node from leftNode.
+    const leftRightNode = leftNode.right;
+    leftNode.setRight(null);
+
+    // Preserve leftRightNode's left subtree.
+    if (leftRightNode.left) {
+      leftNode.setRight(leftRightNode.left);
+      leftRightNode.setLeft(null);
+    }
+
+    // Attach leftRightNode to the rootNode.
+    rootNode.setLeft(leftRightNode);
+
+    // Attach leftNode as left node for leftRight node.
+    leftRightNode.setLeft(leftNode);
+
+    // Do left-left rotation.
+    this.rotateLeftLeft(rootNode);
+  }
+
+  /**
+   * @param {BinarySearchTreeNode} rootNode
+   */
+  rotateRightLeft(rootNode) {
+    // Detach right node from rootNode since it is going to be replaced.
+    const rightNode = rootNode.right;
+    rootNode.setRight(null);
+
+    // Detach left node from rightNode.
+    const rightLeftNode = rightNode.left;
+    rightNode.setLeft(null);
+
+    if (rightLeftNode.right) {
+      rightNode.setLeft(rightLeftNode.right);
+      rightLeftNode.setRight(null);
+    }
+
+    // Attach rightLeftNode to the rootNode.
+    rootNode.setRight(rightLeftNode);
+
+    // Attach rightNode as right node for rightLeft node.
+    rightLeftNode.setRight(rightNode);
+
+    // Do right-right rotation.
+    this.rotateRightRight(rootNode);
+  }
+
+  /**
+   * @param {BinarySearchTreeNode} rootNode
+   */
+  rotateRightRight(rootNode) {
+    // Detach right node from root node.
+    const rightNode = rootNode.right;
+    rootNode.setRight(null);
+
+    // Make right node to be a child of rootNode's parent.
+    if (rootNode.parent) {
+      rootNode.parent.setRight(rightNode);
+    } else if (rootNode === this.root) {
+      // If root node is root then make right node to be a new root.
+      this.root = rightNode;
+    }
+
+    // If right node has a left child then detach it and
+    // attach it as a right child for rootNode.
+    if (rightNode.left) {
+      rootNode.setRight(rightNode.left);
+    }
+
+    // Attach rootNode to the left of rightNode.
+    rightNode.setLeft(rootNode);
+  }
+}
+
+
+
+--- File: src/algorithms/math/fibonacci/fibonacciNth.js ---
+/**
+ * Calculate fibonacci number at specific position using Dynamic Programming approach.
+ *
+ * @param n
+ * @return {number}
+ */
+export default function fibonacciNth(n) {
+  let currentValue = 1;
+  let previousValue = 0;
+
+  if (n === 1) {
+    return 1;
+  }
+
+  let iterationsCounter = n - 1;
+
+  while (iterationsCounter) {
+    currentValue += previousValue;
+    previousValue = currentValue - previousValue;
+
+    iterationsCounter -= 1;
+  }
+
+  return currentValue;
+}
+
+
+
+--- File: src/algorithms/math/square-root/squareRoot.js ---
+/**
+ * Calculates the square root of the number with given tolerance (precision)
+ * by using Newton's method.
+ *
+ * @param number - the number we want to find a square root for.
+ * @param [tolerance] - how many precise numbers after the floating point we want to get.
+ * @return {number}
+ */
+export default function squareRoot(number, tolerance = 0) {
+  // For now we won't support operations that involves manipulation with complex numbers.
+  if (number < 0) {
+    throw new Error('The method supports only positive integers');
+  }
+
+  // Handle edge case with finding the square root of zero.
+  if (number === 0) {
+    return 0;
+  }
+
+  // We will start approximation from value 1.
+  let root = 1;
+
+  // Delta is a desired distance between the number and the square of the root.
+  // - if tolerance=0 then delta=1
+  // - if tolerance=1 then delta=0.1
+  // - if tolerance=2 then delta=0.01
+  // - and so on...
+  const requiredDelta = 1 / (10 ** tolerance);
+
+  // Approximating the root value to the point when we get a desired precision.
+  while (Math.abs(number - (root ** 2)) > requiredDelta) {
+    // Newton's method reduces in this case to the so-called Babylonian method.
+    // These methods generally yield approximate results, but can be made arbitrarily
+    // precise by increasing the number of calculation steps.
+    root -= ((root ** 2) - number) / (2 * root);
+  }
+
+  // Cut off undesired floating digits and return the root value.
+  return Math.round(root * (10 ** tolerance)) / (10 ** tolerance);
+}
+
+
+
+--- File: src/algorithms/string/rabin-karp/rabinKarp.js ---
+import PolynomialHash from '../../cryptography/polynomial-hash/PolynomialHash';
+
+/**
+ * @param {string} text - Text that may contain the searchable word.
+ * @param {string} word - Word that is being searched in text.
+ * @return {number} - Position of the word in text.
+ */
+export default function rabinKarp(text, word) {
+  const hasher = new PolynomialHash();
+
+  // Calculate word hash that we will use for comparison with other substring hashes.
+  const wordHash = hasher.hash(word);
+
+  let prevFrame = null;
+  let currentFrameHash = null;
+
+  // Go through all substring of the text that may match.
+  for (let charIndex = 0; charIndex <= (text.length - word.length); charIndex += 1) {
+    const currentFrame = text.substring(charIndex, charIndex + word.length);
+
+    // Calculate the hash of current substring.
+    if (currentFrameHash === null) {
+      currentFrameHash = hasher.hash(currentFrame);
+    } else {
+      currentFrameHash = hasher.roll(currentFrameHash, prevFrame, currentFrame);
+    }
+
+    prevFrame = currentFrame;
+
+    // Compare the hash of current substring and seeking string.
+    // In case if hashes match let's make sure that substrings are equal.
+    // In case of hash collision the strings may not be equal.
+    if (
+      wordHash === currentFrameHash
+      && text.substring(charIndex, charIndex + word.length) === word
+    ) {
+      return charIndex;
+    }
+  }
+
+  return -1;
+}
+
+
+
+--- File: src/data-structures/linked-list/LinkedList.js ---
+import LinkedListNode from './LinkedListNode';
+import Comparator from '../../utils/comparator/Comparator';
+
+export default class LinkedList {
+  /**
+   * @param {Function} [comparatorFunction]
+   */
+  constructor(comparatorFunction) {
+    /** @var LinkedListNode */
+    this.head = null;
+
+    /** @var LinkedListNode */
+    this.tail = null;
+
+    this.compare = new Comparator(comparatorFunction);
+  }
+
+  /**
+   * @param {*} value
+   * @return {LinkedList}
+   */
+  prepend(value) {
+    // Make new node to be a head.
+    const newNode = new LinkedListNode(value, this.head);
+    this.head = newNode;
+
+    // If there is no tail yet let's make new node a tail.
+    if (!this.tail) {
+      this.tail = newNode;
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {*} value
+   * @return {LinkedList}
+   */
+  append(value) {
+    const newNode = new LinkedListNode(value);
+
+    // If there is no head yet let's make new node a head.
+    if (!this.head) {
+      this.head = newNode;
+      this.tail = newNode;
+
+      return this;
+    }
+
+    // Attach new node to the end of linked list.
+    this.tail.next = newNode;
+    this.tail = newNode;
+
+    return this;
+  }
+
+  /**
+   * @param {*} value
+   * @param {number} index
+   * @return {LinkedList}
+   */
+  insert(value, rawIndex) {
+    const index = rawIndex < 0 ? 0 : rawIndex;
+    if (index === 0) {
+      this.prepend(value);
+    } else {
+      let count = 1;
+      let currentNode = this.head;
+      const newNode = new LinkedListNode(value);
+      while (currentNode) {
+        if (count === index) break;
+        currentNode = currentNode.next;
+        count += 1;
+      }
+      if (currentNode) {
+        newNode.next = currentNode.next;
+        currentNode.next = newNode;
+      } else {
+        if (this.tail) {
+          this.tail.next = newNode;
+          this.tail = newNode;
+        } else {
+          this.head = newNode;
+          this.tail = newNode;
+        }
+      }
+    }
+    return this;
+  }
+
+  /**
+   * @param {*} value
+   * @return {LinkedListNode}
+   */
+  delete(value) {
+    if (!this.head) {
+      return null;
+    }
+
+    let deletedNode = null;
+
+    // If the head must be deleted then make next node that is different
+    // from the head to be a new head.
+    while (this.head && this.compare.equal(this.head.value, value)) {
+      deletedNode = this.head;
+      this.head = this.head.next;
+    }
+
+    let currentNode = this.head;
+
+    if (currentNode !== null) {
+      // If next node must be deleted then make next node to be a next next one.
+      while (currentNode.next) {
+        if (this.compare.equal(currentNode.next.value, value)) {
+          deletedNode = currentNode.next;
+          currentNode.next = currentNode.next.next;
+        } else {
+          currentNode = currentNode.next;
+        }
+      }
+    }
+
+    // Check if tail must be deleted.
+    if (this.compare.equal(this.tail.value, value)) {
+      this.tail = currentNode;
+    }
+
+    return deletedNode;
+  }
+
+  /**
+   * @param {Object} findParams
+   * @param {*} findParams.value
+   * @param {function} [findParams.callback]
+   * @return {LinkedListNode}
+   */
+  find({ value = undefined, callback = undefined }) {
+    if (!this.head) {
+      return null;
+    }
+
+    let currentNode = this.head;
+
+    while (currentNode) {
+      // If callback is specified then try to find node by callback.
+      if (callback && callback(currentNode.value)) {
+        return currentNode;
+      }
+
+      // If value is specified then try to compare by value..
+      if (value !== undefined && this.compare.equal(currentNode.value, value)) {
+        return currentNode;
+      }
+
+      currentNode = currentNode.next;
+    }
+
+    return null;
+  }
+
+  /**
+   * @return {LinkedListNode}
+   */
+  deleteTail() {
+    const deletedTail = this.tail;
+
+    if (this.head === this.tail) {
+      // There is only one node in linked list.
+      this.head = null;
+      this.tail = null;
+
+      return deletedTail;
+    }
+
+    // If there are many nodes in linked list...
+
+    // Rewind to the last node and delete "next" link for the node before the last one.
+    let currentNode = this.head;
+    while (currentNode.next) {
+      if (!currentNode.next.next) {
+        currentNode.next = null;
+      } else {
+        currentNode = currentNode.next;
+      }
+    }
+
+    this.tail = currentNode;
+
+    return deletedTail;
+  }
+
+  /**
+   * @return {LinkedListNode}
+   */
+  deleteHead() {
+    if (!this.head) {
+      return null;
+    }
+
+    const deletedHead = this.head;
+
+    if (this.head.next) {
+      this.head = this.head.next;
+    } else {
+      this.head = null;
+      this.tail = null;
+    }
+
+    return deletedHead;
+  }
+
+  /**
+   * @param {*[]} values - Array of values that need to be converted to linked list.
+   * @return {LinkedList}
+   */
+  fromArray(values) {
+    values.forEach((value) => this.append(value));
+
+    return this;
+  }
+
+  /**
+   * @return {LinkedListNode[]}
+   */
+  toArray() {
+    const nodes = [];
+
+    let currentNode = this.head;
+    while (currentNode) {
+      nodes.push(currentNode);
+      currentNode = currentNode.next;
+    }
+
+    return nodes;
+  }
+
+  /**
+   * @param {function} [callback]
+   * @return {string}
+   */
+  toString(callback) {
+    return this.toArray().map((node) => node.toString(callback)).toString();
+  }
+
+  /**
+   * Reverse a linked list.
+   * @returns {LinkedList}
+   */
+  reverse() {
+    let currNode = this.head;
+    let prevNode = null;
+    let nextNode = null;
+
+    while (currNode) {
+      // Store next node.
+      nextNode = currNode.next;
+
+      // Change next node of the current node so it would link to previous node.
+      currNode.next = prevNode;
+
+      // Move prevNode and currNode nodes one step forward.
+      prevNode = currNode;
+      currNode = nextNode;
+    }
+
+    // Reset head and tail.
+    this.tail = this.head;
+    this.head = prevNode;
+
+    return this;
+  }
+}
+
+
+
+--- File: src/algorithms/sorting/merge-sort/MergeSort.js ---
+import Sort from '../Sort';
+
+export default class MergeSort extends Sort {
+  sort(originalArray) {
+    // Call visiting callback.
+    this.callbacks.visitingCallback(null);
+
+    // If array is empty or consists of one element then return this array since it is sorted.
+    if (originalArray.length <= 1) {
+      return originalArray;
+    }
+
+    // Split array on two halves.
+    const middleIndex = Math.floor(originalArray.length / 2);
+    const leftArray = originalArray.slice(0, middleIndex);
+    const rightArray = originalArray.slice(middleIndex, originalArray.length);
+
+    // Sort two halves of split array
+    const leftSortedArray = this.sort(leftArray);
+    const rightSortedArray = this.sort(rightArray);
+
+    // Merge two sorted arrays into one.
+    return this.mergeSortedArrays(leftSortedArray, rightSortedArray);
+  }
+
+  mergeSortedArrays(leftArray, rightArray) {
+    const sortedArray = [];
+
+    // Use array pointers to exclude old elements after they have been added to the sorted array.
+    let leftIndex = 0;
+    let rightIndex = 0;
+
+    while (leftIndex < leftArray.length && rightIndex < rightArray.length) {
+      let minElement = null;
+
+      // Find the minimum element between the left and right array.
+      if (this.comparator.lessThanOrEqual(leftArray[leftIndex], rightArray[rightIndex])) {
+        minElement = leftArray[leftIndex];
+        // Increment index pointer to the right
+        leftIndex += 1;
+      } else {
+        minElement = rightArray[rightIndex];
+        // Increment index pointer to the right
+        rightIndex += 1;
+      }
+
+      // Add the minimum element to the sorted array.
+      sortedArray.push(minElement);
+
+      // Call visiting callback.
+      this.callbacks.visitingCallback(minElement);
+    }
+
+    // There will be elements remaining from either the left OR the right
+    // Concatenate the remaining elements into the sorted array
+    return sortedArray
+      .concat(leftArray.slice(leftIndex))
+      .concat(rightArray.slice(rightIndex));
+  }
+}
+
+
+
+--- File: src/algorithms/sorting/quick-sort/QuickSort.js ---
+import Sort from '../Sort';
+
+export default class QuickSort extends Sort {
+  /**
+   * @param {*[]} originalArray
+   * @return {*[]}
+   */
+  sort(originalArray) {
+    // Clone original array to prevent it from modification.
+    const array = [...originalArray];
+
+    // If array has less than or equal to one elements then it is already sorted.
+    if (array.length <= 1) {
+      return array;
+    }
+
+    // Init left and right arrays.
+    const leftArray = [];
+    const rightArray = [];
+
+    // Take the first element of array as a pivot.
+    const pivotElement = array.shift();
+    const centerArray = [pivotElement];
+
+    // Split all array elements between left, center and right arrays.
+    while (array.length) {
+      const currentElement = array.shift();
+
+      // Call visiting callback.
+      this.callbacks.visitingCallback(currentElement);
+
+      if (this.comparator.equal(currentElement, pivotElement)) {
+        centerArray.push(currentElement);
+      } else if (this.comparator.lessThan(currentElement, pivotElement)) {
+        leftArray.push(currentElement);
+      } else {
+        rightArray.push(currentElement);
+      }
+    }
+
+    // Sort left and right arrays.
+    const leftArraySorted = this.sort(leftArray);
+    const rightArraySorted = this.sort(rightArray);
+
+    // Let's now join sorted left array with center array and with sorted right array.
+    return leftArraySorted.concat(centerArray, rightArraySorted);
+  }
+}
+
+
+
+--- File: src/algorithms/sorting/radix-sort/RadixSort.js ---
+import Sort from '../Sort';
+
+// Using charCode (a = 97, b = 98, etc), we can map characters to buckets from 0 - 25
+const BASE_CHAR_CODE = 97;
+const NUMBER_OF_POSSIBLE_DIGITS = 10;
+const ENGLISH_ALPHABET_LENGTH = 26;
+
+export default class RadixSort extends Sort {
+  /**
+   * @param {*[]} originalArray
+   * @return {*[]}
+   */
+  sort(originalArray) {
+    // Assumes all elements of array are of the same type
+    const isArrayOfNumbers = this.isArrayOfNumbers(originalArray);
+
+    let sortedArray = [...originalArray];
+    const numPasses = this.determineNumPasses(sortedArray);
+
+    for (let currentIndex = 0; currentIndex < numPasses; currentIndex += 1) {
+      const buckets = isArrayOfNumbers
+        ? this.placeElementsInNumberBuckets(sortedArray, currentIndex)
+        : this.placeElementsInCharacterBuckets(sortedArray, currentIndex, numPasses);
+
+      // Flatten buckets into sortedArray, and repeat at next index
+      sortedArray = buckets.reduce((acc, val) => {
+        return [...acc, ...val];
+      }, []);
+    }
+
+    return sortedArray;
+  }
+
+  /**
+   * @param {*[]} array
+   * @param {number} index
+   * @return {*[]}
+   */
+  placeElementsInNumberBuckets(array, index) {
+    // See below. These are used to determine which digit to use for bucket allocation
+    const modded = 10 ** (index + 1);
+    const divided = 10 ** index;
+    const buckets = this.createBuckets(NUMBER_OF_POSSIBLE_DIGITS);
+
+    array.forEach((element) => {
+      this.callbacks.visitingCallback(element);
+      if (element < divided) {
+        buckets[0].push(element);
+      } else {
+        /**
+         * Say we have element of 1,052 and are currently on index 1 (starting from 0). This means
+         * we want to use '5' as the bucket. `modded` would be 10 ** (1 + 1), which
+         * is 100. So we take 1,052 % 100 (52) and divide it by 10 (5.2) and floor it (5).
+         */
+        const currentDigit = Math.floor((element % modded) / divided);
+        buckets[currentDigit].push(element);
+      }
+    });
+
+    return buckets;
+  }
+
+  /**
+   * @param {*[]} array
+   * @param {number} index
+   * @param {number} numPasses
+   * @return {*[]}
+   */
+  placeElementsInCharacterBuckets(array, index, numPasses) {
+    const buckets = this.createBuckets(ENGLISH_ALPHABET_LENGTH);
+
+    array.forEach((element) => {
+      this.callbacks.visitingCallback(element);
+      const currentBucket = this.getCharCodeOfElementAtIndex(element, index, numPasses);
+      buckets[currentBucket].push(element);
+    });
+
+    return buckets;
+  }
+
+  /**
+   * @param {string} element
+   * @param {number} index
+   * @param {number} numPasses
+   * @return {number}
+   */
+  getCharCodeOfElementAtIndex(element, index, numPasses) {
+    // Place element in last bucket if not ready to organize
+    if ((numPasses - index) > element.length) {
+      return ENGLISH_ALPHABET_LENGTH - 1;
+    }
+
+    /**
+     * If each character has been organized, use first character to determine bucket,
+     * otherwise iterate backwards through element
+     */
+    const charPos = index > element.length - 1 ? 0 : element.length - index - 1;
+
+    return element.toLowerCase().charCodeAt(charPos) - BASE_CHAR_CODE;
+  }
+
+  /**
+   * Number of passes is determined by the length of the longest element in the array.
+   * For integers, this log10(num), and for strings, this would be the length of the string.
+   */
+  determineNumPasses(array) {
+    return this.getLengthOfLongestElement(array);
+  }
+
+  /**
+   * @param {*[]} array
+   * @return {number}
+   */
+  getLengthOfLongestElement(array) {
+    if (this.isArrayOfNumbers(array)) {
+      return Math.floor(Math.log10(Math.max(...array))) + 1;
+    }
+
+    return array.reduce((acc, val) => {
+      return val.length > acc ? val.length : acc;
+    }, -Infinity);
+  }
+
+  /**
+   * @param {*[]} array
+   * @return {boolean}
+   */
+  isArrayOfNumbers(array) {
+    // Assumes all elements of array are of the same type
+    return this.isNumber(array[0]);
+  }
+
+  /**
+   * @param {number} numBuckets
+   * @return {*[]}
+   */
+  createBuckets(numBuckets) {
+    /**
+     * Mapping buckets to an array instead of filling them with
+     * an array prevents each bucket from containing a reference to the same array
+     */
+    return new Array(numBuckets).fill(null).map(() => []);
+  }
+
+  /**
+   * @param {*} element
+   * @return {boolean}
+   */
+  isNumber(element) {
+    return Number.isInteger(element);
+  }
+}
+
+
+
+--- File: src/algorithms/sorting/shell-sort/ShellSort.js ---
+import Sort from '../Sort';
+
+export default class ShellSort extends Sort {
+  sort(originalArray) {
+    // Prevent original array from mutations.
+    const array = [...originalArray];
+
+    // Define a gap distance.
+    let gap = Math.floor(array.length / 2);
+
+    // Until gap is bigger then zero do elements comparisons and swaps.
+    while (gap > 0) {
+      // Go and compare all distant element pairs.
+      for (let i = 0; i < (array.length - gap); i += 1) {
+        let currentIndex = i;
+        let gapShiftedIndex = i + gap;
+
+        while (currentIndex >= 0) {
+          // Call visiting callback.
+          this.callbacks.visitingCallback(array[currentIndex]);
+
+          // Compare and swap array elements if needed.
+          if (this.comparator.lessThan(array[gapShiftedIndex], array[currentIndex])) {
+            const tmp = array[currentIndex];
+            array[currentIndex] = array[gapShiftedIndex];
+            array[gapShiftedIndex] = tmp;
+          }
+
+          gapShiftedIndex = currentIndex;
+          currentIndex -= gap;
+        }
+      }
+
+      // Shrink the gap.
+      gap = Math.floor(gap / 2);
+    }
+
+    // Return sorted copy of an original array.
+    return array;
+  }
+}
+
+
+
+--- File: src/data-structures/heap/__test__/Heap.test.js ---
+import Heap from '../Heap';
+
+describe('Heap', () => {
+  it('should not allow to create instance of the Heap directly', () => {
+    const instantiateHeap = () => {
+      const heap = new Heap();
+      heap.add(5);
+    };
+
+    expect(instantiateHeap).toThrow();
+  });
+});
+
+
+
+--- File: src/data-structures/lru-cache/LRUCacheOnMap.js ---
+/* eslint-disable no-restricted-syntax, no-unreachable-loop */
+
+/**
+ * Implementation of the LRU (Least Recently Used) Cache
+ * based on the (ordered) Map data-structure.
+ *
+ * Current implementation allows to have fast O(1) (in average) read and write operations.
+ *
+ * At any moment in time the LRU Cache holds not more that "capacity" number of items in it.
+ */
+class LRUCacheOnMap {
+  /**
+   * Creates a cache instance of a specific capacity.
+   * @param {number} capacity
+   */
+  constructor(capacity) {
+    this.capacity = capacity; // How many items to store in cache at max.
+    this.items = new Map(); // The ordered hash map of all cached items.
+  }
+
+  /**
+   * Returns the cached value by its key.
+   * Time complexity: O(1) in average.
+   * @param {string} key
+   * @returns {any}
+   */
+  get(key) {
+    if (!this.items.has(key)) return undefined;
+    const val = this.items.get(key);
+    this.items.delete(key);
+    this.items.set(key, val);
+    return val;
+  }
+
+  /**
+   * Sets the value to cache by its key.
+   * Time complexity: O(1).
+   * @param {string} key
+   * @param {any} val
+   */
+  set(key, val) {
+    this.items.delete(key);
+    this.items.set(key, val);
+    if (this.items.size > this.capacity) {
+      for (const headKey of this.items.keys()) {
+        this.items.delete(headKey);
+        break;
+      }
+    }
+  }
+}
+
+export default LRUCacheOnMap;
+
+
+
+--- File: src/data-structures/trie/__test__/Trie.test.js ---
+import Trie from '../Trie';
+
+describe('Trie', () => {
+  it('should create trie', () => {
+    const trie = new Trie();
+
+    expect(trie).toBeDefined();
+    expect(trie.head.toString()).toBe('*');
+  });
+
+  it('should add words to trie', () => {
+    const trie = new Trie();
+
+    trie.addWord('cat');
+
+    expect(trie.head.toString()).toBe('*:c');
+    expect(trie.head.getChild('c').toString()).toBe('c:a');
+
+    trie.addWord('car');
+    expect(trie.head.toString()).toBe('*:c');
+    expect(trie.head.getChild('c').toString()).toBe('c:a');
+    expect(trie.head.getChild('c').getChild('a').toString()).toBe('a:t,r');
+    expect(trie.head.getChild('c').getChild('a').getChild('t').toString()).toBe('t*');
+  });
+
+  it('should delete words from trie', () => {
+    const trie = new Trie();
+
+    trie.addWord('carpet');
+    trie.addWord('car');
+    trie.addWord('cat');
+    trie.addWord('cart');
+    expect(trie.doesWordExist('carpet')).toBe(true);
+    expect(trie.doesWordExist('car')).toBe(true);
+    expect(trie.doesWordExist('cart')).toBe(true);
+    expect(trie.doesWordExist('cat')).toBe(true);
+
+    // Try to delete not-existing word first.
+    trie.deleteWord('carpool');
+    expect(trie.doesWordExist('carpet')).toBe(true);
+    expect(trie.doesWordExist('car')).toBe(true);
+    expect(trie.doesWordExist('cart')).toBe(true);
+    expect(trie.doesWordExist('cat')).toBe(true);
+
+    trie.deleteWord('carpet');
+    expect(trie.doesWordExist('carpet')).toEqual(false);
+    expect(trie.doesWordExist('car')).toEqual(true);
+    expect(trie.doesWordExist('cart')).toBe(true);
+    expect(trie.doesWordExist('cat')).toBe(true);
+
+    trie.deleteWord('cat');
+    expect(trie.doesWordExist('car')).toEqual(true);
+    expect(trie.doesWordExist('cart')).toBe(true);
+    expect(trie.doesWordExist('cat')).toBe(false);
+
+    trie.deleteWord('car');
+    expect(trie.doesWordExist('car')).toEqual(false);
+    expect(trie.doesWordExist('cart')).toBe(true);
+
+    trie.deleteWord('cart');
+    expect(trie.doesWordExist('car')).toEqual(false);
+    expect(trie.doesWordExist('cart')).toBe(false);
+  });
+
+  it('should suggests next characters', () => {
+    const trie = new Trie();
+
+    trie.addWord('cat');
+    trie.addWord('cats');
+    trie.addWord('car');
+    trie.addWord('caption');
+
+    expect(trie.suggestNextCharacters('ca')).toEqual(['t', 'r', 'p']);
+    expect(trie.suggestNextCharacters('cat')).toEqual(['s']);
+    expect(trie.suggestNextCharacters('cab')).toBeNull();
+  });
+
+  it('should check if word exists', () => {
+    const trie = new Trie();
+
+    trie.addWord('cat');
+    trie.addWord('cats');
+    trie.addWord('carpet');
+    trie.addWord('car');
+    trie.addWord('caption');
+
+    expect(trie.doesWordExist('cat')).toBe(true);
+    expect(trie.doesWordExist('cats')).toBe(true);
+    expect(trie.doesWordExist('carpet')).toBe(true);
+    expect(trie.doesWordExist('car')).toBe(true);
+    expect(trie.doesWordExist('cap')).toBe(false);
+    expect(trie.doesWordExist('call')).toBe(false);
+  });
+});
+
+
+
+--- File: src/algorithms/graph/prim/__test__/prim.test.js ---
+import GraphVertex from '../../../../data-structures/graph/GraphVertex';
+import GraphEdge from '../../../../data-structures/graph/GraphEdge';
+import Graph from '../../../../data-structures/graph/Graph';
+import prim from '../prim';
+
+describe('prim', () => {
+  it('should fire an error for directed graph', () => {
+    function applyPrimToDirectedGraph() {
+      const graph = new Graph(true);
+
+      prim(graph);
+    }
+
+    expect(applyPrimToDirectedGraph).toThrow();
+  });
+
+  it('should find minimum spanning tree', () => {
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+    const vertexE = new GraphVertex('E');
+    const vertexF = new GraphVertex('F');
+    const vertexG = new GraphVertex('G');
+
+    const edgeAB = new GraphEdge(vertexA, vertexB, 2);
+    const edgeAD = new GraphEdge(vertexA, vertexD, 3);
+    const edgeAC = new GraphEdge(vertexA, vertexC, 3);
+    const edgeBC = new GraphEdge(vertexB, vertexC, 4);
+    const edgeBE = new GraphEdge(vertexB, vertexE, 3);
+    const edgeDF = new GraphEdge(vertexD, vertexF, 7);
+    const edgeEC = new GraphEdge(vertexE, vertexC, 1);
+    const edgeEF = new GraphEdge(vertexE, vertexF, 8);
+    const edgeFG = new GraphEdge(vertexF, vertexG, 9);
+    const edgeFC = new GraphEdge(vertexF, vertexC, 6);
+
+    const graph = new Graph();
+
+    graph
+      .addEdge(edgeAB)
+      .addEdge(edgeAD)
+      .addEdge(edgeAC)
+      .addEdge(edgeBC)
+      .addEdge(edgeBE)
+      .addEdge(edgeDF)
+      .addEdge(edgeEC)
+      .addEdge(edgeEF)
+      .addEdge(edgeFC)
+      .addEdge(edgeFG);
+
+    expect(graph.getWeight()).toEqual(46);
+
+    const minimumSpanningTree = prim(graph);
+
+    expect(minimumSpanningTree.getWeight()).toBe(24);
+    expect(minimumSpanningTree.getAllVertices().length).toBe(graph.getAllVertices().length);
+    expect(minimumSpanningTree.getAllEdges().length).toBe(graph.getAllVertices().length - 1);
+    expect(minimumSpanningTree.toString()).toBe('A,B,C,E,D,F,G');
+  });
+
+  it('should find minimum spanning tree for simple graph', () => {
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+
+    const edgeAB = new GraphEdge(vertexA, vertexB, 1);
+    const edgeAD = new GraphEdge(vertexA, vertexD, 3);
+    const edgeBC = new GraphEdge(vertexB, vertexC, 1);
+    const edgeBD = new GraphEdge(vertexB, vertexD, 3);
+    const edgeCD = new GraphEdge(vertexC, vertexD, 1);
+
+    const graph = new Graph();
+
+    graph
+      .addEdge(edgeAB)
+      .addEdge(edgeAD)
+      .addEdge(edgeBC)
+      .addEdge(edgeBD)
+      .addEdge(edgeCD);
+
+    expect(graph.getWeight()).toEqual(9);
+
+    const minimumSpanningTree = prim(graph);
+
+    expect(minimumSpanningTree.getWeight()).toBe(3);
+    expect(minimumSpanningTree.getAllVertices().length).toBe(graph.getAllVertices().length);
+    expect(minimumSpanningTree.getAllEdges().length).toBe(graph.getAllVertices().length - 1);
+    expect(minimumSpanningTree.toString()).toBe('A,B,C,D');
+  });
+});
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

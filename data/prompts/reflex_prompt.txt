@@ -1,0 +1,3002 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: reflex
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── .claude
+│   ├── hooks
+│   │   └── session-start.sh
+│   ├── skills
+│   │   └── prerelease-test
+│   └── settings.json
+├── .devcontainer
+│   └── devcontainer.json
+├── docker-example
+│   ├── app-platform-backend
+│   │   └── Dockerfile
+│   ├── production
+│   │   ├── Caddyfile
+│   │   └── Dockerfile
+│   └── production-compose
+│       ├── Caddy.Dockerfile
+│       ├── Caddyfile
+│       ├── compose.prod.yaml
+│       ├── compose.tools.yaml
+│       ├── compose.yaml
+│       └── Dockerfile
+├── news
+│   ├── +backend-var-on-load.bugfix.md
+│   ├── +browser-session-transport.feature.md
+│   ├── +compile-progress-total.bugfix.md
+│   ├── +cors-applied-once.bugfix.md
+│   ├── +event-decorator-deprecation-all-methods.bugfix.md
+│   ├── +exception-handler-annotations.bugfix.md
+│   ├── +explicit-loglevel-info.bugfix.md
+│   ├── +export-zip-dest-dir.bugfix.md
+│   ├── +form-data-by-name.breaking.md
+│   ├── +forwarded-client-ip-validation.bugfix.md
+│   ├── +freeze-worker-heap.performance.md
+│   ├── +hot-reload-missing-exclude-path.bugfix.md
+│   ├── +httpx2.breaking.md
+│   ├── +idle-disk-state-cleanup.performance.md
+│   ├── +init-keeps-existing-files.bugfix.md
+│   ├── +lost-and-found-subscribed-before-connect.bugfix.md
+│   ├── +memo-body-hooks.bugfix.md
+│   ├── +migration-unrenderable-default.bugfix.md
+│   ├── +no-default-og-image.bugfix.md
+│   ├── +nodeless-windows-frontend-start.bugfix.md
+│   ├── +origin-warning-forwarded-proto.bugfix.md
+│   ├── +persist-failed-disk-state.bugfix.md
+│   ├── +proxy-inplace-operator-dirty.bugfix.md
+│   ├── +redis-oplock-lock-pruning.bugfix.md
+│   ├── +rename-main-module-imports.bugfix.md
+│   ├── +session-harness.bugfix.md
+│   ├── +session-secret-key.feature.md
+│   ├── +shared-asset-copy-fallback.bugfix.md
+│   ├── +shared-asset-frame-lookup.performance.md
+│   ├── +shared-asset-subdirectory.bugfix.md
+│   ├── +shared-state-link-lock-leak.bugfix.md
+│   ├── +shared-token-disconnect-warning.bugfix.md
+│   ├── +socketio-engineio-security-floors.bugfix.md
+│   ├── +stale-nocompile-marker.bugfix.md
+│   ├── +super-background-handler.bugfix.md
+│   ├── +upgrading-to-0-11.docs.md
+│   ├── +versioned-stylesheet-asset.bugfix.md
+│   ├── +web-template-refresh.bugfix.md
+│   ├── 6162.performance.md
+│   ├── 6841.bugfix.md
+│   ├── 7033.feature.md
+│   ├── 7233.bugfix.md
+│   ├── 7308.bugfix.md
+│   ├── 7381.breaking.md
+│   ├── 7381.bugfix.md
+│   ├── 7849.bugfix.md
+│   └── 7947.bugfix.md
+├── packages
+│   ├── hatch-reflex-pyi
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── integrations-docs
+│   │   ├── src
+│   │   └── pyproject.toml
+│   ├── reflex-base
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── hatch_build.py
+│   │   └── pyproject.toml
+│   ├── reflex-bench
+│   │   ├── src
+│   │   ├── budgets.json
+│   │   └── pyproject.toml
+│   ├── reflex-build-sdk
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── openapi.json
+│   │   └── pyproject.toml
+│   ├── reflex-components-code
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-core
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-dataeditor
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-gridjs
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-internal
+│   │   ├── news
+│   │   ├── src
+│   │   └── pyproject.toml
+│   ├── reflex-components-lucide
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-markdown
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-moment
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-plotly
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-radix
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-react-player
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-recharts
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-sonner
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-docgen
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── LICENSE
+│   │   └── pyproject.toml
+│   ├── reflex-frontend
+│   │   ├── src
+│   │   ├── types
+│   │   ├── lint.biome.jsonc
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.node.json
+│   │   └── vitest.config.js
+│   ├── reflex-hosting-cli
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-otel
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-release
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-site-shared
+│   │   ├── news
+│   │   ├── src
+│   │   └── pyproject.toml
+│   └── reflex-workflow
+│       ├── src
+│       ├── CHANGELOG.md
+│       └── pyproject.toml
+├── reflex
+│   ├── .templates
+│   │   └── alembic
+│   ├── app_mixins
+│   │   ├── __init__.py
+│   │   ├── lifespan.py
+│   │   ├── middleware.py
+│   │   └── mixin.py
+│   ├── compiler
+│   │   ├── plugins
+│   │   ├── __init__.py
+│   │   ├── compiler.py
+│   │   ├── templates.py
+│   │   └── utils.py
+│   ├── components
+│   │   ├── tags
+│   │   ├── __init__.py
+│   │   ├── component.py
+│   │   ├── dynamic.py
+│   │   ├── field.py
+│   │   ├── literals.py
+│   │   ├── memo.py
+│   │   └── props.py
+│   ├── constants
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── colors.py
+│   │   ├── compiler.py
+│   │   ├── config.py
+│   │   ├── event.py
+│   │   ├── installer.py
+│   │   ├── route.py
+│   │   ├── state.py
+│   │   └── utils.py
+│   ├── experimental
+│   │   ├── __init__.py
+│   │   ├── client_state.py
+│   │   ├── hooks.py
+│   │   └── memo.py
+│   ├── istate
+│   │   ├── manager
+│   │   ├── __init__.py
+│   │   ├── data.py
+│   │   ├── delta.py
+│   │   ├── dynamic.py
+│   │   ├── proxy.py
+│   │   ├── shared.py
+│   │   ├── storage.py
+│   │   └── wrappers.py
+│   ├── middleware
+│   │   ├── __init__.py
+│   │   ├── hydrate_middleware.py
+│   │   └── middleware.py
+│   ├── plugins
+│   │   ├── __init__.py
+│   │   ├── _screenshot.py
+│   │   ├── base.py
+│   │   ├── shared_tailwind.py
+│   │   ├── sitemap.py
+│   │   ├── tailwind_v3.py
+│   │   └── tailwind_v4.py
+│   ├── utils
+│   │   ├── __init__.py
+│   │   ├── build.py
+│   │   ├── cli_options.py
+│   │   ├── codespaces.py
+│   │   ├── compat.py
+│   │   ├── console.py
+│   │   ├── decorator.py
+│   │   ├── exceptions.py
+│   │   ├── exec.py
+│   │   ├── export.py
+│   │   ├── format.py
+│   │   ├── frontend_skeleton.py
+│   │   ├── imports.py
+│   │   ├── js_runtimes.py
+│   │   ├── lazy_loader.py
+│   │   ├── log.py
+│   │   ├── migrations.py
+│   │   ├── misc.py
+│   │   ├── net.py
+│   │   ├── path_ops.py
+│   │   ├── precompressed_staticfiles.py
+│   │   ├── prerequisites.py
+│   │   ├── processes.py
+│   │   ├── pyi_generator.py
+│   │   ├── redir.py
+│   │   ├── registry.py
+│   │   ├── rename.py
+│   │   ├── serializers.py
+│   │   ├── tasks.py
+│   │   ├── telemetry.py
+│   │   ├── telemetry_accounting.py
+│   │   ├── templates.py
+│   │   ├── token_manager.py
+│   │   └── types.py
+│   ├── vars
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── color.py
+│   │   ├── datetime.py
+│   │   ├── dep_tracking.py
+│   │   ├── function.py
+│   │   ├── number.py
+│   │   ├── object.py
+│   │   ├── sequence.py
+│   │   └── set.py
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── _upload.py
+│   ├── admin.py
+│   ├── app.py
+│   ├── assets.py
+│   ├── config.py
+│   ├── environment.py
+│   ├── event.py
+│   ├── hosting.py
+│   ├── model.py
+│   ├── page.py
+│   ├── py.typed
+│   ├── reflex.py
+│   ├── route.py
+│   ├── session_middleware.py
+│   ├── state.py
+│   ├── style.py
+│   └── testing.py
+├── scripts
+│   ├── sfw-shims
+│   │   ├── activate.sh
+│   │   ├── bun
+│   │   └── npm
+│   ├── __init__.py
+│   ├── bun_install.sh
+│   ├── changed_paths.py
+│   ├── check_min_deps.py
+│   ├── check_outdated_deps.py
+│   ├── darglint_test.bat
+│   ├── delete_automated_releases.sh
+│   ├── hash_examples.py
+│   ├── hatch_build.py
+│   ├── install.ps1
+│   ├── integration.sh
+│   ├── make_pyi.py
+│   ├── run_lighthouse.py
+│   ├── verify_pyi.py
+│   └── wait_for_listening_port.py
+├── AGENTS.md
+├── CHANGELOG.md
+├── CLAUDE.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── DEBUGGING.md
+├── LICENSE
+├── MCP_README.md
+├── pyi_hashes.json
+├── pyproject.toml
+└── SECURITY.md
+
+METADATA PAKET (jika ada):
+
+### pyproject.toml
+```
+[project]
+name = "reflex"
+dynamic = ["version"]
+description = "Web apps in pure Python."
+license.text = "Apache-2.0"
+authors = [
+  { name = "Nikhil Rao" },
+  { name = "Alek Petuskey" },
+  { name = "Masen Furer" },
+  { name = "Elijah Ahianyo" },
+  { name = "Thomas Brandeho" },
+  { name = "Khaleel Al-Adhami" },
+]
+maintainers = [
+  { name = "Masen Furer" },
+  { name = "Khaleel Al-Adhami" },
+  { email = "maintainers@reflex.dev" },
+]
+readme = "README.md"
+keywords = ["web", "framework"]
+requires-python = ">=3.11,<4.0"
+dependencies = [
+  "click >=8.2",
+  "granian[reload] >=2.7.4",
+  "httpx2 >=2.15.1,<3.0",
+  "packaging >=24.2,<27",
+  "psutil >=7.0.0,<8.0; sys_platform == 'win32'",
+  "python-multipart >=0.0.32,<1.0",
+  "python-engineio >=4.13.2,<5.0",
+  "python-socketio >=5.16.2,<6.0",
+  "redis >=6.4,<9.0",
+  "rich >=13,<16",
+  "starlette >=1.3.1",
+  "typing_extensions >=4.13.0",
+  "wrapt >=1.17.0,<2.6",
+  "reflex-base >= 0.11.1.dev0",
+  "reflex-components-code >= 0.11.0",
+  "reflex-components-core >= 0.11.1.dev0",
+  "reflex-components-dataeditor >= 0.10.1",
+  "reflex-components-gridjs >= 0.10.0",
+  "reflex-components-lucide >= 1.1.2",
+  "reflex-components-markdown >= 0.10.0",
+  "reflex-components-moment >= 0.10.1",
+  "reflex-components-plotly >= 0.10.0",
+  "reflex-components-radix >= 0.11.0",
+  "reflex-components-react-player >= 0.10.0",
+  "reflex-components-recharts >= 0.10.0",
+  "reflex-components-sonner >= 0.10.0",
+  "reflex-hosting-cli >= 0.2.2.post2.dev0",
+]
+
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+
+[project.optional-dependencies]
+db = [
+  # The async SQLite driver, so the default sqlite database URL also works with
+  # SQLAlchemy's async engine and sessions.
+  "aiosqlite >=0.20.0",
+  "alembic >=1.15.2,<2.0",
+  # SQLAlchemy 2.1 made greenlet an optional extra, but reflex.model imports
+  # sqlalchemy.ext.asyncio, which needs it at import time. 3.3 is the first
+  # release with wheels for every supported CPython, Python 3.14 included.
+  "greenlet >=3.3",
+  "pydantic >=2.12.0,<3.0",
+  "sqlmodel >=0.0.24",
+]
+pydantic = ["reflex-base[pydantic]"]
+testing = [
+  "psutil >=7.0.0,<8.0",
+  "selenium >=4.0.0,<5.0",
+  "uvicorn >=0.34.0,<1.0",
+]
+
+[project.urls]
+homepage = "https://reflex.dev"
+repository = "https://github.com/reflex-dev/reflex"
+documentation = "https://reflex.dev/docs/getting-started/introduction"
+
+[project.scripts]
+reflex = "reflex.reflex:cli"
+
+[dependency-groups]
+dev = [
+  "alembic",
+  "asynctest",
+  "codespell",
+  "darglint",
+  "dill",
+  "fastapi",
+  "hatchling",
+  "libsass",
+
+... [file ini memiliki total 592 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: reflex/app.py ---
+"""The main Reflex app."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import copy
+import dataclasses
+import functools
+import importlib
+import inspect
+import ipaddress
+import json
+import logging
+import operator
+import os
+import sys
+import tempfile
+import time
+import traceback
+import urllib.parse
+import uuid
+from collections.abc import (
+    AsyncIterator,
+    Callable,
+    Collection,
+    Coroutine,
+    Iterable,
+    Mapping,
+    Sequence,
+)
+from contextvars import Token
+from datetime import timedelta
+from pathlib import Path
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any, ForwardRef, overload
+
+from reflex_base import constants, otel
+from reflex_base.client_state import _collect_declarations
+from reflex_base.components.component import Component, ComponentStyle
+from reflex_base.config import Config, get_config, reload_config
+from reflex_base.context.base import BaseContext
+from reflex_base.environment import auto_reload_cooldown, environment
+from reflex_base.event import (
+    _EVENT_FIELDS,
+    Event,
+    EventSpec,
+    EventType,
+    IndividualEventType,
+    _check_not_undecorated_state_method,
+    event_sequence,
+    noop,
+)
+from reflex_base.event.context import EventContext
+from reflex_base.event.processor import BaseStateEventProcessor, EventProcessor
+from reflex_base.registry import RegistrationContext
+from reflex_base.session import SessionToken, SessionTokenManager, authorize
+from reflex_base.telemetry_context import CompileTrigger, TelemetryContext
+from reflex_base.utils import memo_paths
+from reflex_base.utils.compat import MISSING_TYPE
+from reflex_base.utils.imports import ImportVar
+from reflex_base.utils.types import (
+    ASGIApp,
+    Message,
+    Receive,
+    Scope,
+    Send,
+    is_non_string_sequence,
+)
+from reflex_base.vars.base import Field
+from reflex_base.vars.dep_tracking import is_dependency
+from reflex_components_core.base.error_boundary import ErrorBoundary
+from reflex_components_core.base.fragment import Fragment
+from reflex_components_core.core.banner import (
+    backend_disabled,
+    connection_pulser,
+    connection_toaster,
+)
+from reflex_components_core.core.breakpoints import set_breakpoints
+from reflex_components_core.core.sticky import sticky
+from reflex_components_sonner.toast import toast
+from socketio import ASGIApp as EngineIOApp
+from socketio import AsyncNamespace, AsyncServer
+from starlette.applications import Starlette
+from starlette.datastructures import Headers
+from starlette.middleware import cors
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.staticfiles import StaticFiles
+from typing_extensions import Unpack, evaluate_forward_ref
+
+from reflex._upload import UploadedFilesHeadersMiddleware, upload
+from reflex._upload import UploadFile as UploadFile
+from reflex.app_mixins import AppMixin, LifespanMixin, MiddlewareMixin
+from reflex.compiler import compiler
+from reflex.compiler.compiler import readable_name_from_component
+from reflex.istate.data import SessionData
+from reflex.istate.manager import StateManager, StateModificationContext
+from reflex.istate.manager.token import BaseStateToken
+from reflex.route import (
+    get_route_args,
+    replace_brackets_with_keywords,
+    verify_route_validity,
+)
+from reflex.session_middleware import (
+    SessionMiddleware,
+    session_authorization_error,
+    session_endpoint,
+    trusted_session_origins,
+)
+from reflex.state import BaseState, State, StateUpdate, all_base_state_classes
+from reflex.utils import (
+    codespaces,
+    exceptions,
+    format,
+    js_runtimes,
+    prerequisites,
+    telemetry_accounting,
+)
+from reflex.utils.exec import (
+    get_backend_compile_trigger,
+    get_compile_context,
+    is_prod_mode,
+    is_testing_env,
+    should_prerender_routes,
+)
+from reflex.utils.misc import is_page_meta_set, run_in_thread
+from reflex.utils.token_manager import RedisTokenManager, TokenManager
+
+logger = logging.getLogger(__name__)
+
+if sys.version_info < (3, 13):
+    from typing_extensions import deprecated
+else:
+    from warnings import deprecated
+
+if sys.version_info >= (3, 14):
+    from annotationlib import Format
+
+if TYPE_CHECKING:
+    from engineio import AsyncServer as AsyncEngineIOServer
+    from reflex_base.plugins import Plugin
+    from reflex_base.plugins.base import AddPageProtocol
+    from reflex_base.vars import Var
+
+    # Define custom types.
+    ComponentCallable = Callable[[], Component | tuple[Component, ...] | str | Var]
+else:
+    ComponentCallable = Callable[[], Component | tuple[Component, ...] | str]
+
+Reducer = Callable[[Event], Coroutine[Any, Any, StateUpdate]]
+
+
+def default_frontend_exception_handler(exception: Exception) -> None:
+    """Default frontend exception handler function.
+
+    Args:
+        exception: The exception.
+
+    """
+    logger.error(f"[Reflex Frontend Exception]\n {exception}\n")
+
+
+def default_backend_exception_handler(exception: Exception) -> EventSpec:
+    """Default backend exception handler function.
+
+    Args:
+        exception: The exception.
+
+    Returns:
+        EventSpec: The window alert event.
+
+    """
+    from reflex_components_sonner.toast import toast
+
+    error = traceback.format_exception(
+        type(exception), exception, exception.__traceback__
+    )
+
+    logger.error(f"[Reflex Backend Exception]\n {''.join(error)}\n")
+
+    error_message = (
+        ["Contact the website administrator."]
+        if is_prod_mode()
+        else [f"{type(exception).__name__}: {exception}", "See logs for details."]
+    )
+
+    return toast(
+        "An error occurred.",
+        level="error",
+        fallback_to_alert=True,
+        description="\n".join(error_message),
+        position="top-center",
+        id="backend_error",
+        style={"width": "500px", "white-space": "pre-wrap"},
+    )
+
+
+def _resolve_import_path(import_path: str) -> Any:
+    """Resolve a dotted import path to the object it refers to.
+
+    The path is split on the final dot: everything before it is imported as a
+    module, and the final segment is read as an attribute of that module
+    (``from path_0.path_1... import path[-1]``).
+
+    Args:
+        import_path: The dotted import path (e.g. "my_app.components.loading").
+
+    Returns:
+        The object referenced by the import path.
+
+    Raises:
+        ValueError: If the path has no dot separating the module from the attribute.
+    """
+    module, _, attribute_name = import_path.rpartition(".")
+    if not module:
+        msg = (
+            f"Invalid import path {import_path!r}: expected a dotted "
+            "'module.attribute' path (e.g. 'my_app.components.loading')."
+        )
+        raise ValueError(msg)
+    return getattr(importlib.import_module(module), attribute_name)
+
+
+def _component_from_import_path(
+    import_path: str, feature_name: str
+) -> Component | None:
+    """Resolve a dotted import path and render its callable into a component.
+
+    The final segment of the path must be a no-arg callable returning a component.
+
+    Args:
+        import_path: The dotted import path to the component callable.
+        feature_name: The config name to reference in the error message on failure.
+
+    Returns:
+        The resolved component, or None if it could not be loaded.
+    """
+    try:
+        component = Fragment.create(_resolve_import_path(import_path)())
+        component._get_all_imports()
+    except Exception as e:
+        from reflex.compiler.utils import save_error
+
+        log_path = save_error(e)
+
+        logger.error(
+            f"Error loading {feature_name} {import_path}. Error saved to {log_path}"
+        )
+        return None
+
+    return component
+
+
+def extra_overlay_function() -> Component | None:
+    """Extra overlay function to add to the overlay component.
+
+    Returns:
+        The extra overlay function.
+    """
+    extra_config = get_config().extra_overlay_function
+    if extra_config:
+        return _component_from_import_path(extra_config, "extra_overlay_function")
+    return None
+
+
+def default_overlay_component() -> Component:
+    """Default overlay component included in the app wraps.
+
+    Returns:
+        The default overlay component, which is a connection banner/toaster set.
+    """
+    from reflex_base.components.memo import memo
+
+    def default_overlay_components() -> Component:
+        return Fragment.create(
+            connection_pulser(),
+            connection_toaster(),
+            *(
+                [backend_disabled()]
+                if get_compile_context() == constants.CompileContext.DEPLOY
+                else []
+            ),
+            *codespaces.codespaces_auto_redirect(),
+        )
+
+    return Fragment.create(memo(default_overlay_components)())
+
+
+def default_error_boundary(*children: Component, **props) -> Component:
+    """Default error_boundary attribute for App.
+
+    Args:
+        *children: The children to render in the error boundary.
+        **props: The props to pass to the error boundary.
+
+    Returns:
+        The default error_boundary, which is an ErrorBoundary.
+
+    """
+    return ErrorBoundary.create(
+        *children,
+        **props,
+    )
+
+
+def _reject_page_meta_fields(*values: Any) -> None:
+    """Reject page metadata or on_load events given as a field with no frontend var.
+
+    Args:
+        *values: The page metadata values or on_load events.
+
+    Raises:
+        BackendVarFormatError: If a value is a field with no frontend var.
+    """
+    for value in values:
+        if isinstance(value, Field):
+            raise value._no_frontend_var_error()
+
+
+@dataclasses.dataclass(
+    frozen=True,
+)
+class UnevaluatedPage:
+    """An uncompiled page."""
+
+    component: Component | ComponentCallable
+    route: str
+    title: Var | str | None = None
+    description: Var | str | None = None
+    image: str = ""
+    on_load: EventType[()] | None = None
+    meta: Sequence[Mapping[str, Any] | Component] = ()
+    context: Mapping[str, Any] = dataclasses.field(default_factory=dict)
+    _source_module: str | None = None
+
+    def merged_with(self, other: UnevaluatedPage) -> UnevaluatedPage:
+        """Merge the other page into this one.
+
+        Args:
+            other: The other page to merge with.
+
+        Returns:
+            The merged page.
+        """
+        return dataclasses.replace(
+            self,
+            title=self.title if self.title is not None else other.title,
+            description=self.description
+            if self.description is not None
+            else other.description,
+            on_load=self.on_load if self.on_load is not None else other.on_load,
+            context=self.context if self.context is not None else other.context,
+            _source_module=self._source_module
+            if self._source_module is not None
+            else other._source_module,
+        )
+
+
+@dataclasses.dataclass(frozen=True)
+class _PreparedPage:
+    """A validated page descriptor awaiting registration."""
+
+    page: UnevaluatedPage
+    route_args: dict[str, str]
+
+
+def _route_arg_label(arg_type: str) -> str:
+    """Return the human-readable label for a dynamic route argument type.
+
+    Args:
+        arg_type: The ``RouteArgType`` value.
+
+    Returns:
+        ``"list"`` for catch-all arguments, otherwise ``"single"``.
+    """
+    return "list" if arg_type == constants.RouteArgType.LIST else "single"
+
+
+class _RootMiddleware:
+    """The outermost ASGI layer: attach Reflex contexts and serve the lifespan.
+
+    Many ASGI servers start each request with a fresh contextvars scope, so this
+    middleware re-applies the RegistrationContext and EventContext that are
+    needed for Reflex state and event processing. It answers the server's
+    lifespan events itself, entering the given lifespan context in between.
+    """
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        reflex_app: App,
+        lifespan: Callable[[Scope], contextlib.AbstractAsyncContextManager[Any]],
+    ):
+        """Wrap an ASGI app so that it runs with the Reflex contexts set.
+
+        Args:
+            app: The next ASGI app in the middleware stack.
+            reflex_app: The Reflex app owning the contexts to attach.
+            lifespan: Returns the context to enter for the server's lifespan scope.
+
+... [file ini memiliki total 3318 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: pyproject.toml ---
+[project]
+name = "reflex"
+dynamic = ["version"]
+description = "Web apps in pure Python."
+license.text = "Apache-2.0"
+authors = [
+  { name = "Nikhil Rao" },
+  { name = "Alek Petuskey" },
+  { name = "Masen Furer" },
+  { name = "Elijah Ahianyo" },
+  { name = "Thomas Brandeho" },
+  { name = "Khaleel Al-Adhami" },
+]
+maintainers = [
+  { name = "Masen Furer" },
+  { name = "Khaleel Al-Adhami" },
+  { email = "maintainers@reflex.dev" },
+]
+readme = "README.md"
+keywords = ["web", "framework"]
+requires-python = ">=3.11,<4.0"
+dependencies = [
+  "click >=8.2",
+  "granian[reload] >=2.7.4",
+  "httpx2 >=2.15.1,<3.0",
+  "packaging >=24.2,<27",
+  "psutil >=7.0.0,<8.0; sys_platform == 'win32'",
+  "python-multipart >=0.0.32,<1.0",
+  "python-engineio >=4.13.2,<5.0",
+  "python-socketio >=5.16.2,<6.0",
+  "redis >=6.4,<9.0",
+  "rich >=13,<16",
+  "starlette >=1.3.1",
+  "typing_extensions >=4.13.0",
+  "wrapt >=1.17.0,<2.6",
+  "reflex-base >= 0.11.1.dev0",
+  "reflex-components-code >= 0.11.0",
+  "reflex-components-core >= 0.11.1.dev0",
+  "reflex-components-dataeditor >= 0.10.1",
+  "reflex-components-gridjs >= 0.10.0",
+  "reflex-components-lucide >= 1.1.2",
+  "reflex-components-markdown >= 0.10.0",
+  "reflex-components-moment >= 0.10.1",
+  "reflex-components-plotly >= 0.10.0",
+  "reflex-components-radix >= 0.11.0",
+  "reflex-components-react-player >= 0.10.0",
+  "reflex-components-recharts >= 0.10.0",
+  "reflex-components-sonner >= 0.10.0",
+  "reflex-hosting-cli >= 0.2.2.post2.dev0",
+]
+
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+
+[project.optional-dependencies]
+db = [
+  # The async SQLite driver, so the default sqlite database URL also works with
+  # SQLAlchemy's async engine and sessions.
+  "aiosqlite >=0.20.0",
+  "alembic >=1.15.2,<2.0",
+  # SQLAlchemy 2.1 made greenlet an optional extra, but reflex.model imports
+  # sqlalchemy.ext.asyncio, which needs it at import time. 3.3 is the first
+  # release with wheels for every supported CPython, Python 3.14 included.
+  "greenlet >=3.3",
+  "pydantic >=2.12.0,<3.0",
+  "sqlmodel >=0.0.24",
+]
+pydantic = ["reflex-base[pydantic]"]
+testing = [
+  "psutil >=7.0.0,<8.0",
+  "selenium >=4.0.0,<5.0",
+  "uvicorn >=0.34.0,<1.0",
+]
+
+[project.urls]
+homepage = "https://reflex.dev"
+repository = "https://github.com/reflex-dev/reflex"
+documentation = "https://reflex.dev/docs/getting-started/introduction"
+
+[project.scripts]
+reflex = "reflex.reflex:cli"
+
+[dependency-groups]
+dev = [
+  "alembic",
+  "asynctest",
+  "codespell",
+  "darglint",
+  "dill",
+  "fastapi",
+  "hatchling",
+  "libsass",
+  "numpy",
+  "opentelemetry-sdk",
+  "pandas",
+  "pillow",
+  "playwright",
+  "plotly",
+  "pre-commit",
+  "psutil",
+  "psycopg[binary]",
+  "pydantic",
+  "pyright",
+  "pytest-asyncio",
+  "pytest-benchmark",
+  "pytest-codspeed",
+  "pytest-cov",
+  "pytest-mock",
+  "pytest-playwright",
+  "pytest-rerunfailures",
+  "pytest-split",
+  "pytest",
+  "python-dotenv",
+  "pyyaml",
+  "reflex-bench",
+  "reflex-docgen",
+  "reflex-otel",
+  "reflex-release",
+  "reflex-build-sdk[aiohttp,httpx,httpx2,triggers]",
+  "reflex-site-shared",
+  "reflex-workflow",
+  "ruff",
+  "selenium",
+  "sqlalchemy",
+  "sqlmodel",
+  "toml",
+  "towncrier",
+  "ty",
+  "typer",
+  "uvicorn",
+  "cronsim",
+  "croniter",
+]
+# The benchmark CI jobs: the harness without the dev group (libsass builds from
+# source on arm64), and the playground's own dependencies beyond reflex[db].
+bench = ["reflex-bench", "plotly>=6.0,<7.0"]
+
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Leading slashes anchor to the repo root; unanchored patterns match nested
+# directories under packages/ too.
+include = ["/reflex"]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/reflex/**/*.pyi"]
+# The build hook is only needed to build the wheel from the sdist.
+targets.sdist.include = ["/reflex", "/scripts/hatch_build.py"]
+
+[tool.hatch.build.hooks.custom]
+path = "scripts/hatch_build.py"
+dependencies = ["plotly", "ruff"]
+require-runtime-dependencies = true
+
+[tool.pyright]
+extraPaths = [
+  "packages/reflex-bench/src",
+  "packages/reflex-code/src",
+  "packages/reflex-components/src",
+  "packages/reflex-dataeditor/src",
+  "packages/reflex-gridjs/src",
+  "packages/reflex-lucide/src",
+  "packages/reflex-markdown/src",
+  "packages/reflex-moment/src",
+  "packages/reflex-plotly/src",
+  "packages/reflex-radix/src",
+  "packages/reflex-release/src",
+  "packages/reflex-react-player/src",
+  "packages/reflex-react-router/src",
+  "packages/reflex-recharts/src",
+  "packages/reflex-sonner/src",
+  "packages/reflex-components-internal/src",
+  "packages/reflex-otel/src",
+  "packages/reflex-build-sdk/src",
+  "packages/reflex-site-shared/src",
+  "packages/reflex-workflow/src",
+  # The workflow examples are read from the repository rather than installed.
+  "packages/reflex-workflow",
+  "packages/integrations-docs/src",
+]
+exclude = [
+  ".venv",
+  "**/__pycache__",
+  "**/.*",
+  "**/.templates",
+  "**/node_modules",
+  "docs",
+  "packages/reflex-site-shared",
+  "packages/integrations-docs",
+  "packages/reflex-ui-shared",
+]
+reportIncompatibleMethodOverride = false
+
+[tool.ruff]
+target-version = "py311"
+output-format = "concise"
+extend-exclude = ["tests/units/reflex_base/utils/pyi_generator/golden"]
+lint.isort.split-on-trailing-comma = false
+lint.select = ["ALL"]
+lint.ignore = [
+  "A",
+  "ANN002",
+  "ANN003",
+  "ANN2",
+  "ANN4",
+  "ARG",
+  # Timeouts are explicit parameters of the testing and state-manager APIs.
+  "ASYNC109",
+  # Background event handlers hold `async with self` across `yield` by design.
+  "ASYNC119",
+  "BLE",
+  "C901",
+  "COM",
+  "CPY001",
+  "D205",
+  "DOC202",
+  "DOC501",
+  "DOC502",
+  "DTZ",
+  "E501",
+  "F403",
+  "FBT",
+  "FIX",
+  "FURB189",
+  "FURB140",
+  "G004",
+  "ISC003",
+  "PLC",
+  "PLR",
+  "PLW",
+  "PT011",
+  "PT012",
+  "PYI",
+  "RUF012",
+  "RUF067",
+  # State managers deliberately skip write-back when the `with` body raises.
+  "RUF075",
+  # `noqa` comments stay readable to non-ruff tooling and to older ruff versions.
+  "RUF105",
+  "RUF201",
+  "S",
+  "SLF",
+  "SLOT",
+  "TC",
+  "TD",
+  "TRY0",
+  "TRY400", # User-facing errors deliberately omit tracebacks; debug logs carry diagnostics where appropriate.
+  # `StrEnum` renders members as their value where `(str, Enum)` renders
+  # `Cls.NAME`; these enums rely on the latter in `str()` and f-strings.
+  "UP042",
+]
+lint.pydocstyle.convention = "google"
+lint.flake8-bugbear.extend-immutable-calls = [
+  "reflex_base.utils.types.Unset",
+  "reflex_base.vars.base.Var.create",
+]
+preview = true
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/*.py" = [
+  "ANN001",
+  "D100",
+  "D103",
+  "D104",
+  "INP",
+  "B018",
+  "PERF",
+  "T",
+  "N",
+]
+"benchmarks/*.py" = ["ANN001", "D100", "D103", "D104", "B018", "PERF", "T", "N"]
+# A benchmark is a script: it prints its results and is run, not imported.
+"packages/*/benchmarks/*.py" = ["INP", "PERF", "T", "ASYNC240"]
+"*/.templates/*.py" = ["D100", "D103", "D104"]
+# `alembic init` copies every file of the template directory, so no __init__.py.
+"reflex/.templates/alembic/*.py" = ["INP001"]
+"*.pyi" = ["D301", "D415", "D417", "D418", "E742", "N", "PGH"]
+"pyi_generator.py" = ["N802"]
+"packages/reflex-base/src/reflex_base/constants/*.py" = ["N"]
+# Generated from async generators, which cannot `yield from`.
+"packages/reflex-build-sdk/src/reflex_build_sdk/_sync/**/*.py" = ["UP028"]
+"packages/reflex-hosting-cli/src/reflex_cli/**/*.py" = [
+  "B008",
+  "D420",
+  "EM101",
+  "EM102",
+  "RET504",
+]
+"tests/units/reflex_cli/**/*.py" = ["DOC201", "PT006", "RUF052"]
+# Generated from async comprehensions, which have no list() equivalent.
+"tests/units/reflex_build_sdk/_sync/**/*.py" = ["C416"]
+"*/.templates/apps/blank/code/*" = ["INP001"]
+"*/blank.py" = ["I001"]
+"docs/package/scripts/*.py" = ["INP001"]
+"packages/reflex-build-sdk/scripts/*.py" = ["INP001", "T201"]
+"packages/reflex-base/hatch_build.py" = ["INP001"]
+"scripts/changed_paths.py" = ["T201"]
+"scripts/check_min_deps.py" = ["T201"]
+"scripts/check_outdated_deps.py" = ["T201"]
+"scripts/hash_examples.py" = ["T201"]
+"scripts/verify_pyi.py" = ["T201"]
+# Skill helper scripts are CLIs whose whole job is printing a report.
+".claude/skills/*/scripts/*.py" = ["T201"]
+
+[tool.pytest.ini_options]
+filterwarnings = "ignore:fields may not start with an underscore:RuntimeWarning"
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
+markers = [
+  "performance: scheduled wall-time, service, memory, lifecycle, or browser benchmark",
+]
+
+[tool.codespell]
+skip = "*.html, examples, *.pyi, */nba.csv, */olympic-winners.json, packages/reflex-build-sdk/openapi.json, uv.lock, */bun.lock, */package-lock.json, node_modules"
+ignore-words-list = "te, TreeE, selectin"
+
+
+[tool.coverage.run]
+source = [
+  "reflex",
+  "reflex_components_code",
+  "reflex_components_core",
+  "reflex_components_dataeditor",
+  "reflex_components_gridjs",
+  "reflex_components_lucide",
+  "reflex_components_markdown",
+  "reflex_components_moment",
+  "reflex_components_plotly",
+  "reflex_components_radix",
+  "reflex_components_react_player",
+  "reflex_components_recharts",
+  "reflex_components_sonner",
+  "reflex_base",
+  "reflex_docgen",
+  "reflex_otel",
+  "reflex_release",
+  "reflex_build_sdk",
+  "reflex_site_shared",
+  "reflex_components_internal",
+  "reflex_integrations_docs",
+  # Not reflex_bench: CI skips most of its tests on pull requests that leave it
+  # alone, so measuring it would make the total depend on whether one touched it.
+  "reflex_workflow",
+]
+branch = true
+omit = [
+  "*/pyi_generator.py",
+  "reflex/__main__.py",
+  "reflex/app_module_for_backend.py",
+  "reflex/components/chakra/*",
+  "reflex/experimental/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+# TODO bump back to 79
+fail_under = 72
+precision = 2
+ignore_errors = true
+
+exclude_also = [
+  "def __repr__",
+  # Don't complain about missing debug-only code:
+  "if self.debug",
+  # Don't complain if tests don't hit defensive assertion code:
+  "raise AssertionError",
+  "raise NotImplementedError",
+  # Regexes for lines to exclude from consideration
+  "if 0:",
+  # Don't complain if non-runnable code isn't run:
+  "if __name__ == .__main__.:",
+  # Don't complain about abstract methods, they aren't run:
+  "@(abc.)?abstractmethod",
+  # Don't complain about overloaded methods:
+  "@overload",
+]
+
+[tool.coverage.html]
+directory = "coverage_html_report"
+
+[tool.reflex-release]
+# The release path runs the reflex-release bundled in this repository, resolved
+
+... [file ini memiliki total 592 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/reflex-base/pyproject.toml ---
+[project]
+name = "reflex-base"
+dynamic = ["version"]
+description = "Core types for the Reflex framework."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+  "packaging >=24.2,<27",
+  "rich >=13,<16",
+  "typing_extensions >=4.13.0",
+  "platformdirs >=4.3.7,<5.0",
+]
+
+[project.optional-dependencies]
+pydantic = ["pydantic >=2.12.0,<3.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-base-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+artifacts = [".templates/**"]
+
+# Embeds packages/reflex-frontend, the javascript package of the frontend, as the
+# web template that `reflex init` copies into a project.
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-otel/pyproject.toml ---
+[project]
+name = "reflex-otel"
+dynamic = ["version"]
+description = "OpenTelemetry instrumentation for the Reflex framework."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+  "opentelemetry-api >=1.30.0,<2.0",
+  "opentelemetry-instrumentation >=0.49b0,<1.0",
+  "opentelemetry-instrumentation-asgi >=0.49b0,<1.0",
+  "reflex-base >= 0.10.0",
+]
+
+[project.entry-points.opentelemetry_instrumentor]
+reflex = "reflex_otel.instrumentor:ReflexInstrumentor"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-otel-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-bench/pyproject.toml ---
+[project]
+name = "reflex-bench"
+dynamic = ["version"]
+description = "Macro benchmark harness for Reflex: runs benchmarks through the real CLI, stores raw samples and machine profiles, and reports statistically sound comparisons."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Reflex", email = "maintainers@reflex.dev" }]
+maintainers = [{ name = "Reflex", email = "maintainers@reflex.dev" }]
+requires-python = ">=3.11"
+dependencies = [
+  "brotli >=1.1.0",
+  "click >=8.2",
+  "packaging >=24.2",
+  # 1.49 added `playwright install --only-shell`: headless runs need only the
+  # headless shell. 1.50 unpinned greenlet from 3.1.1, which has no Python 3.14
+  # wheels.
+  "playwright >=1.50",
+  "psutil >=7.0.0,<8.0",
+  "rich >=13,<16",
+  "websockets >=15,<18",
+]
+
+[project.scripts]
+reflex-bench = "reflex_bench.cli:main"
+
+[project.urls]
+Repository = "https://github.com/reflex-dev/reflex"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-bench-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_bench"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-docgen/pyproject.toml ---
+[project]
+name = "reflex-docgen"
+dynamic = ["version"]
+description = "Generate documentation for Reflex components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "griffelib >= 2.0.1",
+    "mistletoe >= 1.4.0",
+    "pyyaml >= 6.0.3",
+    "reflex >= 0.10.0",
+    "typing-inspection>=0.4.2",
+]
+
+[tool.uv.sources]
+reflex = { workspace = true }
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-docgen-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-frontend/package.json ---
+{
+  "name": "reflex-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The javascript a Reflex app runs on: state sync, the event loop, client state and the build plugins.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reflex-dev/reflex.git",
+    "directory": "packages/reflex-frontend"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "lint": "biome lint --config-path=lint.biome.jsonc",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "build": "npm pack"
+  },
+  "dependencies": {
+    "mergician": "2.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3",
+    "socket.io-client": "4.8.4",
+    "universal-cookie": "8.1.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.8",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "^26.1.0",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.0"
+  }
+}
+
+
+
+--- File: packages/reflex-release/pyproject.toml ---
+[project]
+name = "reflex-release"
+dynamic = ["version"]
+description = "Changelog-driven release automation: towncrier news fragments, GitHub Actions workflows and human-gated PyPI publishing for single-package repos and monorepos."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Reflex", email = "maintainers@reflex.dev" }]
+maintainers = [{ name = "Reflex", email = "maintainers@reflex.dev" }]
+keywords = ["release", "changelog", "towncrier", "github-actions", "pypi"]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+  "packaging >=24.2,<27",
+  "towncrier >=24.8.0,<27",
+  "tzdata >=2024.1; sys_platform == 'win32'",
+]
+
+[project.scripts]
+reflex-release = "reflex_release.cli:main"
+
+[project.urls]
+Repository = "https://github.com/reflex-dev/reflex"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-release-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_release"]
+
+[build-system]
+# Exact pins: this package is built from the repository checkout on the release
+# path (cli-command runs it out of uv.lock), and build requirements are resolved
+# fresh rather than locked. Pinning them keeps the one tool that drives every
+# publish from being built by a backend that moved under us.
+requires = ["hatchling == 1.31.0", "uv-dynamic-versioning == 0.14.0"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-workflow/pyproject.toml ---
+[project]
+name = "reflex-workflow"
+dynamic = ["version"]
+description = "Durable workflows as SQLAlchemy tables on Postgres."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+  "sqlalchemy[asyncio] >=2.0.20,<3.0",
+  # Windows has no timezone database of its own, and Cron takes zone names.
+  "tzdata >=2024.1; sys_platform == 'win32'",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-workflow-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_workflow"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/hatch-reflex-pyi/pyproject.toml ---
+[project]
+name = "hatch-reflex-pyi"
+dynamic = ["version"]
+description = "Hatch build hook that generates .pyi stubs for Reflex component packages."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "hatchling",
+]
+
+[project.entry-points.hatch]
+reflex-pyi = "hatch_reflex_pyi.hooks"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "hatch-reflex-pyi-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-build-sdk/pyproject.toml ---
+[project]
+name = "reflex-build-sdk"
+dynamic = ["version"]
+description = "Python client for the Reflex Build API."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = []
+
+[project.optional-dependencies]
+aiohttp = ["aiohttp >=3.10.0,<4.0"]
+httpx = ["httpx >=0.25.1,<1.0"]
+httpx2 = ["httpx2 >=2.0.0,<3.0"]
+triggers = ["cryptography >=43.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-build-sdk-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_build_sdk"]
+
+[tool.hatch.build.targets.sdist]
+# The API schema snapshot and its maintenance scripts are for the monorepo.
+exclude = ["/openapi.json", "/scripts"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/integrations-docs/pyproject.toml ---
+[project]
+name = "reflex-integrations-docs"
+dynamic = ["version"]
+description = "Reflex Integrations Docs."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-integrations-docs-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/integrations_docs"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-hosting-cli/pyproject.toml ---
+[project]
+name = "reflex-hosting-cli"
+dynamic = ["version"]
+description = "Reflex Hosting CLI"
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [
+    { name = "Nikhil Rao", email = "nikhil@reflex.dev" },
+    { name = "Alek Petuskey", email = "alek@reflex.dev" },
+]
+maintainers = [
+    { name = "Simon Young", email = "simon@reflex.dev" },
+    { name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" },
+]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "click >=8.2",
+    # Imported directly by `check_version`, so it is declared here rather than
+    # taken on loan from reflex-build-sdk's own pin.
+    "httpx2 >=2.15.1,<3.0",
+    "packaging >=24.2",
+    "platformdirs >=3.10.0,<5.0",
+    # The SDK is pre-1.0, so every release may break its API: cap at the patch
+    # and raise the cap when adopting a new one. The floor stays at the oldest
+    # release the CLI works with. The cap also admits the following dev builds.
+    "reflex-build-sdk[httpx2] >=0.1.1,<0.1.5.post,!=0.1.5",
+    "rich >=13,<16",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-hosting-cli-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_cli"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-site-shared/pyproject.toml ---
+[project]
+name = "reflex-site-shared"
+dynamic = ["version"]
+description = "Reflex Site Shared."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "email-validator",
+    "httpx2 >=2.15.1,<3.0",
+    "pyyaml",
+    "reflex-components-internal >= 0.0.34",
+    "reflex-docgen",
+    "reflex-integrations-docs",
+    "reflex >= 0.9.0",
+    "ruff-format",
+]
+
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-site-shared-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "email-validator",
+    "httpx2 >=2.15.1,<3.0",
+    "pyyaml",
+    "reflex-base",
+    "reflex-components-code",
+    "reflex-components-core",
+    "reflex-components-dataeditor",
+    "reflex-components-gridjs",
+    "reflex-components-internal",
+    "reflex-components-lucide",
+    "reflex-components-markdown",
+    "reflex-components-moment",
+    "reflex-components-plotly",
+    "reflex-components-radix",
+    "reflex-components-react-player",
+    "reflex-components-recharts",
+    "reflex-components-sonner",
+    "reflex-docgen",
+    "reflex-hosting-cli",
+    "reflex-integrations-docs",
+    "reflex",
+    "ruff-format",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-code/pyproject.toml ---
+[project]
+name = "reflex-components-code"
+dynamic = ["version"]
+description = "Reflex code display components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+    "reflex-components-lucide >= 1.1.0",
+    "reflex-components-radix >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-code-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-radix",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-core/pyproject.toml ---
+[project]
+name = "reflex-components-core"
+dynamic = ["version"]
+description = "UI components for Reflex."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.11.1.dev0",
+    "reflex-components-lucide >= 1.1.0",
+    "reflex-components-sonner >= 0.10.0",
+    "python_multipart >= 0.0.21",
+    "starlette >= 0.47.0",
+    "typing_extensions >= 4.0.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-core-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+    "python_multipart",
+    "starlette",
+    "typing_extensions",
+]
+
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-radix/pyproject.toml ---
+[project]
+name = "reflex-components-radix"
+dynamic = ["version"]
+description = "Reflex radix components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.1",
+    "reflex-components-core >= 0.10.1",
+    "reflex-components-lucide >= 1.1.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-radix-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-gridjs/pyproject.toml ---
+[project]
+name = "reflex-components-gridjs"
+dynamic = ["version"]
+description = "Reflex gridjs components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = ["reflex-base >= 0.10.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-gridjs-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = ["ruff", "reflex-base"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-lucide/pyproject.toml ---
+[project]
+name = "reflex-components-lucide"
+dynamic = ["version"]
+description = "Reflex lucide components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = ["reflex-base >= 0.10.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-lucide-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = ["ruff", "reflex-base"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-moment/pyproject.toml ---
+[project]
+name = "reflex-components-moment"
+dynamic = ["version"]
+description = "Reflex moment components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = ["reflex-base >= 0.10.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-moment-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = ["ruff", "reflex-base"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-plotly/pyproject.toml ---
+[project]
+name = "reflex-components-plotly"
+dynamic = ["version"]
+description = "Reflex plotly components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    # The unversioned "mergician" import resolves against the pin in
+    # reflex-base's PackageJson.DEPENDENCIES.
+    "reflex-base >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-plotly-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-sonner/pyproject.toml ---
+[project]
+name = "reflex-components-sonner"
+dynamic = ["version"]
+description = "Reflex sonner components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-lucide >= 1.1.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-sonner-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = ["ruff", "reflex-base", "reflex-components-lucide"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-internal/pyproject.toml ---
+[project]
+name = "reflex-components-internal"
+dynamic = ["version"]
+description = "Reflex internal components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex >= 0.11.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-internal-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex",
+    "reflex-base",
+    "reflex-components-code",
+    "reflex-components-core",
+    "reflex-components-dataeditor",
+    "reflex-components-gridjs",
+    "reflex-components-lucide",
+    "reflex-components-markdown",
+    "reflex-components-moment",
+    "reflex-components-plotly",
+    "reflex-components-radix",
+    "reflex-components-react-player",
+    "reflex-components-recharts",
+    "reflex-components-sonner",
+    "reflex-hosting-cli",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-markdown/pyproject.toml ---
+[project]
+name = "reflex-components-markdown"
+dynamic = ["version"]
+description = "Reflex markdown components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-code >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+    "reflex-components-radix >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-markdown-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-recharts/pyproject.toml ---
+[project]
+name = "reflex-components-recharts"
+dynamic = ["version"]
+description = "Reflex recharts components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-recharts-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-dataeditor/pyproject.toml ---
+[project]
+name = "reflex-components-dataeditor"
+dynamic = ["version"]
+description = "Reflex dataeditor components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.1",
+    "reflex-components-core >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-dataeditor-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-react-player/pyproject.toml ---
+[project]
+name = "reflex-components-react-player"
+dynamic = ["version"]
+description = "Reflex react-player components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-react-player-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: LICENSE ---
+                                 Apache License
+                           Version 2.0, January 2004
+                        https://www.apache.org/licenses/LICENSE-2.0
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION 
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2023, Pynecone, Inc.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+
+--- File: AGENTS.md ---
+# Coding Agent Guidelines
+
+Reflex: Python web **framework** compiling to React. Monorepo using uv workspace — main package in `reflex/`, sub-packages in `packages/`, docs site in `docs/`.
+
+## Workflow
+
+1. **Plan first.** Ensure the task is well-defined before writing code. If unclear, work with the user to flesh out details. No sloppy/spaghetti code — every feature/fix must be clearly understood first.
+2. **Bugfixes:** write a regression test that fails before writing the fix.
+3. **After implementation:** act as an adversarial reviewer. Scrutinize the diff against all rules in this file. Call out numbered issues, then wait for the user to request followup changes.
+
+## Commands
+
+Use `uv` for everything — never bare `python` or `python3`.
+
+```
+uv sync                                                          # install deps
+uv run pytest tests/units --cov --no-cov-on-fail --cov-report=   # unit tests (>=72% coverage)
+uv run pytest tests/integration                                  # integration tests (slow)
+uv run ruff check .                                              # lint
+uv run ruff format .                                             # format
+uv run pyright reflex tests                                      # type check
+uv run python scripts/check_min_deps.py                          # validate each package's declared minimum dep versions (pyright in isolated min-version envs; workspace siblings resolve from locally built wheels, all other deps from PyPI). CI passes --wheelhouse instead, reusing the build jobs' artifacts
+uv run python scripts/check_min_deps.py --check-dev-pins [pkg]    # fail if pkg (default: all) declares an unpublishable *.dev dependency pin (the publish workflow runs the same gate via `reflex-release check-dev-pins`)
+uv run reflex-release sync                                       # regenerate the release workflows after editing [tool.reflex-release] or the reflex-release templates
+uv run python scripts/make_pyi.py                                # regenerate .pyi stubs
+uv run pre-commit run --all-files                                # all pre-commit hooks
+npm --prefix packages/reflex-frontend ci && npm --prefix packages/reflex-frontend run check   # frontend package: lint, type-check (JSDoc) and unit tests
+```
+
+## Layout
+
+```
+reflex/                 # main framework package (app, state, compiler, components, utils, istate)
+packages/               # workspace sub-packages (reflex-base, reflex-components-*, reflex-docgen, reflex-components-internal)
+  reflex-frontend/      # the javascript package reflex-base embeds: src/ ships, tests/ run under vitest
+tests/units/            # unit tests, mirrors source tree
+tests/integration/      # Integration tests (run in dev+prod modes where applicable)
+  tests_playwright/     # Browser integration tests using Playwright
+tests/benchmarks/       # performance benchmarks
+docs/                   # documentation site (separate workspace member)
+```
+
+## Code style
+
+- Concise, robust code. Reflex is a framework used in many ways — handle edge cases without unnecessary complexity.
+- Performance matters. Avoid suboptimal patterns (e.g. iterating a dict to find a value by identity). Suggest restructuring data/APIs if an operation can't be done efficiently.
+- Don't add expensive workarounds (e.g. `isinstance` checks) to paper over type-level problems — fix the root cause instead.
+- Don't repeat validation or be over-defensive; trust data that was already validated upstream.
+- Think in CPU cycles: avoid unnecessary data copies, redundant allocations, and gratuitous indirection.
+- Extract duplicated code into parameterized helpers.
+- No block comments (`# --- Section ---`, `# ============`). Plain inline comments only.
+- Be cautious creating new public APIs — they must be documented and supported long-term.
+- Google-style docstrings on all functions: one-line summary, optional detail sentence(s), then Args/Returns (or Yields)/Raises.
+- Prefer imports at the top of the module in isort order. Only use inline imports when necessary to avoid circular dependencies.
+
+## Testing
+
+- Write comprehensive tests for new/changed features; extend existing test files where possible.
+- Test functions at module level, not wrapped in classes.
+- Assert exact values, never substrings. Every error message, warning, or produced output (rendered code, compiled JS, CLI output) a test checks must be compared in full against the complete expected value. Never check that a fragment appears somewhere inside it, including through a partial regex match: a substring check still passes when the output around it is wrong, so regressions slip through.
+  - If the output has run-dependent parts (temp paths, hashes, addresses, timestamps), derive the expected value from the same inputs or normalize those parts to fixed placeholders, then compare the whole value.
+  - Existing tests still contain substring checks; don't copy that pattern into new assertions.
+- Prefer a few thorough tests that pin down exact behavior over many shallow ones.
+- **Unit tests:** `tests/units/`, run with `uv run pytest tests/units`.
+  - unit tests should primarily cover a single module, and should be named accordingly, including subdirectories (e.g. `tests/units/istate/test_manager.py` for `reflex/istate/manager.py`). For subpackages, also include the corresponding path below `src/` (e.g. `tests/units/reflex_base/event/test_context.py` for `packages/reflex-base/src/reflex_base/event/context.py`).
+- **Integration tests:** prefer Playwright (`tests/integration/tests_playwright/`). Integration tests are slow — extend existing test apps rather than creating new ones for trivial functionality. Multiple test cases sharing one app is fine.
+
+### Frontend javascript tests
+
+The javascript Reflex ships is a package of its own, `reflex-frontend`, in
+`packages/reflex-frontend/`. Its `src/` is copied verbatim into a user's
+`.web` directory, so tests must **not** live inside that tree. They go in the
+package's `tests/` and run under vitest + jsdom:
+`npm --prefix packages/reflex-frontend test`. `npm run check` there also lints
+and type-checks the source from its JSDoc; CI runs all three.
+
+`utils/state.js` evaluates event code with `eval`, which resolves names from
+the module's own scope: a binding that looks unused may be all that code can
+reach, and moving a function to another module can break it. The package
+README lists this and the rest of the module-level state. A global the runtime
+reads from `window` is declared in `types/globals.d.ts`, and a name an app
+imports is listed in `tests/public_api.test.js`.
+
+The package is not published to npm. The reflex-base wheel embeds `src/` as
+`reflex_base/.templates/web` when it is built (`packages/reflex-base/hatch_build.py`);
+in a checkout `constants.Templates.Dirs.WEB_TEMPLATE` resolves to `src/` directly,
+so the next `reflex init` copies an edit without a rebuild. A python test that
+reads one of these files goes through that constant rather than a path.
+
+It is the one directory under `packages/` without a `pyproject.toml`: the uv
+workspace excludes it, and nothing builds or releases it on its own. A change
+under its `src/` is a change to reflex-base (`extra-source-dirs` in
+`[tool.reflex-release]`), so its news fragment goes in `packages/reflex-base/news/`.
+
+Reach for these when behavior can only be observed at runtime and an integration
+test would be indirect or impossible to set up — provider teardown, SSR vs. client
+branches, subscription bookkeeping. Prefer a Playwright test when the thing you
+want to assert is visible in a real app.
+
+`$/...` specifiers resolve to `src/` via a vitest alias, as they resolve to `.web`
+in an app. `$/env.json` is compiled per app, so the alias points it at
+`tests/fixtures/env.json`. The modules import their real npm dependencies:
+`package.json` pins them to the versions `constants.PackageJson.DEPENDENCIES`
+installs into an app, and `tests/units/reflex_base/constants/test_installer.py`
+fails when the two drift.
+
+### Integration test patterns
+
+Apps as factory functions, run via `AppHarness`:
+
+```python
+def SomeApp():
+    import reflex as rx
+
+    class State(rx.State):
+        value: str = ""
+
+    def index():
+        return rx.box(rx.text(State.value))
+
+    app = rx.App()
+    app.add_page(index)
+
+
+@pytest.fixture(scope="module")
+def some_app(tmp_path_factory) -> Generator[AppHarness, None, None]:
+    with AppHarness.create(
+        root=tmp_path_factory.mktemp("some_app"), app_source=SomeApp
+    ) as harness:
+        yield harness
+```
+
+Playwright tests use the `page` fixture and navigate to `harness.frontend_url`. Utilities in `tests/integration/utils.py` (polling, event ordering, storage).
+
+## .pyi stubs
+
+When adding/modifying components: `uv run python scripts/make_pyi.py`. Commit `pyi_hashes.json` (not `.pyi` files). If the diff removes many modules, run `uv sync`, delete `.pyi_generator_last_run`, and regenerate.
+
+## CI workflows
+
+Branch rules require one check per workflow, listed in
+`.github/rulesets/main-required-checks.json`. Check names are matched literally —
+no wildcards — so two rules follow:
+
+- **A required workflow must not filter its `pull_request` trigger.** A workflow
+  a path filter skips never reports its checks, so a required check on it blocks
+  the merge forever. Filter in a `changes` job instead and gate the real jobs on
+  `if: needs.changes.outputs.run == 'true'` — a job skipped by `if:` reports as a
+  pass. `push` triggers may keep their filters; nothing gates a merge there. So
+  may a workflow that blocks no merge — absent from the ruleset and listed in
+  that test's `ADVISORY` — where the filter costs a run rather than a merge.
+- **Every merge-blocking workflow ends in a gate job** named `<workflow>-gate`,
+  which collapses it into one check name that matrix expansion cannot move. The
+  exception is a workflow with one job whose name cannot drift — `pre-commit`,
+  `changelog` — which the ruleset requires by that name (`DIRECTLY_REQUIRED` in
+  the test). A gate looks like:
+
+```yaml
+  unit-tests-gate:
+    needs: [changes, unit-tests, unit-tests-macos]  # every other job
+    if: always()  # not !cancelled(): a cancelled run would report a pass
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@... # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/ci_gate
+        with:
+          needs: ${{ toJSON(needs) }}
+```
+
+Adding a job means adding it to the gate's `needs`; adding a workflow means
+adding its gate to the ruleset. `tests/units/test_workflow_gates.py` fails when
+either drifts. Every matrix leg blocks through its gate, pre-release Python
+versions included, so leave `continue-on-error` off a gated job. A workflow
+disabled in the repository's Actions settings never reports, which no test can
+see: disabling one means moving it to `ADVISORY` and out of the ruleset, or every
+merge waits on it.
+
+## Changelog fragments
+
+User-facing changes need a news fragment in the `news/` directory of each
+package they touch (the repo root's `news/` for `reflex`), named
+`+<slug>.<type>.md`. Putting the PR number in the name (`<PR number>.<type>.md`)
+is optional: the release process renames an orphan fragment when it can identify
+the PR that added it, so its entry links to that PR. Don't push a commit just to
+rename one. Types: `breaking`, `deprecation`, `feature`, `bugfix`,
+`performance`, `docs`, `misc`.
+
+Write for external downstream users, not for reviewers. Every entry links to
+its PR, so motivation, narrative, and implementation details belong in the PR
+and the commit message — a reader who wants them will follow the link. Keep the
+fragment to a sentence or two saying what changed and what it means for a user:
+
+> Reduce published wheel and sdist size by removing misplaced generated artifacts.
+
+Brevity is about the narrative, not the substance: whatever is genuinely useful
+downstream belongs in the fragment. A brief usage example for a new feature, or
+the before/after of converting deprecated usage to the supported style, earns
+its place. Once it runs past a few sentences and a small code block, it is
+documentation — write it under `docs/` and let the fragment link there.
+
+CI requires a fragment for every package whose source the PR touches; the
+`skip-changelog` label waives it for changes that are genuinely not user-facing.
+
+## Sibling dependency floors
+
+When a package needs an unreleased change in a workspace sibling, raise its
+floor on that sibling to the `.dev0` of the sibling's next version. Every
+package derives its version with `bump = true`, so each commit after its newest
+tag builds as a dev release of that next version:
+
+- after `reflex-base-v0.9.12`: `reflex-base >= 0.9.13.dev0`
+- after `reflex-components-core-v0.9.10.post1`: `reflex-components-core >= 0.9.10.post2.dev0`
+
+Such a floor excludes every release up to that tag and is met by every later
+commit, so check-min-deps passes. A post release of the sibling cut after the
+floor was written leaves main building below it; re-floor at that post release.
+Releasing the dependent lifts it to the first
+published version that satisfies it (see `packages/reflex-release/README.md`,
+"Dependency pins across a release"). A floor the workspace can't meet fails
+check-min-deps with "builds as ... here".
+
+## Breaking changes and deprecation
+
+Reflex has downstream users — don't break them. Provide a fallback path during deprecation.
+
+**Runtime warning** via `console.deprecate()`:
+```python
+from reflex_base.utils import console
+
+console.deprecate(
+    feature_name="OldFeature",
+    reason="Use NewFeature instead.",
+    deprecation_version="<next dot version of latest git tag>",
+    removal_version="1.0",
+)
+```
+Set `deprecation_version` to the next dot version of the latest tag (`git fetch --tags` if needed, e.g. tag `v0.7.3` -> `"0.7.4"`). Set `removal_version` to next major unless directed otherwise.
+
+**Type-level deprecation** for deprecated methods/overloads using `typing_extensions.deprecated`, always inside a `TYPE_CHECKING` guard to avoid double warnings:
+```python
+from __future__ import annotations
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing_extensions import deprecated
+
+    @deprecated("Use new_method() instead")
+    def old_method(self) -> str: ...
+```
+
+## Checklist
+
+Before submitting:
+1. Tests pass with adequate coverage
+2. `uv run ruff check .` and `uv run ruff format .` clean
+3. `uv run pyright reflex tests` passes
+4. `pyi_hashes.json` updated if components changed
+5. Documentation updated if user-facing behavior changed
+6. News fragment added for user-facing changes
+7. Deprecation warnings added if breaking changes introduced
+
+
+
+--- File: CLAUDE.md ---
+AGENTS.md
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+## Supported Versions
+
+| Version  | Supported          |
+| -------- | ------------------ |
+| >= 0.7.0 | :white_check_mark: |
+
+## Reporting a Vulnerability
+
+Please report any security vulnerabilities by using: https://github.com/reflex-dev/reflex/security/advisories/new
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

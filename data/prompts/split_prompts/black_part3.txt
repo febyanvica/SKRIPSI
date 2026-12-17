@@ -1,0 +1,1245 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: src/black/mode.py ---
+"""Data structures configuring Black behavior.
+
+Mostly around Python language feature support per version and Black configuration
+chosen by the user.
+"""
+
+from dataclasses import dataclass, field
+from enum import Enum, auto
+from hashlib import sha256
+from operator import attrgetter
+from typing import Final
+
+from black.const import DEFAULT_LINE_LENGTH
+
+
+class TargetVersion(Enum):
+    PY33 = 3
+    PY34 = 4
+    PY35 = 5
+    PY36 = 6
+    PY37 = 7
+    PY38 = 8
+    PY39 = 9
+    PY310 = 10
+    PY311 = 11
+    PY312 = 12
+    PY313 = 13
+    PY314 = 14
+    PY315 = 15
+
+    def pretty(self) -> str:
+        assert self.name[:2] == "PY"
+        return f"Python {self.name[2]}.{self.name[3:]}"
+
+
+class Feature(Enum):
+    F_STRINGS = 2
+    NUMERIC_UNDERSCORES = 3
+    TRAILING_COMMA_IN_CALL = 4
+    TRAILING_COMMA_IN_DEF = 5
+    # The following two feature-flags are mutually exclusive, and exactly one should be
+    # set for every version of python.
+    ASYNC_IDENTIFIERS = 6
+    ASYNC_KEYWORDS = 7
+    ASSIGNMENT_EXPRESSIONS = 8
+    POS_ONLY_ARGUMENTS = 9
+    RELAXED_DECORATORS = 10
+    PATTERN_MATCHING = 11
+    UNPACKING_ON_FLOW = 12
+    ANN_ASSIGN_EXTENDED_RHS = 13
+    EXCEPT_STAR = 14
+    VARIADIC_GENERICS = 15
+    DEBUG_F_STRINGS = 16
+    PARENTHESIZED_CONTEXT_MANAGERS = 17
+    TYPE_PARAMS = 18
+    # FSTRING_PARSING = 19  # unused
+    TYPE_PARAM_DEFAULTS = 20
+    UNPARENTHESIZED_EXCEPT_TYPES = 21
+    T_STRINGS = 22
+    LAZY_IMPORTS = 23
+    UNPACKING_IN_COMPREHENSIONS = 24
+    BARE_SET_SUBSCRIPT_WALRUSES = 25
+    FORCE_OPTIONAL_PARENTHESES = 50
+
+    # __future__ flags
+    FUTURE_ANNOTATIONS = 51
+
+
+FUTURE_FLAG_TO_FEATURE: Final = {
+    "annotations": Feature.FUTURE_ANNOTATIONS,
+}
+
+
+VERSION_TO_FEATURES: dict[TargetVersion, set[Feature]] = {
+    TargetVersion.PY33: {Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY34: {Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY35: {Feature.TRAILING_COMMA_IN_CALL, Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY36: {
+        Feature.F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_IDENTIFIERS,
+    },
+    TargetVersion.PY37: {
+        Feature.F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+    },
+    TargetVersion.PY38: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+    },
+    TargetVersion.PY39: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+    },
+    TargetVersion.PY310: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+    },
+    TargetVersion.PY311: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+    },
+    TargetVersion.PY312: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+        Feature.TYPE_PARAMS,
+    },
+    TargetVersion.PY313: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+        Feature.TYPE_PARAMS,
+        Feature.TYPE_PARAM_DEFAULTS,
+    },
+    TargetVersion.PY314: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+        Feature.TYPE_PARAMS,
+        Feature.TYPE_PARAM_DEFAULTS,
+        Feature.UNPARENTHESIZED_EXCEPT_TYPES,
+        Feature.T_STRINGS,
+    },
+    TargetVersion.PY315: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+        Feature.TYPE_PARAMS,
+        Feature.TYPE_PARAM_DEFAULTS,
+        Feature.UNPARENTHESIZED_EXCEPT_TYPES,
+        Feature.T_STRINGS,
+        Feature.LAZY_IMPORTS,
+        Feature.UNPACKING_IN_COMPREHENSIONS,
+    },
+}
+
+
+def supports_feature(target_versions: set[TargetVersion], feature: Feature) -> bool:
+    if not target_versions:
+        raise ValueError("At least one target Python version must be specified.")
+
+    return all(feature in VERSION_TO_FEATURES[version] for version in target_versions)
+
+
+class Preview(Enum):
+    """Individual preview style features."""
+
+    # NOTE: string_processing requires wrap_long_dict_values_in_parens
+    # for https://github.com/psf/black/issues/3117 to be fixed.
+    string_processing = auto()
+    hug_parens_with_braces_and_square_brackets = auto()
+    wrap_comprehension_in = auto()
+    simplify_power_operator_hugging = auto()
+    wrap_long_dict_values_in_parens = auto()
+    fix_if_guard_explosion_in_case_statement = auto()
+    pyi_overload_group_blank_lines = auto()
+    fix_unnecessary_parens_in_indexed_assignment = auto()
+    pyi_blank_line_before_decorated_class = auto()
+    pyi_blank_line_after_function_docstring = auto()
+    hug_comparator = auto()
+    parenthesize_tuple_in_yield = auto()
+    fmt_off_class_blank_lines = auto()
+    remove_redundant_generator_parentheses = auto()
+    symmetric_collection_operations = auto()
+    normalize_tstring_prefix = auto()
+    remove_redundant_list_parentheses = auto()
+    remove_redundant_unpacking_parentheses = auto()
+    remove_redundant_subscript_parentheses = auto()
+    fix_magic_trailing_comma_trailer_split = auto()
+    keep_dict_keys_with_operators = auto()
+    keep_long_single_imports = auto()
+    blank_line_after_stub_method = auto()
+    keep_commented_expressions_together = auto()
+    avoid_parens_for_unbreakable_rhs_in_assignments = auto()
+    parenthesize_expressions_with_comments = auto()
+    keep_trailers_on_bracket_comment_overflow = auto()
+    split_commented_method_chains = auto()
+    split_implicit_string_concatenations_at_newlines = auto()
+    remove_redundant_comparison_parentheses = auto()
+    remove_redundant_top_level_parentheses = auto()
+    end_fmt_off_at_closing_bracket = auto()
+    parenthesize_one_item_sequence_patterns = auto()
+    split_standalone_boolean_expressions = auto()
+    split_async_function_arguments_before_type_parameters = auto()
+
+
+UNSTABLE_FEATURES: set[Preview] = {
+    # Many issues, see summary in https://github.com/psf/black/issues/4208
+    Preview.string_processing,
+}
+
+
+_MAX_CACHE_KEY_PART_LENGTH: Final = 32
+
+
+@dataclass
+class Mode:
+    target_versions: set[TargetVersion] = field(default_factory=set)
+    line_length: int = DEFAULT_LINE_LENGTH
+    string_normalization: bool = True
+    is_pyi: bool = False
+    is_ipynb: bool = False
+    skip_source_first_line: bool = False
+    magic_trailing_comma: bool = True
+    python_cell_magics: set[str] = field(default_factory=set)
+    preview: bool = False
+    unstable: bool = False
+    enabled_features: set[Preview] = field(default_factory=set)
+
+    def __contains__(self, feature: Preview) -> bool:
+        """
+        Provide `Preview.FEATURE in Mode` syntax that mirrors the ``preview`` flag.
+
+        In unstable mode, all features are enabled. In preview mode, all features
+        except those in UNSTABLE_FEATURES are enabled. Any features in
+        `self.enabled_features` are also enabled.
+        """
+        if self.unstable:
+            return True
+        if feature in self.enabled_features:
+            return True
+        return self.preview and feature not in UNSTABLE_FEATURES
+
+    def get_cache_key(self) -> str:
+        if self.target_versions:
+            version_str = ",".join(
+                str(version.value)
+                for version in sorted(self.target_versions, key=attrgetter("value"))
+            )
+        else:
+            version_str = "-"
+        if len(version_str) > _MAX_CACHE_KEY_PART_LENGTH:
+            version_str = sha256(version_str.encode()).hexdigest()[
+                :_MAX_CACHE_KEY_PART_LENGTH
+            ]
+        features_and_magics = (
+            ",".join(sorted(f.name for f in self.enabled_features))
+            + "@"
+            + ",".join(sorted(self.python_cell_magics))
+        )
+        features_and_magics = sha256(features_and_magics.encode()).hexdigest()[
+            :_MAX_CACHE_KEY_PART_LENGTH
+        ]
+        parts = [
+            version_str,
+            str(self.line_length),
+            str(int(self.string_normalization)),
+            str(int(self.is_pyi)),
+            str(int(self.is_ipynb)),
+            str(int(self.skip_source_first_line)),
+            str(int(self.magic_trailing_comma)),
+            str(int(self.preview)),
+            str(int(self.unstable)),
+            features_and_magics,
+        ]
+        return ".".join(parts)
+
+    def __hash__(self) -> int:
+        return hash((
+            frozenset(self.target_versions),
+            self.line_length,
+            self.string_normalization,
+            self.is_pyi,
+            self.is_ipynb,
+            self.skip_source_first_line,
+            self.magic_trailing_comma,
+            frozenset(self.python_cell_magics),
+            self.preview,
+            self.unstable,
+            frozenset(self.enabled_features),
+        ))
+
+
+
+--- File: autoload/black.vim ---
+python3 << EndPython3
+import collections
+import os
+import sys
+import vim
+
+
+def strtobool(text):
+    if text.lower() in ["y", "yes", "t", "true", "on", "1"]:
+        return True
+    if text.lower() in ["n", "no", "f", "false", "off", "0"]:
+        return False
+    raise ValueError(f"{text} is not convertible to boolean")
+
+
+class Flag(collections.namedtuple("FlagBase", "name, cast")):
+    @property
+    def var_name(self):
+        return self.name.replace("-", "_")
+
+    @property
+    def vim_rc_name(self):
+        name = self.var_name
+        if name == "line_length":
+            name = name.replace("_", "")
+        return "g:black_" + name
+
+
+FLAGS = [
+    Flag(name="line_length", cast=int),
+    Flag(name="fast", cast=strtobool),
+    Flag(name="skip_string_normalization", cast=strtobool),
+    Flag(name="quiet", cast=strtobool),
+    Flag(name="skip_magic_trailing_comma", cast=strtobool),
+    Flag(name="preview", cast=strtobool),
+]
+
+
+def _get_python_binary(exec_prefix, pyver):
+    try:
+        default = vim.eval("g:pymode_python").strip()
+    except vim.error:
+        default = ""
+    if default and os.path.exists(default):
+        return default
+    if sys.platform[:3] == "win":
+        return exec_prefix / "python.exe"
+    bin_path = exec_prefix / "bin"
+    exec_path = (bin_path / f"python{pyver[0]}.{pyver[1]}").resolve()
+    if exec_path.exists():
+        return exec_path
+    # It is possible that some environments may only have python3
+    exec_path = (bin_path / "python3").resolve()
+    if exec_path.exists():
+        return exec_path
+    raise ValueError("python executable not found")
+
+
+def _get_pip(venv_path):
+    if sys.platform[:3] == "win":
+        return venv_path / "Scripts" / "pip.exe"
+    return venv_path / "bin" / "pip"
+
+
+def _get_virtualenv_site_packages(venv_path, pyver):
+    if sys.platform[:3] == "win":
+        return venv_path / "Lib" / "site-packages"
+    if (
+        venv_path.exists()
+        and not (venv_path / "lib" / f"python{pyver[0]}.{pyver[1]}").exists()
+    ):
+        # The virtualenv already exists but it doesn't seem to have the expected
+        # Python version, so we disregard the requested `pyver` and
+        # discover the real Python interpreter from this virtualenv
+        import subprocess
+
+        result = subprocess.run(
+            [_get_python_binary(venv_path, pyver), "--version"],
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        venv_version = result.stdout.split(" ")[1].strip().split(".")
+        return (
+            venv_path
+            / "lib"
+            / f"python{venv_version[0]}.{venv_version[1]}"
+            / "site-packages"
+        )
+    else:
+        return venv_path / "lib" / f"python{pyver[0]}.{pyver[1]}" / "site-packages"
+
+
+def _initialize_black_env(upgrade=False):
+    if vim.eval("g:black_use_virtualenv ? 'true' : 'false'") == "false":
+        if upgrade:
+            print("Upgrade disabled due to g:black_use_virtualenv being disabled.")
+            print(
+                "Either use your system package manager (or pip) to upgrade black"
+                " separately,"
+            )
+            print("or modify your vimrc to have 'let g:black_use_virtualenv = 1'.")
+            return False
+        else:
+            # Nothing needed to be done.
+            return True
+
+    pyver = sys.version_info[:3]
+    if pyver < (3, 11):
+        print("Sorry, Black requires Python 3.11+ to run.")
+        return False
+
+    from pathlib import Path
+    import subprocess
+    import venv
+
+    virtualenv_path = Path(vim.eval("g:black_virtualenv")).expanduser()
+    virtualenv_site_packages = str(
+        _get_virtualenv_site_packages(virtualenv_path, pyver)
+    )
+    first_install = False
+    if not virtualenv_path.is_dir():
+        print("Please wait, one time setup for Black.")
+        _executable = sys.executable
+        _base_executable = getattr(sys, "_base_executable", _executable)
+        try:
+            executable = str(_get_python_binary(Path(sys.exec_prefix), pyver))
+            sys.executable = executable
+            sys._base_executable = executable
+            print(f"Creating a virtualenv in {virtualenv_path}...")
+            print(
+                "(this path can be customized in .vimrc by setting g:black_virtualenv)"
+            )
+            venv.create(virtualenv_path, with_pip=True)
+        except Exception:
+            print(
+                "Encountered exception while creating virtualenv (see traceback below)."
+            )
+            print(f"Removing {virtualenv_path}...")
+            import shutil
+
+            shutil.rmtree(virtualenv_path)
+            raise
+        finally:
+            sys.executable = _executable
+            sys._base_executable = _base_executable
+        first_install = True
+    if first_install:
+        print("Installing Black with pip...")
+    if upgrade:
+        print("Upgrading Black with pip...")
+    if first_install or upgrade:
+        subprocess.run(
+            [str(_get_pip(virtualenv_path)), "install", "-U", "black"],
+            stdout=subprocess.PIPE,
+        )
+        print("DONE! You are all set, thanks for waiting ✨ 🍰 ✨")
+    if first_install:
+        print(
+            "Pro-tip: to upgrade Black in the future, use the :BlackUpgrade command and"
+            " restart Vim.\n"
+        )
+    if virtualenv_site_packages not in sys.path:
+        sys.path.insert(0, virtualenv_site_packages)
+    return True
+
+
+if _initialize_black_env():
+    try:
+        import black
+    except ImportError:
+        print(f"Could not import black from any of: {', '.join(sys.path)}.")
+    import time
+
+
+def get_target_version(tv):
+    if isinstance(tv, black.TargetVersion):
+        return tv
+    ret = None
+    try:
+        ret = black.TargetVersion[tv.upper()]
+    except KeyError:
+        print(
+            f"WARNING: Target version {tv!r} not recognized by Black, using default"
+            " target"
+        )
+    return ret
+
+
+def Black(**kwargs):
+    """
+    kwargs allows you to override ``target_versions`` argument of
+    ``black.FileMode``.
+
+    ``target_version`` needs to be cleaned because ``black.FileMode``
+    expects the ``target_versions`` argument to be a set of TargetVersion enums.
+
+    Allow kwargs["target_version"] to be a string to allow
+    to type it more quickly.
+
+    Using also target_version instead of target_versions to remain
+    consistent to Black's documentation of the structure of pyproject.toml.
+    """
+    start = time.time()
+    configs = get_configs()
+
+    black_kwargs = {}
+    if "target_version" in kwargs:
+        target_version = kwargs["target_version"]
+
+        if not isinstance(target_version, (list, set)):
+            target_version = [target_version]
+        target_version = set(
+            filter(lambda x: x, map(lambda tv: get_target_version(tv), target_version))
+        )
+        black_kwargs["target_versions"] = target_version
+
+    mode = black.FileMode(
+        line_length=configs["line_length"],
+        string_normalization=not configs["skip_string_normalization"],
+        is_pyi=vim.current.buffer.name.endswith(".pyi"),
+        magic_trailing_comma=not configs["skip_magic_trailing_comma"],
+        preview=configs["preview"],
+        **black_kwargs,
+    )
+    quiet = configs["quiet"]
+
+    buffer_str = "\n".join(vim.current.buffer) + "\n"
+    try:
+        new_buffer_str = black.format_file_contents(
+            buffer_str,
+            fast=configs["fast"],
+            mode=mode,
+        )
+    except black.NothingChanged:
+        if not quiet:
+            print(
+                "Black: already well formatted, good job. (took"
+                f" {time.time() - start:.4f}s)"
+            )
+    except Exception as exc:
+        print(f"Black: {exc}")
+    else:
+        current_buffer = vim.current.window.buffer
+        cursors = []
+        for i, tabpage in enumerate(vim.tabpages):
+            if tabpage.valid:
+                for j, window in enumerate(tabpage.windows):
+                    if window.valid and window.buffer == current_buffer:
+                        cursors.append((i, j, window.cursor))
+        vim.current.buffer[:] = new_buffer_str.split("\n")[:-1]
+        for i, j, cursor in cursors:
+            window = vim.tabpages[i].windows[j]
+            try:
+                window.cursor = cursor
+            except vim.error:
+                window.cursor = (len(window.buffer), 0)
+        if not quiet:
+            print(f"Black: reformatted in {time.time() - start:.4f}s.")
+
+
+def get_configs():
+    filename = vim.eval("@%")
+    path_pyproject_toml = black.find_pyproject_toml((filename,))
+    if path_pyproject_toml:
+        toml_config = black.parse_pyproject_toml(path_pyproject_toml)
+    else:
+        toml_config = {}
+
+    return {
+        flag.var_name: toml_config.get(flag.name, flag.cast(vim.eval(flag.vim_rc_name)))
+        for flag in FLAGS
+    }
+
+
+def BlackUpgrade():
+    _initialize_black_env(upgrade=True)
+
+
+def BlackVersion():
+    print(f"Black, version {black.__version__} on Python {sys.version}.")
+EndPython3
+
+function black#Black(...)
+    let kwargs = {}
+    for arg in a:000
+        let arg_list = split(arg, '=')
+        let kwargs[arg_list[0]] = arg_list[1]
+    endfor
+python3 << EOF
+import vim
+
+kwargs = vim.eval("kwargs")
+EOF
+  :py3 Black(**kwargs)
+endfunction
+
+function black#BlackUpgrade()
+  :py3 BlackUpgrade()
+endfunction
+
+function black#BlackVersion()
+  :py3 BlackVersion()
+endfunction
+
+
+
+--- File: scripts/release.py ---
+#!/usr/bin/env python3
+
+"""
+Tool to help automate changes needed in commits during and after releases
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+from subprocess import run
+
+from packaging.version import InvalidVersion, Version
+
+LOG = logging.getLogger(__name__)
+NEW_VERSION_CHANGELOG_TEMPLATE = """\
+## Unreleased
+
+<!-- PR authors:
+     Please include the PR number in the changelog entry, not the issue number -->
+
+### Highlights
+
+<!-- Include any especially major or disruptive changes here -->
+
+### Stable style
+
+<!-- Changes that affect Black's stable style -->
+
+### Preview style
+
+<!-- Changes that affect Black's preview style -->
+
+### Configuration
+
+<!-- Changes to how Black can be configured -->
+
+### Packaging
+
+<!-- Changes to how Black is packaged, such as dependency requirements -->
+
+### Parser
+
+<!-- Changes to the parser or to version autodetection -->
+
+### Performance
+
+<!-- Changes that improve Black's performance. -->
+
+### Output
+
+<!-- Changes to Black's terminal output and error messages -->
+
+### _Blackd_
+
+<!-- Changes to Blackd -->
+
+### Integrations
+
+<!-- For example, Docker, GitHub Actions, pre-commit, editors -->
+
+### Documentation
+
+<!-- Major changes to documentation and policies.
+     Small docs changes don't need a changelog entry. -->
+"""
+
+
+class NoGitTagsError(Exception): ...
+
+
+def is_valid_version(version: str, include_pre: bool) -> bool:
+    try:
+        parsed = Version(version)
+        return include_pre or parsed.base_version == str(parsed)
+    except InvalidVersion:
+        return False
+
+
+def get_git_tags(include_pre: bool = False) -> list[str]:
+    """List all git version tags"""
+    cp = run(["git", "tag"], capture_output=True, check=True, encoding="utf8")
+    if not cp.stdout:
+        LOG.error(f"Returned no git tags; stderr: {cp.stderr}")
+        raise NoGitTagsError
+    git_tags = cp.stdout.splitlines()
+    return sorted(
+        (t for t in git_tags if is_valid_version(t, include_pre)),
+        key=Version,
+        reverse=True,
+    )
+
+
+class SourceFiles:
+    def __init__(self, black_repo_dir: Path, version_override: str | None):
+        # Use pathlib for all file path fun to be platform agnostic
+        self.black_repo_path = black_repo_dir
+        self.changes_path = self.black_repo_path / "CHANGES.md"
+        self.docs_path = self.black_repo_path / "docs"
+        self.version_doc_paths = (
+            self.docs_path / "integrations" / "pre-commit.md",
+            self.docs_path / "usage_and_configuration" / "the_basics.md",
+            self.docs_path / "guides" / "using_black_with_jupyter_notebooks.md",
+        )
+
+        self.version_override = version_override
+
+        LOG.debug(self)
+
+    def __str__(self) -> str:
+        next_vesion = self.get_next_version()
+        if self.version_override:
+            next_vesion += " (overridden)"
+
+        return f"""\
+> SourceFiles ENV:
+  Repo path: {self.black_repo_path}
+  CHANGES.md path: {self.changes_path}
+  Docs path: {self.docs_path}
+  Current version: {self.get_current_version()}
+  Next version: {next_vesion}
+"""
+
+    def get_current_version(self) -> str | None:
+        """Get the latest git (version) tag as latest version"""
+        versions = get_git_tags()
+        if versions:
+            return versions[0]
+        return None
+
+    def get_next_version(self) -> str:
+        """Determine the next version number based off the current year and month"""
+        if self.version_override:
+            return self.version_override
+
+        base_calver = datetime.today().strftime("%y.%m")
+        base_calver = f"{Version(base_calver)}."  # Remove leading 0
+
+        current_version = self.get_current_version()
+        if not current_version or not current_version.startswith(base_calver):
+            return f"{base_calver}0"
+        return f"{base_calver}{Version(current_version).micro + 1}"
+
+    def get_prerelease_version(self) -> str:
+        parts = self.get_next_version().split(".", maxsplit=2)
+        base = f"{parts[0]}.{parts[1]}a"
+        LOG.debug(f"Base version: {base}")
+
+        last_prerelease = next(
+            (version for version in get_git_tags(True) if version.startswith(base)),
+            None,
+        )
+        if not last_prerelease:
+            LOG.debug("No previous prerelease, defaulting to 1")
+            return f"{base}1"
+        LOG.debug("Found previous prerelease")
+        pre = Version(last_prerelease).pre
+        return f"{base}{pre[1] + 1 if pre else 1}"
+
+    def update_repo_for_release(self) -> int:
+        """Update CHANGES.md + doc files ready for release"""
+        LOG.info(f"Current version detected to be {self.get_current_version()}")
+        LOG.info(f"Next version will be {self.get_next_version()}")
+        LOG.info("")
+
+        self.update_version_in_docs()
+        self.cleanup_changes_template_for_release()
+
+        LOG.info("")
+        LOG.info("Successfully completed updating repo for release!")
+
+        return 0  # return 0 if no exceptions hit
+
+    def update_version_in_docs(self) -> None:
+        current_version = self.get_current_version()
+        if not current_version:
+            return
+        next_version = self.get_next_version()
+
+        for doc_path in self.version_doc_paths:
+            LOG.info(f"Updating Black version to {next_version} in {doc_path}")
+
+            with doc_path.open("r", encoding="utf-8") as dfp:
+                doc_string = dfp.read()
+
+            next_version_doc = doc_string.replace(current_version, next_version)
+
+            with doc_path.open("w", encoding="utf-8") as dfp:
+                dfp.write(next_version_doc)
+
+            LOG.debug(
+                f"Finished updating Black version to {next_version} in {doc_path}"
+            )
+
+    def cleanup_changes_template_for_release(self) -> None:
+        LOG.info(f"Cleaning up {self.changes_path}")
+
+        with self.changes_path.open("r", encoding="utf-8") as cfp:
+            changes_string = cfp.read()
+
+        next_version = self.get_next_version()
+        # Change Unreleased to next version
+        changes_string = changes_string.replace(
+            "## Unreleased", f"## Version {next_version}"
+        )
+
+        # Remove all comments
+        changes_string = re.sub(r"(?m)<!--(?>(?:.|\n)*?-->)\n*", "", changes_string)
+
+        # Remove empty subheadings
+        changes_string = re.sub(r"(?m)^(#+).+\n+(?=#)(?!\1#)", "", changes_string)
+
+        with self.changes_path.open("w", encoding="utf-8") as cfp:
+            cfp.write(changes_string)
+
+        LOG.debug(f"Finished cleaning up {self.changes_path}")
+
+    def add_template_to_changes(self) -> int:
+        """Add the template to CHANGES.md if it does not exist"""
+        LOG.debug(f"Adding template to {self.changes_path}")
+
+        with self.changes_path.open("r", encoding="utf-8") as cfp:
+            changes_string = cfp.read()
+
+        if "## Unreleased" in changes_string:
+            LOG.error(f"{self.changes_path} already has unreleased template")
+            return 1
+
+        templated_changes_string = changes_string.replace(
+            "# Change Log\n", f"# Change Log\n\n{NEW_VERSION_CHANGELOG_TEMPLATE}"
+        )
+
+        with self.changes_path.open("w", encoding="utf-8") as cfp:
+            cfp.write(templated_changes_string)
+
+        LOG.info(f"Added template to {self.changes_path}")
+        return 0
+
+    def get_changelog(self) -> str | None:
+        with self.changes_path.open("r", encoding="utf-8") as cfp:
+            changes_string = cfp.read()
+
+        versions = changes_string.split("\n## ", maxsplit=2)
+        if len(versions) < 2:
+            LOG.error("Not enough headings in changelog")
+            return None
+
+        heading_split = versions[1].split("\n", maxsplit=1)
+        if len(heading_split) < 2:
+            LOG.error("Not enough lines in section")
+            return None
+
+        LOG.info(f"Changelog for {heading_split[0]}")
+        return heading_split[1].strip()
+
+
+def add_subparser(name: str, help: str) -> argparse.ArgumentParser:
+    return subparsers.add_parser(name, help=help, description=help)
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-d", "--debug", action="store_true", help="Verbose debug output")
+subparsers = parser.add_subparsers(dest="command")
+add_subparser("prepare", help="Prepare a release").add_argument(
+    "version", type=str, nargs="?", help="Override the next version"
+)
+add_subparser("add", help="Add the Unreleased template to CHANGES.md")
+add_subparser(
+    "prerelease",
+    help="Returns the next prerelease version for the given stable version",
+).add_argument("version", type=str, help="The stable version")
+add_subparser("version", help="Returns the next version number")
+add_subparser("changes", help="Returns the latest changelog")
+
+
+def main() -> int:
+    args = parser.parse_args()
+
+    if (args.command == "prepare" or args.command == "add") or args.debug:
+        log_level = logging.DEBUG if args.debug else logging.INFO
+        logging.basicConfig(
+            format="[%(asctime)s] %(levelname)s: %(message)s (%(filename)s:%(lineno)d)",
+            level=log_level,
+        )
+        LOG.debug(f"Log level: {logging.getLevelName(log_level)}")
+
+    # Need parent.parent cause script is in scripts/ directory
+    sf = SourceFiles(
+        Path(__file__).parent.parent, args.version if "version" in args else None
+    )
+
+    LOG.debug(f"Running command {args.command}")
+
+    match args.command:
+        case "prepare":
+            return sf.update_repo_for_release()
+        case "add":
+            return sf.add_template_to_changes()
+        case "prerelease":
+            print(sf.get_prerelease_version())
+            return 0
+        case "version":
+            print(sf.get_next_version())
+            return 0
+        case "changes":
+            changes = sf.get_changelog()
+            if not changes:
+                return 1
+            print(changes)
+            return 0
+        case None:
+            parser.print_help()
+            return 0
+
+    LOG.error(f"Unknown command: {args.command}")
+    return 1
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())
+
+
+
+--- File: src/black/cache.py ---
+"""Caching of formatted files with feature-based invalidation."""
+
+import hashlib
+import os
+import pickle
+import tempfile
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import NamedTuple, Self
+
+from platformdirs import user_cache_dir
+
+from _black_version import version as __version__
+from black.mode import Mode
+from black.output import err
+
+
+class FileData(NamedTuple):
+    st_mtime: float
+    st_size: int
+    hash: str
+
+
+def get_cache_dir(cache_dir: Path | None = None) -> Path:
+    """Get the cache directory used by black.
+
+    Users can customize this directory directly or, on all systems, using the
+    `BLACK_CACHE_DIR` environment variable. By default, the cache directory is the
+    user cache directory under the black application.
+
+    This result is immediately set to a constant `black.cache.CACHE_DIR` as to avoid
+    repeated calls.
+    """
+    # NOTE: Function mostly exists as a clean way to test getting the cache directory.
+    default_cache_dir = user_cache_dir("black")
+    if cache_dir is None:
+        cache_dir = Path(os.environ.get("BLACK_CACHE_DIR", default_cache_dir))
+    cache_dir = cache_dir / __version__
+    return cache_dir
+
+
+CACHE_DIR = get_cache_dir()
+
+
+def get_cache_file(mode: Mode, cache_dir: Path) -> Path:
+    return cache_dir / f"cache.{mode.get_cache_key()}.pickle"
+
+
+@dataclass
+class Cache:
+    mode: Mode
+    cache_file: Path
+    file_data: dict[str, FileData] = field(default_factory=dict)
+
+    @classmethod
+    def read(cls, mode: Mode, cache_dir: Path = CACHE_DIR) -> Self:
+        """Read the cache if it exists and is well-formed.
+
+        If it is not well-formed, the call to write later should
+        resolve the issue.
+        """
+        cache_file = get_cache_file(mode, cache_dir)
+        try:
+            exists = cache_file.exists()
+        except OSError as e:
+            # Likely file too long; see #4172 and #4174
+            err(f"Unable to read cache file {cache_file} due to {e}")
+            return cls(mode, cache_file)
+        if not exists:
+            return cls(mode, cache_file)
+
+        try:
+            with cache_file.open("rb") as fobj:
+                data: dict[str, tuple[float, int, str]] = pickle.load(fobj)
+                file_data = {k: FileData(*v) for k, v in data.items()}
+        except (
+            pickle.UnpicklingError,
+            EOFError,
+            ValueError,
+            IndexError,
+            OSError,
+        ):
+            return cls(mode, cache_file)
+
+        return cls(mode, cache_file, file_data)
+
+    @staticmethod
+    def hash_digest(path: Path) -> str:
+        """Return hash digest for path."""
+
+        data = path.read_bytes()
+        return hashlib.sha256(data).hexdigest()
+
+    @staticmethod
+    def get_file_data(path: Path) -> FileData:
+        """Return file data for path."""
+
+        stat = path.stat()
+        hash = Cache.hash_digest(path)
+        return FileData(stat.st_mtime, stat.st_size, hash)
+
+    def is_changed(self, source: Path) -> bool:
+        """Check if source has changed compared to cached version."""
+        res_src = source.resolve()
+        old = self.file_data.get(str(res_src))
+        if old is None:
+            return True
+
+        st = res_src.stat()
+        if st.st_size != old.st_size:
+            return True
+        if st.st_mtime != old.st_mtime:
+            new_hash = Cache.hash_digest(res_src)
+            if new_hash != old.hash:
+                return True
+        return False
+
+    def filtered_cached(self, sources: Iterable[Path]) -> tuple[set[Path], set[Path]]:
+        """Split an iterable of paths in `sources` into two sets.
+
+        The first contains paths of files that modified on disk or are not in the
+        cache. The other contains paths to non-modified files.
+        """
+        changed: set[Path] = set()
+        done: set[Path] = set()
+        for src in sources:
+            if self.is_changed(src):
+                changed.add(src)
+            else:
+                done.add(src)
+        return changed, done
+
+    def write(self, sources: Iterable[Path]) -> None:
+        """Update the cache file data and write a new cache file."""
+        self.file_data.update(
+            **{str(src.resolve()): Cache.get_file_data(src) for src in sources}
+        )
+        try:
+            self.cache_file.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(
+                dir=str(self.cache_file.parent), delete=False
+            ) as f:
+                # We store raw tuples in the cache because it's faster.
+                data: dict[str, tuple[float, int, str]] = {
+                    k: (*v,) for k, v in self.file_data.items()
+                }
+                pickle.dump(data, f, protocol=4)
+            os.replace(f.name, self.cache_file)
+        except OSError:
+            pass
+
+
+
+--- File: src/black/const.py ---
+DEFAULT_LINE_LENGTH = 88
+DEFAULT_EXCLUDES = r"/(\.direnv|\.eggs|\.git|\.hg|\.ipynb_checkpoints|\.mypy_cache|\.nox|\.pytest_cache|\.ruff_cache|\.tox|\.svn|\.venv|\.vscode|__pypackages__|_build|buck-out|build|dist|venv)/"  # noqa: B950
+DEFAULT_INCLUDES = r"(\.pyi?|\.ipynb)$"
+STDIN_PLACEHOLDER = "__BLACK_STDIN_FILENAME__"
+
+
+
+--- File: src/black/debug.py ---
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from typing import Any, TypeVar, Union
+
+from black.nodes import Visitor
+from black.output import out
+from black.parsing import lib2to3_parse
+from blib2to3.pgen2 import token
+from blib2to3.pytree import Leaf, Node, type_repr
+
+LN = Union[Leaf, Node]
+T = TypeVar("T")
+
+
+@dataclass
+class DebugVisitor(Visitor[T]):
+    tree_depth: int = 0
+    list_output: list[str] = field(default_factory=list)
+    print_output: bool = True
+
+    def out(self, message: str, *args: Any, **kwargs: Any) -> None:
+        self.list_output.append(message)
+        if self.print_output:
+            out(message, *args, **kwargs)
+
+    def visit_default(self, node: LN) -> Iterator[T]:
+        indent = " " * (2 * self.tree_depth)
+        if isinstance(node, Node):
+            _type = type_repr(node.type)
+            self.out(f"{indent}{_type}", fg="yellow")
+            self.tree_depth += 1
+            for child in node.children:
+                yield from self.visit(child)
+
+            self.tree_depth -= 1
+            self.out(f"{indent}/{_type}", fg="yellow", bold=False)
+        else:
+            _type = token.tok_name.get(node.type, str(node.type))
+            self.out(f"{indent}{_type}", fg="blue", nl=False)
+            if node.prefix:
+                # We don't have to handle prefixes for `Node` objects since
+                # that delegates to the first child anyway.
+                self.out(f" {node.prefix!r}", fg="green", bold=False, nl=False)
+            self.out(f" {node.value!r}", fg="blue", bold=False)
+
+    @classmethod
+    def show(cls, code: str | Leaf | Node) -> None:
+        """Pretty-print the lib2to3 AST of a given string of `code`.
+
+        Convenience method for debugging.
+        """
+        v: DebugVisitor[None] = DebugVisitor()
+        if isinstance(code, str):
+            code = lib2to3_parse(code)
+        list(v.visit(code))
+
+
+

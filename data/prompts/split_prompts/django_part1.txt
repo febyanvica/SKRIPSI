@@ -1,0 +1,987 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: django
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── .tx
+│   └── config
+├── django
+│   ├── apps
+│   │   ├── __init__.py
+│   │   ├── config.py
+│   │   └── registry.py
+│   ├── conf
+│   │   ├── app_template
+│   │   ├── locale
+│   │   ├── project_template
+│   │   ├── urls
+│   │   ├── __init__.py
+│   │   └── global_settings.py
+│   ├── contrib
+│   │   ├── admin
+│   │   ├── admindocs
+│   │   ├── auth
+│   │   ├── contenttypes
+│   │   ├── flatpages
+│   │   ├── gis
+│   │   ├── humanize
+│   │   ├── messages
+│   │   ├── postgres
+│   │   ├── redirects
+│   │   ├── sessions
+│   │   ├── sitemaps
+│   │   ├── sites
+│   │   ├── staticfiles
+│   │   ├── syndication
+│   │   └── __init__.py
+│   ├── core
+│   │   ├── cache
+│   │   ├── checks
+│   │   ├── files
+│   │   ├── handlers
+│   │   ├── mail
+│   │   ├── management
+│   │   ├── serializers
+│   │   ├── servers
+│   │   ├── __init__.py
+│   │   ├── asgi.py
+│   │   ├── exceptions.py
+│   │   ├── paginator.py
+│   │   ├── signals.py
+│   │   ├── signing.py
+│   │   ├── validators.py
+│   │   └── wsgi.py
+│   ├── db
+│   │   ├── backends
+│   │   ├── migrations
+│   │   ├── models
+│   │   ├── __init__.py
+│   │   ├── transaction.py
+│   │   └── utils.py
+│   ├── dispatch
+│   │   ├── __init__.py
+│   │   ├── dispatcher.py
+│   │   └── license.txt
+│   ├── forms
+│   │   ├── jinja2
+│   │   ├── templates
+│   │   ├── __init__.py
+│   │   ├── boundfield.py
+│   │   ├── fields.py
+│   │   ├── forms.py
+│   │   ├── formsets.py
+│   │   ├── models.py
+│   │   ├── renderers.py
+│   │   ├── utils.py
+│   │   └── widgets.py
+│   ├── http
+│   │   ├── __init__.py
+│   │   ├── cookie.py
+│   │   ├── multipartparser.py
+│   │   ├── request.py
+│   │   └── response.py
+│   ├── middleware
+│   │   ├── __init__.py
+│   │   ├── cache.py
+│   │   ├── clickjacking.py
+│   │   ├── common.py
+│   │   ├── csp.py
+│   │   ├── csrf.py
+│   │   ├── gzip.py
+│   │   ├── http.py
+│   │   ├── locale.py
+│   │   └── security.py
+│   ├── tasks
+│   │   ├── backends
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── checks.py
+│   │   ├── exceptions.py
+│   │   └── signals.py
+│   ├── template
+│   │   ├── backends
+│   │   ├── loaders
+│   │   ├── __init__.py
+│   │   ├── autoreload.py
+│   │   ├── base.py
+│   │   ├── context.py
+│   │   ├── context_processors.py
+│   │   ├── defaultfilters.py
+│   │   ├── defaulttags.py
+│   │   ├── engine.py
+│   │   ├── exceptions.py
+│   │   ├── library.py
+│   │   ├── loader.py
+│   │   ├── loader_tags.py
+│   │   ├── response.py
+│   │   ├── smartif.py
+│   │   └── utils.py
+│   ├── templatetags
+│   │   ├── __init__.py
+│   │   ├── cache.py
+│   │   ├── i18n.py
+│   │   ├── l10n.py
+│   │   ├── static.py
+│   │   └── tz.py
+│   ├── urls
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── conf.py
+│   │   ├── converters.py
+│   │   ├── exceptions.py
+│   │   ├── resolvers.py
+│   │   └── utils.py
+│   ├── utils
+│   │   ├── translation
+│   │   ├── __init__.py
+│   │   ├── _os.py
+│   │   ├── archive.py
+│   │   ├── asyncio.py
+│   │   ├── autoreload.py
+│   │   ├── cache.py
+│   │   ├── choices.py
+│   │   ├── connection.py
+│   │   ├── copy.py
+│   │   ├── crypto.py
+│   │   ├── csp.py
+│   │   ├── datastructures.py
+│   │   ├── dateformat.py
+│   │   ├── dateparse.py
+│   │   ├── dates.py
+│   │   ├── deconstruct.py
+│   │   ├── decorators.py
+│   │   ├── deprecation.py
+│   │   ├── duration.py
+│   │   ├── encoding.py
+│   │   ├── feedgenerator.py
+│   │   ├── formats.py
+│   │   ├── functional.py
+│   │   ├── hashable.py
+│   │   ├── html.py
+│   │   ├── http.py
+│   │   ├── inspect.py
+│   │   ├── ipv6.py
+│   │   ├── json.py
+│   │   ├── log.py
+│   │   ├── lorem_ipsum.py
+│   │   ├── module_loading.py
+│   │   ├── numberformat.py
+│   │   ├── regex_helper.py
+│   │   ├── safestring.py
+│   │   ├── termcolors.py
+│   │   ├── text.py
+│   │   ├── timesince.py
+│   │   ├── timezone.py
+│   │   ├── tree.py
+│   │   ├── version.py
+│   │   ├── warnings.py
+│   │   └── xmlutils.py
+│   ├── views
+│   │   ├── decorators
+│   │   ├── generic
+│   │   ├── templates
+│   │   ├── __init__.py
+│   │   ├── csrf.py
+│   │   ├── debug.py
+│   │   ├── defaults.py
+│   │   ├── i18n.py
+│   │   └── static.py
+│   ├── __init__.py
+│   ├── __main__.py
+│   └── shortcuts.py
+├── extras
+│   └── django_bash_completion
+├── js_tests
+│   ├── admin
+│   │   ├── actions.test.js
+│   │   ├── core.test.js
+│   │   ├── DateTimeShortcuts.test.js
+│   │   ├── inlines.test.js
+│   │   ├── jsi18n-mocks.test.js
+│   │   ├── navigation.test.js
+│   │   ├── RelatedObjectLookups.test.js
+│   │   ├── SelectBox.test.js
+│   │   ├── SelectFilter2.test.js
+│   │   └── URLify.test.js
+│   ├── gis
+│   │   └── mapwidget.test.js
+│   └── tests.html
+├── scripts
+│   ├── pr_limit
+│   │   ├── __init__.py
+│   │   ├── check_pr.py
+│   │   └── tests.py
+│   ├── pr_quality
+│   │   ├── __init__.py
+│   │   ├── check_pr.py
+│   │   └── errors.py
+│   ├── archive_eol_stable_branches.py
+│   ├── backport.sh
+│   ├── check_migrations.py
+│   ├── do_django_release.py
+│   ├── github.py
+│   ├── manage_translations.py
+│   ├── prepare_commit_msg.py
+│   ├── tests.py
+│   └── verify_release.sh
+├── AUTHORS
+├── biome.json
+├── CONTRIBUTING.rst
+├── Gruntfile.js
+├── INSTALL
+├── LICENSE
+├── LICENSE.python
+├── MANIFEST.in
+├── package.json
+├── pyproject.toml
+├── tox.ini
+└── zizmor.yml
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "Django",
+  "private": true,
+  "scripts": {
+    "test": "grunt test --verbose",
+    "biome": "biome check"
+  },
+  "engines": {
+    "npm": ">=1.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.15",
+    "grunt": "^1.6.2",
+    "grunt-cli": "^1.5.0",
+    "grunt-contrib-qunit": "^10.2.0",
+    "qunit": "^2.25.0"
+  }
+}
+
+```
+
+
+### pyproject.toml
+```
+[build-system]
+requires = ["setuptools>=83"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Django"
+dynamic = ["version"]
+requires-python = ">= 3.12"
+dependencies = [
+    "asgiref>=3.13",
+    "sqlparse>=0.5.0",
+    "tzdata; sys_platform == 'win32'",
+]
+authors = [
+  {name = "Django Software Foundation", email = "foundation@djangoproject.com"},
+]
+description = "A high-level Python web framework that encourages rapid development and clean, pragmatic design."
+readme = "README.rst"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "LICENSE.python", "AUTHORS"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Internet :: WWW/HTTP :: WSGI",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.optional-dependencies]
+argon2 = ["argon2-cffi>=23.1.0"]
+bcrypt = ["bcrypt>=4.1.1"]
+
+[project.scripts]
+django = "django.core.management:execute_from_command_line"
+django-admin = "django.core.management:execute_from_command_line"
+
+[project.urls]
+Homepage = "https://www.djangoproject.com/"
+Documentation = "https://docs.djangoproject.com/"
+"Release notes" = "https://docs.djangoproject.com/en/stable/releases/"
+Funding = "https://www.djangoproject.com/fundraising/"
+Source = "https://github.com/django/django"
+Tracker = "https://code.djangoproject.com/"
+
+[tool.black]
+target-version = ["py312"]
+force-exclude = "tests/test_runner_apps/tagged/tests_syntax_error.py"
+
+[tool.isort]
+profile = "black"
+default_section = "THIRDPARTY"
+known_first_party = "django"
+
+[tool.setuptools.dynamic]
+version = {attr = "django.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["django*"]
+
+```
+
+
+KODE SUMBER:
+
+--- File: tox.ini ---
+# Tox (https://tox.readthedocs.io/) is a tool for running tests in multiple
+# virtualenvs. This configuration file helps to run the test suite on all
+# supported Python versions. To use it, "python -m pip install tox" and
+# then run "tox" from this directory.
+
+[tox]
+minversion = 4.0
+skipsdist = true
+envlist =
+    py3
+    black
+    blacken-docs
+    flake8
+    docs
+    isort
+    lint-docs
+    zizmor
+
+# Add environment to use the default python3 installation
+[testenv:py3]
+basepython = python3
+
+# Free-threaded variants.
+[testenv:py315t]
+basepython = python3.15t
+
+[testenv]
+usedevelop = true
+# OBJC_DISABLE_INITIALIZE_FORK_SAFETY fixes hung tests for MacOS users. (#30806)
+# LIBMEMCACHED, GDAL_LIBRARY_PATH, GEOS_LIBRARY_PATH, SPATIALITE_LIBRARY_PATH specify library paths.
+passenv =
+    DJANGO_SETTINGS_MODULE
+    PYTHONPATH
+    HOME
+    DISPLAY
+    OBJC_DISABLE_INITIALIZE_FORK_SAFETY
+    LIBMEMCACHED
+    GDAL_LIBRARY_PATH
+    GEOS_LIBRARY_PATH
+    SPATIALITE_LIBRARY_PATH
+setenv =
+    PYTHONDONTWRITEBYTECODE=1
+deps =
+    -e .
+    py{3,312,313,314,315}: -rtests/requirements/py3.txt
+    py{313t,314t,315t}: -rtests/requirements/py3-free-threading.txt
+    postgres: -rtests/requirements/postgres.txt
+    mysql: -rtests/requirements/mysql.txt
+    oracle: -rtests/requirements/oracle.txt
+changedir = tests
+commands =
+    {envpython} runtests.py {posargs}
+
+[testenv:black]
+basepython = python3
+usedevelop = false
+deps = black
+changedir = {toxinidir}
+commands = black --check --diff .
+
+[testenv:blacken-docs]
+basepython = python3
+usedevelop = false
+allowlist_externals =
+    make
+deps =
+    Sphinx
+    blacken-docs
+changedir = docs
+commands =
+    make black
+
+[testenv:flake8]
+basepython = python3
+usedevelop = false
+deps = flake8 >= 7.3.0
+changedir = {toxinidir}
+commands = flake8 .
+
+[testenv:docs]
+basepython = python3
+usedevelop = false
+allowlist_externals =
+    make
+deps =
+    Sphinx
+    pyenchant
+    sphinxcontrib-spelling
+changedir = docs
+commands =
+    make spelling
+
+[testenv:isort]
+basepython = python3
+usedevelop = false
+deps = isort >= 8.0.1
+changedir = {toxinidir}
+commands = isort --check-only --diff django tests scripts
+
+[testenv:javascript]
+usedevelop = false
+deps =
+changedir = {toxinidir}
+allowlist_externals =
+    npm
+commands =
+    npm install
+    npm test
+
+[testenv:lint-docs]
+basepython = python3
+usedevelop = false
+allowlist_externals =
+    make
+deps =
+    Sphinx
+    sphinx-lint
+changedir = docs
+commands =
+    make lint
+
+[testenv:zizmor]
+basepython = python3
+usedevelop = false
+deps = zizmor >= 1.25.2
+changedir = {toxinidir}
+commands =
+    zizmor .
+
+
+
+--- File: package.json ---
+{
+  "name": "Django",
+  "private": true,
+  "scripts": {
+    "test": "grunt test --verbose",
+    "biome": "biome check"
+  },
+  "engines": {
+    "npm": ">=1.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.15",
+    "grunt": "^1.6.2",
+    "grunt-cli": "^1.5.0",
+    "grunt-contrib-qunit": "^10.2.0",
+    "qunit": "^2.25.0"
+  }
+}
+
+
+
+--- File: pyproject.toml ---
+[build-system]
+requires = ["setuptools>=83"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Django"
+dynamic = ["version"]
+requires-python = ">= 3.12"
+dependencies = [
+    "asgiref>=3.13",
+    "sqlparse>=0.5.0",
+    "tzdata; sys_platform == 'win32'",
+]
+authors = [
+  {name = "Django Software Foundation", email = "foundation@djangoproject.com"},
+]
+description = "A high-level Python web framework that encourages rapid development and clean, pragmatic design."
+readme = "README.rst"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "LICENSE.python", "AUTHORS"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Internet :: WWW/HTTP :: WSGI",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.optional-dependencies]
+argon2 = ["argon2-cffi>=23.1.0"]
+bcrypt = ["bcrypt>=4.1.1"]
+
+[project.scripts]
+django = "django.core.management:execute_from_command_line"
+django-admin = "django.core.management:execute_from_command_line"
+
+[project.urls]
+Homepage = "https://www.djangoproject.com/"
+Documentation = "https://docs.djangoproject.com/"
+"Release notes" = "https://docs.djangoproject.com/en/stable/releases/"
+Funding = "https://www.djangoproject.com/fundraising/"
+Source = "https://github.com/django/django"
+Tracker = "https://code.djangoproject.com/"
+
+[tool.black]
+target-version = ["py312"]
+force-exclude = "tests/test_runner_apps/tagged/tests_syntax_error.py"
+
+[tool.isort]
+profile = "black"
+default_section = "THIRDPARTY"
+known_first_party = "django"
+
+[tool.setuptools.dynamic]
+version = {attr = "django.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["django*"]
+
+
+
+--- File: django/contrib/admin/views/main.py ---
+from datetime import datetime, timedelta
+
+from django import forms
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.admin import FieldListFilter
+from django.contrib.admin.exceptions import (
+    DisallowedModelAdminLookup,
+    DisallowedModelAdminToField,
+)
+from django.contrib.admin.options import (
+    IS_FACETS_VAR,
+    IS_POPUP_VAR,
+    SOURCE_MODEL_VAR,
+    TO_FIELD_VAR,
+    IncorrectLookupParameters,
+    ShowFacets,
+)
+from django.contrib.admin.utils import (
+    build_q_object_from_lookup_parameters,
+    get_fields_from_path,
+    lookup_spawns_duplicates,
+    prepare_lookup_value,
+    quote,
+)
+from django.core.exceptions import (
+    FieldDoesNotExist,
+    ImproperlyConfigured,
+    SuspiciousOperation,
+)
+from django.core.paginator import InvalidPage
+from django.db.models import F, Field, ManyToOneRel, OrderBy
+from django.db.models.constants import LOOKUP_SEP
+from django.db.models.expressions import Combinable
+from django.urls import reverse
+from django.utils.http import urlencode
+from django.utils.timezone import make_aware
+from django.utils.translation import gettext
+
+# Changelist settings
+ALL_VAR = "all"
+ORDER_VAR = "o"
+PAGE_VAR = "p"
+SEARCH_VAR = "q"
+ERROR_FLAG = "e"
+
+IGNORED_PARAMS = (
+    ALL_VAR,
+    ORDER_VAR,
+    SEARCH_VAR,
+    IS_FACETS_VAR,
+    IS_POPUP_VAR,
+    SOURCE_MODEL_VAR,
+    TO_FIELD_VAR,
+)
+
+
+class ChangeListSearchForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Populate "fields" dynamically because SEARCH_VAR is a variable:
+        self.fields = {
+            SEARCH_VAR: forms.CharField(required=False, strip=False),
+        }
+
+
+class ChangeList:
+    search_form_class = ChangeListSearchForm
+
+    def __init__(
+        self,
+        request,
+        model,
+        list_display,
+        list_display_links,
+        list_filter,
+        date_hierarchy,
+        search_fields,
+        list_select_related,
+        list_per_page,
+        list_max_show_all,
+        list_editable,
+        model_admin,
+        sortable_by,
+        search_help_text,
+    ):
+        self.model = model
+        self.opts = model._meta
+        self.lookup_opts = self.opts
+        self.root_queryset = model_admin.get_queryset(request)
+        self.list_display = list_display
+        self.list_display_links = list_display_links
+        self.list_filter = list_filter
+        self.has_filters = None
+        self.has_active_filters = None
+        self.clear_all_filters_qs = None
+        self.date_hierarchy = date_hierarchy
+        self.search_fields = search_fields
+        self.list_select_related = list_select_related
+        self.list_per_page = list_per_page
+        self.list_max_show_all = list_max_show_all
+        self.model_admin = model_admin
+        self.preserved_filters = model_admin.get_preserved_filters(request)
+        self.sortable_by = sortable_by
+        self.search_help_text = search_help_text
+        self.formset = None
+        # Get search parameters from the query string.
+        _search_form = self.search_form_class(request.GET)
+        if not _search_form.is_valid():
+            for error in _search_form.errors.values():
+                messages.error(request, ", ".join(error))
+        self.query = _search_form.cleaned_data.get(SEARCH_VAR) or ""
+        try:
+            self.page_num = int(request.GET.get(PAGE_VAR, 1))
+        except ValueError:
+            self.page_num = 1
+        self.show_all = ALL_VAR in request.GET
+        self.is_popup = IS_POPUP_VAR in request.GET
+        self.add_facets = model_admin.show_facets is ShowFacets.ALWAYS or (
+            model_admin.show_facets is ShowFacets.ALLOW and IS_FACETS_VAR in request.GET
+        )
+        self.is_facets_optional = model_admin.show_facets is ShowFacets.ALLOW
+        to_field = request.GET.get(TO_FIELD_VAR)
+        if to_field and not model_admin.to_field_allowed(request, to_field):
+            raise DisallowedModelAdminToField(
+                "The field %s cannot be referenced." % to_field
+            )
+        self.to_field = to_field
+        self.params = dict(request.GET.items())
+        self.filter_params = dict(request.GET.lists())
+        if PAGE_VAR in self.params:
+            del self.params[PAGE_VAR]
+            del self.filter_params[PAGE_VAR]
+        if ERROR_FLAG in self.params:
+            del self.params[ERROR_FLAG]
+            del self.filter_params[ERROR_FLAG]
+        self.remove_facet_link = self.get_query_string(remove=[IS_FACETS_VAR])
+        self.add_facet_link = self.get_query_string({IS_FACETS_VAR: True})
+
+        if self.is_popup:
+            self.list_editable = ()
+        else:
+            self.list_editable = list_editable
+        self.queryset = self.get_queryset(request)
+        self.get_results(request)
+        if self.is_popup:
+            title = gettext("Select %s")
+        elif self.model_admin.has_change_permission(request):
+            title = gettext("Select %s to change")
+        else:
+            title = gettext("Select %s to view")
+        self.title = title % self.opts.verbose_name
+        self.pk_attname = self.lookup_opts.pk.attname
+
+    def __repr__(self):
+        return "<%s: model=%s model_admin=%s>" % (
+            self.__class__.__qualname__,
+            self.model.__qualname__,
+            self.model_admin.__class__.__qualname__,
+        )
+
+    def get_filters_params(self, params=None):
+        """
+        Return all params except IGNORED_PARAMS.
+        """
+        params = params or self.filter_params
+        lookup_params = params.copy()  # a dictionary of the query string
+        # Remove all the parameters that are globally and systematically
+        # ignored.
+        for ignored in IGNORED_PARAMS:
+            if ignored in lookup_params:
+                del lookup_params[ignored]
+        return lookup_params
+
+    def get_filters(self, request):
+        lookup_params = self.get_filters_params()
+        may_have_duplicates = False
+        has_active_filters = False
+
+        for key, value_list in lookup_params.items():
+            for value in value_list:
+                if not self.model_admin.lookup_allowed(key, value, request):
+                    raise DisallowedModelAdminLookup(f"Filtering by {key} not allowed")
+
+        filter_specs = []
+        for list_filter in self.list_filter:
+            lookup_params_count = len(lookup_params)
+            if callable(list_filter):
+                # This is simply a custom list filter class.
+                spec = list_filter(request, lookup_params, self.model, self.model_admin)
+            else:
+                field_path = None
+                if isinstance(list_filter, (tuple, list)):
+                    # This is a custom FieldListFilter class for a given field.
+                    field, field_list_filter_class = list_filter
+                else:
+                    # This is simply a field name, so use the default
+                    # FieldListFilter class that has been registered for the
+                    # type of the given field.
+                    field, field_list_filter_class = list_filter, FieldListFilter.create
+                if not isinstance(field, Field):
+                    field_path = field
+                    field = get_fields_from_path(self.model, field_path)[-1]
+
+                spec = field_list_filter_class(
+                    field,
+                    request,
+                    lookup_params,
+                    self.model,
+                    self.model_admin,
+                    field_path=field_path,
+                )
+                # field_list_filter_class removes any lookup_params it
+                # processes. If that happened, check if duplicates should be
+                # removed.
+                if lookup_params_count > len(lookup_params):
+                    may_have_duplicates |= lookup_spawns_duplicates(
+                        self.lookup_opts,
+                        field_path,
+                    )
+            if spec and spec.has_output():
+                filter_specs.append(spec)
+                if lookup_params_count > len(lookup_params):
+                    has_active_filters = True
+
+        if self.date_hierarchy:
+            # Create bounded lookup parameters so that the query is more
+            # efficient.
+            year = lookup_params.pop("%s__year" % self.date_hierarchy, None)
+            if year is not None:
+                month = lookup_params.pop("%s__month" % self.date_hierarchy, None)
+                day = lookup_params.pop("%s__day" % self.date_hierarchy, None)
+                try:
+                    from_date = datetime(
+                        int(year[-1]),
+                        int(month[-1] if month is not None else 1),
+                        int(day[-1] if day is not None else 1),
+                    )
+                    if day:
+                        to_date = from_date + timedelta(days=1)
+                    elif month:
+                        # In this branch, from_date will always be the first of
+                        # a month, so advancing 32 days gives the next month.
+                        to_date = (from_date + timedelta(days=32)).replace(day=1)
+                    else:
+                        to_date = from_date.replace(year=from_date.year + 1)
+                except (ValueError, OverflowError) as e:
+                    raise IncorrectLookupParameters(e) from e
+                if settings.USE_TZ:
+                    from_date = make_aware(from_date)
+                    to_date = make_aware(to_date)
+                lookup_params.update(
+                    {
+                        "%s__gte" % self.date_hierarchy: [from_date],
+                        "%s__lt" % self.date_hierarchy: [to_date],
+                    }
+                )
+
+        # At this point, all the parameters used by the various ListFilters
+        # have been removed from lookup_params, which now only contains other
+        # parameters passed via the query string. We now loop through the
+        # remaining parameters both to ensure that all the parameters are valid
+        # fields and to determine if at least one of them spawns duplicates. If
+        # the lookup parameters aren't real fields, then bail out.
+        try:
+            for key, value in lookup_params.items():
+                lookup_params[key] = prepare_lookup_value(key, value)
+                may_have_duplicates |= lookup_spawns_duplicates(self.lookup_opts, key)
+            return (
+                filter_specs,
+                bool(filter_specs),
+                lookup_params,
+                may_have_duplicates,
+                has_active_filters,
+            )
+        except FieldDoesNotExist as e:
+            raise IncorrectLookupParameters(e) from e
+
+    def get_query_string(self, new_params=None, remove=None):
+        if new_params is None:
+            new_params = {}
+        if remove is None:
+            remove = []
+        p = self.filter_params.copy()
+        for r in remove:
+            for k in list(p):
+                if k.startswith(r):
+                    del p[k]
+        for k, v in new_params.items():
+            if v is None:
+                if k in p:
+                    del p[k]
+            else:
+                p[k] = v
+        return "?%s" % urlencode(sorted(p.items()), doseq=True)
+
+    def get_results(self, request):
+        paginator = self.model_admin.get_paginator(
+            request, self.queryset, self.list_per_page
+        )
+        # Get the number of objects, with admin filters applied.
+        result_count = paginator.count
+
+        # Get the total number of objects, with no admin filters applied.
+        # Note this isn't necessarily the same as result_count in the case of
+        # no filtering. Filters defined in list_filters may still apply some
+        # default filtering which may be removed with query parameters.
+        if self.model_admin.show_full_result_count:
+            full_result_count = self.root_queryset.count()
+        else:
+            full_result_count = None
+        can_show_all = result_count <= self.list_max_show_all
+        multi_page = result_count > self.list_per_page
+
+        # Get the list of objects to display on this page.
+        if (self.show_all and can_show_all) or not multi_page:
+            result_list = self.queryset._clone()
+        else:
+            try:
+                result_list = paginator.page(self.page_num).object_list
+            except InvalidPage:
+                raise IncorrectLookupParameters
+
+        self.result_count = result_count
+        self.show_full_result_count = self.model_admin.show_full_result_count
+        # Admin actions are shown if there is at least one entry
+        # or if entries are not counted because show_full_result_count is
+        # disabled
+        self.show_admin_actions = not self.show_full_result_count or bool(
+            full_result_count
+        )
+        self.full_result_count = full_result_count
+        self.result_list = result_list
+        self.can_show_all = can_show_all
+        self.multi_page = multi_page
+        self.paginator = paginator
+
+    def _get_default_ordering(self):
+        ordering = []
+        if self.model_admin.ordering:
+            ordering = self.model_admin.ordering
+        elif self.lookup_opts.ordering:
+            ordering = self.lookup_opts.ordering
+        return ordering
+
+    def get_ordering_field(self, field_name):
+        """
+        Return the proper model field name corresponding to the given
+        field_name to use for ordering. field_name may either be the name of a
+        proper model field, possibly across relations, or the name of a method
+        (on the admin or model) or a callable with the 'admin_order_field'
+        attribute. Return None if no proper model field name can be matched.
+        """
+        try:
+            field = self.lookup_opts.get_field(field_name)
+            return field.name
+        except FieldDoesNotExist:
+            # See whether field_name is a name of a non-field
+            # that allows sorting.
+            if callable(field_name):
+                attr = field_name
+            elif hasattr(self.model_admin, field_name) and field_name != "__str__":
+                attr = getattr(self.model_admin, field_name)
+            else:
+                try:
+                    attr = getattr(self.model, field_name)
+                except AttributeError:
+                    if LOOKUP_SEP in field_name:
+                        return field_name
+                    raise
+            if isinstance(attr, property) and hasattr(attr, "fget"):
+                attr = attr.fget
+            return getattr(attr, "admin_order_field", None)
+
+    def get_ordering(self, request, queryset):
+        """
+        Return the list of ordering fields for the change list.
+        First check the get_ordering() method in model admin, then check
+        the object's default ordering. Then, any manually-specified ordering
+        from the query string overrides anything. Finally, a deterministic
+        order is guaranteed by calling _get_deterministic_ordering() with the
+        constructed ordering.
+        """
+        params = self.params
+        ordering = list(
+            self.model_admin.get_ordering(request) or self._get_default_ordering()
+        )
+        if params.get(ORDER_VAR):
+            # Clear ordering and used params
+            ordering = []
+            order_params = params[ORDER_VAR].split(".")
+            for p in order_params:
+                try:
+                    none, pfx, idx = p.rpartition("-")
+                    field_name = self.list_display[int(idx)]
+                    order_field = self.get_ordering_field(field_name)
+                    if not order_field:
+                        continue  # No 'admin_order_field', skip it
+                    if isinstance(order_field, OrderBy):
+                        if pfx == "-":
+
+... [file ini memiliki total 561 baris, hanya menampilkan 400 baris pertama] ...
+
+

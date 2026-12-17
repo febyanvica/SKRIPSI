@@ -1,0 +1,1391 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: scss/_nav.scss ---
+@use "functions" as *;
+@use "config" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/focus-ring" as *;
+@use "mixins/gradients" as *;
+@use "mixins/tokens" as *;
+@use "mixins/transition" as *;
+
+$nav-tokens: () !default;
+
+// scss-docs-start nav-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$nav-tokens: defaults(
+  (
+    --nav-gap: .125rem,
+    --nav-link-gap: .5rem,
+    --nav-link-align: center,
+    --nav-link-justify: center,
+    --nav-link-padding-x: .75rem,
+    --nav-link-padding-y: .375rem,
+    --nav-link-color: var(--fg-2),
+    --nav-link-hover-color: var(--fg-1),
+    --nav-link-hover-bg: var(--bg-1),
+    --nav-link-active-color: var(--fg-body),
+    --nav-link-active-bg: var(--bg-2),
+    --nav-link-disabled-color: var(--fg-4),
+    --nav-link-border-width: var(--border-width),
+    --nav-link-transition-property: "color, background-color, border-color",
+    --nav-link-transition-duration: .15s,
+    --nav-link-transition-timing: ease-in-out,
+  ),
+  $nav-tokens
+);
+// scss-docs-end nav-tokens
+
+$nav-tabs-tokens: () !default;
+
+// scss-docs-start nav-tabs-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$nav-tabs-tokens: defaults(
+  (
+    --nav-tabs-border-width: var(--border-width),
+    --nav-tabs-border-color: var(--border-color),
+    --nav-tabs-border-radius: var(--radius-5),
+    --nav-tabs-link-hover-border-color: var(--border-subtle),
+    --nav-tabs-link-active-color: var(--fg-body),
+    --nav-tabs-link-active-bg: var(--bg-body),
+    --nav-tabs-link-active-border-color: var(--border-color) var(--border-color) var(--bg-body),
+  ),
+  $nav-tabs-tokens
+);
+// scss-docs-end nav-tabs-tokens
+
+$nav-pills-tokens: () !default;
+
+// scss-docs-start nav-pills-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$nav-pills-tokens: defaults(
+  (
+    --nav-pills-bg: var(--bg-1),
+    --nav-pills-padding: .25rem,
+    --nav-pills-border-radius: 3rem,
+    --nav-pills-link-active-color: var(--primary-contrast),
+    --nav-pills-link-active-bg: var(--primary-bg),
+    --nav-pills-link-border-radius: 3rem,
+  ),
+  $nav-pills-tokens
+);
+// scss-docs-end nav-pills-tokens
+
+$nav-underline-tokens: () !default;
+
+// scss-docs-start nav-underline-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$nav-underline-tokens: defaults(
+  (
+    --nav-gap: 1rem,
+    --nav-link-active-bg: transparent,
+    --nav-underline-border-width: .125rem,
+    --nav-underline-link-active-color: var(--fg-body),
+  ),
+  $nav-underline-tokens
+);
+// scss-docs-end nav-underline-tokens
+
+$tab-pane-tokens: () !default;
+
+// scss-docs-start tab-pane-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$tab-pane-tokens: defaults(
+  (
+    --tab-pane-transition-property: "opacity",
+    --tab-pane-transition-duration: .15s,
+    --tab-pane-transition-timing: linear,
+  ),
+  $tab-pane-tokens
+);
+// scss-docs-end tab-pane-tokens
+
+// Base class
+//
+// Kickstart any navigation component with a set of style resets. Works with
+// `<nav>`s, `<ul>`s or `<ol>`s.
+
+@layer components {
+  .nav {
+    @include tokens($nav-tokens);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nav-gap);
+    padding-inline-start: 0;
+    margin-bottom: 0;
+    list-style-type: "";
+  }
+
+  .nav-item {
+    display: flex;
+  }
+
+  .nav-link {
+    display: flex;
+    gap: var(--nav-link-gap);
+    align-items: var(--nav-link-align);
+    justify-content: var(--nav-link-justify);
+    padding: var(--nav-link-padding-y) var(--nav-link-padding-x);
+    font-weight: var(--nav-link-font-weight);
+    color: var(--theme-fg, var(--nav-link-color));
+    text-decoration: none;
+    white-space: nowrap;
+    background: none;
+    border: var(--nav-link-border-width) solid transparent;
+    @include border-radius(var(--radius-5));
+    @include transition-props(
+      var(--nav-link-transition-property),
+      var(--nav-link-transition-duration),
+      var(--nav-link-transition-timing)
+    );
+
+    &:hover,
+    &:focus {
+      color: var(--theme-fg-emphasis, var(--nav-link-hover-color));
+      background-color: var(--theme-bg-muted, var(--nav-link-hover-bg));
+    }
+
+    &:focus-visible {
+      --focus-ring-offset: 1px;
+      color: var(--theme-fg-emphasis, var(--nav-link-hover-color));
+      @include focus-ring(true);
+    }
+
+    &.active,
+    &:active {
+      color: var(--theme-fg, var(--nav-link-active-color));
+      background-color: var(--theme-bg-subtle, var(--nav-link-active-bg));
+    }
+
+    // Disabled state lightens text
+    &.disabled,
+    &:disabled {
+      color: var(--nav-link-disabled-color);
+      pointer-events: none;
+      cursor: default;
+    }
+  }
+
+  //
+  // Tabs
+  //
+
+  .nav-tabs {
+    // scss-docs-start nav-tabs-css-vars
+    @include tokens($nav-tabs-tokens);
+    // scss-docs-end nav-tabs-css-vars
+
+    box-shadow: inset 0 calc(-1 * var(--nav-tabs-border-width)) 0 var(--nav-tabs-border-color);
+
+    .nav-link {
+      border: var(--nav-tabs-border-width) solid transparent;
+      border-bottom-color: var(--nav-tabs-border-color);
+      @include border-radius(var(--nav-tabs-border-radius));
+      @include border-bottom-radius(0);
+
+      &:hover {
+        // Prevents active .nav-link tab overlapping focus outline of previous/next .nav-link
+        isolation: isolate;
+        border-color: var(--nav-tabs-link-hover-border-color);
+        border-bottom-color: var(--nav-tabs-border-color);
+      }
+    }
+
+    .nav-link.active,
+    .nav-item.show .nav-link {
+      color: var(--nav-tabs-link-active-color);
+      background-color: var(--nav-tabs-link-active-bg);
+      border-color: var(--nav-tabs-link-active-border-color);
+      border-bottom-color: var(--nav-tabs-link-active-bg);
+    }
+
+    .menu {
+      margin-top: calc(-1 * var(--nav-tabs-border-width));
+      @include border-top-radius(0);
+    }
+  }
+
+  //
+  // Pills
+  //
+
+  .nav-pills {
+    @include tokens($nav-pills-tokens);
+
+    display: inline-flex;
+    padding: var(--nav-pills-padding);
+    background-color: var(--nav-pills-bg);
+    @include border-radius(var(--nav-pills-border-radius));
+
+    .nav-link {
+      @include border-radius(var(--nav-pills-link-border-radius));
+    }
+
+    .nav-link.active,
+    .show > .nav-link {
+      color: var(--theme-contrast, var(--nav-pills-link-active-color));
+      @include gradient-bg(var(--theme-bg, var(--nav-pills-link-active-bg)));
+    }
+  }
+
+  .nav-pills-vertical {
+    flex-direction: column;
+    align-items: stretch;
+
+    .nav-item,
+    .nav-link {
+      width: 100%;
+    }
+  }
+
+  //
+  // Underline
+  //
+
+  .nav-underline {
+    // scss-docs-start nav-underline-css-vars
+    @include tokens($nav-underline-tokens);
+    // scss-docs-end nav-underline-css-vars
+
+    .nav-link {
+      padding-inline: 0;
+      border: 0;
+      border-block-end: var(--nav-underline-border-width) solid transparent;
+      @include border-radius(0);
+
+      &:hover,
+      &:focus {
+        background-color: transparent;
+        border-block-end-color: currentcolor;
+      }
+    }
+
+    .nav-link.active,
+    .show > .nav-link {
+      font-weight: var(--font-weight-bold);
+      color: var(--nav-underline-link-active-color);
+      border-block-end-color: currentcolor;
+    }
+  }
+
+  //
+  // Justified variants
+  //
+
+  .nav-fill {
+    display: flex;
+
+    > .nav-link,
+    .nav-item {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+  }
+
+  .nav-justified {
+    display: flex;
+
+    > .nav-link,
+    .nav-item {
+      flex-grow: 1;
+      flex-basis: 0;
+      text-align: center;
+    }
+  }
+
+  .nav-fill,
+  .nav-justified {
+    .nav-item .nav-link {
+      width: 100%; // Make sure button will grow
+    }
+  }
+
+  // Tabbable tabs
+  //
+  // Hide tabbable panes to start, show them when `.active`
+
+  .tab-content {
+    > .tab-pane {
+      @include tokens($tab-pane-tokens);
+
+      display: none;
+
+      // The pane fades in on its own, from the starting state below. Only the
+      // entry animates: two in-flow panes cannot cross-fade without stacking,
+      // so the outgoing pane leaves at once. Add .tab-pane-instant to skip it.
+      &:not(.tab-pane-instant) {
+        @include transition-props(
+          var(--tab-pane-transition-property),
+          var(--tab-pane-transition-duration),
+          var(--tab-pane-transition-timing)
+        );
+      }
+    }
+    > .active {
+      display: block;
+    }
+  }
+
+  // The pane is not rendered before .active lands, so the fade-in needs an
+  // explicit starting state.
+  @starting-style {
+    .tab-content > .tab-pane:not(.tab-pane-instant).active {
+      opacity: 0;
+    }
+  }
+}
+
+
+
+--- File: js/src/alert.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap alert.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler from './dom/event-handler.js'
+import { enableDismissTrigger } from './util/component-functions.js'
+import { getTransitionDurationFromElement } from './util/index.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'alert'
+const DATA_KEY = 'bs.alert'
+const EVENT_KEY = `.${DATA_KEY}`
+
+const EVENT_CLOSE = `close${EVENT_KEY}`
+const EVENT_CLOSED = `closed${EVENT_KEY}`
+const CLASS_NAME_HIDING = 'hiding'
+const CLASS_NAME_SHOW = 'show'
+
+/**
+ * Class definition
+ */
+
+class Alert extends BaseComponent {
+  // Getters
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  async close(): Promise<void> {
+    const closeEvent = EventHandler.trigger(this._element, EVENT_CLOSE)
+
+    if (closeEvent.defaultPrevented) {
+      return
+    }
+
+    // .hiding drives the exit transition in CSS. An alert is visible in the
+    // markup, with or without .show, so its absence cannot mark the exit.
+    this._element.classList.remove(CLASS_NAME_SHOW)
+    this._element.classList.add(CLASS_NAME_HIDING)
+
+    const isAnimated = getTransitionDurationFromElement(this._element) > 0
+    await this._queueCallback(() => this._destroyElement(), this._element, isAnimated)
+  }
+
+  // Private
+  protected _destroyElement(): void {
+    this._element.remove()
+    EventHandler.trigger(this._element, EVENT_CLOSED)
+    this.dispose()
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+enableDismissTrigger(Alert, 'close')
+
+export default Alert
+
+
+
+--- File: js/src/range.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap range.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler from './dom/event-handler.js'
+import SelectorEngine from './dom/selector-engine.js'
+import { onDocumentReady } from './util/component-functions.js'
+import type { ComponentConfig } from './util/config.js'
+
+// Future consideration: opt-in clickable labels for sparse tick presets.
+// Use real buttons with keyboard activation, visible focus, and usable targets.
+// Keep decorative ticks as the default; do not add a tab stop for every tick.
+
+/**
+ * Constants
+ */
+
+const NAME = 'range'
+const DATA_KEY = 'bs.range'
+const EVENT_KEY = `.${DATA_KEY}`
+const DATA_API_KEY = '.data-api'
+
+const EVENT_CHANGED = `changed${EVENT_KEY}`
+const EVENT_DOM_CONTENT_LOADED = `DOMContentLoaded${EVENT_KEY}${DATA_API_KEY}`
+
+const EVENT_INPUT = 'input'
+const EVENT_CHANGE = 'change'
+const EVENT_RESET = 'reset'
+
+const SELECTOR_RANGE = '.form-range'
+const SELECTOR_INPUT = '.form-range-input'
+
+const CLASS_NAME_BUBBLE = 'form-range-bubble'
+const CLASS_NAME_TICKS = 'form-range-ticks'
+const CLASS_NAME_TICK = 'form-range-tick'
+const CLASS_NAME_TICK_LABEL = 'form-range-tick-label'
+
+// Shipped (`--bs-`-prefixed) custom properties; the build prefixes the SCSS tokens, so the
+// plugin must write the prefixed names to interoperate with the rendered CSS.
+const PROPERTY_FILL = '--bs-range-fill'
+
+type RangeConfig = {
+  bubble: boolean | null
+  formatter: ((value: number) => string) | null
+}
+
+const Default: RangeConfig = {
+  bubble: false, // Show a value bubble above the thumb
+  formatter: null // (value) => string, for the bubble
+}
+
+const DefaultType = {
+  bubble: '(boolean|null)',
+  formatter: '(function|null)'
+}
+
+/**
+ * Class definition
+ */
+
+class Range extends BaseComponent {
+  protected declare _config: RangeConfig
+  protected declare _input: HTMLInputElement | null
+  protected declare _bubble: HTMLElement | null
+  protected declare _bubbleText: HTMLElement | null
+  protected declare _ticks: HTMLElement | null
+  protected declare _updateHandler: () => void
+  protected declare _initialConfig: Partial<RangeConfig>
+  protected declare _form: HTMLFormElement | null
+  protected declare _resetHandler: (event: Event) => void
+  protected declare _resetTimeouts: Set<number>
+
+  constructor(element?: string | Element | null, config?: Partial<RangeConfig> | null) {
+    super(element, config)
+
+    // BaseComponent bails (no `_element`) when the element can't be resolved
+    if (!this._element) {
+      return
+    }
+
+    this._input = SelectorEngine.findOne<HTMLInputElement>(SELECTOR_INPUT, this._element)
+
+    if (!this._input) {
+      return
+    }
+
+    this._bubble = null
+    this._bubbleText = null
+    this._ticks = null
+    this._updateHandler = () => this._update()
+    this._initialConfig = { ...config }
+    this._form = null
+    this._resetTimeouts = new Set()
+    this._resetHandler = event => {
+      // Native reset restores values after dispatching the reset event.
+      const timeout = window.setTimeout(() => {
+        this._resetTimeouts.delete(timeout)
+        if (!event.defaultPrevented) {
+          this._update()
+        }
+      }, 0)
+      this._resetTimeouts.add(timeout)
+    }
+
+    this._syncBubble()
+    this._syncForm()
+
+    this._createTicks()
+    this._addEventListeners()
+    this._update()
+  }
+
+  // Getters
+  static override get Default(): RangeConfig {
+    return Default
+  }
+
+  static override get DefaultType(): Record<string, string> {
+    return DefaultType
+  }
+
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  update(): void {
+    if (!this._input) {
+      return
+    }
+
+    this._config = this._getConfig(this._initialConfig) as RangeConfig
+    this._syncBubble()
+    this._ticks?.remove()
+    this._ticks = null
+    this._createTicks()
+    this._syncForm()
+    this._update()
+  }
+
+  override dispose(): void {
+    EventHandler.off(this._input, EVENT_INPUT, this._updateHandler)
+    EventHandler.off(this._input, EVENT_CHANGE, this._updateHandler)
+
+    EventHandler.off(this._form, EVENT_RESET, this._resetHandler)
+    this._resetTimeouts?.forEach(timeout => clearTimeout(timeout))
+
+    this._bubble?.remove()
+    this._ticks?.remove()
+
+    super.dispose()
+  }
+
+  // Private
+  protected override _configAfterMerge(config: ComponentConfig): ComponentConfig {
+    // A bare `data-bs-bubble` attribute normalizes to `null`; treat it as enabled
+    if (config.bubble === null) {
+      config.bubble = true
+    }
+
+    return config
+  }
+
+  protected _syncBubble(): void {
+    if (this._config.bubble) {
+      if (!this._bubble) {
+        this._createBubble()
+      }
+    } else {
+      this._bubble?.remove()
+      this._bubble = null
+      this._bubbleText = null
+    }
+  }
+
+  protected _syncForm(): void {
+    const { form } = this._input!
+    if (form === this._form) {
+      return
+    }
+
+    EventHandler.off(this._form, EVENT_RESET, this._resetHandler)
+    this._resetTimeouts.forEach(timeout => clearTimeout(timeout))
+    this._resetTimeouts.clear()
+    this._form = form
+    EventHandler.on(this._form, EVENT_RESET, this._resetHandler)
+  }
+
+  protected _addEventListeners(): void {
+    EventHandler.on(this._input, EVENT_INPUT, this._updateHandler)
+    EventHandler.on(this._input, EVENT_CHANGE, this._updateHandler)
+  }
+
+  protected _min(): number {
+    return this._input!.min === '' ? 0 : Number.parseFloat(this._input!.min)
+  }
+
+  protected _max(): number {
+    return this._input!.max === '' ? 100 : Number.parseFloat(this._input!.max)
+  }
+
+  protected _value(): number {
+    return Number.parseFloat(this._input!.value)
+  }
+
+  protected _ratio(): number {
+    const span = this._max() - this._min()
+    return span > 0 ? (this._value() - this._min()) / span : 0
+  }
+
+  protected _update(): void {
+    // The fill ratio drives the track gradient and the bubble/tick positions, all in CSS
+    this._element.style.setProperty(PROPERTY_FILL, `${this._ratio()}`)
+
+    if (this._bubbleText) {
+      this._bubbleText.textContent = this._format(this._value())
+    }
+
+    EventHandler.trigger(this._input, EVENT_CHANGED, { value: this._value() })
+  }
+
+  protected _format(value: number): string {
+    return typeof this._config.formatter === 'function' ? this._config.formatter(value) : String(value)
+  }
+
+  protected _createBubble(): void {
+    // Reuse the tooltip markup so we don't duplicate the pill and arrow styles
+    this._bubble = document.createElement('div')
+    this._bubble.className = `${CLASS_NAME_BUBBLE} tooltip bs-tooltip-top show`
+    this._bubble.setAttribute('aria-hidden', 'true')
+
+    // Match the Tooltip template's block-level markup: `.tooltip-inner` has no `display` rule,
+    // so an inline `<span>` would let its padding bleed outside the bubble and clip the arrow.
+    const arrow = document.createElement('div')
+    arrow.className = 'tooltip-arrow'
+    this._bubbleText = document.createElement('div')
+    this._bubbleText.className = 'tooltip-inner'
+    this._bubble.append(arrow, this._bubbleText)
+
+    this._input!.insertAdjacentElement('afterend', this._bubble)
+  }
+
+  protected _createTicks(): void {
+    const listId = this._input!.getAttribute('list')
+    const datalist = listId ? document.getElementById(listId) : null
+
+    if (!datalist) {
+      return
+    }
+
+    const min = this._min()
+    const span = this._max() - min || 1
+
+    const points = []
+    for (const option of SelectorEngine.find<HTMLOptionElement>('option', datalist)) {
+      const value = Number.parseFloat(option.value)
+
+      if (!Number.isNaN(value)) {
+        // Clamp to [0, 1] so out-of-range options can't produce negative `fr` tracks
+        const ratio = Math.min(Math.max((value - min) / span, 0), 1)
+        points.push({ ratio, label: option.label })
+      }
+    }
+
+    if (points.length === 0) {
+      return
+    }
+
+    points.sort((a, b) => a.ratio - b.ratio)
+
+    this._ticks = document.createElement('div')
+    this._ticks.className = CLASS_NAME_TICKS
+    this._ticks.setAttribute('aria-hidden', 'true')
+
+    // Columns are the gaps between 0, each tick, and 1, so every tick lands on a grid line
+    const stops = [0, ...points.map(point => point.ratio), 1]
+    this._ticks.style.gridTemplateColumns = stops.slice(1).map((stop, index) => `${stop - stops[index]}fr`).join(' ')
+
+    for (const [index, point] of points.entries()) {
+      const tick = document.createElement('span')
+      tick.className = CLASS_NAME_TICK
+      tick.style.gridColumnStart = `${index + 2}`
+
+      if (point.label) {
+        const label = document.createElement('span')
+        label.className = CLASS_NAME_TICK_LABEL
+        label.textContent = point.label
+        tick.append(label)
+      }
+
+      this._ticks.append(tick)
+    }
+
+    this._element.append(this._ticks)
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+onDocumentReady(EVENT_DOM_CONTENT_LOADED, () => {
+  for (const element of SelectorEngine.find(SELECTOR_RANGE)) {
+    Range.getOrCreateInstance(element)
+  }
+})
+
+export default Range
+export type { RangeConfig }
+
+
+
+--- File: js/src/toast.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap toast.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler, { type BootstrapEvent } from './dom/event-handler.js'
+import { enableDismissTrigger } from './util/component-functions.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'toast'
+const DATA_KEY = 'bs.toast'
+const EVENT_KEY = `.${DATA_KEY}`
+
+const EVENT_MOUSEOVER = `mouseover${EVENT_KEY}`
+const EVENT_MOUSEOUT = `mouseout${EVENT_KEY}`
+const EVENT_FOCUSIN = `focusin${EVENT_KEY}`
+const EVENT_FOCUSOUT = `focusout${EVENT_KEY}`
+const EVENT_HIDE = `hide${EVENT_KEY}`
+const EVENT_HIDDEN = `hidden${EVENT_KEY}`
+const EVENT_SHOW = `show${EVENT_KEY}`
+const EVENT_SHOWN = `shown${EVENT_KEY}`
+
+const CLASS_NAME_INSTANT = 'toast-instant'
+const CLASS_NAME_SHOW = 'show'
+
+type ToastConfig = {
+  autohide: boolean
+  delay: number
+}
+
+const DefaultType = {
+  autohide: 'boolean',
+  delay: 'number'
+}
+
+const Default: ToastConfig = {
+  autohide: true,
+  delay: 5000
+}
+
+/**
+ * Class definition
+ */
+
+class Toast extends BaseComponent {
+  protected declare _config: ToastConfig
+  protected declare _timeout: number | null
+  protected declare _hasMouseInteraction: boolean
+  protected declare _hasKeyboardInteraction: boolean
+
+  constructor(element?: string | Element | null, config?: Partial<ToastConfig> | null) {
+    super(element, config)
+
+    this._timeout = null
+    this._hasMouseInteraction = false
+    this._hasKeyboardInteraction = false
+    this._setListeners()
+  }
+
+  // Getters
+  static override get Default(): ToastConfig {
+    return Default
+  }
+
+  static override get DefaultType(): Record<string, string> {
+    return DefaultType
+  }
+
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  async show(): Promise<void> {
+    const showEvent = EventHandler.trigger(this._element, EVENT_SHOW)
+
+    if (showEvent.defaultPrevented) {
+      return
+    }
+
+    this._clearTimeout()
+
+    const complete = () => {
+      EventHandler.trigger(this._element, EVENT_SHOWN)
+
+      this._maybeScheduleHide()
+    }
+
+    this._element.classList.add(CLASS_NAME_SHOW)
+
+    await this._queueCallback(complete, this._element, this._isAnimated())
+  }
+
+  async hide(): Promise<void> {
+    if (!this.isShown()) {
+      return
+    }
+
+    const hideEvent = EventHandler.trigger(this._element, EVENT_HIDE)
+
+    if (hideEvent.defaultPrevented) {
+      return
+    }
+
+    const complete = () => {
+      EventHandler.trigger(this._element, EVENT_HIDDEN)
+    }
+
+    // Removing .show starts the fade-out. The discrete `display` transition
+    // keeps the toast laid out until the fade finishes.
+    this._element.classList.remove(CLASS_NAME_SHOW)
+    await this._queueCallback(complete, this._element, this._isAnimated())
+  }
+
+  override dispose(): void {
+    this._clearTimeout()
+
+    if (this.isShown()) {
+      this._element.classList.remove(CLASS_NAME_SHOW)
+    }
+
+    super.dispose()
+  }
+
+  isShown(): boolean {
+    return this._element.classList.contains(CLASS_NAME_SHOW)
+  }
+
+  // Private
+  protected _isAnimated(): boolean {
+    return !this._element.classList.contains(CLASS_NAME_INSTANT)
+  }
+
+  protected _maybeScheduleHide(): void {
+    if (!this._config.autohide) {
+      return
+    }
+
+    if (this._hasMouseInteraction || this._hasKeyboardInteraction) {
+      return
+    }
+
+    this._timeout = setTimeout(() => {
+      this.hide()
+    }, this._config.delay)
+  }
+
+  protected _onInteraction(event: BootstrapEvent, isInteracting: boolean): void {
+    switch (event.type) {
+      case 'mouseover':
+      case 'mouseout': {
+        this._hasMouseInteraction = isInteracting
+        break
+      }
+
+      case 'focusin':
+      case 'focusout': {
+        this._hasKeyboardInteraction = isInteracting
+        break
+      }
+
+      default: {
+        break
+      }
+    }
+
+    if (isInteracting) {
+      this._clearTimeout()
+      return
+    }
+
+    const nextElement = event.relatedTarget
+    if (this._element === nextElement || this._element.contains(nextElement)) {
+      return
+    }
+
+    this._maybeScheduleHide()
+  }
+
+  protected _setListeners(): void {
+    EventHandler.on(this._element, EVENT_MOUSEOVER, event => this._onInteraction(event, true))
+    EventHandler.on(this._element, EVENT_MOUSEOUT, event => this._onInteraction(event, false))
+    EventHandler.on(this._element, EVENT_FOCUSIN, event => this._onInteraction(event, true))
+    EventHandler.on(this._element, EVENT_FOCUSOUT, event => this._onInteraction(event, false))
+  }
+
+  protected _clearTimeout(): void {
+    clearTimeout(this._timeout!)
+    this._timeout = null
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+enableDismissTrigger(Toast)
+
+export default Toast
+export type { ToastConfig }
+
+
+
+--- File: scss/_card.scss ---
+@use "config" as *;
+@use "functions" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/box-shadow" as *;
+@use "mixins/tokens" as *;
+@use "layout/breakpoints" as *;
+
+$card-tokens: () !default;
+
+// scss-docs-start card-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$card-tokens: defaults(
+  (
+    --card-spacer-y: var(--spacer-6),
+    --card-spacer-x: var(--spacer-6),
+    --card-subtitle-color: inherit,
+    --card-border-width: var(--border-width),
+    --card-border-color: var(--border-color),
+    --card-border-radius: var(--radius-7),
+    --card-box-shadow: none,
+    --card-inner-border-radius: calc(var(--card-border-radius) - var(--border-width)),
+    --card-cap-padding-y: var(--spacer-3),
+    --card-cap-padding-x: var(--spacer-5),
+    --card-cap-bg: var(--bg-1),
+    --card-cap-color: inherit,
+    --card-height: auto,
+    --card-color: inherit,
+    --card-bg: var(--bg-body),
+    --card-img-overlay-padding: var(--card-spacer-y),
+    --card-group-margin: #{$grid-gutter-x * .5},
+    --card-body-gap: calc(var(--card-spacer-y) * .5),
+  ),
+  $card-tokens
+);
+// scss-docs-end card-tokens
+
+@layer components {
+  .card {
+    @include tokens($card-tokens);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0; // See https://github.com/twbs/bootstrap/pull/22740#issuecomment-305868106
+    height: var(--card-height);
+    color: var(--fg-body);
+    word-wrap: break-word;
+    background-color: var(--card-bg);
+    border: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+    @include border-radius(var(--card-border-radius));
+    @include box-shadow(var(--card-box-shadow));
+
+    > hr {
+      margin-inline: 0;
+    }
+
+    // Horizontal seams between stacked sections. Header and footer already
+    // draw their own divider, so they are left out of the preceding-sibling
+    // list to avoid a doubled line.
+    > :is(.card-img-top, .card-img-bottom, .card-body, .list-group) {
+      + :is(.card-body, .card-img-bottom, .list-group) {
+        border-block-start: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+      }
+    }
+
+    // Flush lists zero their own radius; restore the inner card radius when
+    // the list sits on a rounded card edge so items inherit the curve.
+    > .list-group {
+      &:first-child {
+        @include border-top-radius(var(--card-inner-border-radius));
+      }
+
+      &:last-child {
+        @include border-bottom-radius(var(--card-inner-border-radius));
+      }
+    }
+  }
+
+  .card-body {
+    display: flex;
+    // Enable `flex-grow: 1` for decks and groups so that card blocks take up
+    // as much space as possible, ensuring footers are aligned to the bottom.
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--card-body-gap);
+    align-items: stretch;
+    padding: var(--card-spacer-y) var(--card-spacer-x);
+    color: var(--card-color);
+
+    > * {
+      margin-block: 0;
+    }
+
+    > [class*="btn-"] {
+      align-self: start;
+    }
+  }
+
+
+  .card-subtitle {
+    margin-top: calc(var(--card-body-gap) * -.5);
+    color: var(--card-subtitle-color);
+  }
+
+  .card-header {
+    display: flex;
+    flex-direction: column;
+    padding: var(--card-cap-padding-y) var(--card-cap-padding-x);
+    margin-bottom: 0; // Removes the default margin-bottom of <hN>
+    color: var(--theme-contrast, var(--card-cap-color));
+    background-color: var(--theme-bg, var(--card-cap-bg));
+    border-bottom: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+
+    &:first-child {
+      @include border-radius(var(--card-inner-border-radius) var(--card-inner-border-radius) 0 0);
+    }
+  }
+
+  .card-footer {
+    padding: var(--card-cap-padding-y) var(--card-cap-padding-x);
+    color: var(--card-cap-color);
+    background-color: var(--theme-bg, var(--card-cap-bg));
+    border-top: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+
+    &:last-child {
+      @include border-radius(0 0 var(--card-inner-border-radius) var(--card-inner-border-radius));
+    }
+  }
+
+  .card-translucent {
+    background-color: color-mix(in oklch, var(--card-bg) 80%, transparent);
+    backdrop-filter: blur(5px) saturate(180%);
+
+    .card-header,
+    .card-footer {
+      background-color: color-mix(in oklch, var(--card-cap-bg) 60%, transparent);
+    }
+  }
+
+  .card-subtle {
+    border-color: var(--theme-border, var(--card-border-color));
+
+    .card-header {
+      color: var(--theme-fg-emphasis, currentcolor);
+      background-color: var(--theme-bg-subtle, var(--card-cap-bg));
+      border-color: var(--theme-border, var(--card-border-color));
+    }
+
+    .card-footer {
+      color: var(--theme-fg-emphasis, currentcolor);
+      background-color: var(--theme-bg-subtle, var(--card-cap-bg));
+      border-color: var(--theme-border, var(--card-border-color));
+    }
+
+    > :is(.card-body, .list-group) {
+      border-color: var(--theme-border, var(--card-border-color));
+    }
+  }
+
+  //
+  // Header navs
+  //
+
+  // Combined selector because of specificity match with `.nav` base class
+  .nav.card-header-tabs {
+    margin-inline: calc(-.5 * var(--card-cap-padding-x));
+    margin-bottom: calc(-1 * var(--card-cap-padding-y) - var(--nav-tabs-border-width));
+    border-block-end: 0;
+
+    .nav-link.active {
+      background-color: var(--card-bg);
+      border-block-end-color: var(--card-bg);
+    }
+  }
+
+  // Card image
+  .card-img-overlay {
+    position: absolute;
+    inset: 0;
+    padding: var(--card-img-overlay-padding);
+    @include border-radius(var(--card-inner-border-radius));
+  }
+
+  .card-img,
+  .card-img-top,
+  .card-img-bottom {
+    width: 100%; // Required because we use flexbox and this inherently applies align-self: stretch
+  }
+
+  .card-img {
+    @include border-radius(var(--radius-5));
+    outline: var(--card-border-width) solid var(--card-border-color);
+    outline-offset: calc(var(--card-border-width) * -1);
+  }
+
+  .card-img-top {
+    @include border-top-radius(var(--card-inner-border-radius));
+  }
+
+  .card-img-bottom {
+    @include border-bottom-radius(var(--card-inner-border-radius));
+  }
+
+  .card-row {
+    flex-direction: row;
+
+    > :is(.card-img-start, .card-img-end, .card-body, .list-group) {
+      + :is(.card-body, .card-img-end, .list-group) {
+        border-block-start: 0;
+        border-inline-start: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+      }
+    }
+
+    > .list-group {
+      &:first-child {
+        @include border-start-radius(var(--card-inner-border-radius));
+      }
+
+      &:last-child {
+        @include border-end-radius(var(--card-inner-border-radius));
+      }
+    }
+  }
+
+  .card-img-start {
+    @include border-start-radius(var(--card-inner-border-radius));
+  }
+
+  .card-img-end {
+    @include border-end-radius(var(--card-inner-border-radius));
+  }
+
+  //
+  // Card groups
+  //
+
+  // Card groups lay out their cards in a row using a container query, so wrap the
+  // group in a query container (e.g., the `.contains-inline` utility) for the row
+  // layout to take effect. Without a query container the cards remain stacked.
+  .card-group {
+    // The child selector allows nested `.card` within `.card-group`
+    // to display properly.
+    > .card {
+      margin-bottom: var(--card-group-margin);
+    }
+
+    @include container-breakpoint-up(sm) {
+      display: flex;
+      flex-flow: row wrap;
+      // The child selector allows nested `.card` within `.card-group`
+      // to display properly.
+      > .card {
+        flex: 1 0 0;
+        margin-bottom: 0;
+
+        + .card {
+          border-inline-start-width: 0;
+        }
+
+        // Handle rounded corners
+        @if $enable-rounded {
+          &:not(:last-child) {
+            @include border-end-radius(0);
+
+            > .card-img-top,
+            > .card-header,
+            > .list-group {
+              border-start-end-radius: 0;
+            }
+            > .card-img-bottom,
+            > .card-footer,
+            > .list-group {
+              border-end-end-radius: 0;
+            }
+          }
+
+          &:not(:first-child) {
+            @include border-start-radius(0);
+
+            > .card-img-top,
+            > .card-header,
+            > .list-group {
+              border-start-start-radius: 0;
+            }
+            > .card-img-bottom,
+            > .card-footer,
+            > .list-group {
+              border-end-start-radius: 0;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+
+
+--- File: scss/_chip.scss ---
+@use "functions" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/focus-ring" as *;
+@use "mixins/tokens" as *;
+
+$chip-tokens: () !default;
+
+// stylelint-disable custom-property-no-missing-var-function
+// scss-docs-start chip-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$chip-tokens: defaults(
+  (
+    --chip-height: 1.75rem,
+    --chip-padding-x: .625rem,
+    --chip-gap: .3125rem,
+    --chip-border-radius: var(--radius-pill),
+    --chip-img-size: 1.25rem,
+    --chip-icon-size: 1rem,
+    --chip-dismiss-size: 1rem,
+    --chip-dismiss-opacity: .65,
+    --chip-dismiss-hover-opacity: 1,
+    --chip-color: var(--theme-fg, var(--fg-body)),
+    --chip-bg: var(--theme-bg-subtle, var(--bg-2)),
+    --chip-border-color: transparent,
+    --chip-selected-color: var(--theme-contrast, var(--primary-contrast)),
+    --chip-selected-bg: var(--theme-bg, var(--primary-bg)),
+    --chip-selected-border-color: var(--theme-bg, var(--primary-bg)),
+  ),
+  $chip-tokens
+);
+// scss-docs-end chip-tokens
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  .chip {
+    @include tokens($chip-tokens);
+
+    display: inline-flex;
+    gap: var(--chip-gap);
+    align-items: center;
+    height: var(--chip-height);
+    padding-inline: var(--chip-padding-x);
+    font-size: var(--chip-font-size, var(--font-size-sm));
+    font-weight: var(--chip-font-weight, var(--font-weight-normal));
+    line-height: var(--chip-line-height, 1.25rem);
+    color: var(--chip-color);
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    background-color: var(--chip-bg);
+    border: var(--border-width) solid var(--chip-border-color);
+    @include border-radius(var(--chip-border-radius));
+
+    &:focus-visible {
+      @include focus-ring(false, var(--theme-focus-ring, var(--focus-ring-color)));
+    }
+
+    &.active {
+      --chip-color: var(--chip-selected-color);
+      --chip-bg: var(--chip-selected-bg);
+      --chip-border-color: var(--chip-selected-border-color);
+    }
+
+    &:is(:any-link, button, [role="button"], [role="link"]):not(:disabled, .disabled, [aria-disabled="true"]),
+    :is(:any-link, button, [role="button"], [role="link"]):not(:disabled, .disabled, [aria-disabled="true"]) &,
+    .combobox-control > & {
+      cursor: pointer;
+
+      &:hover {
+        --chip-bg: var(--theme-bg-muted, var(--bg-3));
+      }
+
+      &.active:hover {
+        --chip-bg: var(--chip-selected-bg);
+        opacity: .9;
+      }
+    }
+
+    &.disabled,
+    &:disabled {
+      pointer-events: none;
+      opacity: var(--control-disabled-opacity);
+    }
+  }
+
+  .chip-img {
+    width: var(--chip-img-size);
+    height: var(--chip-img-size);
+    @include border-radius(50%);
+
+    &:first-child {
+      margin-inline-start: -.375rem;
+    }
+  }
+
+  // Chip icon (left side)
+  .chip-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: calc(var(--chip-gap) * -.25);
+
+    > svg {
+      display: block; // Prevents baseline alignment issues
+      width: var(--chip-icon-size);
+      height: var(--chip-icon-size);
+    }
+
+    > img {
+      width: var(--chip-icon-size);
+      height: var(--chip-icon-size);
+      object-fit: cover;
+      @include border-radius(50%);
+    }
+  }
+
+  // Dismiss button (right side)
+  .chip-dismiss {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--chip-dismiss-size);
+    height: var(--chip-dismiss-size);
+    padding: 0;
+    margin-inline-end: calc(var(--chip-padding-x) * -.25);
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    opacity: var(--chip-dismiss-opacity);
+
+    &:hover {
+      opacity: var(--chip-dismiss-hover-opacity);
+    }
+
+    &:focus-visible {
+      outline: 0;
+      opacity: 1;
+      @include focus-ring(false, var(--theme-focus-ring, var(--focus-ring-color)));
+    }
+
+    > svg {
+      display: block; // Prevents baseline alignment issues
+      width: var(--chip-dismiss-size);
+      height: var(--chip-dismiss-size);
+    }
+  }
+}
+
+
+

@@ -1,0 +1,1400 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: TypeScript
+- Ekosistem: Go
+
+STRUKTUR FOLDER:
+├── .devcontainer
+│   └── devcontainer.json
+├── packages
+│   ├── typescript
+│   │   ├── enums
+│   │   ├── eslint
+│   │   ├── lib
+│   │   ├── schemas
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.base.json
+│   │   ├── tsconfig.dev.json
+│   │   ├── tsconfig.dist.json
+│   │   └── tsconfig.json
+│   ├── typescript-wasip1-wasm
+│   │   ├── src
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── vscode-typescript
+│   │   ├── l10n
+│   │   ├── src
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   ├── package.nls.json
+│   │   └── tsconfig.json
+│   └── vscode-typescript-nightly
+│       ├── LICENSE
+│       ├── package.json
+│       └── package.nls.json
+├── tools
+│   ├── cmd
+│   │   ├── checkmodpaths
+│   │   ├── import-localization
+│   │   └── machotool
+│   ├── customlint
+│   │   ├── testdata
+│   │   ├── bitclear.go
+│   │   ├── casebody.go
+│   │   ├── checkchildren.go
+│   │   ├── cleanup.go
+│   │   ├── diagnosticargs.go
+│   │   ├── forbidparentaccess.go
+│   │   ├── plugin.go
+│   │   ├── plugin_test.go
+│   │   ├── protectedfield.go
+│   │   ├── shadow.go
+│   │   ├── typedpaths.go
+│   │   ├── unexportedapi.go
+│   │   └── unsafesafety.go
+│   ├── gen-preferences
+│   │   ├── main.go
+│   │   ├── main_test.go
+│   │   └── methods.go
+│   ├── gen-proto
+│   │   ├── main.go
+│   │   └── main_test.go
+│   ├── hooks
+│   │   ├── post-checkout
+│   │   └── pre-commit
+│   ├── pipelines
+│   │   ├── steps
+│   │   ├── azure-pipelines.compliance.yml
+│   │   ├── bump-vscode-typescript.yml
+│   │   ├── localization-update.yml
+│   │   ├── release-maintenance.yml
+│   │   ├── typescript-build.yml
+│   │   ├── typescript-publish.yml
+│   │   ├── vscode-typescript-build.yml
+│   │   └── vscode-typescript-publish.yml
+│   ├── scripts
+│   │   ├── gen
+│   │   ├── lsp
+│   │   ├── tsc
+│   │   ├── wasm
+│   │   ├── configure-release.mjs
+│   │   ├── link-hooks.mjs
+│   │   ├── post-vsts-artifact-comment.mjs
+│   │   ├── preserve-localization-base.mjs
+│   │   ├── release-maintenance.mjs
+│   │   └── validate-pr-build.mjs
+│   ├── signing
+│   │   ├── NuGet.config
+│   │   └── Sign.csproj
+│   ├── go.mod
+│   ├── go.sum
+│   ├── LICENSE
+│   ├── LocProject.json
+│   └── userPreferences.schema.json
+├── tsc
+│   ├── cmd
+│   │   └── tsc
+│   ├── internal
+│   │   ├── api
+│   │   ├── ast
+│   │   ├── astnav
+│   │   ├── binder
+│   │   ├── bundled
+│   │   ├── checker
+│   │   ├── collections
+│   │   ├── compiler
+│   │   ├── contentmapper
+│   │   ├── core
+│   │   ├── debug
+│   │   ├── diagnostics
+│   │   ├── diagnosticwriter
+│   │   ├── evaluator
+│   │   ├── execute
+│   │   ├── format
+│   │   ├── fourslash
+│   │   ├── fswatch
+│   │   ├── glob
+│   │   ├── ipc
+│   │   ├── jsnum
+│   │   ├── json
+│   │   ├── jsonrpc
+│   │   ├── locale
+│   │   ├── ls
+│   │   ├── lsp
+│   │   ├── module
+│   │   ├── modulespecifiers
+│   │   ├── nativepath
+│   │   ├── nodebuilder
+│   │   ├── osutil
+│   │   ├── outputpaths
+│   │   ├── packagejson
+│   │   ├── parser
+│   │   ├── pprof
+│   │   ├── printer
+│   │   ├── project
+│   │   ├── pseudochecker
+│   │   ├── repo
+│   │   ├── scanner
+│   │   ├── semver
+│   │   ├── sourcemap
+│   │   ├── spanmap
+│   │   ├── stringutil
+│   │   ├── symlinks
+│   │   ├── testrunner
+│   │   ├── testutil
+│   │   ├── tracing
+│   │   ├── transformers
+│   │   ├── transpile
+│   │   ├── tsoptions
+│   │   ├── tspath
+│   │   └── vfs
+│   ├── testdata
+│   │   ├── baselines
+│   │   ├── apiDecisions.md
+│   │   ├── apiDiff.txt
+│   │   ├── promotedTestCollisions.txt
+│   │   ├── submoduleAccepted.txt
+│   │   └── submoduleTriaged.txt
+│   ├── CHANGES.md
+│   ├── go.mod
+│   ├── go.sum
+│   └── LICENSE
+├── AGENTS.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── eslint.config.mjs
+├── go.work
+├── Herebyfile.mjs
+├── LICENSE.txt
+├── NOTICE.txt
+├── package-lock.json
+├── package.json
+├── SECURITY.md
+└── SUPPORT.md
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+    "name": "@typescript/repo",
+    "private": true,
+    "version": "0.0.0",
+    "license": "Apache-2.0",
+    "engines": {
+        "node": ">=22.18"
+    },
+    "workspaces": [
+        "packages/*"
+    ],
+    "scripts": {
+        "build": "hereby build",
+        "build:watch": "hereby build:watch",
+        "build:watch:debug": "hereby build:watch --debug",
+        "test": "hereby test",
+        "lint": "hereby lint",
+        "format": "hereby format",
+        "check:format": "hereby check:format",
+        "generate": "hereby generate",
+        "tidy": "hereby tidy",
+        "extension:build": "npm run -w packages/vscode-typescript build",
+        "extension:watch": "npm run -w packages/vscode-typescript watch",
+        "setup-hooks": "node tools/scripts/link-hooks.mjs"
+    },
+    "devDependencies": {
+        "@dprint/json": "^0.26.0",
+        "@dprint/typescript": "^0.101.0",
+        "@eslint/js": "^9.39.5",
+        "@jakebailey/dprint-plugin-gofumpt": "^0.0.20",
+        "@typescript-eslint/type-utils": "^8.73.0",
+        "@typescript-eslint/utils": "^8.73.0",
+        "@typescript/native": "file:./packages/typescript",
+        "@types/node": "^22.20.5",
+        "@unicode/unicode-15.1.0": "^2.1.0",
+        "adm-zip": "^0.6.1",
+        "binaryen": "^132.0.0",
+        "chokidar": "^6.0.0",
+        "dprint": "^0.64.3",
+        "dprint-plugin-yaml": "^0.6.0",
+        "eslint": "^9.39.5",
+        "eslint-plugin-regexp": "^3.3.3",
+        "globals": "^17.14.0",
+        "hereby": "^1.15.2",
+        "tar": "^7.5.23",
+        "tinyexec": "^1.3.1",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.73.0"
+    },
+    "overrides": {
+        "@microsoft/applicationinsights-web-basic": "3.3.11",
+        "@microsoft/1ds-core-js": "4.3.11",
+        "@microsoft/1ds-post-js": "4.3.11"
+    },
+    "packageManager": "npm@11.21.1+sha512.613ccbe90044257c87713bb426251ced128ca7e9b3949b65eeb18b98445a5d441e14720c73d6ad76be86f4cf42f2f0d66efe347a9a13400ccd2f6fcfb5954385",
+    "volta": {
+        "node": "24.22.2",
+        "npm": "11.21.1"
+    },
+    "allowScripts": {
+        "dprint@0.64.3": true,
+        "esbuild@0.28.2": true,
+        "@vscode/vsce-sign@2.1.1": true
+    }
+}
+
+```
+
+
+KODE SUMBER:
+
+--- File: tsc/go.mod ---
+module github.com/microsoft/TypeScript/tsc
+
+go 1.27
+
+require (
+	github.com/Microsoft/go-winio v0.6.4
+	github.com/google/go-cmp v0.7.0
+	github.com/klauspost/compress v1.20.5
+	github.com/mackerelio/go-osstat v0.2.8
+	github.com/peter-evans/patience v0.3.0
+	github.com/zeebo/xxh3 v1.1.0
+	golang.org/x/sync v0.25.0
+	golang.org/x/sys v0.50.0
+	golang.org/x/term v0.48.0
+	golang.org/x/text v0.44.0
+	gotest.tools/v3 v3.5.2
+)
+
+require (
+	github.com/klauspost/cpuid/v2 v2.2.10 // indirect
+	github.com/matryer/moq v0.8.1 // indirect
+	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
+	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/tools v0.53.0 // indirect
+)
+
+tool (
+	github.com/matryer/moq
+	golang.org/x/tools/cmd/stringer
+)
+
+
+
+--- File: package.json ---
+{
+    "name": "@typescript/repo",
+    "private": true,
+    "version": "0.0.0",
+    "license": "Apache-2.0",
+    "engines": {
+        "node": ">=22.18"
+    },
+    "workspaces": [
+        "packages/*"
+    ],
+    "scripts": {
+        "build": "hereby build",
+        "build:watch": "hereby build:watch",
+        "build:watch:debug": "hereby build:watch --debug",
+        "test": "hereby test",
+        "lint": "hereby lint",
+        "format": "hereby format",
+        "check:format": "hereby check:format",
+        "generate": "hereby generate",
+        "tidy": "hereby tidy",
+        "extension:build": "npm run -w packages/vscode-typescript build",
+        "extension:watch": "npm run -w packages/vscode-typescript watch",
+        "setup-hooks": "node tools/scripts/link-hooks.mjs"
+    },
+    "devDependencies": {
+        "@dprint/json": "^0.26.0",
+        "@dprint/typescript": "^0.101.0",
+        "@eslint/js": "^9.39.5",
+        "@jakebailey/dprint-plugin-gofumpt": "^0.0.20",
+        "@typescript-eslint/type-utils": "^8.73.0",
+        "@typescript-eslint/utils": "^8.73.0",
+        "@typescript/native": "file:./packages/typescript",
+        "@types/node": "^22.20.5",
+        "@unicode/unicode-15.1.0": "^2.1.0",
+        "adm-zip": "^0.6.1",
+        "binaryen": "^132.0.0",
+        "chokidar": "^6.0.0",
+        "dprint": "^0.64.3",
+        "dprint-plugin-yaml": "^0.6.0",
+        "eslint": "^9.39.5",
+        "eslint-plugin-regexp": "^3.3.3",
+        "globals": "^17.14.0",
+        "hereby": "^1.15.2",
+        "tar": "^7.5.23",
+        "tinyexec": "^1.3.1",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.73.0"
+    },
+    "overrides": {
+        "@microsoft/applicationinsights-web-basic": "3.3.11",
+        "@microsoft/1ds-core-js": "4.3.11",
+        "@microsoft/1ds-post-js": "4.3.11"
+    },
+    "packageManager": "npm@11.21.1+sha512.613ccbe90044257c87713bb426251ced128ca7e9b3949b65eeb18b98445a5d441e14720c73d6ad76be86f4cf42f2f0d66efe347a9a13400ccd2f6fcfb5954385",
+    "volta": {
+        "node": "24.22.2",
+        "npm": "11.21.1"
+    },
+    "allowScripts": {
+        "dprint@0.64.3": true,
+        "esbuild@0.28.2": true,
+        "@vscode/vsce-sign@2.1.1": true
+    }
+}
+
+
+
+--- File: tools/go.mod ---
+module github.com/microsoft/TypeScript/tools
+
+go 1.27
+
+require (
+	github.com/anchore/quill v0.7.1
+	github.com/blacktop/go-macho v1.1.298
+	github.com/golangci/plugin-module-register v0.1.2
+	golang.org/x/mod v0.43.0
+	golang.org/x/tools v0.53.0
+	gotest.tools/v3 v3.5.2
+)
+
+require (
+	github.com/anchore/go-logger v0.0.0-20251106021608-a5b0513fa9a9 // indirect
+	github.com/anchore/go-macholibre v0.0.0-20250826193721-3cd206ca93aa // indirect
+	github.com/bitfield/gotestdox v0.2.2 // indirect
+	github.com/blacktop/go-dwarf v1.1.0 // indirect
+	github.com/dnephin/pflag v1.0.7 // indirect
+	github.com/fatih/color v1.18.0 // indirect
+	github.com/fsnotify/fsnotify v1.9.0 // indirect
+	github.com/github/smimesign v0.2.0 // indirect
+	github.com/go-restruct/restruct v1.2.0-alpha // indirect
+	github.com/google/go-cmp v0.7.0 // indirect
+	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510 // indirect
+	github.com/google/uuid v1.6.0 // indirect
+	github.com/mattn/go-colorable v0.1.14 // indirect
+	github.com/mattn/go-isatty v0.0.20 // indirect
+	github.com/pkg/errors v0.9.1 // indirect
+	github.com/scylladb/go-set v1.0.3-0.20200225121959-cc7b2070d91e // indirect
+	github.com/sirupsen/logrus v1.10.2 // indirect
+	github.com/stretchr/testify v1.12.1 // indirect
+	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/term v0.48.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
+	gotest.tools/gotestsum v1.13.0 // indirect
+	software.sslmate.com/src/go-pkcs12 v0.7.2 // indirect
+)
+
+tool gotest.tools/gotestsum
+
+
+
+--- File: tsc/cmd/tsc/main.go ---
+package main
+
+import (
+	"context"
+	"os"
+	"syscall"
+
+	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/execute"
+	"github.com/microsoft/TypeScript/tsc/internal/osutil"
+	"github.com/microsoft/TypeScript/tsc/internal/pprof"
+)
+
+func main() {
+	os.Exit(runMain())
+}
+
+func runMain() int {
+	core.ApplyDebugStackLimit()
+	return runWithSignals(run)
+}
+
+// The first signal requests cancellation and waits for the command's cleanup,
+// including profile flushing. A second signal terminates without waiting.
+func runWithSignals(run func(context.Context) int) int {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	signals := make(chan os.Signal, 2)
+	stopSignals := notifySignals(signals, syscall.SIGINT, syscall.SIGTERM)
+	defer stopSignals()
+
+	done := make(chan int, 1)
+	go func() {
+		done <- run(ctx)
+	}()
+
+	var interrupted os.Signal
+	for {
+		select {
+		case sig := <-signals:
+			if interrupted != nil {
+				osutil.ExitWithSignal(sig)
+			}
+			interrupted = sig
+			cancel()
+		case status := <-done:
+			cancel()
+			stopSignals()
+			if interrupted == nil {
+				// Account for a signal queued as the command finished.
+				select {
+				case sig := <-signals:
+					interrupted = sig
+				default:
+					return status
+				}
+			}
+			osutil.ExitWithSignal(interrupted)
+			return status
+		}
+	}
+}
+
+func run(ctx context.Context) int {
+	args := osutil.Args()[1:]
+	if len(args) > 0 {
+		switch args[0] {
+		case "--lsp":
+			return runLSP(ctx, args[1:])
+		case "--api":
+			return runAPI(ctx, args[1:])
+		}
+	}
+	// The language server and API take heap profiles on demand, so only the
+	// command line can skip sampling.
+	pprof.DisableMemProfiling()
+	result := execute.CommandLine(ctx, newSystem(), args, nil)
+	return int(result.Status)
+}
+
+
+
+--- File: tools/gen-proto/main.go ---
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"go/ast"
+	"go/constant"
+	"go/types"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+
+	"golang.org/x/tools/go/packages"
+)
+
+func main() {
+	os.Exit(run())
+}
+
+func run() int {
+	if len(os.Args) != 3 {
+		fmt.Fprintln(os.Stderr, "Usage: gen-proto <input path>.go <output path>.ts")
+		return 1
+	}
+	if err := generate(os.Args[1], os.Args[2]); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return 0
+}
+
+type methodInfo struct {
+	name           string
+	params         types.Type
+	result         types.Type
+	paramsText     string
+	resultText     string
+	resultNullable bool
+}
+
+func generate(inputPath string, outputPath string) error {
+	absInput, err := filepath.Abs(inputPath)
+	if err != nil {
+		return err
+	}
+
+	cfg := &packages.Config{
+		Mode: packages.NeedName | packages.NeedFiles | packages.NeedCompiledGoFiles |
+			packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo |
+			packages.NeedImports | packages.NeedDeps,
+		Dir: filepath.Dir(absInput),
+	}
+	pkgs, err := packages.Load(cfg, ".")
+	if err != nil {
+		return fmt.Errorf("load API package: %w", err)
+	}
+	if len(pkgs) != 1 {
+		return fmt.Errorf("load API package: expected one package, got %d", len(pkgs))
+	}
+	if packages.PrintErrors(pkgs) != 0 {
+		return errors.New("load API package: package contains errors")
+	}
+	pkg := pkgs[0]
+
+	inputFile := findSyntaxFile(pkg, absInput)
+	if inputFile == nil {
+		return fmt.Errorf("input file %q was not part of package %q", absInput, pkg.PkgPath)
+	}
+
+	methods, methodObjects, err := declaredMethods(pkg, inputFile)
+	if err != nil {
+		return err
+	}
+	resultTypeOverrides, nullableResults, err := discoverResultMetadata(pkg)
+	if err != nil {
+		return err
+	}
+	discoverSessionMethods(pkg, methodObjects, methods, resultTypeOverrides, nullableResults)
+	discoverConnectionMethods(pkg, methodObjects, methods)
+
+	for _, method := range methods {
+		if method.paramsText == "" && method.params == nil {
+			return fmt.Errorf("method %q has no request dispatch", method.name)
+		}
+		if method.resultText == "" && method.result == nil {
+			return fmt.Errorf("method %q has no result type", method.name)
+		}
+	}
+	// release is an ownership notification from the client's perspective. The
+	// server's internal bool acknowledgement is deliberately not part of the API.
+	for _, method := range methods {
+		if method.name == "release" || method.name == "startCPUProfile" {
+			method.result = nil
+			method.resultText = "void"
+		}
+	}
+
+	renderer := newTypeRenderer(pkg)
+	var methodsOut bytes.Buffer
+	methodsOut.WriteString("export type APIMethod<TParams, TResult> = { params: TParams; result: TResult; };\n\n")
+	methodsOut.WriteString("export interface APIMethodInfo {\n")
+	for _, method := range methods {
+		params := method.paramsText
+		if params == "" {
+			params = renderer.requestType(method.params)
+		}
+		result := method.resultText
+		if result == "" {
+			result = renderer.resultType(method.result, method.resultNullable)
+		}
+		fmt.Fprintf(&methodsOut, "    %s: APIMethod<%s, %s>;\n", propertyName(method.name), params, result)
+	}
+	methodsOut.WriteString("}\n")
+
+	declarations, err := renderer.declarations()
+	if err != nil {
+		return err
+	}
+	var out bytes.Buffer
+	out.WriteString("// Code generated by gen-proto; DO NOT EDIT.\n\n")
+	if imports := renderer.importDeclarations(); imports != "" {
+		out.WriteString(imports)
+		out.WriteString("\n")
+	}
+	out.Write(methodsOut.Bytes())
+	if declarations != "" {
+		out.WriteString("\n")
+		out.WriteString(declarations)
+	}
+
+	absOutput, err := filepath.Abs(outputPath)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(absOutput), 0o755); err != nil {
+		return err
+	}
+	data := bytes.ReplaceAll(out.Bytes(), []byte{'\n'}, []byte{'\r', '\n'})
+	if err := os.WriteFile(absOutput, data, 0o644); err != nil {
+		return fmt.Errorf("write output: %w", err)
+	}
+	return nil
+}
+
+func findSyntaxFile(pkg *packages.Package, path string) *ast.File {
+	cleanPath := filepath.Clean(path)
+	for i, filePath := range pkg.CompiledGoFiles {
+		if filepath.Clean(filePath) == cleanPath {
+			return pkg.Syntax[i]
+		}
+	}
+	return nil
+}
+
+func declaredMethods(pkg *packages.Package, file *ast.File) ([]*methodInfo, map[types.Object]*methodInfo, error) {
+	var methods []*methodInfo
+	methodObjects := make(map[types.Object]*methodInfo)
+	for _, decl := range file.Decls {
+		genDecl, ok := decl.(*ast.GenDecl)
+		if !ok || genDecl.Tok.String() != "const" {
+			continue
+		}
+		for _, spec := range genDecl.Specs {
+			valueSpec := spec.(*ast.ValueSpec)
+			for _, name := range valueSpec.Names {
+				if !strings.HasPrefix(name.Name, "Method") {
+					continue
+				}
+				obj := pkg.TypesInfo.Defs[name]
+				constantObject, ok := obj.(*types.Const)
+				if !ok || constantObject.Val().Kind() != constant.String {
+					return nil, nil, fmt.Errorf("%s is not a string method constant", name.Name)
+				}
+				method := &methodInfo{name: constant.StringVal(constantObject.Val())}
+				methods = append(methods, method)
+				methodObjects[obj] = method
+			}
+		}
+	}
+	return methods, methodObjects, nil
+}
+
+func discoverResultMetadata(pkg *packages.Package) (map[types.Object]types.Type, map[types.Object]bool, error) {
+	const resultDirective = "@gen-proto-result:"
+	const nullableDirective = "@gen-proto-nullable"
+	overrides := make(map[types.Object]types.Type)
+	nullableResults := make(map[types.Object]bool)
+	for _, file := range pkg.Syntax {
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Doc == nil {
+				continue
+			}
+			fnObject := pkg.TypesInfo.Defs[fn.Name]
+			for _, comment := range fn.Doc.List {
+				text := strings.TrimSpace(strings.TrimPrefix(comment.Text, "//"))
+				if text == nullableDirective {
+					nullableResults[fnObject] = true
+					continue
+				}
+				typeName, ok := strings.CutPrefix(text, resultDirective)
+				if !ok {
+					continue
+				}
+				typeName = strings.TrimSpace(typeName)
+				typeObject, ok := pkg.Types.Scope().Lookup(typeName).(*types.TypeName)
+				if !ok {
+					return nil, nil, fmt.Errorf("result type override on %s refers to unknown type %q", fn.Name.Name, typeName)
+				}
+				overrides[fnObject] = typeObject.Type()
+			}
+		}
+	}
+	return overrides, nullableResults, nil
+}
+
+func discoverSessionMethods(pkg *packages.Package, methodObjects map[types.Object]*methodInfo, methods []*methodInfo, resultTypeOverrides map[types.Object]types.Type, nullableResults map[types.Object]bool) {
+	for _, file := range pkg.Syntax {
+		for _, decl := range file.Decls {
+			fn, isFuncDecl := decl.(*ast.FuncDecl)
+			if !isFuncDecl || fn.Name.Name != "HandleRequest" || fn.Recv == nil || fn.Body == nil {
+				continue
+			}
+			ast.Inspect(fn.Body, func(node ast.Node) bool {
+				clause, isCaseClause := node.(*ast.CaseClause)
+				if !isCaseClause || len(clause.List) != 1 {
+					return true
+				}
+				method := methodForExpression(pkg, methodObjects, clause.List[0])
+				if method == nil {
+					return true
+				}
+
+				method.paramsText = "null"
+				ast.Inspect(clause, func(child ast.Node) bool {
+					assertion, isTypeAssertion := child.(*ast.TypeAssertExpr)
+					if !isTypeAssertion || assertion.Type == nil {
+						return true
+					}
+					if ident, isIdent := assertion.X.(*ast.Ident); isIdent && ident.Name == "parsed" {
+						method.params = pkg.TypesInfo.TypeOf(assertion.Type)
+						method.paramsText = ""
+					}
+					return true
+				})
+
+				for _, stmt := range clause.Body {
+					returnStmt, isReturnStmt := stmt.(*ast.ReturnStmt)
+					if !isReturnStmt || len(returnStmt.Results) == 0 {
+						continue
+					}
+					call, isCall := returnStmt.Results[0].(*ast.CallExpr)
+					if !isCall {
+						continue
+					}
+					sig, isSignature := types.Unalias(pkg.TypesInfo.TypeOf(call.Fun)).(*types.Signature)
+					if isSignature && sig.Results().Len() > 0 {
+						method.result = sig.Results().At(0).Type()
+					}
+					called := calledObject(pkg, call.Fun)
+					if override := resultTypeOverrides[called]; override != nil {
+						method.result = override
+					}
+					method.resultNullable = nullableResults[called]
+				}
+				return false
+			})
+		}
+	}
+
+	for _, method := range methods {
+		if method.params != nil && method.paramsText == "null" {
+			method.paramsText = ""
+		}
+	}
+}
+
+func calledObject(pkg *packages.Package, expr ast.Expr) types.Object {
+	switch expr := expr.(type) {
+	case *ast.Ident:
+		return pkg.TypesInfo.Uses[expr]
+	case *ast.SelectorExpr:
+		if selection := pkg.TypesInfo.Selections[expr]; selection != nil {
+			return selection.Obj()
+		}
+		return pkg.TypesInfo.Uses[expr.Sel]
+	default:
+		return nil
+	}
+}
+
+func discoverConnectionMethods(pkg *packages.Package, methodObjects map[types.Object]*methodInfo, methods []*methodInfo) {
+	missing := make(map[*methodInfo]bool)
+	for _, method := range methods {
+		missing[method] = method.params == nil && method.paramsText == ""
+	}
+	for _, file := range pkg.Syntax {
+		ast.Inspect(file, func(node ast.Node) bool {
+			clause, isCaseClause := node.(*ast.CaseClause)
+			if !isCaseClause || len(clause.List) != 1 {
+				return true
+			}
+			method := methodForExpression(pkg, methodObjects, clause.List[0])
+			if method == nil || !missing[method] {
+				return true
+			}
+			ast.Inspect(clause, func(child ast.Node) bool {
+				call, isCall := child.(*ast.CallExpr)
+				if !isCall || len(call.Args) < 2 {
+					return true
+				}
+				selector, isSelector := call.Fun.(*ast.SelectorExpr)
+				if !isSelector || selector.Sel.Name != "WriteResponse" {
+					return true
+				}
+				method.paramsText = "void"
+				if ident, isIdent := call.Args[1].(*ast.Ident); isIdent && ident.Name == "nil" {
+					method.resultText = "void"
+				} else {
+					method.result = pkg.TypesInfo.TypeOf(call.Args[1])
+				}
+				missing[method] = false
+				return false
+			})
+			return false
+		})
+	}
+}
+
+func methodForExpression(pkg *packages.Package, methodObjects map[types.Object]*methodInfo, expr ast.Expr) *methodInfo {
+	call, ok := expr.(*ast.CallExpr)
+	if ok && len(call.Args) == 1 {
+		expr = call.Args[0]
+	}
+	ident, ok := expr.(*ast.Ident)
+	if !ok {
+		return nil
+	}
+	return methodObjects[pkg.TypesInfo.Uses[ident]]
+}
+
+type typeRenderer struct {
+	apiPackagePath     string
+	queued             []*types.Named
+	seen               map[*types.TypeName]bool
+	names              map[string]*types.TypeName
+	imports            map[string][]string
+	typeImports        map[string][]string
+	docs               map[types.Object]string
+	packages           map[string]*packages.Package
+	documentIdentifier *types.TypeName
+	rawCompilerOptions *types.TypeName
+}
+
+func newTypeRenderer(apiPackage *packages.Package) *typeRenderer {
+	r := &typeRenderer{
+		apiPackagePath: apiPackage.PkgPath,
+		seen:           make(map[*types.TypeName]bool),
+		names:          make(map[string]*types.TypeName),
+		imports:        make(map[string][]string),
+		typeImports:    make(map[string][]string),
+		docs:           make(map[types.Object]string),
+		packages:       make(map[string]*packages.Package),
+	}
+	r.indexPackage(apiPackage)
+	return r
+}
+
+func (r *typeRenderer) indexPackage(pkg *packages.Package) {
+	if r.packages[pkg.PkgPath] != nil {
+		return
+	}
+	r.packages[pkg.PkgPath] = pkg
+	for _, imported := range pkg.Imports {
+		r.indexPackage(imported)
+	}
+	for _, file := range pkg.Syntax {
+		for _, decl := range file.Decls {
+			genDecl, ok := decl.(*ast.GenDecl)
+			if !ok || genDecl.Tok.String() != "type" {
+				continue
+			}
+			for _, spec := range genDecl.Specs {
+				typeSpec := spec.(*ast.TypeSpec)
+				r.recordDoc(pkg.TypesInfo.Defs[typeSpec.Name], firstDoc(typeSpec.Doc, genDecl.Doc))
+				structType, ok := typeSpec.Type.(*ast.StructType)
+				if !ok {
+					continue
+				}
+				for _, field := range structType.Fields.List {
+					for _, name := range field.Names {
+						r.recordDoc(pkg.TypesInfo.Defs[name], firstDoc(field.Doc, field.Comment))
+					}
+				}
+			}
+
+... [file ini memiliki total 898 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: tools/cmd/machotool/main.go ---
+// Portions of this file are derived from github.com/anchore/quill v0.7.1.
+// The original code is licensed under the Apache License, Version 2.0.
+// This version is modified to support only the operations used by TypeScript.
+
+package main
+
+import (
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/anchore/quill/quill/macho"
+	"github.com/anchore/quill/quill/pki"
+	"github.com/anchore/quill/quill/sign"
+	blacktopmacho "github.com/blacktop/go-macho"
+)
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	if len(args) != 3 {
+		return errors.New("usage: machotool <sign|verify> <entitlements> <binary>")
+	}
+
+	entitlements, err := os.ReadFile(args[1])
+	if err != nil {
+		return fmt.Errorf("read entitlements: %w", err)
+	}
+	switch args[0] {
+	case "sign":
+		return signBinary(args[2], string(entitlements))
+	case "verify":
+		return verifyBinary(args[2], string(entitlements))
+	default:
+		return fmt.Errorf("unknown command %q", args[0])
+	}
+}
+
+func verifyBinary(path, expectedEntitlements string) error {
+	file, err := blacktopmacho.Open(path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	codeSignature := file.CodeSignature()
+	if codeSignature == nil || codeSignature.Entitlements == "" {
+		return fmt.Errorf("signed file has no macOS entitlements: %s", path)
+	}
+	if err := verifyEntitlements(codeSignature.Entitlements, expectedEntitlements); err != nil {
+		return fmt.Errorf("verify entitlements in %s: %w", path, err)
+	}
+	return nil
+}
+
+type plistElement struct {
+	XMLName xml.Name `xml:""`
+	Value   string   `xml:",chardata"`
+}
+
+type entitlementsPlist struct {
+	XMLName xml.Name `xml:"plist"`
+	Dict    struct {
+		Elements []plistElement `xml:",any"`
+	} `xml:"dict"`
+}
+
+func parseBooleanEntitlements(contents string) (map[string]bool, error) {
+	var plist entitlementsPlist
+	if err := xml.Unmarshal([]byte(contents), &plist); err != nil {
+		return nil, err
+	}
+
+	entitlements := map[string]bool{}
+	key := ""
+	for _, element := range plist.Dict.Elements {
+		switch element.XMLName.Local {
+		case "key":
+			key = strings.TrimSpace(element.Value)
+		case "true", "false":
+			if key != "" {
+				entitlements[key] = element.XMLName.Local == "true"
+			}
+			key = ""
+		default:
+			key = ""
+		}
+	}
+	return entitlements, nil
+}
+
+func verifyEntitlements(actual, expected string) error {
+	expectedValues, err := parseBooleanEntitlements(expected)
+	if err != nil {
+		return fmt.Errorf("parse expected entitlements: %w", err)
+	}
+	if len(expectedValues) == 0 {
+		return errors.New("expected plist contains no boolean entitlements")
+	}
+
+	actualValues, err := parseBooleanEntitlements(actual)
+	if err != nil {
+		return fmt.Errorf("parse signed entitlements: %w", err)
+	}
+	for key, expectedValue := range expectedValues {
+		if actualValue, ok := actualValues[key]; !ok || actualValue != expectedValue {
+			return fmt.Errorf("entitlement %q does not have expected value %t", key, expectedValue)
+		}
+	}
+	return nil
+}
+
+func signBinary(path, entitlements string) error {
+	file, err := macho.NewFile(path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	if file.HasCodeSigningCmd() {
+		err = file.RemoveSigningContent()
+		if err != nil {
+			return fmt.Errorf("remove existing signature: %w", err)
+		}
+	}
+	signingMaterial := pki.SigningMaterial{}
+
+	err = file.AddEmptyCodeSigningCmd()
+	if err != nil {
+		return err
+	}
+	identity := filepath.Base(path)
+	superBlobSize, superBlob, err := sign.GenerateSigningSuperBlob(identity, file, signingMaterial, entitlements, 0)
+	if err != nil {
+		return fmt.Errorf("generate initial signature: %w", err)
+	}
+	err = sign.UpdateSuperBlobOffsetReferences(file, uint64(len(superBlob)))
+	if err != nil {
+		return fmt.Errorf("update signature offsets: %w", err)
+	}
+	_, superBlob, err = sign.GenerateSigningSuperBlob(identity, file, signingMaterial, entitlements, superBlobSize)
+	if err != nil {
+		return fmt.Errorf("generate final signature: %w", err)
+	}
+
+	command, _, err := file.CodeSigningCmd()
+	if err != nil {
+		return err
+	}
+	if err := file.Patch(superBlob, len(superBlob), uint64(command.DataOffset)); err != nil {
+		return fmt.Errorf("write signature: %w", err)
+	}
+	return nil
+}
+
+
+
+--- File: tools/gen-preferences/main.go ---
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"go/format"
+	"go/token"
+	"io"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+type schema struct {
+	Schema  string                `json:"$schema"`
+	Ref     string                `json:"$ref"`
+	Comment string                `json:"$comment"`
+	Defs    map[string]definition `json:"$defs"`
+}
+
+type definition struct {
+	Type        string              `json:"type"`
+	Description string              `json:"description"`
+	AllOf       []reference         `json:"allOf"`
+	Properties  map[string]property `json:"properties"`
+}
+
+type reference struct {
+	Ref string `json:"$ref"`
+}
+
+type property struct {
+	Type           string    `json:"type"`
+	Description    string    `json:"description"`
+	Enum           []string  `json:"enum"`
+	Items          *property `json:"items"`
+	GoType         string    `json:"x-go-type"`
+	Config         string    `json:"x-config"`
+	FallbackConfig string    `json:"x-fallback-config"`
+	GoUnderlying   string    `json:"x-go-underlying"`
+	Default        string    `json:"default"`
+	AcceptNumber   bool      `json:"x-accept-number"`
+	ConfigParser   string    `json:"x-config-parser"`
+	Validator      string    `json:"x-validator"`
+}
+
+func main() {
+	if len(os.Args) != 4 {
+		fmt.Fprintln(os.Stderr, "Usage: gen-preferences <schema>.json <output>.go <output>.ts")
+		os.Exit(1)
+	}
+	goOutput, tsOutput, err := generate(os.Args[1])
+	if err == nil {
+		err = os.WriteFile(os.Args[2], goOutput, 0o644)
+	}
+	if err == nil {
+		err = os.WriteFile(os.Args[3], tsOutput, 0o644)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func generate(path string) ([]byte, []byte, error) {
+	input, err := os.ReadFile(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	var model schema
+	decoder := json.NewDecoder(bytes.NewReader(input))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&model); err != nil {
+		return nil, nil, fmt.Errorf("decode preference schema: %w", err)
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return nil, nil, errors.New("preference schema must contain one JSON object")
+	}
+	for _, def := range model.Defs {
+		for name, prop := range def.Properties {
+			if len(prop.Enum) != 0 && prop.GoType == "" {
+				prop.GoType = goName(name)
+				def.Properties[name] = prop
+			}
+		}
+	}
+	if _, err := model.resolve(model.Ref); err != nil {
+		return nil, nil, err
+	}
+	names := sortedKeys(model.Defs)
+	for _, name := range names {
+		if _, err := model.fields(name, map[string]bool{}); err != nil {
+			return nil, nil, err
+		}
+	}
+
+	var goOutput, tsOutput bytes.Buffer
+	goOutput.WriteString("// Code generated by gen-preferences from tools/userPreferences.schema.json; DO NOT EDIT.\n\npackage lsutil\n\n")
+	tsOutput.WriteString("// Code generated by gen-preferences from tools/userPreferences.schema.json; DO NOT EDIT.\n\n")
+	imports := map[string]string{}
+	var goTypes bytes.Buffer
+	for _, name := range names {
+		def := model.Defs[name]
+		writeDescription(&goTypes, def.Description, "// ")
+		fmt.Fprintf(&goTypes, "type %s struct {\n", name)
+		writeDescription(&tsOutput, def.Description, "")
+		fmt.Fprintf(&tsOutput, "export interface %s", name)
+		var bases []string
+		for _, ref := range def.AllOf {
+			base, _ := model.resolve(ref.Ref)
+			bases = append(bases, base)
+			fmt.Fprintf(&goTypes, "%s\n", base)
+		}
+		if len(bases) != 0 {
+			fmt.Fprintf(&tsOutput, " extends %s", strings.Join(bases, ", "))
+		}
+		tsOutput.WriteString(" {\n")
+		for _, wireName := range sortedKeys(def.Properties) {
+			prop := def.Properties[wireName]
+			fieldName := goName(wireName)
+			goType, _ := prop.goType()
+			for alias, path := range map[string]string{
+				"core":             "github.com/microsoft/TypeScript/tsc/internal/core",
+				"modulespecifiers": "github.com/microsoft/TypeScript/tsc/internal/modulespecifiers",
+			} {
+				if strings.HasPrefix(goType, alias+".") {
+					imports[alias] = path
+				}
+			}
+			writeDescription(&goTypes, prop.Description, "// ")
+			fmt.Fprintf(&goTypes, "%s %s `json:%s", fieldName, goType, strconv.Quote(wireName+",omitempty"))
+			goTypes.WriteString("`\n")
+			writeDescription(&tsOutput, prop.Description, "    ")
+			tsType, _ := prop.tsType()
+			fmt.Fprintf(&tsOutput, "    %s?: %s | undefined;\n", wireName, tsType)
+		}
+		goTypes.WriteString("}\n\n")
+		tsOutput.WriteString("}\n\n")
+	}
+	if err := model.writePreferenceMethods(&goTypes, imports); err != nil {
+		return nil, nil, err
+	}
+	if len(imports) != 0 {
+		goOutput.WriteString("import (\n")
+		for _, alias := range sortedKeys(imports) {
+			fmt.Fprintf(&goOutput, "%q\n", imports[alias])
+		}
+		goOutput.WriteString(")\n\n")
+	}
+	goOutput.Write(goTypes.Bytes())
+	formatted, formatErr := format.Source(goOutput.Bytes())
+	if formatErr != nil {
+		return nil, nil, fmt.Errorf("format generated preferences: %w", formatErr)
+	}
+	return formatted, tsOutput.Bytes(), nil
+}
+
+func (s schema) resolve(ref string) (string, error) {
+	name, ok := strings.CutPrefix(ref, "#/$defs/")
+	if !ok {
+		return "", fmt.Errorf("unsupported preference schema reference %q", ref)
+	}
+	if _, ok := s.Defs[name]; !ok {
+		return "", fmt.Errorf("unknown preference schema reference %q", ref)
+	}
+	return name, nil
+}
+
+func (s schema) fields(name string, visiting map[string]bool) (map[string]bool, error) {
+	if visiting[name] {
+		return nil, fmt.Errorf("cyclic preference inheritance at %s", name)
+	}
+	if !token.IsIdentifier(name) || !token.IsExported(name) {
+		return nil, fmt.Errorf("invalid preference definition name %q", name)
+	}
+	visiting[name] = true
+	defer delete(visiting, name)
+	def := s.Defs[name]
+	if def.Type != "object" {
+		return nil, fmt.Errorf("%s: preference definitions must be objects", name)
+	}
+	fields := map[string]bool{}
+	goFields := map[string]bool{}
+	for _, ref := range def.AllOf {
+		base, err := s.resolve(ref.Ref)
+		if err != nil {
+			return nil, err
+		}
+		goField := base
+		if !token.IsIdentifier(goField) || !token.IsExported(goField) || goFields[goField] {
+			return nil, fmt.Errorf("%s: invalid or duplicate Go field %q", name, goField)
+		}
+		goFields[goField] = true
+		inherited, err := s.fields(base, visiting)
+		if err != nil {
+			return nil, err
+		}
+		for field := range inherited {
+			if fields[field] {
+				return nil, fmt.Errorf("%s: duplicate inherited preference %q", name, field)
+			}
+			fields[field] = true
+		}
+	}
+	for _, field := range sortedKeys(def.Properties) {
+		prop := def.Properties[field]
+		if !token.IsIdentifier(field) {
+			return nil, fmt.Errorf("%s: invalid preference field %q", name, field)
+		}
+		fieldName := goName(field)
+		if !token.IsIdentifier(fieldName) || !token.IsExported(fieldName) || goFields[fieldName] {
+			return nil, fmt.Errorf("%s: invalid or duplicate preference field %q", name, field)
+		}
+		if fields[field] {
+			return nil, fmt.Errorf("%s: duplicate inherited preference %q", name, field)
+		}
+		if _, err := prop.goType(); err != nil {
+			return nil, fmt.Errorf("%s.%s: %w", name, field, err)
+		}
+		if _, err := prop.tsType(); err != nil {
+			return nil, fmt.Errorf("%s.%s: %w", name, field, err)
+		}
+		if err := prop.validateParsing(); err != nil {
+			return nil, fmt.Errorf("%s.%s: %w", name, field, err)
+		}
+		if strings.ContainsAny(prop.Config+prop.FallbackConfig, "`\r\n") {
+			return nil, fmt.Errorf("%s.%s: invalid configuration tag", name, field)
+		}
+		goFields[fieldName] = true
+		fields[field] = true
+	}
+	return fields, nil
+}
+
+func goName(name string) string {
+	var result strings.Builder
+	for part := range strings.SplitSeq(name, "-") {
+		if part != "" {
+			result.WriteString(strings.ToUpper(part[:1]))
+			result.WriteString(part[1:])
+		}
+	}
+	return result.String()
+}
+
+func (p property) goType() (string, error) {
+	if p.GoType != "" {
+		parts := strings.Split(p.GoType, ".")
+		if len(parts) > 2 || len(parts) == 2 && parts[0] != "core" && parts[0] != "modulespecifiers" {
+			return "", fmt.Errorf("unsupported Go preference type %q", p.GoType)
+		}
+		for _, part := range parts {
+			if !token.IsIdentifier(part) {
+				return "", fmt.Errorf("invalid Go preference type %q", p.GoType)
+			}
+		}
+		return p.GoType, nil
+	}
+	switch p.Type {
+	case "boolean":
+		return "core.Tristate", nil
+	case "integer":
+		return "int", nil
+	case "string":
+		return "string", nil
+	case "array":
+		if p.Items != nil && p.Items.Type == "string" && len(p.Items.Enum) == 0 {
+			return "[]string", nil
+		}
+	}
+	return "", fmt.Errorf("unsupported Go preference type for %q", p.Type)
+}
+
+func (p property) tsType() (string, error) {
+	if len(p.Enum) != 0 {
+		if p.Type != "string" {
+			return "", errors.New("preference enums must have string values")
+		}
+		var values []string
+		for _, value := range p.Enum {
+			quoted := strconv.Quote(value)
+			if slices.Contains(values, quoted) {
+				return "", fmt.Errorf("duplicate preference enum value %q", value)
+			}
+			values = append(values, quoted)
+		}
+		return strings.Join(values, " | "), nil
+	}
+	switch p.Type {
+	case "boolean", "string":
+		return p.Type, nil
+	case "integer":
+		return "number", nil
+	case "array":
+		if p.Items != nil && p.Items.Type == "string" && len(p.Items.Enum) == 0 {
+			return "string[]", nil
+		}
+	}
+	return "", fmt.Errorf("unsupported TypeScript preference type %q", p.Type)
+}
+
+func writeDescription(out *bytes.Buffer, description, prefix string) {
+	if description == "" {
+		return
+	}
+	if prefix == "// " {
+		for line := range strings.SplitSeq(description, "\n") {
+			fmt.Fprintf(out, "// %s\n", line)
+		}
+		return
+	}
+	fmt.Fprintf(out, "%s/**\n", prefix)
+	for line := range strings.SplitSeq(description, "\n") {
+		fmt.Fprintf(out, "%s * %s\n", prefix, strings.ReplaceAll(line, "*/", "*\\/"))
+	}
+	fmt.Fprintf(out, "%s */\n", prefix)
+}
+
+func sortedKeys[V any](values map[string]V) []string {
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	return keys
+}
+
+
+
+--- File: tools/scripts/tsc/package.json ---
+{ "type": "module" }
+
+
+

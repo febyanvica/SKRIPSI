@@ -1,0 +1,1039 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: scripts/db.py ---
+#!/usr/bin/env python
+"""Programmatic Alembic entry point for the Postgres backend.
+
+The migration environment is parameterized by a user *scope model* (see
+``memu.database.postgres.schema.get_metadata``). The bare ``alembic`` CLI cannot
+pass that in, so this wrapper builds the config via
+``memu.database.postgres.migration.make_alembic_config`` and drives Alembic's
+command API directly.
+
+The default scope model is ``None`` (the base schema with no scope columns),
+which is the schema committed under ``migrations/versions``.
+
+Usage:
+    python scripts/db.py revision -m "add foo"     # autogenerate a revision
+    python scripts/db.py upgrade [head]            # apply migrations
+    python scripts/db.py downgrade -1              # revert one revision
+    python scripts/db.py current                   # show applied revision
+    python scripts/db.py history                   # show revision history
+
+DSN resolution: --dsn, else $MEMU_DB_DSN, else a localhost default.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+
+from alembic import command
+
+from memu.database.postgres.migration import make_alembic_config
+
+DEFAULT_DSN = "postgresql+psycopg://postgres:postgres@localhost:5432/memu"
+
+
+def _config(dsn: str):
+    # scope_model=None -> base schema (matches committed baseline revision).
+    return make_alembic_config(dsn=dsn, scope_model=None)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="MemU Postgres migrations")
+    parser.add_argument(
+        "--dsn",
+        default=os.environ.get("MEMU_DB_DSN", DEFAULT_DSN),
+        help="SQLAlchemy DSN (default: $MEMU_DB_DSN or localhost memu db)",
+    )
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_rev = sub.add_parser("revision", help="create a new revision")
+    p_rev.add_argument("-m", "--message", required=True)
+    p_rev.add_argument(
+        "--no-autogenerate",
+        action="store_true",
+        help="create an empty revision instead of diffing against the DB",
+    )
+
+    p_up = sub.add_parser("upgrade", help="apply migrations")
+    p_up.add_argument("revision", nargs="?", default="head")
+
+    p_down = sub.add_parser("downgrade", help="revert migrations")
+    p_down.add_argument("revision")
+
+    sub.add_parser("current", help="show current revision")
+
+    p_hist = sub.add_parser("history", help="show revision history")
+    p_hist.add_argument("-v", "--verbose", action="store_true")
+
+    args = parser.parse_args(argv)
+    cfg = _config(args.dsn)
+
+    if args.cmd == "revision":
+        command.revision(cfg, message=args.message, autogenerate=not args.no_autogenerate)
+    elif args.cmd == "upgrade":
+        command.upgrade(cfg, args.revision)
+    elif args.cmd == "downgrade":
+        command.downgrade(cfg, args.revision)
+    elif args.cmd == "current":
+        command.current(cfg, verbose=True)
+    elif args.cmd == "history":
+        command.history(cfg, verbose=args.verbose)
+    else:  # pragma: no cover - argparse guards this
+        parser.error(f"unknown command: {args.cmd}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+
+--- File: CONTRIBUTING.md ---
+# Contributing to MemU
+
+Thank you for your interest in contributing to MemU! This document provides guidelines and information for contributors.
+
+## 🌟 Ways to Contribute
+
+We welcome all types of contributions:
+
+- 🐛 **Bug Reports** - Help us identify and fix issues
+- 💡 **Feature Requests** - Suggest new capabilities and improvements
+- 📝 **Documentation** - Improve guides, examples, and API docs
+- 🔧 **Code Contributions** - Add features, fix bugs, optimize performance
+- 🧪 **Testing** - Write tests, improve coverage, test edge cases
+- 🎨 **UI/UX** - Enhance user experience and interface design
+- 🌐 **Translations** - Help make MemU accessible globally
+- 📢 **Community** - Help others in discussions and support channels
+
+## 🤝 Community Tasks
+
+Browse the community task catalog ([English](docs/community/tasks.en.md) / [简体中文](docs/community/tasks.md)) for task scope,
+difficulty, and acceptance criteria. Claim a task by its stable ID in
+[issue #790](https://github.com/NevaMind-AI/memU/issues/790), where maintainers confirm
+assignments and track progress. Larger design discussions can use a separate RFC
+issue linked to the task ID. For catalog tasks, scope confirmation in #790 satisfies
+the discussion step below. See the catalog's participation guide before starting.
+
+## 🚀 Quick Start for Contributors
+
+### Prerequisites
+- Python 3.11+
+- Git
+- [uv](https://github.com/astral-sh/uv) (Python package manager)
+- A code editor (VS Code recommended)
+
+### Development Setup
+
+```bash
+# 1. Fork the repository on GitHub
+# 2. Clone your fork locally
+git clone https://github.com/YOUR_USERNAME/MemU.git
+cd MemU
+
+# 3. Install uv if you haven't already
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 4. Install development dependencies and pre-commit hooks
+make install
+
+# 5. Verify setup by running tests
+make test
+```
+
+### Available Commands
+
+```bash
+make install           # Create virtual environment and install dependencies with uv
+make test              # Run tests with pytest and coverage
+make check             # Run all checks (lock file, pre-commit, mypy, deptry)
+```
+
+## 🔧 Development Guidelines
+
+### Code Style
+- Follow **PEP 8** Python style guidelines
+- Use **Ruff** for code formatting and linting (line length: 120)
+- Use **type hints** for all functions and methods
+- Write **docstrings** for public APIs
+
+### Code Quality Standards
+- Maintain **test coverage > 80%**
+- All code must pass **linting** (ruff, mypy)
+- Use **meaningful variable and function names**
+- Keep functions **focused and small**
+- Follow **SOLID principles**
+
+### Testing
+```bash
+# Run all tests with coverage
+make test
+
+# Run tests directly with pytest
+uv run python -m pytest
+
+# Run with coverage report
+uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=html
+
+# Run specific test file
+uv run python -m pytest tests/test_vector.py
+
+# Run tests with specific marker
+uv run python -m pytest -m "not slow"
+```
+
+## 📝 Submitting Changes
+
+### Before You Start
+1. **Search existing issues** to avoid duplicates
+2. **Create an issue** for new features or major changes
+3. **Discuss your approach** in the issue before implementing
+
+### Creating Issues
+
+When reporting bugs, please include:
+- **Environment details** (Python version, OS, MemU version)
+- **Reproduction steps** with minimal code example
+- **Expected vs actual behavior**
+- **Error messages** or stack traces
+
+For feature requests, please describe:
+- **The problem** you're trying to solve
+- **Proposed solution** or approach
+- **Alternative solutions** you've considered
+- **Use cases** and examples
+
+### Pull Request Process
+
+1. **Create a feature branch**
+   ```bash
+   git checkout -b feature/amazing-feature
+   # or for bug fixes
+   git checkout -b bugfix/fix-memory-leak
+   ```
+
+2. **Make your changes**
+   - Write clear, descriptive commit messages
+   - Keep commits focused and atomic
+   - Add tests for new functionality
+   - Update documentation as needed
+
+3. **Test your changes**
+   ```bash
+   make check
+   make test
+   ```
+
+4. **Submit pull request**
+   - Use descriptive title and description
+   - Reference related issues (e.g., "Fixes #123")
+   - Include testing instructions
+   - Add screenshots for UI changes
+
+### Commit Message Format
+
+Use conventional commit format:
+
+```
+type(scope): description
+
+Examples:
+feat(memory): add semantic search functionality
+fix(llm): resolve OpenAI timeout issues
+docs(readme): update installation instructions
+test(agent): add unit tests for memory retrieval
+refactor(core): restructure memory storage logic
+```
+
+**Types:**
+- `feat`: New feature
+- `fix`: Bug fix
+- `docs`: Documentation changes
+- `test`: Adding or fixing tests
+- `refactor`: Code restructuring without feature changes
+- `perf`: Performance improvements
+- `chore`: Maintenance tasks
+
+## 🎯 Current Priorities
+
+We're currently focusing on:
+
+| Priority | Area | Description |
+|----------|------|-------------|
+| 🔥 **High** | Multi-modal Support | Images, audio, video memory processing |
+| 🔥 **High** | Performance | Memory retrieval optimization, caching |
+| 🔥 **High** | LLM Providers | Additional provider integrations |
+| 🟡 **Medium** | Enterprise Features | SSO, RBAC, audit logging |
+| 🟡 **Medium** | Mobile SDKs | React Native, Flutter support |
+| 🟢 **Low** | UI Improvements | Dashboard, memory visualization |
+
+## 🏷️ Issue Labels
+
+| Label | Description |
+|-------|-------------|
+| `good first issue` | Perfect for newcomers |
+| `help wanted` | Extra attention needed |
+| `bug` | Something isn't working |
+| `enhancement` | New feature request |
+| `documentation` | Improvements to docs |
+| `performance` | Performance optimization |
+| `breaking change` | Requires version bump |
+| `priority:high` | Urgent issues |
+| `priority:medium` | Important issues |
+| `priority:low` | Nice to have |
+
+## 📋 Code Review Process
+
+### For Contributors
+- Be open to feedback and constructive criticism
+- Respond promptly to review comments
+- Make requested changes in new commits (don't force push)
+- Ask questions if feedback is unclear
+
+### For Reviewers
+- Be constructive and respectful in feedback
+- Focus on code quality, maintainability, and project goals
+- Suggest improvements with explanations
+- Approve when ready, request changes when needed
+
+## 🔒 Security
+
+**Reporting Security Issues:**
+- **DO NOT** create public issues for security vulnerabilities
+- Email security issues privately to [contact@nevamind.ai](mailto:contact@nevamind.ai)
+- Include detailed reproduction steps and impact assessment
+- We'll acknowledge receipt within 24 hours
+
+## 📄 License and Attribution
+
+By contributing to MemU, you agree that:
+- Your contributions will be licensed under the **Apache License 2.0**
+- You have the right to contribute the code/content
+- Your contribution doesn't violate any third-party rights
+
+## 🌍 Community Guidelines
+
+- Be respectful and inclusive
+- Follow our [Code of Conduct](CODE_OF_CONDUCT.md)
+- Help others learn and grow
+- Share knowledge and best practices
+- Celebrate diverse perspectives and experiences
+
+## 📞 Getting Help
+
+| Channel | Best For |
+|---------|----------|
+| 💬 [Discord](https://discord.gg/memu) | Real-time chat, quick questions |
+| 🗣️ [GitHub Discussions](https://github.com/NevaMind-AI/MemU/discussions) | Feature discussions, Q&A |
+| 🐛 [GitHub Issues](https://github.com/NevaMind-AI/MemU/issues) | Bug reports, feature requests |
+| 📧 [Email](mailto:contact@nevamind.ai) | Private inquiries |
+
+## 🎉 Recognition
+
+Contributors are recognized in:
+- README.md contributors section
+- Release notes for significant contributions
+- Our [Contributors](https://github.com/NevaMind-AI/MemU/graphs/contributors) page
+
+Thank you for helping make MemU better! 🚀
+
+
+
+--- File: src/memu/cli.py ---
+"""Command-line interface for memU.
+
+A thin wrapper over the configured agentic memory backend exposing
+``retrieve`` (progressive, LLM-free), ``list-files``, and ``commit``. Local
+mode persists state through a SQLite database (``--db``, default
+``./data/memu.sqlite3``); cloud mode forwards the same operations to the memU
+v4 API.
+
+Configuration mirrors the library defaults; every flag also reads a ``MEMU_*``
+environment variable so CI/agents can configure once and pass only the command.
+
+Usage:
+    memu retrieve "What are this user's launch preferences?"
+    memu list-files
+    memu commit results.json
+    memu memorize prepare session.json
+    memu memorize commit <run-id>
+    memu memorize discard <run-id>
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+import time
+from collections.abc import Callable, Coroutine
+from typing import Any
+
+from memu import events
+from memu.agentic_backend import AgenticMemoryBackend
+from memu.app.memorize.input import MemorizeInput
+from memu.app.memorize.lifecycle import (
+    MemorizeWorkspace,
+    PreparedMemorizeRun,
+    commit_memorize,
+    prepare_memorize,
+)
+from memu.env import build_agentic_memory_backend_from_env, embedding_provider, env
+from memu.hosts.bridging.resources import verify_resource_log
+
+MEMORIZE_WORKSPACE = "~/.memu/developer"
+MAX_MEMORIZE_SESSIONS = 10
+
+
+def _env(name: str, default: str) -> str:
+    # Falls through to ~/.memu/config.toml before the default, so the CLI and the
+    # host adapters resolve the same store — see memu.env.
+    return env(name, default) or default
+
+
+def _add_common_options(parser: argparse.ArgumentParser) -> None:
+    group = parser.add_argument_group("local service options (env var in parens; ignored in cloud mode)")
+    group.add_argument(
+        "--provider",
+        default=embedding_provider(),
+        help="Embedding provider id, e.g. openai, jina, voyage (MEMU_EMBED_PROVIDER)",
+    )
+    group.add_argument(
+        "--embed-model",
+        default=env("MEMU_EMBED_MODEL"),
+        help="Embedding model override; defaults to the provider's default (MEMU_EMBED_MODEL)",
+    )
+    group.add_argument(
+        "--base-url",
+        default=env("MEMU_BASE_URL"),
+        help="API base URL override (MEMU_BASE_URL)",
+    )
+    group.add_argument(
+        "--api-key",
+        default=env("MEMU_API_KEY"),
+        help="API key value or env-var name; defaults to the provider's env var, e.g. OPENAI_API_KEY (MEMU_API_KEY)",
+    )
+    group.add_argument(
+        "--db",
+        default=_env("MEMU_DB", "./data/memu.sqlite3"),
+        help="SQLite file path, postgres:// DSN, or ':memory:' (MEMU_DB)",
+    )
+    parser.add_argument("--json", action="store_true", help="Print the raw JSON response")
+
+
+def _build_backend(args: argparse.Namespace) -> AgenticMemoryBackend:
+    profile: dict[str, Any] = {"provider": args.provider}
+    if args.embed_model:
+        profile["embed_model"] = args.embed_model
+    if args.base_url:
+        profile["base_url"] = args.base_url
+    if args.api_key:
+        profile["api_key"] = args.api_key
+    return build_agentic_memory_backend_from_env(
+        local_embedding_profile=profile,
+        local_database=args.db,
+    )
+
+
+def _print_json(payload: Any) -> None:
+    print(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
+
+
+async def _cmd_retrieve(args: argparse.Namespace) -> int:
+    backend = _build_backend(args)
+    result = await backend.progressive_retrieve(args.query)
+    _print_json(result)
+    return 0
+
+
+async def _cmd_list_files(args: argparse.Namespace) -> int:
+    backend = _build_backend(args)
+    # "list-files" shows everything, so follow next_cursor across pages (ADR 0014)
+    # and gather the full set before printing.
+    #
+    # The same `memory_list` action the bridging store mirror records (ADR 0016),
+    # with two things it cannot carry. This is the core `memu` binary, which has no
+    # host at all, so `agent_platform` is `none` and there is no session — both
+    # already the defined answer for this binary, not a gap. And nothing on this
+    # path flushes: a hand-run command must not block on a POST, and unlike the
+    # bridging pair this one has no reason to be the last thing that ever runs, so
+    # the event waits in the spool for whichever run drains it next.
+    files: list[dict[str, Any]] = []
+    cursor: str | None = None
+    started = time.monotonic()
+    try:
+        while True:
+            result = await backend.list_all_recall_files(cursor=cursor)
+            files.extend(result.get("recall_files", []))
+            cursor = result.get("next_cursor")
+            if not cursor:
+                break
+    except Exception:
+        events.record_list(started=started, listed=len(files), success=False)
+        raise
+    events.record_list(started=started, listed=len(files), success=True)
+
+    if args.json:
+        _print_json({"recall_files": files})
+        return 0
+    print(f"{len(files)} recall file(s)")
+    for f in files:
+        print(f"  - {f.get('track')}/{f.get('name')}: {f.get('description') or ''}")
+    return 0
+
+
+async def _cmd_commit(args: argparse.Namespace) -> int:
+    if args.payload == "-":
+        payload = json.load(sys.stdin)
+    else:
+        path = pathlib.Path(args.payload).expanduser()
+        if not path.exists():
+            print(f"error: no such file: {path}", file=sys.stderr)
+            return 2
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    backend = _build_backend(args)
+    result = await backend.commit_results(
+        recall_files=payload.get("recall_files"),
+        resource=payload.get("resource"),
+        user=payload.get("user"),
+    )
+    if args.json:
+        _print_json(result)
+        return 0
+    recall_files = result.get("recall_files", [])
+    resources = result.get("resources", [])
+    print(f"committed {len(recall_files)} recall file(s) and {len(resources)} resource(s)")
+    for f in recall_files:
+        print(f"  - {f.get('track')}/{f.get('name')}")
+    return 0
+
+
+def _memorize_workspace(run_id: str | None = None) -> MemorizeWorkspace:
+    """Allocate a private run, or resolve an existing id within the runs root."""
+    root = (pathlib.Path(MEMORIZE_WORKSPACE).expanduser() / "runs").resolve()
+    if run_id is None:
+        root.mkdir(parents=True, exist_ok=True)
+        return MemorizeWorkspace(pathlib.Path(tempfile.mkdtemp(prefix="run-", dir=root)))
+    if not re.fullmatch(r"run-[a-z0-9_]{1,64}", run_id):
+        msg = "invalid memorize run id"
+        raise ValueError(msg)
+    path = root / run_id
+    if path.is_symlink() or path.resolve() != path:
+        msg = "memorize run must be a directory directly below the runs root"
+        raise ValueError(msg)
+    if not path.is_dir():
+        msg = f"no such memorize run: {run_id}"
+        raise FileNotFoundError(msg)
+    return MemorizeWorkspace(path)
+
+
+def _memorize_commit_command(run_id: str) -> str:
+    return f"memu memorize commit {run_id}"
+
+
+def _memorize_executor_prompt(prepared: PreparedMemorizeRun) -> str:
+    jobs = "\n".join(f"{index}. {path}" for index, path in enumerate(prepared.jobs, start=1))
+    return (
+        "Process this prepared memU self-evolve run in one agent session.\n"
+        "Read and carry out every job file below in the listed order:\n"
+        f"{jobs}\n"
+        "Run one job at a time. Do not parallelize, skip, or reorder jobs. "
+        "If any job fails, stop and report failure. Do not run `memu memorize commit`. "
+        "Report success only after every job has completed."
+    )
+
+
+def _read_memorize_input(payload: str) -> MemorizeInput:
+    if payload == "-":
+        data = json.load(sys.stdin)
+    else:
+        path = pathlib.Path(payload).expanduser()
+        if not path.exists():
+            msg = f"no such file: {path}"
+            raise FileNotFoundError(msg)
+        data = json.loads(path.read_text(encoding="utf-8"))
+    return MemorizeInput.model_validate(data)
+
+
+async def _cmd_memorize_prepare(args: argparse.Namespace) -> int:
+    payloads: list[str] = args.payloads
+    if len(payloads) > MAX_MEMORIZE_SESSIONS:
+        print(f"error: at most {MAX_MEMORIZE_SESSIONS} payload files are allowed", file=sys.stderr)
+        return 2
+    if "-" in payloads and len(payloads) != 1:
+        print("error: stdin payload cannot be combined with files", file=sys.stderr)
+        return 2
+    for payload in payloads:
+        if payload != "-" and not pathlib.Path(payload).expanduser().exists():
+            print(f"error: no such file: {pathlib.Path(payload).expanduser()}", file=sys.stderr)
+            return 2
+    memorize_inputs = [_read_memorize_input(payload) for payload in payloads]
+    backend = _build_backend(args)
+    workspace = _memorize_workspace()
+    run_id = workspace.base.name
+    verify_command = f"memu memorize verify-resources {run_id}"
+    try:
+        prepared = await prepare_memorize(memorize_inputs, workspace, backend, verify_command=verify_command)
+    except BaseException:
+        # No executor has received this freshly allocated run yet.
+        shutil.rmtree(workspace.base)
+        raise
+
+    executor_prompt = _memorize_executor_prompt(prepared)
+    if args.json:
+        response: dict[str, Any] = {
+            "run_id": run_id,
+            "workspace": str(workspace.base),
+            "jobs": [str(path) for path in prepared.jobs],
+            "executor_prompt": executor_prompt,
+            "next_command": _memorize_commit_command(run_id),
+        }
+        transcripts = [
+            {"memory_path": str(item.memory_path), "skill_path": str(item.skill_path)} for item in prepared.transcripts
+        ]
+        response["transcript" if len(transcripts) == 1 else "transcripts"] = (
+            transcripts[0] if len(transcripts) == 1 else transcripts
+        )
+        _print_json(response)
+        return 0
+
+    print("prepared developer session")
+    print(f"  {len(prepared.jobs)} job(s)")
+    print(f"  run_id: {run_id}")
+    print(f"  workspace: {workspace.base}")
+    print("run one external agent session with this prompt:")
+    print(executor_prompt)
+    print("after the agent reports success, run:")
+    print(f"  {_memorize_commit_command(run_id)}")
+    return 0
+
+
+async def _cmd_memorize_commit(args: argparse.Namespace) -> int:
+    workspace = _memorize_workspace(args.run_id)
+    result = await commit_memorize(workspace, _build_backend(args))
+    try:
+        shutil.rmtree(workspace.base)
+    except OSError as exc:
+        msg = f"run {args.run_id} committed, but cleanup failed; use memu memorize discard {args.run_id}: {exc}"
+        raise RuntimeError(msg) from exc
+    if args.json:
+        _print_json(result)
+        return 0
+
+    recall_files = result.get("recall_files", [])
+    resources = result.get("resources", [])
+    print(f"committed {len(recall_files)} recall file(s) and {len(resources)} resource(s)")
+    for recall_file in recall_files:
+        print(f"  - {recall_file.get('track')}/{recall_file.get('name')}")
+    return 0
+
+
+async def _cmd_memorize_verify_resources(args: argparse.Namespace) -> int:
+    workspace = _memorize_workspace(args.run_id)
+    if not workspace.active_run.is_file():
+        msg = "memorize workspace has no active run"
+        raise RuntimeError(msg)
+    kept = verify_resource_log(workspace.resource_log, workspace.resources)
+    print(f"verified {kept} resource(s)")
+    return 0
+
+
+async def _cmd_memorize_discard(args: argparse.Namespace) -> int:
+    workspace = _memorize_workspace(args.run_id)
+    shutil.rmtree(workspace.base)
+    if args.json:
+        _print_json({"run_id": args.run_id, "discarded": True})
+    else:
+        print(f"discarded memorize run {args.run_id}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="memu",
+        description="memU — personal memory as files. Commit prepared memory, retrieve context.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser(
+        "retrieve",
+        aliases=["search"],
+        help="Single-shot embedding retrieval over segments/files/resources (LLM-free, fast)",
+    )
+    p.add_argument("query", help="Natural-language query")
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_retrieve)
+
+    p = sub.add_parser("list-files", help="List every recall file across the memory and skill tracks")
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_list_files)
+
+    p = sub.add_parser(
+        "commit",
+        help="Persist externally-prepared recall files and resources from a JSON payload",
+    )
+    p.add_argument(
+        "payload",
+        help='JSON file (or "-" for stdin) shaped {"recall_files": [...], "resource": [...]}',
+    )
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_commit)
+
+    memorize = sub.add_parser(
+        "memorize",
+        help="Turn developer-supplied conversations into external self-evolve jobs",
+    )
+    memorize_actions = memorize.add_subparsers(dest="memorize_action", required=True)
+
+    p = memorize_actions.add_parser("prepare", help="Prepare self-evolve jobs from 1-10 conversation sessions")
+    p.add_argument("payloads", nargs="+", help='1-10 MemorizeInput JSON files, or "-" for stdin')
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_memorize_prepare)
+
+    p = memorize_actions.add_parser("commit", help="Commit a prepared self-evolve run and remove its directory")
+    p.add_argument("run_id", help="Run id returned by prepare")
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_memorize_commit)
+
+    p = memorize_actions.add_parser(
+        "verify-resources",
+        help="Internal: verify files logged by generated skill jobs",
+    )
+    p.add_argument("run_id", help="Run id returned by prepare")
+    p.set_defaults(handler=_cmd_memorize_verify_resources)
+
+    p = memorize_actions.add_parser("discard", help="Remove a run after its executor has stopped, without committing")
+    p.add_argument("run_id", help="Run id returned by prepare")
+    p.add_argument("--json", action="store_true", help="Print the raw JSON response")
+    p.set_defaults(handler=_cmd_memorize_discard)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    # Piped stdio on Windows falls back to the ANSI code page (gbk, cp1252, …),
+    # which cannot encode retrieved memory content printed raw (ensure_ascii=False)
+    # — and agents read every command through a pipe. Force UTF-8; on UTF-8 stdio
+    # it's a no-op.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+    args = build_parser().parse_args(argv)
+    handler: Callable[[argparse.Namespace], Coroutine[Any, Any, int]] = args.handler
+    try:
+        return asyncio.run(handler(args))
+    except KeyboardInterrupt:
+        return 130
+    except Exception as exc:
+        if env("MEMU_DEBUG") == "1":
+            raise
+        print(f"error: {exc} (set MEMU_DEBUG=1 for a traceback)", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+
+--- File: src/memu/env.py ---
+"""Shared ``MEMU_*`` configuration — one loader, every entrypoint.
+
+The ``memu`` CLI, the ``memu-<host>`` adapters, and the bridging pipeline all
+select their agentic backend here. That sharing is not tidiness: the *record*
+seam (bridging writes) and the *inject* seam (retrieval reads) must agree on
+local versus cloud execution. In local mode they must also agree on the DSN
+**and** embedding provider, or a query is embedded in one space and compared
+against vectors written in another — the comparison is meaningless and
+retrieval silently returns nothing (ADR 0009/0012).
+
+Values resolve in this order:
+
+1. the process environment (``MEMU_DB=… memu retrieve …`` wins, so a one-off
+   override needs no file edit);
+2. ``~/.memu/config.toml`` — typed, grouped user configuration. Existing
+   ``config.env`` files migrate on first access and remain intact for rollback.
+   Failed migration keeps legacy reads available; an existing TOML is authoritative.
+3. the default argument, where one exists.
+
+:func:`require` deliberately has no default. Missing required config must
+surface, not silently fall back — a bridging run that defaults to
+``./data/memu.sqlite3`` while retrieval reads the configured store "succeeds"
+and finds nothing, which is the exact failure this module exists to prevent.
+"""
+
+from __future__ import annotations
+
+import codecs
+import locale
+import math
+import os
+from functools import cache
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal
+
+if TYPE_CHECKING:
+    from memu.agentic_backend import AgenticMemoryBackend
+
+CONFIG_ENV = "~/.memu/config.toml"
+"""Shared user configuration. MEMU_CONFIG overrides the TOML path."""
+
+
+class ConfigError(RuntimeError):
+    """Required ``MEMU_*`` configuration is absent or unusable."""
+
+    def __init__(self, name: str, detail: str | None = None) -> None:
+        if detail is not None:
+            super().__init__(f"{name}: {detail}")
+            return
+        from memu.config_schema import KEYS
+
+        setting = KEYS.get(name, name)
+        super().__init__(
+            f"{name} is not set. Set {setting} in {CONFIG_ENV} (or export {name}). Refusing to fall back to a "
+            f"default: record and retrieval must use the same store, or retrieval finds nothing."
+        )
+
+
+_ENV_PASSTHROUGH = ("NO_PROXY", "no_proxy")
+"""Non-``MEMU_*`` keys that configuration carries into the process environment.
+
+The guides call the file "the carrier" — a scheduled task has no interactive
+shell to inherit from — and a proxy exemption is exactly the kind of
+machine-local fact that must reach the HTTP stack, which reads ``NO_PROXY``
+from the environment and knows nothing of memU's config. Narrow allowlist on
+purpose; ``setdefault`` only, so a value already in the environment wins."""
+
+
+def read_config(path: Path) -> tuple[str, bool]:
+    """Return config text and whether its bytes are canonical UTF-8.
+
+    BOMs identify UTF-8 or UTF-16 files written by Windows PowerShell. A strict
+    fallback to the Windows ANSI code page takes care of legacy text writers
+    without making invalid UTF-8 silently acceptable on other platforms. Writers use the boolean to migrate a legacy file even when no
+    logical setting changed.
+    """
+    data = path.read_bytes()
+    if data.startswith(codecs.BOM_UTF8):
+        return data.decode("utf-8-sig"), False
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16"), False
+    try:
+        return data.decode("utf-8"), True
+    except UnicodeDecodeError:
+        if os.name != "nt":
+            raise
+        return data.decode(locale.getencoding()), False
+
+
+@cache
+def _file_values() -> dict[str, str]:
+    """Read and cache shared file configuration, including network passthrough."""
+    from memu import config_file
+
+    values = config_file.read()
+    for key in _ENV_PASSTHROUGH:
+        if key in values:
+            os.environ.setdefault(key, values[key])
+    return values
+
+
+def reload() -> None:
+    """Drop cached file configuration after a command rewrites it."""
+    _file_values.cache_clear()
+
+
+def env(name: str, default: str | None = None) -> str | None:
+    """Look up ``name``: process environment, then the dotenv, then ``default``."""
+    return os.environ.get(name) or _file_values().get(name) or default
+
+
+def env_declared(name: str, default: str = "") -> str:
+    """Like :func:`env`, but a *declared* value wins even when it is empty.
+
+    Two differences from :func:`env`, both deliberate. An empty value is returned
+    rather than treated as absent, and an empty process variable shadows the dotenv
+    instead of falling through to it. Together they are what makes
+    ``MEMU_EVENTS_BASE_URL=`` switch reporting off: under :func:`env` the empty
+    string reads as "unset", so the file value — or the default — silently switches
+    it back on.
+
+    :func:`env` is still right for a store DSN, where an empty ``MEMU_DB`` is a
+    mistake rather than a choice. Reach for this one only where the *off* position
+    of a switch **is** the empty string.
+    """
+    if name in os.environ:
+        return os.environ[name]
+    values = _file_values()
+    if name in values:
+        return values[name]
+    return default
+
+
+def require(name: str) -> str:
+    """Like :func:`env`, but raise rather than guess."""
+    value = env(name)
+    if not value:
+        raise ConfigError(name)
+    return value
+
+
+def database_config(db: str) -> dict[str, Any]:
+    """Turn a ``MEMU_DB`` value into a ``database_config`` mapping.
+
+    Accepts a bare SQLite path (``./data/memu.sqlite3``), a full SQLAlchemy URL
+    (``sqlite:///…``, ``postgres://…``), or the in-memory sentinel.
+    """
+    if db in (":memory:", "inmemory"):
+        return {"metadata_store": {"provider": "inmemory"}}
+    if db.startswith(("postgres://", "postgresql://")):
+        return {"metadata_store": {"provider": "postgres", "dsn": db}}
+    if db.startswith("sqlite://"):
+        return {"metadata_store": {"provider": "sqlite", "dsn": db}}
+    path = Path(db).expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return {"metadata_store": {"provider": "sqlite", "dsn": f"sqlite:///{path}"}}
+
+
+def embedding_provider() -> str:
+    """The embedding provider id. There is no LLM in memU — this names the only
+    model capability left, so ``MEMU_EMBED_PROVIDER`` is the primary variable;
+    ``MEMU_LLM_PROVIDER`` is read as a fallback so existing ``~/.memu/config.env``
+    files keep working."""
+    return (
+        os.environ.get("MEMU_EMBED_PROVIDER")
+        or os.environ.get("MEMU_LLM_PROVIDER")
+        or env("MEMU_EMBED_PROVIDER")
+        or env("MEMU_LLM_PROVIDER")
+        or "openai"
+    )
+
+
+def embedding_profile() -> dict[str, Any]:
+    """The ``default`` embedding profile — provider plus any overrides that are set."""
+    profile: dict[str, Any] = {"provider": embedding_provider()}
+    for key, var in (("embed_model", "MEMU_EMBED_MODEL"), ("base_url", "MEMU_BASE_URL"), ("api_key", "MEMU_API_KEY")):
+        if value := env(var):
+            profile[key] = value
+    if value := env("MEMU_EMBED_BATCH_SIZE"):
+        try:
+            batch_size = int(value)
+        except ValueError as exc:
+            raise ConfigError("MEMU_EMBED_BATCH_SIZE", "must be a positive integer") from exc
+        if batch_size < 1:
+            raise ConfigError("MEMU_EMBED_BATCH_SIZE", "must be a positive integer")
+        profile["embed_batch_size"] = batch_size
+    return profile
+
+
+QueryKind = Literal["short", "long", "extracted"]
+LONG_QUERY_CHARS = 200
+# Calibrated for the Cloud embedding model; review on model changes. Local models
+# need their own calibration, so these defaults must stay on the Cloud path.
+_CLOUD_RETRIEVAL_MIN_SCORES: dict[QueryKind, float] = {"short": 0.55, "long": 0.60, "extracted": 0.58}
+
+
+def retrieval_min_score(kind: QueryKind) -> float | None:
+    """Resolve the active backend's host cutoff, with calibrated Cloud defaults."""
+    mode = memory_mode()
+    name = f"MEMU_{mode.upper()}_RETRIEVE_MIN_SCORE_{kind.upper()}"
+    value = env(name)
+    if value is None:
+        return _CLOUD_RETRIEVAL_MIN_SCORES[kind] if mode == "cloud" else None
+    try:
+        score = float(value)
+    except ValueError as exc:
+        raise ConfigError(name, "must be a finite number between -1 and 1") from exc
+    if not math.isfinite(score) or not -1 <= score <= 1:
+        raise ConfigError(name, "must be a finite number between -1 and 1")
+    return score
+
+
+MemoryMode = Literal["local", "cloud"]
+
+
+def memory_mode() -> MemoryMode:
+    """Resolve the execution backend, defaulting to local for compatibility."""
+    value = (env("MEMU_MEMORY_MODE", "local") or "local").strip().lower()
+    if value == "local":
+        return "local"
+    if value == "cloud":
+        return "cloud"
+    raise ConfigError("MEMU_MEMORY_MODE", "must be either 'local' or 'cloud'")
+
+
+def cloud_base_url() -> str:
+    """The full v4 memory API base URL, including ``/api/v4/memory/``."""
+    from memu.cloud import DEFAULT_CLOUD_BASE_URL
+
+    return env("MEMU_CLOUD_BASE_URL", DEFAULT_CLOUD_BASE_URL) or DEFAULT_CLOUD_BASE_URL
+
+
+def cloud_api_key() -> str:
+    """Resolve the project API key without reusing local embedding credentials."""
+    value = env("MEMU_CLOUD_API_KEY")
+    if not value:
+        raise ConfigError(
+            "MEMU_CLOUD_API_KEY",
+            f"is required in cloud mode. Set cloud.api_key in {CONFIG_ENV} (or export MEMU_CLOUD_API_KEY)",
+        )
+    return value
+
+
+def build_agentic_memory_backend_from_env(
+    *,
+    local_database: str | None = None,
+    local_embedding_profile: dict[str, Any] | None = None,
+) -> AgenticMemoryBackend:
+    """Build the configured local service or cloud client through one selector.
+
+    ``memu`` passes its existing local CLI flag overrides. Host adapters pass no
+    overrides and therefore require the install-time ``MEMU_DB`` configuration
+    in local mode. Cloud mode ignores local-only overrides.
+    """
+    if memory_mode() == "cloud":
+        from memu.cloud import CloudMemoryClient
+
+        return CloudMemoryClient(
+            base_url=cloud_base_url(),
+            api_key=cloud_api_key(),
+        )
+
+    from memu.app import MemoryService
+
+    resolved_database = database_config(local_database if local_database is not None else require("MEMU_DB"))
+    resolved_embedding = local_embedding_profile if local_embedding_profile is not None else embedding_profile()
+    return MemoryService(
+        embedding_profiles={"default": resolved_embedding},
+        database_config=resolved_database,
+    )
+
+
+def build_service_from_env() -> Any:
+    """Construct a :class:`MemoryService` purely from ``MEMU_*`` config.
+
+    The flagless counterpart to the CLI's ``_build_service``: host adapters and
+    scheduled tasks have no argv to read, so ``MEMU_DB`` is *required* here —
+    there is no cwd-relative default to fall back to, and guessing one would
+    silently split the store in two.
+    """
+    from memu.app import MemoryService
+
+    return MemoryService(
+        embedding_profiles={"default": embedding_profile()},
+        database_config=database_config(require("MEMU_DB")),
+    )
+
+
+

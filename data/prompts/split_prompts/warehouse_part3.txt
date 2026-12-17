@@ -1,0 +1,966 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: babel.cfg ---
+[python: **.py]
+[jinja2: **.html]
+encoding = utf-8
+extensions=warehouse.utils.html:ClientSideIncludeExtension,warehouse.i18n.extensions.TrimmedTranslatableTagsExtension,pyramid_components.jinja2:ComponentExtension
+silent=False
+[javascript: **.js]
+encoding=utf-8
+silent=False
+
+
+
+--- File: Dockerfile ---
+# syntax=docker/dockerfile:1
+
+# First things first, we build an image which is where we're going to compile
+# our static assets with. We use this stage in development.
+FROM node:26.13.1-trixie AS static-deps
+
+# Set our working directory to our src directory
+WORKDIR /opt/warehouse/src/
+
+# However, we do want to trigger a reinstall of our node.js dependencies anytime
+# our package.json changes, so we'll ensure that we're copying that into our
+# static container prior to actually installing the npm dependencies.
+COPY package.json package-lock.json babel.config.js /opt/warehouse/src/
+
+# Installing npm dependencies is done as a distinct step and *prior* to copying
+# over our static files so that, you guessed it, we don't invalidate the cache
+# of installed dependencies just because files have been modified.
+RUN --mount=type=cache,target=/root/.npm,sharing=locked \
+    npm ci
+
+
+
+
+# This is our actual build stage, where we'll compile our static assets.
+FROM static-deps AS static
+
+# Actually copy over our static files, we only copy over the static files to
+# save a small amount of space in our image and because we don't need them. We
+# copy `webpack.config.js` last even though it's least likely to change, because
+# it's very small so copying it needlessly isn't a big deal but it will save a
+# small amount of copying when only `webpack.config.js` is modified.
+COPY warehouse/static/ /opt/warehouse/src/warehouse/static/
+COPY warehouse/admin/static/ /opt/warehouse/src/warehouse/admin/static/
+COPY warehouse/locale/ /opt/warehouse/src/warehouse/locale/
+COPY webpack.config.js /opt/warehouse/src/
+COPY webpack.plugin.localize.js /opt/warehouse/src/
+
+RUN NODE_ENV=production npm run build
+
+
+
+
+# Create a base image that contains some helpers and settings for our python
+# stages to inherit from.
+FROM python:3.15.2-slim-trixie AS base
+
+# Copy our helpers over into the base image
+COPY bin/docker/* /usr/local/bin/
+
+# By default, Docker has special steps to avoid keeping APT caches in the layers, which
+# is good, but in our case, we're going to mount a special cache volume (kept between
+# builds), so we WANT the cache to persist.
+RUN set -eux; \
+    rm -f /etc/apt/apt.conf.d/docker-clean \
+    && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
+
+# Pre-compile the stdlib bytecode to save time collectively on container boot!
+RUN python -m compileall /usr/local/lib -j 0
+
+# Set our working directory to our src directory
+WORKDIR /opt/warehouse/src/
+
+# Setup our $PATH so that it contains what will be our normal bin directory.
+ENV PATH="/opt/warehouse/bin:${PATH}"
+
+
+
+
+# We'll build a light-weight layer along the way with just docs stuff
+FROM base AS docs
+
+# Install System level build requirements, this is done before everything else
+# because these are rarely ever going to change.
+# Usages:
+#  - build-essential: make
+#  - git: zensical rss plugin uses this for created/updated
+RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=apt-lib,target=/var/lib/apt,sharing=locked \
+        apt-install \
+            build-essential \
+            git
+
+# We create an /opt directory with a virtual environment in it to store our
+# application in, we'll use --upgrade-deps to make sure we have the latest
+# version of pip.
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+        create-venv /opt/warehouse
+
+# Install the Python level Warehouse requirements, this is done after copying
+# the requirements but prior to copying Warehouse itself into the container so
+# that code changes don't require triggering an entire install of all of
+# Warehouse's dependencies.
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+    --mount=type=bind,src=requirements/,dst=/opt/warehouse/src/requirements/ \
+    pip-install \
+        -r requirements/docs-dev.txt \
+        -r requirements/docs-user.txt \
+        -r requirements/docs-blog.txt
+
+# We'll make the docs container run as a non-root user, ensure that the built
+# documentation belongs to the same user on the host machine.
+ARG USER_ID
+ARG GROUP_ID
+RUN groupadd -o -g $GROUP_ID -r docs
+RUN useradd -o -m -u $USER_ID -g $GROUP_ID docs
+RUN chown docs /opt/warehouse/src
+USER docs
+
+
+
+
+# Now we're going to build our actual application image
+FROM base
+
+# Setup some basic environment variables that are ~never going to change.
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/opt/warehouse/src/
+
+# We create an /opt directory with a virtual environment in it to store our
+# application in
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+        create-venv /opt/warehouse
+
+# Define whether we're building a production or a development image. This will
+# generally be used to control whether or not we install our development and
+# test dependencies.
+ARG DEVEL=no
+
+# Install System level Warehouse requirements, this is done before everything
+# else because these are rarely ever going to change.
+# Usages:
+#  - build-essential: make
+#  - postgresql-client: make initdb and friends
+#  - oathtool: make totp
+RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=apt-lib,target=/var/lib/apt,sharing=locked \
+    set -x \
+    && if [ "$DEVEL" = "yes" ]; then \
+        apt-install \
+           build-essential \
+           postgresql-client \
+           oathtool \
+           fd-find \
+        # Debian renames the `fd` binary to `fdfind`, so we'll rename it back to `fd`.
+        && ln -s $(which fdfind) /usr/local/bin/fd; \
+    fi
+
+# Define whether we're building a CI image. This will include all the docs stuff
+# as well for the matrix!
+ARG CI=no
+
+# Install the Python level Warehouse requirements, this is done after copying
+# the requirements but prior to copying Warehouse itself into the container so
+# that code changes don't require triggering an entire install of all of
+# Warehouse's dependencies.
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+    --mount=type=bind,src=requirements/,dst=/opt/warehouse/src/requirements/ \
+    pip-install \
+        -r requirements/deploy.txt \
+        -r requirements/main.txt \
+        $(if [ "$DEVEL" = "yes" ]; then echo '-r requirements/dev.txt -r requirements/tests.txt -r requirements/lint.txt'; fi) \
+        $(if [ "$CI" = "yes" ]; then echo '-r requirements/docs-dev.txt -r requirements/docs-user.txt -r requirements/docs-blog.txt'; fi )
+
+# To enable Ipython in the development environment set to yes (for using ipython
+# as the warehouse shell interpreter,
+# i.e. 'docker compose run --rm web python -m warehouse shell --type=ipython')
+ARG IPYTHON=no
+
+# Install the IPython dependencies, which has to be done as it's own step because
+# we don't have pinned hashes for IPython.
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+    --mount=type=bind,src=requirements/,dst=/opt/warehouse/src/requirements/ \
+    if [ "$DEVEL" = "yes" ] && [ "$IPYTHON" = "yes" ]; then \
+      pip-install -r requirements/ipython.txt; \
+    fi
+
+# Pre-compile our dependencies bytecode to save time collectively on container boot!
+RUN python -m compileall /opt/warehouse/lib/ -j 0
+
+# Install the in-repo pyramid_components package (a src/ layout sibling of warehouse).
+# Copied and installed on its own, ahead of the warehouse source copy below, so that
+# editing warehouse doesn't re-run a setuptools build on every image build.
+# Editable + --no-deps so its deps come from warehouse's pinned requirements and dev
+# bind-mounts still live-reload; --no-build-isolation uses the venv's setuptools.
+COPY pyramid_components/ /opt/warehouse/src/pyramid_components/
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+        pip --disable-pip-version-check install \
+            --no-deps --no-build-isolation -e ./pyramid_components
+
+# Copy our compiled static files. These should overlay cleanly on top of the
+# virtual environment and even when that gets invalidated, copything these is
+# super fast.
+COPY --from=static /opt/warehouse/src/warehouse/static/dist/ /opt/warehouse/src/warehouse/static/dist/
+COPY --from=static /opt/warehouse/src/warehouse/admin/static/dist/ /opt/warehouse/src/warehouse/admin/static/dist/
+
+# Copy warehouse into the container, this is done last so that changes to
+# Warehouse itself require the least amount of layers being invalidated from
+# the cache. This is most important in development, but it also useful for
+# deploying new code changes.
+#
+# NOTE: We copy bin/release on it's own so that we can still exclude the rest
+#       of the bin/ directory when we copy over everything else.
+COPY bin/release /opt/warehouse/src/bin/release
+COPY --exclude=requirements \
+     --exclude=bin \
+     --exclude=docs \
+     --exclude=babel.config.js \
+     --exclude=eslint.config.mjs \
+     --exclude=package-lock.json \
+     --exclude=package.json \
+     --exclude=webpack.config.js \
+     --exclude=webpack.plugin.localize.js \
+     --exclude=pyramid_components \
+        . /opt/warehouse/src/
+
+
+# Pre-compile our module's bytecode to save time collectively on container boot!
+# NOTE: We only do this when we're not building a dev build, because a dev build
+#       will likely have a checkout mounted over warehouse anyways, so these
+#       *.pyc files won't be used in that case.
+RUN if [ "$DEVEL" != "yes" ]; then \
+        python -m compileall warehouse/ pyramid_components/src/ -j 0; \
+    fi
+
+# Pre-cache TLD list
+# NOTE: We only do this when we're not building a dev build, because a dev build
+#       doesn't need to keep an updated tldextract database an can fall back to
+#       snapshot included in tldextract.
+RUN if [ "$DEVEL" != "yes" ]; then tldextract --update; fi
+
+
+
+--- File: depot.json ---
+{"id":"rltf7cln5v"}
+
+
+
+--- File: sgconfig.yml ---
+ruleDirs:
+  - dev/ast-grep/rules
+testConfigs:
+  - testDir: dev/ast-grep/rule-tests
+utilDirs:
+  - dev/ast-grep/utils
+
+
+
+--- File: babel.config.js ---
+/* SPDX-License-Identifier: Apache-2.0 */
+
+module.exports = {
+  presets: [['@babel/preset-env', {targets: {node: 'current'}}]],
+};
+
+
+
+--- File: dev/environment ---
+ENCODING=C.UTF-8
+PATH=/opt/warehouse/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+WAREHOUSE_ENV=development
+WAREHOUSE_TOKEN=insecuretoken
+WAREHOUSE_IP_SALT="insecure himalayan pink salt"
+
+USERDOCS_DOMAIN="http://localhost:10000"
+
+TERMS_NOTIFICATION_BATCH_SIZE=0
+
+AWS_ACCESS_KEY_ID=foo
+AWS_SECRET_ACCESS_KEY=foo
+
+DATABASE_URL=postgresql+psycopg://postgres@db/warehouse
+
+OPENSEARCH_URL=http://opensearch:9200/development
+
+REDIS_URL=redis://cache:6379
+
+SESSION_SECRET="an insecure development secret"
+
+# Use stripe-mock local billing service for development.
+# Use Stripe billing service with test keys for development.
+# See Stripe Dashboard for keys. https://dashboard.stripe.com/apikeys
+# See Stripe Docs for more information. https://stripe.com/docs/keys
+BILLING_BACKEND=warehouse.subscriptions.services.MockStripeBillingService api_base=http://stripe:12111 api_version=2020-08-27 domain=localhost
+# BILLING_BACKEND=warehouse.subscriptions.services.StripeBillingService api_version=2020-08-27 publishable_key=pk_test_123 secret_key=sk_test_123 webhook_key=whsec_123 domain=localhost
+
+CAMO_URL={request.scheme}://localhost:9000/
+CAMO_KEY=insecurecamokey
+
+# Example of a Live Reload URL for remote development
+# LIVERELOAD_URL=http://some-remote-hostname:35729
+
+HIBP_API_KEY="something-not-real"
+
+DOCS_URL="https://pythonhosted.org/{project}/"
+
+FILES_BACKEND=warehouse.packaging.services.LocalFileStorage path=/var/opt/warehouse/packages/ url=http://localhost:9001/packages/{path}
+ARCHIVE_FILES_BACKEND=warehouse.packaging.services.LocalArchiveFileStorage path=/var/opt/warehouse/packages-archive/ url=http://localhost:9001/packages-archive/{path}
+SIMPLE_BACKEND=warehouse.packaging.services.LocalSimpleStorage path=/var/opt/warehouse/simple/ url=http://localhost:9001/simple/{path}
+DOCS_BACKEND=warehouse.packaging.services.LocalDocsStorage path=/var/opt/warehouse/docs/
+SPONSORLOGOS_BACKEND=warehouse.admin.services.LocalSponsorLogoStorage path=/var/opt/warehouse/sponsorlogos/
+ORIGIN_CACHE=warehouse.cache.origin.fastly.NullFastlyCache api_key=some_api_key service_id=some_service_id
+MAIL_BACKEND=warehouse.email.services.ConsoleAndSMTPEmailSender host=mailpit port=1025 ssl=false sender=noreply@pypi.org
+
+BREACHED_EMAILS=warehouse.accounts.NullEmailBreachedService
+BREACHED_PASSWORDS=warehouse.accounts.NullPasswordBreachedService
+
+OIDC_BACKEND=warehouse.oidc.services.NullOIDCPublisherService
+INTEGRITY_BACKEND=warehouse.attestations.services.NullIntegrityService
+
+# Use NullGitHubOAuthClient for local development (no GitHub App needed)
+GITHUB_OAUTH_BACKEND=warehouse.accounts.oauth.NullGitHubOAuthClient
+# For real GitHub App integration, uncomment and configure:
+# GITHUB_OAUTH_BACKEND=warehouse.accounts.oauth.GitHubAppClient client_id=Iv2.your_client_id client_secret=your_client_secret
+
+# Use NullGitLabOAuthClient for local development (no GitLab OAuth needed)
+GITLAB_OAUTH_BACKEND=warehouse.accounts.oauth.NullGitLabOAuthClient
+# For real GitLab OAuth integration, uncomment and configure:
+# GITLAB_OAUTH_BACKEND=warehouse.accounts.oauth.GitLabOAuthClient client_id=your_app_id client_secret=your_app_secret
+
+METRICS_BACKEND=warehouse.metrics.DataDogMetrics host=notdatadog
+
+STATUSPAGE_URL=https://2p66nmmycsj3.statuspage.io
+
+ORGANIZATION_SERVICE_AGREEMENT_SURVEY_URL=https://www.surveymonkey.com/r/H53HHSS
+
+TOKEN_PASSWORD_SECRET="an insecure password reset secret key"
+TOKEN_EMAIL_SECRET="an insecure email verification secret key"
+TOKEN_TWO_FACTOR_SECRET="an insecure two-factor auth secret key"
+TOKEN_REMEMBER_DEVICE_SECRET="an insecure remember device auth secret key"
+TOKEN_CONFIRM_LOGIN_SECRET="an insecure confirm login auth secret key"
+
+WAREHOUSE_LEGACY_DOMAIN=pypi.python.org
+
+GITHUB_TOKEN_SCANNING_META_API_URL="http://notgithub:8000/meta/public_keys/token_scanning"
+TWOFACTORREQUIREMENT_ENABLED=true
+TWOFACTORMANDATE_AVAILABLE=true
+TWOFACTORMANDATE_ENABLED=true
+OIDC_AUDIENCE=pypi
+
+# Default to the reCAPTCHA testing keys from https://developers.google.com/recaptcha/docs/faq
+RECAPTCHA_SITE_KEY=6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI
+RECAPTCHA_SECRET_KEY=6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe
+
+# Testing hCaptcha keys from https://docs.hcaptcha.com/#integration-testing-test-keys
+HCAPTCHA_SITE_KEY=10000000-ffff-ffff-ffff-000000000001
+HCAPTCHA_SECRET_KEY=0x0000000000000000000000000000000000000000
+# Test Key Set: Enterprise Account (Safe End User)
+# HCAPTCHA_SITE_KEY=20000000-ffff-ffff-ffff-000000000002
+# Test Key Set: Enterprise Account (Bot Detected)
+# HCAPTCHA_SITE_KEY=30000000-ffff-ffff-ffff-000000000003
+
+# Example of Captcha backend configuration
+CAPTCHA_BACKEND=warehouse.captcha.hcaptcha.Service
+
+# Example of HelpScout configuration
+# HELPSCOUT_WAREHOUSE_APP_ID="an insecure helpscout app id"
+# HELPSCOUT_WAREHOUSE_APP_SECRET="an insecure helpscout app secret"
+# HELPSCOUT_WAREHOUSE_MAILBOX_ID=123456789
+HELPDESK_BACKEND="warehouse.helpdesk.services.ConsoleHelpDeskService"
+
+# HELPDESK_NOTIFICATION_SERVICE_URL="https://..."
+HELPDESK_NOTIFICATION_BACKEND="warehouse.helpdesk.services.ConsoleAdminNotificationService"
+
+# Example of Domain Status configuration (Fastly Domain Research API)
+# DOMAIN_STATUS_BACKEND="warehouse.accounts.services.FastlyDomainStatusService api_key=your_fastly_api_key"
+
+# Example of Domain Status configuration (legacy Domainr API)
+# DOMAIN_STATUS_BACKEND="warehouse.accounts.services.DomainrDomainStatusService client_id=some_client_id"
+
+# Email reputation checks default to the null service, which reports nothing.
+# Example of email reputation configuration (UserCheck API)
+# EMAIL_REPUTATION_BACKEND="warehouse.accounts.services.UserCheckEmailReputationService api_key=your_usercheck_api_key"
+
+
+
+--- File: development.ini ---
+[app:main]
+use = call:warehouse.wsgi:paste_app_factory
+
+
+
+--- File: warehouse/b2.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import b2sdk.v2
+
+
+def b2_api_factory(context, request):
+    b2_api = b2sdk.v2.B2Api(b2sdk.v2.InMemoryAccountInfo())
+    b2_api.authorize_account(
+        "production",
+        request.registry.settings["b2.application_key_id"],
+        request.registry.settings["b2.application_key"],
+    )
+    return b2_api
+
+
+def includeme(config):
+    config.register_service_factory(b2_api_factory, name="b2.api")
+
+
+
+--- File: warehouse/db.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import enum
+import functools
+
+from uuid import UUID
+
+import alembic.config
+import psycopg.types.json
+import pyramid_retry
+import sqlalchemy
+import structlog
+import venusian
+import zope.sqlalchemy  # pyright: ignore[reportMissingImports]
+
+from pyramid.renderers import JSON
+from sqlalchemy import event, func, inspect
+from sqlalchemy.exc import DBAPIError, OperationalError
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
+from warehouse.metrics import IMetricsService
+from warehouse.utils.attrs import make_repr
+
+__all__ = ["Model", "ModelBase", "includeme", "metadata"]
+
+
+logger = structlog.get_logger(__name__)
+
+
+DEFAULT_ISOLATION = "READ COMMITTED"
+
+
+# On the surface this might seem wrong, because retrying a request whose data violates
+# the constraints of the database doesn't seem like a useful endeavor. However what
+# happens if you have two requests that are trying to insert a row, and that row
+# contains a unique, user provided value, you can get into a race condition where both
+# requests check the database, see nothing with that value exists, then both attempt to
+# insert it. One of the requests will succeed, the other will fail with an
+# IntegrityError. Retrying the request that failed will then have it see the object
+# created by the other request, and will have it do the appropriate action in that case.
+#
+# The most common way to run into this, is when submitting a form in the browser, if the
+# user clicks twice in rapid succession, the browser will send two almost identical
+# requests at basically the same time.
+#
+# One possible issue that this raises, is that it will slow down "legitimate"
+# IntegrityError because they'll have to fail multiple times before they ultimately
+# fail. We consider this an acceptable trade off, because deterministic IntegrityError
+# should be caught with proper validation prior to submitting records to the database
+# anyways.
+#
+# The marker goes on psycopg's IntegrityError rather than SQLAlchemy's, because
+# unwrap_dbapi_exceptions below re-raises the driver exception.
+pyramid_retry.mark_error_retryable(psycopg.IntegrityError)
+
+
+# A generic wrapper exception that we'll raise when the database isn't available, we
+# use this so we can catch it later and turn it into a generic 5xx error.
+class DatabaseNotAvailableError(Exception): ...
+
+
+# The Global metadata object.
+metadata = sqlalchemy.MetaData()
+
+
+class ModelBase(DeclarativeBase):
+    """Base class for models using declarative syntax."""
+
+    metadata = metadata
+
+    type_annotation_map = {
+        # All of our enums prefer the `.value` for database persistence
+        # instead of `.name`, which is the default.
+        enum.Enum: sqlalchemy.Enum(
+            enum.Enum, values_callable=lambda x: [e.value for e in x]
+        ),
+    }
+
+    def __repr__(self):
+        inst = inspect(self)
+        self.__repr__ = make_repr(
+            *[c_attr.key for c_attr in inst.mapper.column_attrs], _self=self
+        )
+        return self.__repr__()
+
+
+class Model(ModelBase):
+    __abstract__ = True
+
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True,
+        server_default=func.gen_random_uuid(),
+    )
+
+
+# Create our session class here, this will stay stateless as we'll bind the
+# engine to each new state we create instead of binding it to the session
+# class.
+Session = sessionmaker()
+
+
+def listens_for(target, identifier, *args, **kwargs):
+    def deco(wrapped):
+        def callback(scanner, _name, wrapped):
+            wrapped = functools.partial(wrapped, scanner.config)
+            event.listen(target, identifier, wrapped, *args, **kwargs)
+
+        venusian.attach(wrapped, callback, category="warehouse")
+
+        return wrapped
+
+    return deco
+
+
+def _configure_alembic(config):
+    alembic_cfg = alembic.config.Config()
+    alembic_cfg.set_main_option("script_location", "warehouse:migrations")
+    alembic_cfg.set_main_option("url", config.registry.settings["database.url"])
+    alembic_cfg.set_section_option(
+        "post_write_hooks", "hooks", "ruff_check, ruff_format"
+    )
+    alembic_cfg.set_section_option("post_write_hooks", "ruff_check.type", "exec")
+    alembic_cfg.set_section_option("post_write_hooks", "ruff_check.executable", "ruff")
+    alembic_cfg.set_section_option(
+        "post_write_hooks", "ruff_check.options", "check --fix REVISION_SCRIPT_FILENAME"
+    )
+    alembic_cfg.set_section_option("post_write_hooks", "ruff_format.type", "exec")
+    alembic_cfg.set_section_option("post_write_hooks", "ruff_format.executable", "ruff")
+    alembic_cfg.set_section_option(
+        "post_write_hooks", "ruff_format.options", "format REVISION_SCRIPT_FILENAME"
+    )
+    return alembic_cfg
+
+
+def _create_session(request):
+    metrics = request.find_service(IMetricsService, context=None)
+    metrics.increment("warehouse.db.session.start")
+
+    # Create our connection, most likely pulling it from the pool of
+    # connections
+    try:
+        connection = request.registry["sqlalchemy.engine"].connect()
+    except OperationalError:
+        # When we tried to connection to PostgreSQL, our database was not available for
+        # some reason. We're going to log it here and then raise our error. Most likely
+        # this is a transient error that will go away.
+        logger.warning("Got an error connecting to PostgreSQL", exc_info=True)
+        metrics.increment("warehouse.db.session.error", tags=["error_in:connecting"])
+        raise DatabaseNotAvailableError
+
+    # Now, create a session from our connection
+    session = Session(bind=connection)
+
+    # Register only this particular session with zope.sqlalchemy
+    zope.sqlalchemy.register(session, transaction_manager=request.tm)
+
+    # Setup a callback that will ensure that everything is cleaned up at the
+    # end of our connection.
+    @request.add_finished_callback
+    def cleanup(request):
+        metrics.increment("warehouse.db.session.finished")
+        session.close()
+        connection.close()
+
+    # Check if we're in read-only mode. This _cannot_ use the request.flags
+    # request method, as that would lead to a circular call as AdminFlag objects
+    # must be queried from the DB
+    from warehouse.admin.flags import AdminFlag, AdminFlagValue  # noqa: PLC0415
+
+    flag = session.get(AdminFlag, AdminFlagValue.READ_ONLY.value)
+    if flag and flag.enabled:
+        request.tm.doom()
+
+    # Return our session now that it's created and registered
+    return session
+
+
+@event.listens_for(sqlalchemy.engine.Engine, "handle_error")
+def unwrap_dbapi_exceptions(context):
+    """
+    Listens for SQLAlchemy errors and raises the original
+    DBAPI (e.g., psycopg) exception instead.
+
+    Downstream code depends on receiving the raw driver exception, e.g.
+    warehouse.admin.views.helpers.execute_bounded catches psycopg's
+    QueryCanceled directly.
+    """
+    if (
+        isinstance(context.sqlalchemy_exception, DBAPIError)
+        and context.original_exception
+    ):
+        raise context.original_exception from context.sqlalchemy_exception
+
+
+def includeme(config):
+    # Add a directive to get an alembic configuration.
+    config.add_directive("alembic_config", _configure_alembic)
+
+    # Create our SQLAlchemy Engine.
+    config.registry["sqlalchemy.engine"] = sqlalchemy.create_engine(
+        config.registry.settings["database.url"],
+        isolation_level=DEFAULT_ISOLATION,
+        pool_size=35,
+        max_overflow=65,
+        pool_timeout=20,
+    )
+
+    # Possibly override how to fetch new db sessions from config.settings
+    #  Useful in test fixtures
+    db_session_factory = config.registry.settings.get(
+        "warehouse.db_create_session", _create_session
+    )
+    config.add_request_method(db_session_factory, name="db", reify=True)
+
+    # Set a custom JSON serializer for psycopg
+    renderer = JSON()
+    renderer_factory = renderer(None)
+
+    def serialize_as_json(obj):
+        return renderer_factory(obj, {})
+
+    psycopg.types.json.set_json_dumps(serialize_as_json)
+
+
+
+--- File: CONTRIBUTING.rst ---
+Contributing to Warehouse
+=========================
+
+As an open source project, Warehouse welcomes contributions of many forms.
+
+Examples of contributions include:
+
+* Code patches.
+* Documentation improvements.
+* Bug reports.
+* Patch reviews.
+
+Extensive contribution guidelines are available in the repository at
+``docs/dev/index.md`` or
+`online <https://dev.pypi.org/development/>`_.
+
+
+
+--- File: sitecustomize.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+# Site customization shim to enable multiprocess coverage collection in tests.
+# See: https://coverage.readthedocs.io/en/latest/subprocess.html
+
+try:
+    import coverage
+
+    coverage.process_startup()
+except ImportError:
+    pass
+
+
+
+--- File: warehouse/aws.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import boto3.session
+
+
+def aws_session_factory(context, request):
+    kwargs = {}
+
+    # If we've been given a specific region, then connect to that.
+    if request.registry.settings.get("aws.region") is not None:
+        kwargs["region_name"] = request.registry.settings["aws.region"]
+
+    return boto3.session.Session(
+        aws_access_key_id=request.registry.settings["aws.key_id"],
+        aws_secret_access_key=request.registry.settings["aws.secret_key"],
+        **kwargs,
+    )
+
+
+def includeme(config):
+    config.register_service_factory(aws_session_factory, name="aws.session")
+
+
+
+--- File: warehouse/csp.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import collections
+import copy
+
+from urllib3.util import parse_url
+
+from warehouse.config import Environment
+
+SELF = "'self'"
+NONE = "'none'"
+
+
+def _serialize(policy):
+    return "; ".join(
+        [
+            " ".join([k] + [v2 for v2 in v if v2 is not None])
+            for k, v in sorted(policy.items())
+        ]
+    )
+
+
+def content_security_policy_tween_factory(handler, registry):
+    def content_security_policy_tween(request):
+        resp = handler(request)
+
+        try:
+            policy = request.find_service(name="csp")
+        except LookupError:
+            policy = collections.defaultdict(list)
+
+        # Replace CSP headers on /simple/ pages.
+        if request.path.startswith("/simple/"):
+            policy = collections.defaultdict(list)
+            policy["sandbox"] = ["allow-top-navigation"]
+            policy["default-src"] = [NONE]
+
+        # Specific enables for Admin UI
+        if request.path.startswith("/admin/"):
+            policy["frame-src"] = ["https://inspector.pypi.io"]
+            # Admin UI/Bootstrap 4 uses inline SVGs for icons
+            policy["img-src"].extend(["data:"])
+            # Link checking
+            policy["connect-src"].extend([request.registry.settings["camo.url"]])
+            # Chart.js v2.9.4 inline style for canvas sizing
+            policy["style-src"].extend(
+                ["'sha256-kwpt3lQZ21rs4cld7/uEm9qI5yAbjYzx+9FGm/XmwNU='"]
+            )
+
+        # We don't want to apply our Content Security Policy to the debug
+        # toolbar, that's not part of our application and it doesn't work with
+        # our restrictive CSP.
+        # We also want to exclude `/api/explorer` from the CSP, as it uses
+        # `unsafe-eval` and `unsafe-inline` for the Swagger UI.
+        policy = _serialize(policy).format(request=request)
+        if (
+            not request.path.startswith("/_debug_toolbar/")
+            and not request.path.startswith("/api/explorer")
+        ) and policy:
+            resp.headers["Content-Security-Policy"] = policy
+
+        return resp
+
+    return content_security_policy_tween
+
+
+class CSPPolicy(collections.defaultdict):
+    def __init__(self, policy=None):
+        super().__init__(list, policy or {})
+
+    def merge(self, policy):
+        for key, attrs in policy.items():
+            self[key].extend(attrs)
+
+            # The keyword 'none' must be the only source expression in the
+            # directive value, otherwise it is ignored. If there's more than
+            # one directive set, attempt to remove 'none' if it is present
+            if NONE in self[key] and len(self[key]) > 1:
+                self[key].remove(NONE)
+
+
+def csp_factory(_, request):
+    try:
+        return CSPPolicy(copy.deepcopy(request.registry.settings["csp"]))
+    except KeyError:
+        return CSPPolicy({})
+
+
+def _connect_src_settings(config) -> list:
+    settings = [
+        SELF,
+        "https://api.github.com/repos/",
+        "https://api.github.com/search/issues",
+        "https://gitlab.com/api/",
+        "https://analytics.python.org",
+        "*.ethicalads.io",
+        "https://api.pwnedpasswords.com",
+        # Scoped deeply to prevent other scripts calling other CDN resources
+        "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/sre/mathmaps/",
+    ]
+
+    settings.extend(
+        [item for item in [config.registry.settings.get("statuspage.url")] if item]
+    )
+
+    if config.registry.settings.get("warehouse.env") == Environment.development:
+        livereload_url = config.registry.settings.get("livereload.url")
+        parsed_url = parse_url(livereload_url)
+
+        # Incoming scheme could be http or https.
+        scheme_replacement = "wss" if parsed_url.scheme == "https" else "ws"
+
+        replaced = parsed_url._replace(scheme=scheme_replacement)
+
+        settings.extend(
+            [
+                f"{replaced.url}/livereload",
+            ]
+        )
+
+    return settings
+
+
+def _script_src_settings(config) -> list:
+    settings = [
+        SELF,
+        "https://analytics.python.org",
+        "*.ethicalads.io",
+        # Hash for v1.4.0 of ethicalads.min.js
+        "'sha256-U3hKDidudIaxBDEzwGJApJgPEf2mWk6cfMWghrAa6i0='",
+        "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/",
+        # Hash for v3.2.2 of MathJax tex-svg.js
+        "'sha256-1CldwzdEg2k1wTmf7s5RWVd7NMXI/7nxxjJM2C4DqII='",
+    ]
+
+    if config.registry.settings.get("warehouse.env") == Environment.development:
+        settings.extend(
+            [
+                f"{config.registry.settings['livereload.url']}/livereload.js",
+            ]
+        )
+
+    return settings
+
+
+def includeme(config):
+    config.register_service_factory(csp_factory, name="csp")
+    # Enable a Content Security Policy
+    config.add_settings(
+        {
+            "csp": {
+                "base-uri": [SELF],
+                "connect-src": _connect_src_settings(config),
+                "default-src": [NONE],
+                "font-src": [SELF],
+                "form-action": [
+                    SELF,
+                    "https://checkout.stripe.com",
+                    "https://billing.stripe.com",
+                ],
+                "frame-ancestors": [NONE],
+                "frame-src": [NONE],
+                "img-src": [
+                    SELF,
+                    config.registry.settings["camo.url"],
+                    "*.ethicalads.io",
+                    "ethicalads.blob.core.windows.net",
+                ],
+                "script-src": _script_src_settings(config),
+                "style-src": [
+                    SELF,
+                    "*.ethicalads.io",
+                    # Hashes for inline styles generated by v1.4.0 of ethicalads.min.js
+                    "'sha256-2YHqZokjiizkHi1Zt+6ar0XJ0OeEy/egBnlm+MDMtrM='",
+                    "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='",
+                    # Hashes for inline styles generated by v3.2.2 of MathJax tex-svg.js
+                    "'sha256-JLEjeN9e5dGsz5475WyRaoA4eQOdNPxDIeUhclnJDCE='",
+                    "'sha256-mQyxHEuwZJqpxCw3SLmc4YOySNKXunyu2Oiz1r3/wAE='",
+                    "'sha256-OCf+kv5Asiwp++8PIevKBYSgnNLNUZvxAp4a7wMLuKA='",
+                    "'sha256-h5LOiLhk6wiJrGsG5ItM0KimwzWQH/yAcmoJDJL//bY='",
+                ],
+            }
+        }
+    )
+    config.add_tween("warehouse.csp.content_security_policy_tween_factory")
+
+
+
+--- File: dev/notdatadog.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import asyncio
+import os
+import sys
+
+import asyncudp
+
+
+async def main(host, port, output):
+    sock = await asyncudp.create_socket(local_addr=(host, port))
+    print(f"Listening on udp {host}:{port}. Displaying metrics: {output}")
+
+    while True:
+        data, _ = await sock.recvfrom()
+        if output:
+            message = data.decode().strip()
+            print(message)
+
+
+if __name__ == "__main__":
+    try:
+        host, port = sys.argv[1].split(":")
+        port = int(port)
+    except ValueError, IndexError:
+        print("Usage: python3 notdatadog.py <host>:<port>")
+        sys.exit(1)
+    output = os.environ.get("METRICS_OUTPUT", "").lower() == "true"
+    asyncio.run(main(host, port, output))
+
+
+
+--- File: eslint.config.mjs ---
+import js from "@eslint/js";
+import stylistic from "@stylistic/eslint-plugin";
+import globals from "globals";
+
+export default [
+  {
+    ignores: ["warehouse/static/js/vendor/**"],
+  },
+  js.configs.recommended,
+  {
+    plugins: {
+      "@stylistic": stylistic,
+    },
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: {
+        ...globals.browser,
+        ...globals.es2015,
+        // AMD globals (replaces env.amd)
+        define: "readonly",
+        require: "readonly",
+        // jQuery globals (replaces env.jquery)
+        $: "readonly",
+        jQuery: "readonly",
+      },
+    },
+    rules: {
+      "@stylistic/comma-dangle": ["error", "always-multiline"],
+      "@stylistic/indent": ["error", 2],
+      "@stylistic/linebreak-style": ["error", "unix"],
+      "@stylistic/quotes": ["error", "double"],
+      "@stylistic/semi": ["error", "always"],
+      "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    },
+  },
+];
+
+
+

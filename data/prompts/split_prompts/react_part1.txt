@@ -1,0 +1,1233 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: react
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── .claude
+│   ├── skills
+│   │   ├── extract-errors
+│   │   ├── feature-flags
+│   │   ├── fix
+│   │   ├── flags
+│   │   ├── flow
+│   │   └── verify
+│   ├── instructions.md
+│   └── settings.json
+├── .codesandbox
+│   └── ci.json
+├── compiler
+│   ├── .claude
+│   │   ├── agents
+│   │   ├── rules
+│   │   ├── skills
+│   │   └── settings.json
+│   ├── apps
+│   │   └── playground
+│   ├── crates
+│   │   ├── react_compiler
+│   │   ├── react_compiler_ast
+│   │   ├── react_compiler_diagnostics
+│   │   ├── react_compiler_hir
+│   │   ├── react_compiler_inference
+│   │   ├── react_compiler_lowering
+│   │   ├── react_compiler_optimization
+│   │   ├── react_compiler_reactive_scopes
+│   │   ├── react_compiler_ssa
+│   │   ├── react_compiler_typeinference
+│   │   ├── react_compiler_utils
+│   │   ├── react_compiler_validation
+│   │   └── TODO.md
+│   ├── packages
+│   │   ├── babel-plugin-react-compiler
+│   │   ├── babel-plugin-react-compiler-rust
+│   │   ├── eslint-plugin-react-compiler
+│   │   ├── make-read-only-util
+│   │   ├── react-compiler-healthcheck
+│   │   ├── react-compiler-runtime
+│   │   ├── react-forgive
+│   │   ├── react-mcp-server
+│   │   └── snap
+│   ├── scripts
+│   │   ├── release
+│   │   ├── anonymize.js
+│   │   ├── babel-ast-to-json.mjs
+│   │   ├── build-eslint-docs.js
+│   │   ├── copyright.js
+│   │   ├── debug-print-error.mjs
+│   │   ├── debug-print-hir.mjs
+│   │   ├── debug-print-reactive.mjs
+│   │   ├── enable-feature-flag.js
+│   │   ├── hash.sh
+│   │   ├── open-rust-version-pr.sh
+│   │   ├── profile-rust-port.sh
+│   │   ├── profile-rust-port.ts
+│   │   ├── publish-rust-crates.sh
+│   │   ├── test-babel-ast.sh
+│   │   ├── test-e2e.sh
+│   │   ├── test-e2e.ts
+│   │   ├── test-internal-files.sh
+│   │   ├── test-internal-files.ts
+│   │   ├── test-rust-port.sh
+│   │   ├── test-rust-port.ts
+│   │   ├── ts-compile-fixture.ts
+│   │   ├── update-commit-message.js
+│   │   └── update-rust-crate-version.js
+│   ├── Cargo.toml
+│   ├── CHANGELOG.md
+│   ├── CLAUDE.md
+│   └── package.json
+├── flow-typed
+│   ├── environments
+│   │   ├── bom.js
+│   │   ├── cssom.js
+│   │   ├── dom.js
+│   │   ├── geometry.js
+│   │   ├── html.js
+│   │   ├── node.js
+│   │   ├── serviceworkers.js
+│   │   ├── streams.js
+│   │   └── web-animations.js
+│   └── npm
+│       ├── error-stack-parser_v2.x.x.js
+│       └── minimist_v1.x.x.js
+├── packages
+│   ├── dom-event-testing-library
+│   │   ├── constants.js
+│   │   ├── domEnvironment.js
+│   │   ├── domEvents.js
+│   │   ├── domEventSequences.js
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   ├── testHelpers.js
+│   │   └── touchStore.js
+│   ├── eslint-plugin-react-hooks
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── babel.config.js
+│   │   ├── CHANGELOG.md
+│   │   ├── index.js
+│   │   ├── jest.config.js
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── internal-test-utils
+│   │   ├── consoleMock.js
+│   │   ├── debugInfo.js
+│   │   ├── enqueueTask.js
+│   │   ├── index.js
+│   │   ├── internalAct.js
+│   │   ├── package.json
+│   │   ├── ReactInternalTestUtils.js
+│   │   ├── ReactJSDOM.js
+│   │   ├── ReactJSDOMUtils.js
+│   │   ├── shouldIgnoreConsoleError.js
+│   │   ├── shouldIgnoreConsoleWarn.js
+│   │   └── simulateBrowserEventDispatch.js
+│   ├── jest-react
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.js
+│   │   └── package.json
+│   ├── react
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── compiler-runtime.js
+│   │   ├── index.development.js
+│   │   ├── index.experimental.development.js
+│   │   ├── index.experimental.js
+│   │   ├── index.fb.js
+│   │   ├── index.js
+│   │   ├── index.stable.development.js
+│   │   ├── index.stable.js
+│   │   ├── jsx-dev-runtime.js
+│   │   ├── jsx-dev-runtime.react-server.js
+│   │   ├── jsx-runtime.js
+│   │   ├── jsx-runtime.react-server.js
+│   │   ├── package.json
+│   │   └── react.react-server.js
+│   ├── react-art
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── Circle.js
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   ├── Rectangle.js
+│   │   └── Wedge.js
+│   ├── react-cache
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.js
+│   │   └── package.json
+│   ├── react-client
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── flight.js
+│   │   └── package.json
+│   ├── react-debug-tools
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.js
+│   │   └── package.json
+│   ├── react-devtools
+│   │   ├── icons
+│   │   ├── app.html
+│   │   ├── app.js
+│   │   ├── bin.js
+│   │   ├── CHANGELOG.md
+│   │   ├── CONTRIBUTING.md
+│   │   ├── OVERVIEW.md
+│   │   ├── package.json
+│   │   └── preload.js
+│   ├── react-devtools-cdt-mcp
+│   │   ├── e2e
+│   │   ├── src
+│   │   ├── package.json
+│   │   └── rollup.config.cjs
+│   ├── react-devtools-core
+│   │   ├── src
+│   │   ├── backend.js
+│   │   ├── package.json
+│   │   ├── standalone.js
+│   │   ├── webpack.backend.js
+│   │   └── webpack.standalone.js
+│   ├── react-devtools-extensions
+│   │   ├── .circleci
+│   │   ├── chrome
+│   │   ├── edge
+│   │   ├── firefox
+│   │   ├── flow-typed
+│   │   ├── icons
+│   │   ├── popups
+│   │   ├── src
+│   │   ├── build.js
+│   │   ├── deploy.chrome.html
+│   │   ├── deploy.edge.html
+│   │   ├── deploy.firefox.html
+│   │   ├── deploy.html
+│   │   ├── deploy.js
+│   │   ├── main.html
+│   │   ├── package.json
+│   │   ├── panel.html
+│   │   ├── utils.js
+│   │   └── webpack.config.js
+│   ├── react-devtools-facade
+│   │   ├── src
+│   │   ├── index.js
+│   │   └── package.json
+│   ├── react-devtools-fusebox
+│   │   ├── src
+│   │   ├── package.json
+│   │   └── webpack.config.frontend.js
+│   ├── react-devtools-inline
+│   │   ├── src
+│   │   ├── backend.js
+│   │   ├── frontend.js
+│   │   ├── hookNames.js
+│   │   ├── package.json
+│   │   ├── playwright.config.js
+│   │   └── webpack.config.js
+│   ├── react-devtools-shared
+│   │   ├── src
+│   │   ├── babel.config.js
+│   │   ├── buildUtils.js
+│   │   ├── package.json
+│   │   └── SourceMapIgnoreListPlugin.js
+│   ├── react-devtools-shell
+│   │   ├── src
+│   │   ├── constants.js
+│   │   ├── e2e-regression.html
+│   │   ├── e2e.html
+│   │   ├── index.html
+│   │   ├── multi.html
+│   │   ├── package.json
+│   │   ├── perf-regression.html
+│   │   └── webpack-server.js
+│   ├── react-dom
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── client.js
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   ├── profiling.js
+│   │   ├── server.browser.js
+│   │   ├── server.bun.js
+│   │   ├── server.edge.js
+│   │   ├── server.js
+│   │   ├── server.node.js
+│   │   ├── static.browser.js
+│   │   ├── static.edge.js
+│   │   ├── static.js
+│   │   ├── static.node.js
+│   │   ├── test-utils.js
+│   │   ├── unstable_server-external-runtime.js
+│   │   ├── unstable_testing.experimental.js
+│   │   └── unstable_testing.js
+│   ├── react-dom-bindings
+│   │   ├── src
+│   │   └── package.json
+│   ├── react-flight-server-fb
+│   │   ├── src
+│   │   ├── client.browser.js
+│   │   └── package.json
+│   ├── react-is
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.experimental.js
+│   │   ├── index.js
+│   │   ├── index.stable.js
+│   │   └── package.json
+│   ├── react-markup
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   └── react-markup.react-server.js
+│   ├── react-native-renderer
+│   │   ├── src
+│   │   ├── fabric.js
+│   │   └── package.json
+│   ├── react-noop-renderer
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── flight-client.js
+│   │   ├── flight-modules.js
+│   │   ├── flight-server.js
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   ├── persistent.js
+│   │   └── server.js
+│   ├── react-reconciler
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── constants.js
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   └── reflection.js
+│   ├── react-refresh
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── babel.js
+│   │   ├── package.json
+│   │   └── runtime.js
+│   ├── react-server
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── flight.js
+│   │   ├── index.js
+│   │   └── package.json
+│   ├── react-server-dom-esm
+│   │   ├── esm
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── client.browser.js
+│   │   ├── client.js
+│   │   ├── client.node.js
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   ├── server.js
+│   │   ├── server.node.js
+│   │   ├── static.js
+│   │   └── static.node.js
+│   ├── react-server-dom-fb
+│   │   ├── src
+│   │   └── package.json
+│   ├── react-server-dom-parcel
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── client.browser.js
+│   │   ├── client.edge.js
+│   │   ├── client.js
+│   │   ├── client.node.js
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   ├── server.browser.js
+│   │   ├── server.edge.js
+│   │   ├── server.js
+│   │   ├── server.node.js
+│   │   ├── static.browser.js
+│   │   ├── static.edge.js
+│   │   ├── static.js
+│   │   └── static.node.js
+│   ├── react-server-dom-turbopack
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── client.browser.js
+│   │   ├── client.edge.js
+│   │   ├── client.js
+│   │   ├── client.node.js
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   ├── server.browser.js
+│   │   ├── server.edge.js
+│   │   ├── server.js
+│   │   ├── server.node.js
+│   │   ├── static.browser.js
+│   │   ├── static.edge.js
+│   │   ├── static.js
+│   │   └── static.node.js
+│   ├── react-server-dom-unbundled
+│   │   ├── esm
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── client.js
+│   │   ├── index.js
+│   │   ├── node-register.js
+│   │   ├── package.json
+│   │   ├── server.js
+│   │   ├── server.node.js
+│   │   ├── static.js
+│   │   └── static.node.js
+│   ├── react-server-dom-webpack
+│   │   ├── esm
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── client.browser.js
+│   │   ├── client.edge.js
+│   │   ├── client.js
+│   │   ├── client.node.js
+│   │   ├── index.js
+│   │   ├── node-register.js
+│   │   ├── package.json
+│   │   ├── plugin.js
+│   │   ├── server.browser.js
+│   │   ├── server.edge.js
+│   │   ├── server.js
+│   │   ├── server.node.js
+│   │   ├── static.browser.js
+│   │   ├── static.edge.js
+│   │   ├── static.js
+│   │   └── static.node.js
+│   ├── react-suspense-test-utils
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.js
+│   │   └── package.json
+│   ├── react-test-renderer
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   └── shallow.js
+│   ├── scheduler
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.js
+│   │   ├── index.native.js
+│   │   ├── package.json
+│   │   ├── unstable_mock.js
+│   │   └── unstable_post_task.js
+│   ├── shared
+│   │   ├── forks
+│   │   ├── assign.js
+│   │   ├── binaryToComparableString.js
+│   │   ├── CheckStringCoercion.js
+│   │   ├── ConsolePatchingDev.js
+│   │   ├── DefaultPrepareStackTrace.js
+│   │   ├── DefaultPrepareStackTraceV8.js
+│   │   ├── enqueueTask.js
+│   │   ├── ExecutionEnvironment.js
+│   │   ├── formatProdErrorMessage.js
+│   │   ├── getComponentNameFromType.js
+│   │   ├── getPrototypeOf.js
+│   │   ├── hasOwnProperty.js
+│   │   ├── isArray.js
+│   │   ├── noop.js
+│   │   ├── normalizeConsoleFormat.js
+│   │   ├── objectIs.js
+│   │   ├── package.json
+│   │   ├── ReactComponentInfoStack.js
+│   │   ├── ReactComponentStackFrame.js
+│   │   ├── ReactDOMFragmentRefShared.js
+│   │   ├── ReactDOMSharedInternals.js
+│   │   ├── ReactElementType.js
+│   │   ├── ReactFeatureFlags.js
+│   │   ├── ReactFlightPropertyAccess.js
+│   │   ├── ReactFlightTee.js
+│   │   ├── ReactInstanceMap.js
+│   │   ├── ReactIODescription.js
+│   │   ├── ReactOwnerStackFrames.js
+│   │   ├── ReactOwnerStackReset.js
+│   │   ├── ReactPerformanceTrackProperties.js
+│   │   ├── ReactRecoverable.js
+│   │   ├── ReactSerializationErrors.js
+│   │   ├── ReactSharedInternals.js
+│   │   ├── ReactSymbols.js
+│   │   ├── ReactTypes.js
+│   │   ├── ReactVersion.js
+│   │   ├── reportGlobalError.js
+│   │   └── shallowEqual.js
+│   ├── use-subscription
+│   │   ├── npm
+│   │   ├── src
+│   │   ├── index.js
+│   │   └── package.json
+│   └── use-sync-external-store
+│       ├── npm
+│       ├── shim
+│       ├── src
+│       ├── index.js
+│       ├── package.json
+│       └── with-selector.js
+├── scripts
+│   ├── babel
+│   │   ├── getComments.js
+│   │   ├── transform-lazy-jsx-import.js
+│   │   ├── transform-object-assign.js
+│   │   ├── transform-prevent-infinite-loops.js
+│   │   ├── transform-react-version-pragma.js
+│   │   └── transform-test-gate-pragma.js
+│   ├── bench
+│   │   ├── benchmark.js
+│   │   ├── build.js
+│   │   ├── package.json
+│   │   ├── runner.js
+│   │   ├── server.js
+│   │   └── stats.js
+│   ├── ci
+│   │   ├── check_license.sh
+│   │   ├── download_devtools_regression_build.js
+│   │   ├── merge-build-weights.js
+│   │   ├── pack_and_store_devtools_artifacts.sh
+│   │   ├── run_devtools_e2e_tests.js
+│   │   └── test_print_warnings.sh
+│   ├── devtools
+│   │   ├── build-and-test.js
+│   │   ├── configuration.js
+│   │   ├── package.json
+│   │   ├── prepare-release.js
+│   │   ├── publish-release.js
+│   │   └── utils.js
+│   ├── error-codes
+│   │   ├── codes.json
+│   │   ├── extract-errors.js
+│   │   ├── invertObject.js
+│   │   ├── transform-error-messages.js
+│   │   └── Types.js
+│   ├── eslint
+│   │   └── index.js
+│   ├── eslint-rules
+│   │   ├── index.js
+│   │   ├── no-primitive-constructors.js
+│   │   ├── no-production-logging.js
+│   │   ├── package.json
+│   │   ├── prod-error-codes.js
+│   │   ├── safe-string-coercion.js
+│   │   └── warning-args.js
+│   ├── flags
+│   │   └── flags.js
+│   ├── flow
+│   │   ├── config
+│   │   ├── createFlowConfigs.js
+│   │   ├── environment.js
+│   │   ├── react-devtools.js
+│   │   ├── react-native-host-hooks.js
+│   │   ├── runFlow.js
+│   │   └── xplat.js
+│   ├── git
+│   │   └── pre-commit
+│   ├── jest
+│   │   ├── devtools
+│   │   ├── matchers
+│   │   ├── spec-equivalence-reporter
+│   │   ├── typescript
+│   │   ├── config.base.js
+│   │   ├── config.build-devtools.js
+│   │   ├── config.build.js
+│   │   ├── config.source-persistent.js
+│   │   ├── config.source-www.js
+│   │   ├── config.source-xplat.js
+│   │   ├── config.source.js
+│   │   ├── dont-run-jest-directly.js
+│   │   ├── jest-cli.js
+│   │   ├── jest.js
+│   │   ├── patchMessageChannel.js
+│   │   ├── patchSetImmediate.js
+│   │   ├── preprocessor.js
+│   │   ├── ReactDOMServerIntegrationEnvironment.js
+│   │   ├── ReactJSDOMEnvironment.js
+│   │   ├── setupEnvironment.js
+│   │   ├── setupGlobal.js
+│   │   ├── setupHostConfigs.js
+│   │   ├── setupTests.build.js
+│   │   ├── setupTests.js
+│   │   ├── setupTests.persistent.js
+│   │   ├── setupTests.www.js
+│   │   ├── setupTests.xplat.js
+│   │   ├── sizeBalancedSequencer.js
+│   │   └── TestFlags.js
+│   ├── prettier
+│   │   └── index.js
+│   ├── print-warnings
+│   │   └── print-warnings.js
+│   ├── react-compiler
+│   │   ├── build-compiler.sh
+│   │   └── link-compiler.sh
+│   ├── release
+│   │   ├── build-release-locally-commands
+│   │   ├── download-experimental-build-commands
+│   │   ├── publish-commands
+│   │   ├── shared-commands
+│   │   ├── build-release-locally.js
+│   │   ├── build-release.js
+│   │   ├── check-release-dependencies.js
+│   │   ├── ci-npmrc
+│   │   ├── download-experimental-build.js
+│   │   ├── package.json
+│   │   ├── prepare-release-from-ci.js
+│   │   ├── publish.js
+│   │   ├── theme.js
+│   │   └── utils.js
+│   ├── rollup
+│   │   ├── externs
+│   │   ├── plugins
+│   │   ├── shims
+│   │   ├── validate
+│   │   ├── build-all-release-channels.js
+│   │   ├── build.js
+│   │   ├── bundles.js
+│   │   ├── forks.js
+│   │   ├── generate-inline-fizz-runtime.js
+│   │   ├── modules.js
+│   │   ├── packaging.js
+│   │   ├── sharding.js
+│   │   ├── stats.js
+│   │   ├── sync.js
+│   │   ├── utils.js
+│   │   └── wrappers.js
+│   ├── shared
+│   │   ├── evalToString.js
+│   │   ├── inlinedHostConfigs.js
+│   │   ├── listChangedFiles.js
+│   │   └── pathsByLanguageVersion.js
+│   ├── sizebot
+│   │   ├── compare-sizes.js
+│   │   ├── pull-request-comment.js
+│   │   └── render-comment.js
+│   ├── tasks
+│   │   ├── generate-changelog
+│   │   ├── eslint.js
+│   │   ├── flow-ci.js
+│   │   ├── flow.js
+│   │   ├── linc.js
+│   │   └── version-check.js
+│   └── worktree.sh
+├── babel.config-react-compiler.js
+├── babel.config-ts.js
+├── babel.config.js
+├── CHANGELOG.md
+├── CLAUDE.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── flow-typed.config.json
+├── LICENSE
+├── MAINTAINERS
+├── package.json
+├── react.code-workspace
+├── ReactVersions.js
+└── SECURITY.md
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@babel/cli": "^7.10.5",
+    "@babel/code-frame": "^7.10.4",
+    "@babel/core": "^7.11.1",
+    "@babel/helper-define-map": "^7.18.6",
+    "@babel/helper-module-imports": "^7.10.4",
+    "@babel/parser": "^7.11.3",
+    "@babel/plugin-external-helpers": "^7.10.4",
+    "@babel/plugin-proposal-class-properties": "^7.10.4",
+    "@babel/plugin-proposal-object-rest-spread": "^7.11.0",
+    "@babel/plugin-syntax-dynamic-import": "^7.8.3",
+    "@babel/plugin-syntax-import-meta": "^7.10.4",
+    "@babel/plugin-syntax-jsx": "^7.23.3",
+    "@babel/plugin-syntax-typescript": "^7.14.5",
+    "@babel/plugin-transform-arrow-functions": "^7.10.4",
+    "@babel/plugin-transform-block-scoped-functions": "^7.10.4",
+    "@babel/plugin-transform-block-scoping": "^7.11.1",
+    "@babel/plugin-transform-class-properties": "^7.25.9",
+    "@babel/plugin-transform-classes": "^7.10.4",
+    "@babel/plugin-transform-destructuring": "^7.10.4",
+    "@babel/plugin-transform-for-of": "^7.10.4",
+    "@babel/plugin-transform-literals": "^7.10.4",
+    "@babel/plugin-transform-modules-commonjs": "^7.10.4",
+    "@babel/plugin-transform-object-super": "^7.10.4",
+    "@babel/plugin-transform-parameters": "^7.10.5",
+    "@babel/plugin-transform-private-methods": "^7.10.4",
+    "@babel/plugin-transform-react-jsx": "^7.23.4",
+    "@babel/plugin-transform-react-jsx-development": "^7.22.5",
+    "@babel/plugin-transform-react-jsx-source": "^7.10.5",
+    "@babel/plugin-transform-shorthand-properties": "^7.10.4",
+    "@babel/plugin-transform-spread": "^7.11.0",
+    "@babel/plugin-transform-template-literals": "^7.10.5",
+    "@babel/preset-env": "^7.26.9",
+    "@babel/preset-flow": "^7.10.4",
+    "@babel/preset-react": "^7.23.3",
+    "@babel/preset-typescript": "^7.26.0",
+    "@babel/traverse": "^7.11.0",
+    "@rollup/plugin-babel": "^6.0.3",
+    "@rollup/plugin-commonjs": "^24.0.1",
+    "@rollup/plugin-node-resolve": "^15.0.1",
+    "@rollup/plugin-replace": "^5.0.2",
+    "@rollup/plugin-typescript": "^12.1.2",
+    "@types/invariant": "^2.2.35",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "art": "0.10.1",
+    "babel-jest": "^30.4.1",
+    "babel-plugin-syntax-hermes-parser": "^0.36.1",
+    "babel-plugin-syntax-trailing-function-commas": "^6.5.0",
+    "busboy": "^1.6.0",
+    "chalk": "^3.0.0",
+    "cli-table": "^0.3.1",
+    "coffee-script": "^1.12.7",
+    "confusing-browser-globals": "^1.0.9",
+    "core-js": "^3.6.4",
+    "create-react-class": "^15.6.3",
+    "error-stack-parser": "^2.0.6",
+    "eslint": "^7.7.0",
+    "eslint-config-prettier": "^6.9.0",
+    "eslint-plugin-babel": "^5.3.0",
+    "eslint-plugin-es": "^4.1.0",
+    "eslint-plugin-eslint-plugin": "^3.5.3",
+    "eslint-plugin-ft-flow": "^2.0.3",
+    "eslint-plugin-jest": "28.4.0",
+    "eslint-plugin-no-for-of-loops": "^1.0.0",
+    "eslint-plugin-no-function-declare-after-return": "^1.0.0",
+    "eslint-plugin-react": "^6.7.1",
+    "eslint-plugin-react-hooks-published": "npm:eslint-plugin-react-hooks@^5.2.0",
+    "eslint-plugin-react-internal": "link:./scripts/eslint-rules",
+    "fbjs-scripts": "^3.0.1",
+    "filesize": "^6.0.1",
+    "flow-bin": "^0.317.0",
+    "flow-remove-types": "^2.317.0",
+    "flow-typed": "^4.1.1",
+    "glob": "^7.1.6",
+    "glob-stream": "^6.1.0",
+    "google-closure-compiler": "^20230206.0.0",
+    "gzip-size": "^5.1.1",
+    "hermes-eslint": "^0.36.1",
+    "hermes-parser": "^0.36.1",
+    "jest": "^30.4.1",
+    "jest-cli": "^30.4.1",
+    "jest-diff": "^30.4.1",
+    "jest-environment-jsdom": "^30.4.1",
+    "jest-silent-reporter": "^0.6.0",
+    "jest-snapshot-serializer-raw": "^1.2.0",
+    "minimatch": "^3.0.4",
+    "minimist": "^1.2.3",
+    "mkdirp": "^0.5.1",
+    "ncp": "^2.0.0",
+    "prettier": "^3.3.3",
+    "prettier-plugin-hermes-parser": "^0.36.1",
+    "pretty-format": "^30.4.1",
+    "prop-types": "^15.6.2",
+    "random-seed": "^0.3.0",
+
+... [file ini memiliki total 165 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@babel/cli": "^7.10.5",
+    "@babel/code-frame": "^7.10.4",
+    "@babel/core": "^7.11.1",
+    "@babel/helper-define-map": "^7.18.6",
+    "@babel/helper-module-imports": "^7.10.4",
+    "@babel/parser": "^7.11.3",
+    "@babel/plugin-external-helpers": "^7.10.4",
+    "@babel/plugin-proposal-class-properties": "^7.10.4",
+    "@babel/plugin-proposal-object-rest-spread": "^7.11.0",
+    "@babel/plugin-syntax-dynamic-import": "^7.8.3",
+    "@babel/plugin-syntax-import-meta": "^7.10.4",
+    "@babel/plugin-syntax-jsx": "^7.23.3",
+    "@babel/plugin-syntax-typescript": "^7.14.5",
+    "@babel/plugin-transform-arrow-functions": "^7.10.4",
+    "@babel/plugin-transform-block-scoped-functions": "^7.10.4",
+    "@babel/plugin-transform-block-scoping": "^7.11.1",
+    "@babel/plugin-transform-class-properties": "^7.25.9",
+    "@babel/plugin-transform-classes": "^7.10.4",
+    "@babel/plugin-transform-destructuring": "^7.10.4",
+    "@babel/plugin-transform-for-of": "^7.10.4",
+    "@babel/plugin-transform-literals": "^7.10.4",
+    "@babel/plugin-transform-modules-commonjs": "^7.10.4",
+    "@babel/plugin-transform-object-super": "^7.10.4",
+    "@babel/plugin-transform-parameters": "^7.10.5",
+    "@babel/plugin-transform-private-methods": "^7.10.4",
+    "@babel/plugin-transform-react-jsx": "^7.23.4",
+    "@babel/plugin-transform-react-jsx-development": "^7.22.5",
+    "@babel/plugin-transform-react-jsx-source": "^7.10.5",
+    "@babel/plugin-transform-shorthand-properties": "^7.10.4",
+    "@babel/plugin-transform-spread": "^7.11.0",
+    "@babel/plugin-transform-template-literals": "^7.10.5",
+    "@babel/preset-env": "^7.26.9",
+    "@babel/preset-flow": "^7.10.4",
+    "@babel/preset-react": "^7.23.3",
+    "@babel/preset-typescript": "^7.26.0",
+    "@babel/traverse": "^7.11.0",
+    "@rollup/plugin-babel": "^6.0.3",
+    "@rollup/plugin-commonjs": "^24.0.1",
+    "@rollup/plugin-node-resolve": "^15.0.1",
+    "@rollup/plugin-replace": "^5.0.2",
+    "@rollup/plugin-typescript": "^12.1.2",
+    "@types/invariant": "^2.2.35",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "art": "0.10.1",
+    "babel-jest": "^30.4.1",
+    "babel-plugin-syntax-hermes-parser": "^0.36.1",
+    "babel-plugin-syntax-trailing-function-commas": "^6.5.0",
+    "busboy": "^1.6.0",
+    "chalk": "^3.0.0",
+    "cli-table": "^0.3.1",
+    "coffee-script": "^1.12.7",
+    "confusing-browser-globals": "^1.0.9",
+    "core-js": "^3.6.4",
+    "create-react-class": "^15.6.3",
+    "error-stack-parser": "^2.0.6",
+    "eslint": "^7.7.0",
+    "eslint-config-prettier": "^6.9.0",
+    "eslint-plugin-babel": "^5.3.0",
+    "eslint-plugin-es": "^4.1.0",
+    "eslint-plugin-eslint-plugin": "^3.5.3",
+    "eslint-plugin-ft-flow": "^2.0.3",
+    "eslint-plugin-jest": "28.4.0",
+    "eslint-plugin-no-for-of-loops": "^1.0.0",
+    "eslint-plugin-no-function-declare-after-return": "^1.0.0",
+    "eslint-plugin-react": "^6.7.1",
+    "eslint-plugin-react-hooks-published": "npm:eslint-plugin-react-hooks@^5.2.0",
+    "eslint-plugin-react-internal": "link:./scripts/eslint-rules",
+    "fbjs-scripts": "^3.0.1",
+    "filesize": "^6.0.1",
+    "flow-bin": "^0.317.0",
+    "flow-remove-types": "^2.317.0",
+    "flow-typed": "^4.1.1",
+    "glob": "^7.1.6",
+    "glob-stream": "^6.1.0",
+    "google-closure-compiler": "^20230206.0.0",
+    "gzip-size": "^5.1.1",
+    "hermes-eslint": "^0.36.1",
+    "hermes-parser": "^0.36.1",
+    "jest": "^30.4.1",
+    "jest-cli": "^30.4.1",
+    "jest-diff": "^30.4.1",
+    "jest-environment-jsdom": "^30.4.1",
+    "jest-silent-reporter": "^0.6.0",
+    "jest-snapshot-serializer-raw": "^1.2.0",
+    "minimatch": "^3.0.4",
+    "minimist": "^1.2.3",
+    "mkdirp": "^0.5.1",
+    "ncp": "^2.0.0",
+    "prettier": "^3.3.3",
+    "prettier-plugin-hermes-parser": "^0.36.1",
+    "pretty-format": "^30.4.1",
+    "prop-types": "^15.6.2",
+    "random-seed": "^0.3.0",
+    "react-lifecycles-compat": "^3.0.4",
+    "rimraf": "^3.0.0",
+    "rollup": "^3.29.5",
+    "rollup-plugin-dts": "^6.1.1",
+    "rollup-plugin-prettier": "^4.1.1",
+    "rollup-plugin-strip-banner": "^3.0.0",
+    "semver": "^7.1.1",
+    "shelljs": "^0.8.5",
+    "signedsource": "^2.0.0",
+    "targz": "^1.0.1",
+    "through2": "^3.0.1",
+    "tmp": "^0.1.0",
+    "to-fast-properties": "^2.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.4.3",
+    "undici": "^5.28.4",
+    "web-streams-polyfill": "^3.1.1",
+    "yargs": "^15.3.1"
+  },
+  "jest": {
+    "testRegex": "/scripts/jest/dont-run-jest-directly\\.js$"
+  },
+  "scripts": {
+    "prebuild": "./scripts/react-compiler/link-compiler.sh",
+    "build": "node ./scripts/rollup/build-all-release-channels.js",
+    "build-for-devtools": "cross-env yarn build react/index,react/jsx,react/compiler-runtime,react-dom/index,react-dom/client,react-dom/unstable_testing,react-dom/test-utils,react-is,react-debug-tools,scheduler,react-test-renderer,react-refresh,react-art --type=NODE --release-channel=experimental",
+    "build-for-devtools-dev": "yarn build-for-devtools --type=NODE_DEV",
+    "build-for-devtools-prod": "yarn build-for-devtools --type=NODE_PROD",
+    "build-for-flight-dev": "cross-env RELEASE_CHANNEL=experimental node ./scripts/rollup/build.js react/index,react/jsx,react.react-server,react-dom/index,react-dom/client,react-dom/server,react-dom.react-server,react-dom-server.node,react-dom-server-legacy.node,scheduler,react-server-dom-webpack/,react-server-dom-unbundled/ --type=NODE_DEV,ESM_PROD,NODE_ES2015 && mv ./build/node_modules ./build/oss-experimental",
+    "build-for-flight-prod": "cross-env RELEASE_CHANNEL=experimental node ./scripts/rollup/build.js react/index,react/jsx,react.react-server,react-dom/index,react-dom/client,react-dom/server,react-dom.react-server,react-dom-server.node,react-dom-server-legacy.node,scheduler,react-server-dom-webpack/,react-server-dom-unbundled/ --type=NODE_PROD,ESM_PROD,NODE_ES2015 && mv ./build/node_modules ./build/oss-experimental",
+    "build-for-vt-dev": "cross-env RELEASE_CHANNEL=experimental node ./scripts/rollup/build.js react/index,react/jsx,react-dom/index,react-dom/client,react-dom/server,react-dom-server.node,react-dom-server-legacy.node,scheduler --type=NODE_DEV && mv ./build/node_modules ./build/oss-experimental",
+    "flow-typed-install": "yarn flow-typed install --skip --skipFlowRestart --ignore-deps=dev",
+    "linc": "node ./scripts/tasks/linc.js",
+    "lint": "node ./scripts/tasks/eslint.js",
+    "lint-build": "node ./scripts/rollup/validate/index.js",
+    "extract-errors": "node scripts/error-codes/extract-errors.js",
+    "postinstall": "node ./scripts/flow/createFlowConfigs.js",
+    "test": "node ./scripts/jest/jest-cli.js",
+    "test-stable": "node ./scripts/jest/jest-cli.js --release-channel=stable",
+    "test-www": "node ./scripts/jest/jest-cli.js --release-channel=www-modern",
+    "test-classic": "node ./scripts/jest/jest-cli.js --release-channel=www-classic",
+    "test-build-devtools": "node ./scripts/jest/jest-cli.js --build --project devtools --release-channel=experimental",
+    "test-dom-fixture": "cd fixtures/dom && yarn && yarn test",
+    "flow": "node ./scripts/tasks/flow.js",
+    "flow-ci": "node ./scripts/tasks/flow-ci.js",
+    "prettier": "node ./scripts/prettier/index.js write-changed",
+    "prettier-all": "node ./scripts/prettier/index.js write",
+    "prettier-check": "node ./scripts/prettier/index.js",
+    "version-check": "node ./scripts/tasks/version-check.js",
+    "publish-prereleases": "echo 'This command has been deprecated. Please refer to https://github.com/react/react/tree/main/scripts/release#trigger-an-automated-prerelease'",
+    "download-build": "node ./scripts/release/download-experimental-build.js",
+    "download-build-for-head": "node ./scripts/release/download-experimental-build.js --commit=$(git rev-parse HEAD)",
+    "download-build-in-codesandbox-ci": "yarn build --type=node react/index react.react-server react-dom/index react-dom/client react-dom/src/server react-dom/test-utils react-dom.react-server scheduler/index react/jsx-runtime react/jsx-dev-runtime react-server-dom-webpack",
+    "check-release-dependencies": "node ./scripts/release/check-release-dependencies",
+    "generate-inline-fizz-runtime": "node ./scripts/rollup/generate-inline-fizz-runtime.js",
+    "generate-changelog": "node ./scripts/tasks/generate-changelog/index.js",
+    "flags": "node ./scripts/flags/flags.js"
+  },
+  "resolutions": {
+    "**/isomorphic-fetch/node-fetch": "^2.6.7",
+    "**/sockjs/uuid": "^11.1.1",
+    "react-is": "npm:react-is"
+  },
+  "packageManager": "yarn@1.22.22"
+}
+
+
+
+--- File: compiler/package.json ---
+{
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "packages/*"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/react/react.git"
+  },
+  "scripts": {
+    "copyright": "node scripts/copyright.js",
+    "hash": "scripts/hash.sh",
+    "start": "yarn workspace playground run start",
+    "next": "yarn workspace playground run dev",
+    "build": "yarn workspaces run build",
+    "dev": "cd apps/playground && yarn dev",
+    "test": "yarn workspaces run test",
+    "snap": "yarn workspace babel-plugin-react-compiler run snap",
+    "snap:build": "yarn workspace snap run build",
+    "npm:publish": "node scripts/release/publish",
+    "eslint-docs": "yarn workspace babel-plugin-react-compiler build && node scripts/build-eslint-docs.js"
+  },
+  "dependencies": {
+    "fs-extra": "^4.0.2",
+    "react-is": "0.0.0-experimental-4beb1fd8-20241118"
+  },
+  "devDependencies": {
+    "@babel/types": "^7.26.0",
+    "@tsconfig/strictest": "^2.0.5",
+    "concurrently": "^7.4.0",
+    "esbuild": "^0.25.0",
+    "folder-hash": "^4.0.4",
+    "npm-dts": "^1.3.13",
+    "object-assign": "^4.1.1",
+    "ora": "5.4.1",
+    "prettier": "^3.3.3",
+    "prettier-plugin-hermes-parser": "^0.26.0",
+    "prompt-promise": "^1.0.3",
+    "rimraf": "^6.0.1",
+    "to-fast-properties": "^2.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.4.3",
+    "wait-on": "^7.2.0",
+    "yargs": "^17.7.2"
+  },
+  "resolutions": {
+    "@babel/types": "7.26.3"
+  },
+  "packageManager": "yarn@1.22.22"
+}
+
+
+
+--- File: packages/react/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+// Keep in sync with https://github.com/facebook/flow/blob/main/lib/react.js
+export type ElementType = React$ElementType;
+export type Element<+C> = React$Element<C>;
+export type MixedElement = React$Element<ElementType>;
+export type Key = React$Key;
+export type Node = React$Node;
+// eslint-disable-next-line no-undef
+export type Context<T> = React.Context<T>;
+export type Portal = React$Portal;
+// eslint-disable-next-line no-undef
+export type RefSetter<-I> = React.RefSetter<I>;
+export type ElementProps<C> = React$ElementConfig<C>;
+export type ElementConfig<C> = React$ElementConfig<C>;
+// eslint-disable-next-line no-undef
+export type ElementRef<C> = React.ElementRef<C>;
+export type ChildrenArray<+T> = $ReadOnlyArray<ChildrenArray<T>> | T;
+
+export {
+  __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,
+  __COMPILER_RUNTIME,
+  Children,
+  Component,
+  Fragment,
+  Profiler,
+  PureComponent,
+  StrictMode,
+  Suspense,
+  cloneElement,
+  createContext,
+  createElement,
+  createRef,
+  use,
+  forwardRef,
+  isValidElement,
+  lazy,
+  memo,
+  cache,
+  cacheSignal,
+  startTransition,
+  unstable_LegacyHidden,
+  Activity,
+  unstable_Scope,
+  unstable_SuspenseList,
+  unstable_TracingMarker,
+  ViewTransition,
+  addTransitionType,
+  unstable_getCacheForType,
+  unstable_useCacheRefresh,
+  useId,
+  useCallback,
+  useContext,
+  useDebugValue,
+  useDeferredValue,
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useInsertionEffect,
+  useLayoutEffect,
+  useMemo,
+  useOptimistic,
+  useSyncExternalStore,
+  useReducer,
+  useRef,
+  useState,
+  useTransition,
+  useActionState,
+  version,
+} from './src/ReactClient';
+
+
+
+--- File: scripts/bench/server.js ---
+'use strict';
+
+const http2Server = require('http2');
+const httpServer = require('http-server');
+const {existsSync, statSync, createReadStream} = require('fs');
+const {join} = require('path');
+const argv = require('minimist')(process.argv.slice(2));
+const mime = require('mime');
+
+function sendFile(filename, response) {
+  response.setHeader('Content-Type', mime.lookup(filename));
+  response.writeHead(200);
+  const fileStream = createReadStream(filename);
+  fileStream.pipe(response);
+  fileStream.on('finish', response.end);
+}
+
+function createHTTP2Server(benchmark) {
+  const server = http2Server.createServer({}, (request, response) => {
+    const filename = join(
+      __dirname,
+      'benchmarks',
+      benchmark,
+      request.url
+    ).replace(/\?.*/g, '');
+
+    if (existsSync(filename) && statSync(filename).isFile()) {
+      sendFile(filename, response);
+    } else {
+      const indexHtmlPath = join(filename, 'index.html');
+
+      if (existsSync(indexHtmlPath)) {
+        sendFile(indexHtmlPath, response);
+      } else {
+        response.writeHead(404);
+        response.end();
+      }
+    }
+  });
+  server.listen(8080);
+  return server;
+}
+
+function createHTTPServer() {
+  const server = httpServer.createServer({
+    root: join(__dirname, 'benchmarks'),
+    robots: true,
+    cache: 'no-store',
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Credentials': 'true',
+    },
+  });
+  server.listen(8080);
+  return server;
+}
+
+function serveBenchmark(benchmark, http2) {
+  if (http2) {
+    return createHTTP2Server(benchmark);
+  } else {
+    return createHTTPServer();
+  }
+}
+
+// if run directly via CLI
+if (require.main === module) {
+  const benchmarkInput = argv._[0];
+
+  if (benchmarkInput) {
+    serveBenchmark(benchmarkInput);
+  } else {
+    console.error('Please specify a benchmark directory to serve!');
+    process.exit(1);
+  }
+}
+
+module.exports = serveBenchmark;
+
+
+
+--- File: scripts/eslint/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+'use strict';
+
+const minimatch = require('minimatch');
+const {ESLint} = require('eslint');
+const listChangedFiles = require('../shared/listChangedFiles');
+
+const allPaths = ['**/*.js'];
+
+let changedFiles = null;
+
+async function runESLintOnFilesWithOptions(filePatterns, onlyChanged, options) {
+  const eslint = new ESLint(options);
+  const formatter = await eslint.loadFormatter();
+
+  if (onlyChanged && changedFiles === null) {
+    // Calculate lazily.
+    changedFiles = [...listChangedFiles()];
+  }
+  const finalFilePatterns = onlyChanged
+    ? intersect(changedFiles, filePatterns)
+    : filePatterns;
+  const results = await eslint.lintFiles(finalFilePatterns);
+
+  if (options != null && options.fix === true) {
+    await ESLint.outputFixes(results);
+  }
+
+  // When using `ignorePattern`, eslint will show `File ignored...` warnings for any ignores.
+  // We don't care because we *expect* some passed files will be ignores if `ignorePattern` is used.
+  const messages = results.filter(item => {
+    if (!onlyChanged) {
+      // Don't suppress the message on a full run.
+      // We only expect it to happen for "only changed" runs.
+      return true;
+    }
+    const ignoreMessage =
+      'File ignored because of a matching ignore pattern. Use "--no-ignore" to override.';
+    return !(item.messages[0] && item.messages[0].message === ignoreMessage);
+  });
+
+  const errorCount = results.reduce(
+    (count, result) => count + result.errorCount,
+    0
+  );
+  const warningCount = results.reduce(
+    (count, result) => count + result.warningCount,
+    0
+  );
+  const ignoredMessageCount = results.length - messages.length;
+  return {
+    output: formatter.format(messages),
+    errorCount: errorCount,
+    warningCount: warningCount - ignoredMessageCount,
+  };
+}
+
+function intersect(files, patterns) {
+  let intersection = [];
+  patterns.forEach(pattern => {
+    intersection = [
+      ...intersection,
+      ...minimatch.match(files, pattern, {matchBase: true}),
+    ];
+  });
+  return [...new Set(intersection)];
+}
+
+async function runESLint({onlyChanged, paths, ...options}) {
+  if (typeof onlyChanged !== 'boolean') {
+    throw new Error('Pass options.onlyChanged as a boolean.');
+  }
+  if (onlyChanged && paths !== undefined) {
+    throw new Error('Cannot specify paths when onlyChanged is true.');
+  }
+  if (paths === undefined || paths.length === 0) {
+    paths = allPaths;
+  }
+  const {errorCount, warningCount, output} = await runESLintOnFilesWithOptions(
+    paths,
+    onlyChanged,
+    options
+  );
+  console.log(output);
+  return errorCount === 0 && warningCount === 0;
+}
+
+module.exports = runESLint;
+
+
+

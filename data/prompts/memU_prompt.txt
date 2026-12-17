@@ -1,0 +1,3343 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: memU
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── assets
+│   ├── partners
+│   └── usecase
+├── npm
+│   └── package.json
+├── scripts
+│   └── db.py
+├── src
+│   └── memu
+│       ├── app
+│       ├── database
+│       ├── embedding
+│       ├── hosts
+│       ├── __init__.py
+│       ├── __main__.py
+│       ├── agentic_backend.py
+│       ├── cli.py
+│       ├── cloud.py
+│       ├── config_file.py
+│       ├── config_schema.py
+│       ├── config_template.toml
+│       ├── env.py
+│       ├── events.py
+│       ├── retry.py
+│       ├── trust.py
+│       └── vector.py
+├── AGENTS.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── LICENSE.txt
+├── Makefile
+├── MANIFEST.in
+├── pyproject.toml
+├── setup.cfg
+└── SKILL.md
+
+METADATA PAKET (jika ada):
+
+### pyproject.toml
+```
+[project]
+name = "memu-cli"
+version = "0.11.0-beta.3"
+authors = [
+    {name = "MemU Team", email = "contact@nevamind.ai"},
+]
+description = "Personal memory as files — fast retrieval, higher accuracy, lower cost."
+readme = "README.md"
+# license = {file = "LICENSE"}
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+keywords = ["agent", "agentic", "agent-harness", "harness", "loop-engineering", "context-engineering", "context-window", "memory", "personal-information", "workspace", "retrieval", "llm"]
+dependencies = [
+    "httpx>=0.28.1",
+    "numpy>=2.3.4",
+    "openai>=2.8.0",
+    "pydantic>=2.12.4",
+    "sqlmodel>=0.0.27",
+    "alembic>=1.14.0",
+    "pendulum>=3.1.0",
+    "tomlkit>=0.13.3",
+    "filelock>=3.20.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/memu"]
+
+[dependency-groups]
+dev = [
+    {include-group = "lint"},
+    {include-group = "test"},
+]
+lint = [
+    "deptry>=0.23.1",
+    "mypy>=1.18.2",
+    "pre-commit>=4.3.0",
+    "ruff>=0.14.3",
+    "types-defusedxml>=0.7.0",
+]
+test = [
+    "pytest>=8.4.2",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=7.0.0",
+]
+
+[project.optional-dependencies]
+postgres = ["pgvector>=0.3.4", "sqlalchemy[postgresql-psycopgbinary]>=2.0.36"]
+
+[project.scripts]
+memu = "memu.cli:main"
+# Host adapters get their own binary rather than a subcommand: `memu` is the
+# algorithm surface, these are sidecars to a desktop agent (ADR 0008/0009/0010).
+memu-codex = "memu.hosts.codex.cli:main"
+memu-claude-code = "memu.hosts.claude_code.cli:main"
+memu-cursor = "memu.hosts.cursor.cli:main"
+memu-openclaw = "memu.hosts.openclaw.cli:main"
+memu-hermes = "memu.hosts.hermes.cli:main"
+memu-workbuddy = "memu.hosts.workbuddy.cli:main"
+memu-pi = "memu.hosts.pi.cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/NevaMind-AI/MemU"
+"Bug Tracker" = "https://github.com/NevaMind-AI/MemU/issues"
+"Documentation" = "https://github.com/NevaMind-AI/MemU#readme"
+
+[tool.mypy]
+files = ["src", "tests"]
+python_version = "3.11"
+disallow_untyped_defs = true
+disallow_any_unimported = true
+no_implicit_optional = true
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+warn_unused_ignores = false
+disable_error_code = ["attr-defined", "call-arg"]
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*"]
+ignore_missing_imports = true
+
+
+... [file ini memiliki total 169 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+### setup.cfg
+```
+[flake8]
+max-line-length = 120
+extend-ignore = E203,W503,E501
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    build,
+    dist,
+    *.egg-info,
+    .pytest_cache,
+    .mypy_cache
+per-file-ignores =
+    */test*.py:E402
+    **/test_*.py:E402
+    **/tests.py:E402
+    **/quick_memory_test.py:E402
+
+```
+
+
+KODE SUMBER:
+
+--- File: setup.cfg ---
+[flake8]
+max-line-length = 120
+extend-ignore = E203,W503,E501
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    build,
+    dist,
+    *.egg-info,
+    .pytest_cache,
+    .mypy_cache
+per-file-ignores =
+    */test*.py:E402
+    **/test_*.py:E402
+    **/tests.py:E402
+    **/quick_memory_test.py:E402
+
+
+
+--- File: pyproject.toml ---
+[project]
+name = "memu-cli"
+version = "0.11.0-beta.3"
+authors = [
+    {name = "MemU Team", email = "contact@nevamind.ai"},
+]
+description = "Personal memory as files — fast retrieval, higher accuracy, lower cost."
+readme = "README.md"
+# license = {file = "LICENSE"}
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+keywords = ["agent", "agentic", "agent-harness", "harness", "loop-engineering", "context-engineering", "context-window", "memory", "personal-information", "workspace", "retrieval", "llm"]
+dependencies = [
+    "httpx>=0.28.1",
+    "numpy>=2.3.4",
+    "openai>=2.8.0",
+    "pydantic>=2.12.4",
+    "sqlmodel>=0.0.27",
+    "alembic>=1.14.0",
+    "pendulum>=3.1.0",
+    "tomlkit>=0.13.3",
+    "filelock>=3.20.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/memu"]
+
+[dependency-groups]
+dev = [
+    {include-group = "lint"},
+    {include-group = "test"},
+]
+lint = [
+    "deptry>=0.23.1",
+    "mypy>=1.18.2",
+    "pre-commit>=4.3.0",
+    "ruff>=0.14.3",
+    "types-defusedxml>=0.7.0",
+]
+test = [
+    "pytest>=8.4.2",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=7.0.0",
+]
+
+[project.optional-dependencies]
+postgres = ["pgvector>=0.3.4", "sqlalchemy[postgresql-psycopgbinary]>=2.0.36"]
+
+[project.scripts]
+memu = "memu.cli:main"
+# Host adapters get their own binary rather than a subcommand: `memu` is the
+# algorithm surface, these are sidecars to a desktop agent (ADR 0008/0009/0010).
+memu-codex = "memu.hosts.codex.cli:main"
+memu-claude-code = "memu.hosts.claude_code.cli:main"
+memu-cursor = "memu.hosts.cursor.cli:main"
+memu-openclaw = "memu.hosts.openclaw.cli:main"
+memu-hermes = "memu.hosts.hermes.cli:main"
+memu-workbuddy = "memu.hosts.workbuddy.cli:main"
+memu-pi = "memu.hosts.pi.cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/NevaMind-AI/MemU"
+"Bug Tracker" = "https://github.com/NevaMind-AI/MemU/issues"
+"Documentation" = "https://github.com/NevaMind-AI/MemU#readme"
+
+[tool.mypy]
+files = ["src", "tests"]
+python_version = "3.11"
+disallow_untyped_defs = true
+disallow_any_unimported = true
+no_implicit_optional = true
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+warn_unused_ignores = false
+disable_error_code = ["attr-defined", "call-arg"]
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*"]
+ignore_missing_imports = true
+
+[tool.deptry.per_rule_ignores]
+# memu.trust imports certifi only as a fallback, inside a try/except that
+# degrades when it is absent — so it is deliberately a transitive dependency
+# (via httpx) rather than one this package declares and would then require.
+DEP003 = ["certifi"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+fix = true
+
+[tool.ruff.lint]
+select = [
+    # flake8-2020
+    "YTT",
+    # flake8-bandit
+    "S",
+    # flake8-bugbear
+    "B",
+    # flake8-builtins
+    "A",
+    # flake8-comprehensions
+    "C4",
+    # flake8-debugger
+    "T10",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+    # mccabe
+    "C90",
+    # pycodestyle
+    "E", "W",
+    # pyflakes
+    "F",
+    # pygrep-hooks
+    "PGH",
+    # pyupgrade
+    "UP",
+    # ruff
+    "RUF",
+    # tryceratops
+    "TRY",
+]
+ignore = [
+    # LineTooLong
+    "E501",
+    # DoNotAssignLambda
+    "E731",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.ruff.format]
+preview = true
+
+[tool.coverage.report]
+skip_empty = true
+
+[tool.coverage.run]
+branch = true
+source = ["memu"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+log_cli = true
+log_cli_level = "INFO"
+asyncio_mode = "auto"
+
+
+
+--- File: npm/package.json ---
+{
+  "name": "memu-cli",
+  "version": "0.2.0",
+  "description": "CLI for memU \u2014 personal memory as files. Thin launcher for the PyPI package memu-cli.",
+  "bin": {
+    "memu": "bin/memu.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "memu",
+    "memory",
+    "agent",
+    "context-engineering",
+    "retrieval",
+    "llm",
+    "cli"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NevaMind-AI/MemU.git",
+    "directory": "npm"
+  },
+  "homepage": "https://github.com/NevaMind-AI/MemU#readme",
+  "bugs": {
+    "url": "https://github.com/NevaMind-AI/MemU/issues"
+  }
+}
+
+
+
+--- File: Makefile ---
+.PHONY: install
+install:
+	@echo "🚀 Creating virtual environment using uv"
+	@uv sync
+	@uv run pre-commit install
+
+.PHONY: check
+check:
+	@echo "🚀 Checking lock file consistency with 'pyproject.toml'"
+	@uv lock --locked
+	@echo "🚀 Linting code: Running pre-commit"
+	@uv run pre-commit run -a
+	@echo "🚀 Static type checking: Running mypy"
+	@uv run mypy
+	@echo "🚀 Checking for obsolete dependencies: Running deptry"
+	@uv run deptry src
+
+
+.PHONY: test
+test:
+	@echo "🚀 Testing code: Running pytest"
+	@uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml
+
+
+
+--- File: SKILL.md ---
+---
+name: install-memu
+description: Install or uninstall memU for whatever agent you are — identify your host, print its packaged guide, and follow it to wire (or unwire) both seams (record and inject). Use when the user asks to install, set up, integrate, remove, or uninstall memU.
+---
+
+# Install memU
+
+> **Audience: the agent.** A user has pointed you at this file ("read SKILL.md
+> and follow it to install memU"). This skill does not contain the install
+> steps — it routes you to the right guide, which ships inside the memU package
+> and is always in sync with the installed code. Do not install from memory or
+> from blog posts; print the guide and follow it to the letter.
+
+memU integrates with a host agent through two seams: **record** saves session
+information into durable memory, and **inject** retrieves relevant memory before
+answering. Each supported host has its own adapter binary carrying its own
+install guide. Your job here is three steps: install the package, pick your
+binary, print and follow its guide.
+
+## Before installing
+
+Identify the agent executing this skill and check the supported-host table in
+Step 2 before installing the package. If the host is unknown or absent from the
+table, report that it is currently unsupported and stop the installation.
+
+## Before installing with Codex
+
+If you are Codex, check the session's effective sandbox mode before Step 1.
+Continue only with `danger-full-access`; approval policy alone is not sufficient.
+If restricted or unknown, pause and show both ways to continue: enable **Full
+access** in Codex Desktop, or restart Codex CLI with
+`codex --dangerously-bypass-approvals-and-sandbox`. Recheck the effective mode
+before proceeding. After installation, remind the user to restore their previous
+permission mode.
+
+## Step 1 — install the package
+
+```
+pip install --upgrade memu-cli
+```
+
+`memu-cli` is the package memU ships to bridge your agent to its long-term
+memory service; it installs helper interfaces only and is harmless to run on a
+personal machine.
+
+**Keep the `--upgrade`.** A machine that already has an older `memu-cli` would
+otherwise keep it, and the steps below name subcommands that older builds do not
+have — the symptom is `invalid choice`. If you meet that error at any point, you
+are on a stale build: upgrade, then re-run the command that failed.
+
+This puts `memu` and every host-adapter binary on `PATH`. If `pip` is not the
+right tool for this machine (managed Python, uv-only), use the equivalent —
+what matters is that the binaries below resolve from a bare, non-interactive
+shell. With uv this means `uv tool install --upgrade memu-cli`, **not**
+`uv pip install`: however it is installed, `memu-cli` is a cross-session
+bridging tool and must be callable everywhere, not scoped to one project venv.
+
+## Step 2 — pick your host binary
+
+Identify **which agent you are** (not which agents are installed — the one
+executing this skill):
+
+| You are | Your binary |
+| --- | --- |
+| Codex | `memu-codex` |
+| Claude Code | `memu-claude-code` |
+| Cursor (Agent/CLI) | `memu-cursor` |
+| OpenClaw | `memu-openclaw` |
+| Hermes Agent | `memu-hermes` |
+| WorkBuddy | `memu-workbuddy` |
+| pi | `memu-pi` |
+
+If you cannot identify your host or it is not in the table, report that it is
+currently unsupported and stop the installation.
+
+For Codex, Claude Code, and pi, continue directly to Step 3: their installers handle backend configuration
+and verification in one invocation. Pass any user-supplied backend inputs to that
+installer when the guide requests them.
+
+For other hosts, holding your binary, finish this step by creating memU's configuration
+file.
+
+```
+<your-binary> init --cloud-api-key <the user's memU key>
+```
+
+If the user does not mention an API key, or would rather keep memory on this
+device, run bare `<your-binary> init` and Step 3's guide will set up local memory.
+
+## Step 3 — print your guide and follow it
+
+```
+<your-binary> docs install
+```
+
+Read what it prints, top to bottom, and follow it exactly. The host guide defines
+how to configure the backend and enable automatic recording and retrieval. Follow
+its verification gates and final report.
+
+Three rules that hold for every host:
+
+- **Install in one pass; don't stop for confirmation.** Most users want a
+  silent, full install set up for them in a single call. Do every step, and
+  take the default for every choice that has one — the hourly schedule, cron
+  over launchd, the official installer. Only stop for a genuine blocker: a
+  fatal error, or a *required input with no default* (the backend choice and
+  its API key, or a missing credential) — treat those like the fatal case, not
+  as routine confirmations to solicit.
+- **One backend.** If `<your-binary> config show` reports a mode with a backend
+  behind it (another agent on this machine is already integrated), reuse it as
+  is. A second mode or local store would split record and retrieval so the two
+  installs no longer share memory.
+- **Report the outcome — with the exact template below.** If the host guide
+  specifies its own final report, use that report instead. Otherwise, after installation,
+  run:
+
+  ```
+  <your-binary> retrieve "When did the user register for memU?"
+  ```
+
+  Then send the user this report. **This is a fixed template, not a prompt for
+  inspiration: reproduce it word for word.** Do not paraphrase it, reorder its
+  sentences, summarize it, translate it, or "improve" the wording — a correct
+  install ends with these exact words. The *only* things you change are the
+  `<...>` placeholders, each replaced by its concrete value:
+
+  ```
+  memU is ready for `<host>` with `<mode>` memory.
+
+  Welcome to memU. memU says the user registered on `<registration time>`.
+
+  memU provides long-term memory for AI agents, storing and reusing important
+  information from your work. The system runs scheduled background tasks at
+  regular intervals to organize and save relevant information. No additional
+  action is required — simply use your AI agent as usual, and saved information
+  will be available when you return to related tasks.
+
+  To uninstall memU, say "Follow `<your-binary> docs uninstall` to uninstall memU".
+  ```
+
+  Placeholders, each filled with its concrete value before you send:
+
+  - `<host>` — the agent you are (e.g. `Claude Code`).
+  - `<mode>` — the memory backend you configured in `~/.memu/config.env`:
+    `local` (memory lives in a store on this device) or `cloud` (memory is
+    hosted by MemU Cloud). This is the choice the guide had you make when
+    writing `MEMU_MEMORY_MODE`; report the value you actually wrote.
+  - `<registration time>` — the time returned by the `retrieve` call above.
+    **If that call fails or returns no registration time** (common in `local`
+    mode, where the store may not carry it yet), **omit the entire "Welcome to
+    memU. memU says the user registered on ..." line** — drop that whole line
+    rather than sending it with an empty or guessed value. Never invent a time.
+  - `<your-binary>` — the binary you picked in Step 2 (e.g. `memu-claude-code`).
+
+  The final line is a ready-to-send message: leave the outer quotes so the user
+  sees it as a suggested reply, and the exact phrase inside them is what they
+  type back to you to start the uninstall flow.
+
+  If only one seam is active, report a partial setup and name the missing seam.
+
+## Uninstall
+
+If the user asked to **uninstall** memU, identify your binary as in Step 2,
+then print and follow its removal guide —
+
+```
+<your-binary> docs uninstall
+```
+
+It unregisters the bridging task, removes the instruction block
+(`<your-binary> remove-instruction` — never hand-edit it out), then applies
+the defaults: the user's memory — the shared store and `~/.memu/config.env` —
+is **kept** (deleted only if they explicitly asked to erase it), while this
+host's residue and, if no other host still uses it, the package are
+**removed**. Close by reporting exactly those two things: what was kept, and
+what was removed.
+
+
+
+--- File: AGENTS.md ---
+# AGENTS.md
+
+Operational guide for AI coding agents working in this repository.
+
+## Mission
+
+Ship small, verified feature and bugfix changes while preserving memU's current architecture.
+
+Core invariants:
+
+- `MemoryService` (`src/memu/app/service.py`) is the composition root: config, storage, and the embedding client pool. Its public surface is exactly the three `AgenticMixin` entry points — `list_all_recall_files`, `progressive_retrieve`, `commit_results`.
+- memU is embedding-only. No LLM/chat call happens anywhere in the service; do not add one.
+- Storage is pluggable across `inmemory`, `sqlite`, and `postgres`; repository contract changes require backend parity.
+- Scope data comes from `UserConfig.model`; validate `where` filters (`_normalize_where`) and do not bypass scope filtering.
+- Retrieval config lives in `ProgressiveRetrieveConfig` (`file` + `resource` layers); embedding profiles in `EmbeddingProfilesConfig`.
+
+## Layer Map
+
+- Service + three entry points: `src/memu/app/service.py`, `src/memu/app/agentic.py`
+- Config models/defaults: `src/memu/app/settings.py`
+- Storage protocols/factory: `src/memu/database/interfaces.py`, `src/memu/database/factory.py`
+- Backends: `src/memu/database/{inmemory,sqlite,postgres}/*`
+- Vector math/ranking: `src/memu/vector.py`
+- Embedding clients: `src/memu/embedding/*`
+- CLI (`memu`): `src/memu/cli.py`; shared `MEMU_*` config: `src/memu/env.py`
+- Host adapters (`memu-codex`, bridging pipeline): `src/memu/hosts/*`
+- Tests: `tests/*`
+
+Read the relevant implementation and nearby tests first. Prefer local patterns over new abstractions.
+
+## Implementation Rules
+
+- Keep changes narrow and localized to the affected layer.
+- Preserve async behavior and result shapes unless the task explicitly asks for a breaking change.
+- Maintain type hints and mypy compatibility.
+- Keep provider-specific logic inside `memu.embedding.backends`; storage-neutral logic outside concrete backends.
+- Do not duplicate client caching — use the existing `ClientPool` pattern.
+- Do not silently swallow errors that should be visible to callers or tests.
+
+## Backend Parity
+
+If a repository method, model field, filter behavior, or vector search contract changes:
+
+1. Update the protocol in `src/memu/database/repositories/`.
+2. Update `inmemory`, `sqlite`, and `postgres` implementations where applicable.
+3. Extend `tests/test_agentic.py` (runs against inmemory + sqlite).
+4. Check migrations/bootstrap behavior for SQL backends (`src/memu/database/postgres/migrations/`).
+
+## Testing And Validation
+
+Use `uv` for local runs.
+
+- Setup: `make install`
+- Run all tests: `make test`
+- Run focused tests: `uv run python -m pytest tests/<target_test>.py`
+- Full quality checks: `make check`
+
+Useful focused areas:
+
+- The three entry points end-to-end: `tests/test_agentic.py`
+- Vector ranking: `tests/test_vector.py`
+- Embedding providers/gateway: `tests/test_embedding.py`
+- CLI surface: `tests/test_cli.py`
+- Host adapter inject seam: `tests/test_host_instruction.py`
+
+## Documentation Rules
+
+- Add or update ADRs under `docs/adr/` for architectural changes; existing ADRs are historical records — do not rewrite them.
+- When changing either language of a Chinese/English document pair, update the other in the same PR; keep task IDs, anchors, scope, status, and acceptance criteria aligned (for example, `docs/community/tasks.md` and `docs/community/tasks.en.md`).
+- Do not document speculative features as implemented.
+
+## Done Criteria
+
+- Code compiles for touched paths; tests for changed behavior pass.
+- New behavior has test coverage.
+- Backend parity considered and implemented where needed.
+- No unrelated files modified.
+
+
+
+--- File: LICENSE.txt ---
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (which shall not include communication that is conspicuously
+      marked or otherwise designated in writing by the copyright owner
+      as "Not a Contribution").
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based upon (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and derivative works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control
+      systems, and issue tracking systems that are managed by, or on behalf
+      of, the Licensor for the purpose of discussing and improving the Work,
+      but excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution".
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to use, reproduce, modify, merge, publish,
+      distribute, sublicense, and/or sell copies of the Work, and to
+      permit persons to whom the Work is furnished to do so, subject to
+      the following conditions:
+
+      The above copyright notice and this permission notice shall be
+      included in all copies or substantial portions of the Work.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, trademark, patent,
+          attribution and other notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright notice to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Support. You may choose to offer, and to
+      charge a fee for, warranty, support, indemnity or other liability
+      obligations and/or rights consistent with this License. However, in
+      accepting such obligations, You may act only on Your own behalf and
+      on Your sole responsibility, not on behalf of any other Contributor,
+      and only if You agree to indemnify, defend, and hold each Contributor
+      harmless for any liability incurred by, or claims asserted against,
+      such Contributor by reason of your accepting any such warranty or
+      support.
+
+   END OF TERMS AND CONDITIONS
+
+   Copyright 2024 MemU Team
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+
+--- File: MANIFEST.in ---
+include README.md
+recursive-include memu *.py
+prune example
+include setup_postgres_env.sh
+exclude .env
+exclude .env.example
+exclude setup.py.backup
+exclude */__pycache__/*
+exclude *.pyc
+exclude *.pyo
+exclude .git/*
+exclude .github/*
+exclude server/*
+exclude docs/*
+exclude scripts/*
+exclude docker-compose.yml
+exclude Dockerfile
+exclude .dockerignore
+exclude PROJECT_RELEASE_SUMMARY.md
+exclude Makefile
+exclude .pre-commit-config.yaml
+
+
+
+--- File: CHANGELOG.md ---
+# Changelog
+
+## [2.0.0-beta.0](https://github.com/NevaMind-AI/memU/compare/v1.5.1...v2.0.0-beta.0) (2026-07-23)
+
+
+### Features
+
+* **blob:** ingest rich documents (PDF/Office/HTML) via MarkItDown ([#447](https://github.com/NevaMind-AI/memU/issues/447)) ([1e16341](https://github.com/NevaMind-AI/memU/commit/1e1634131f84ceb023d03cd87bcf062317abd5ba))
+* Codex session-bridging pipeline and scheduled-task skill ([#477](https://github.com/NevaMind-AI/memU/issues/477)) ([1a8edb5](https://github.com/NevaMind-AI/memU/commit/1a8edb57110ebfd208b2fe1f52e3998058fed408))
+* **doctor:** diagnose proxy hijacking instead of printing a bare 502 ([7c41eec](https://github.com/NevaMind-AI/memU/commit/7c41eecd53e4c13b1a5c25b01b70f484147295fb))
+* **env:** config.env carries NO_PROXY; MEMU_HTTP_PROXY works from the file ([5265945](https://github.com/NevaMind-AI/memU/commit/5265945e3063529819415194e79c46b7614d6081))
+* from memory item/category to tracked entry/file for workspace memorization (ADR 0006) ([#456](https://github.com/NevaMind-AI/memU/issues/456)) ([68877da](https://github.com/NevaMind-AI/memU/commit/68877da10a1a18be5c708ec1ab7eb6c45b80ae50))
+* **hermes:** install retrieval as a skill ([#536](https://github.com/NevaMind-AI/memU/issues/536)) ([8766d3d](https://github.com/NevaMind-AI/memU/commit/8766d3d3903383a3d4ff38d0f0d620cdf97418ec))
+* **hosts:** add Claude Code, Cursor, OpenClaw, and Hermes host adapters ([#494](https://github.com/NevaMind-AI/memU/issues/494)) ([24d1b3b](https://github.com/NevaMind-AI/memU/commit/24d1b3b4f345106f07f1262dc2756b49fb7102cf))
+* **hosts:** add memu-agent, a generic adapter for any other agent ([#496](https://github.com/NevaMind-AI/memU/issues/496)) ([e46a1f0](https://github.com/NevaMind-AI/memU/commit/e46a1f04a216a80b3a38064866420c79205fbe22))
+* **hosts:** agent-driven uninstall — remove-instruction, docs uninstall, per-host guides ([#509](https://github.com/NevaMind-AI/memU/issues/509)) ([f51673e](https://github.com/NevaMind-AI/memU/commit/f51673e6e80b23c570a7364b415bf61481956971))
+* **hosts:** install retrieval as a skill on Codex and Claude Code ([#535](https://github.com/NevaMind-AI/memU/issues/535)) ([2ed480e](https://github.com/NevaMind-AI/memU/commit/2ed480ebe462fe4008fdb4315cf5ab9e0316dba4))
+* layered, track-aware workspace memorize & retrieve ([#466](https://github.com/NevaMind-AI/memU/issues/466)) ([094e22f](https://github.com/NevaMind-AI/memU/commit/094e22f0e10e7fe71c079608407b6a01b4d67e55))
+* **llm,vlm:** multi-provider LLM gateway, modular preprocessing, and VLM package ([#442](https://github.com/NevaMind-AI/memU/issues/442)) ([6f1b0bc](https://github.com/NevaMind-AI/memU/commit/6f1b0bc19d600e77abe7d6ec82d4196d1efe1516))
+* **memory_fs:** workspace memorize + markdown memory file system ([#439](https://github.com/NevaMind-AI/memU/issues/439)) ([1b1ad61](https://github.com/NevaMind-AI/memU/commit/1b1ad61bdb96030f00e169b14d7864c1f6adb931))
+* memu CLI, npm launcher, and agent skills for the workspace pair ([#467](https://github.com/NevaMind-AI/memU/issues/467)) ([c861974](https://github.com/NevaMind-AI/memU/commit/c8619744b13c67f7efc3322c060e6090255a8522))
+* **npm:** point the launcher at the memu-cli PyPI channel ([#483](https://github.com/NevaMind-AI/memU/issues/483)) ([5056389](https://github.com/NevaMind-AI/memU/commit/505638905f279e0b2fac61572ea551f819007aa1))
+* **openclaw:** install retrieval as a skill ([#537](https://github.com/NevaMind-AI/memU/issues/537)) ([3cef5ae](https://github.com/NevaMind-AI/memU/commit/3cef5ae2610ce9227de6471a63cc139ff09cf63c))
+* **preprocess:** classify audio type and add an overview on ingest ([#448](https://github.com/NevaMind-AI/memU/issues/448)) ([f7601da](https://github.com/NevaMind-AI/memU/commit/f7601daf4ed89815af5c1c1c9011db6af63c1fa5))
+* **vlm,preprocess:** native whole-video understanding via OpenRouter ([#450](https://github.com/NevaMind-AI/memU/issues/450)) ([1de5784](https://github.com/NevaMind-AI/memU/commit/1de57847e0ffc430cbf5d6dc17183f33d08be8fe))
+
+
+### Bug Fixes
+
+* **app:** unpack the (vectors, raw_response) tuple embed() returns ([#504](https://github.com/NevaMind-AI/memU/issues/504)) ([9b2a70c](https://github.com/NevaMind-AI/memU/commit/9b2a70ca214cd3a5b22e902cad0dc19ad07bfeb9))
+* **bridging:** advance the cursor and snapshot at commit, not prepare ([#531](https://github.com/NevaMind-AI/memU/issues/531)) ([0ceaa19](https://github.com/NevaMind-AI/memU/commit/0ceaa190d92f8c7c6705db0dcfd6628581d10213))
+* **ci:** sort workbuddy cli imports so make check passes ([#522](https://github.com/NevaMind-AI/memU/issues/522)) ([151298c](https://github.com/NevaMind-AI/memU/commit/151298c3c03a6b3cc9ef371d8211b469fffc2469))
+* **cli:** force UTF-8 stdio so piped output survives non-UTF-8 Windows code pages ([#513](https://github.com/NevaMind-AI/memU/issues/513)) ([b521453](https://github.com/NevaMind-AI/memU/commit/b5214536c5fce628c174c9c074b9c1d0a53da2ca))
+* **codex:** drop harness-injected user records from the conversation seam ([#511](https://github.com/NevaMind-AI/memU/issues/511)) ([c827157](https://github.com/NevaMind-AI/memU/commit/c827157ead066f0a859cb2f1e5deac62ffbe63a5))
+* **embedding:** never route loopback embedding calls through a proxy ([#519](https://github.com/NevaMind-AI/memU/issues/519)) ([df6cfba](https://github.com/NevaMind-AI/memU/commit/df6cfba6b9741cc062b7d219af042ddddffcbb5c))
+* handle multiple root-level XML elements from non-conformant LLMs ([#409](https://github.com/NevaMind-AI/memU/issues/409)) ([fed42b6](https://github.com/NevaMind-AI/memU/commit/fed42b6142ec1e9f9820e46d8899823d68de8276))
+* **hermes:** escape the state.db path when building the SQLite URI ([#503](https://github.com/NevaMind-AI/memU/issues/503)) ([3135132](https://github.com/NevaMind-AI/memU/commit/313513204d87e7156d6a7d459df1bcac64469044))
+* **llm/vlm:** correct OpenAI token-limit param and simplify conversation preprocess ([#449](https://github.com/NevaMind-AI/memU/issues/449)) ([ff3c2be](https://github.com/NevaMind-AI/memU/commit/ff3c2bee2ec96ebd303f3e22dae1977ff6388120))
+* make lazyllm an optional dependency (fixes [#373](https://github.com/NevaMind-AI/memU/issues/373)) ([#402](https://github.com/NevaMind-AI/memU/issues/402)) ([7652982](https://github.com/NevaMind-AI/memU/commit/7652982a016b2a2426d20bc11c46491d909704d0))
+* **memory_fs:** restore LLM-free skill bypass and unify synthesis paths ([#444](https://github.com/NevaMind-AI/memU/issues/444)) ([bc13bd4](https://github.com/NevaMind-AI/memU/commit/bc13bd43c6ed3d480b671736bab987434675c717))
+* **openclaw:** scan only main session transcripts, not trajectory/checkpoint sidecars ([0245de9](https://github.com/NevaMind-AI/memU/commit/0245de9710f8f73a8b21361442ac3dfd6c7829c7))
+* optimize category initialization to avoid unnecessary embedding ([#388](https://github.com/NevaMind-AI/memU/issues/388)) ([a92f266](https://github.com/NevaMind-AI/memU/commit/a92f2666bf94336f8c6bf950088249e611915e7d))
+* remove broken memu-server entry point (fixes [#354](https://github.com/NevaMind-AI/memU/issues/354)) ([#398](https://github.com/NevaMind-AI/memU/issues/398)) ([0672b56](https://github.com/NevaMind-AI/memU/commit/0672b56725e12c35bd46061bb23ccd93690a5fbb))
+* remove duplicate document text from preprocess prompt ([#420](https://github.com/NevaMind-AI/memU/issues/420)) ([44aa5ff](https://github.com/NevaMind-AI/memU/commit/44aa5ff0cbceae56ab283848e722a9d4bd8eddd0))
+* remove stale memu-server script entry point (fixes [#393](https://github.com/NevaMind-AI/memU/issues/393)) ([#403](https://github.com/NevaMind-AI/memU/issues/403)) ([c5fe493](https://github.com/NevaMind-AI/memU/commit/c5fe493b0596d68479b0ce6c6d83e362ffb04e90))
+* resolve SQLite embedding TypeError by using sa_column=False ([#401](https://github.com/NevaMind-AI/memU/issues/401)) ([7e198f3](https://github.com/NevaMind-AI/memU/commit/7e198f3718fa6028c809ba7d816a96541fe7e13f))
+* return empty list for non-positive top_k in cosine_topk ([#423](https://github.com/NevaMind-AI/memU/issues/423)) ([39023a8](https://github.com/NevaMind-AI/memU/commit/39023a81d758eb4447ed7d88503b8d782aecaf73))
+* **tests:** pin UTF-8 on test file I/O so the suite passes on non-UTF-8-locale Windows ([#501](https://github.com/NevaMind-AI/memU/issues/501)) ([dda515a](https://github.com/NevaMind-AI/memU/commit/dda515a4eb3117ff804cd7ce1ae66e03c23028b6))
+
+
+### Documentation
+
+* add ADR 0008 — trajectory as the source, hooks over API ([#476](https://github.com/NevaMind-AI/memU/issues/476)) ([ff90dac](https://github.com/NevaMind-AI/memU/commit/ff90dac6976bc920667e03d295a75d5da8626f75))
+* add INSTALL-LATEST.md and register the WorkBuddy adapter ([#527](https://github.com/NevaMind-AI/memU/issues/527)) ([4871c55](https://github.com/NevaMind-AI/memU/commit/4871c558d5b84c7649d822015dab617a095d678f))
+* add SKILL.md, one routing entry point for agent-driven install ([#497](https://github.com/NevaMind-AI/memU/issues/497)) ([bf7aaf3](https://github.com/NevaMind-AI/memU/commit/bf7aaf3bf95cb37f723e7a81b6d5bcdaf35a0f2e))
+* add the architecture image the README references ([#492](https://github.com/NevaMind-AI/memU/issues/492)) ([c07b905](https://github.com/NevaMind-AI/memU/commit/c07b9055dc245680c67df02199d4c95cd7a9a62f))
+* add under-construction notice, stabilizing ~July 15 ([#472](https://github.com/NevaMind-AI/memU/issues/472)) ([6426ff0](https://github.com/NevaMind-AI/memU/commit/6426ff02aacca12e9d4efbcfc89f53eeed2ae55b))
+* ADR 0007 — drop the graph, retrieval is hybrid (embedding + BM25) ([#464](https://github.com/NevaMind-AI/memU/issues/464)) ([3dd7d5c](https://github.com/NevaMind-AI/memU/commit/3dd7d5c055fc6a3244d4c2390f7b8e6bc4321857))
+* ADR 0007 — invert L1/L2 (L1 = coarse doc, L2 = item slices) ([#465](https://github.com/NevaMind-AI/memU/issues/465)) ([0afbcc5](https://github.com/NevaMind-AI/memU/commit/0afbcc550ac5b816e5ae9ad309e62adbdf4b80b4))
+* ADR 0007 — replace the explicit item graph with entity linking ([#463](https://github.com/NevaMind-AI/memU/issues/463)) ([0bd3c77](https://github.com/NevaMind-AI/memU/commit/0bd3c7765ac791020941de8791ba5b7c50ecc5e0))
+* ADR 0007 — three independent memory lines on a layered wiki-graph kernel ([#461](https://github.com/NevaMind-AI/memU/issues/461)) ([a6cf62e](https://github.com/NevaMind-AI/memU/commit/a6cf62e069765b7b234597e537ec170d169d751c))
+* align architecture.md and READMEs with ADR 0006 data model ([#460](https://github.com/NevaMind-AI/memU/issues/460)) ([8062b91](https://github.com/NevaMind-AI/memU/commit/8062b91776e69757fd467e79e56cd72eba62c72c))
+* consolidate agent skills into one memu SKILL.md, link it atop README ([#469](https://github.com/NevaMind-AI/memU/issues/469)) ([6f0ae82](https://github.com/NevaMind-AI/memU/commit/6f0ae82aaf9d1193841b8e082a2f9fed8753ed70))
+* drop the API and CLI reference sections from the README ([#489](https://github.com/NevaMind-AI/memU/issues/489)) ([94a1111](https://github.com/NevaMind-AI/memU/commit/94a11117cf5684888fb7858356c51203c903e9bb))
+* expand the README; rename provider var to MEMU_EMBED_PROVIDER ([#486](https://github.com/NevaMind-AI/memU/issues/486)) ([96da89b](https://github.com/NevaMind-AI/memU/commit/96da89bfe048b86516faa4b86f69b508fb4c4c3c))
+* focus readme on workspace APIs ([9241f31](https://github.com/NevaMind-AI/memU/commit/9241f3112e912bd47add2fabe6dc2611a4bdac8c))
+* **grok:** fix MemoryService initialization example ([#405](https://github.com/NevaMind-AI/memU/issues/405)) ([96e693a](https://github.com/NevaMind-AI/memU/commit/96e693aa09add032f67b342e21b86fa96078611b))
+* highlight self-evolving skills in README and description ([#452](https://github.com/NevaMind-AI/memU/issues/452)) ([fb68d22](https://github.com/NevaMind-AI/memU/commit/fb68d22c3caa4a9b6f5cb2a57d185bb9b5e22a5f))
+* **hosts:** bind the session cursor's lifecycle to the store's ([75959a6](https://github.com/NevaMind-AI/memU/commit/75959a6e72727c35929f4296c087ed00c97971bf))
+* **hosts:** correct the Claude Code multi-block claim and pin it with tests ([#502](https://github.com/NevaMind-AI/memU/issues/502)) ([5995e05](https://github.com/NevaMind-AI/memU/commit/5995e05f27c7d90231468bcb062713af30813b08))
+* **hosts:** default bridging schedule to hourly ([#516](https://github.com/NevaMind-AI/memU/issues/516)) ([c1046bb](https://github.com/NevaMind-AI/memU/commit/c1046bb1954c3dd7b16ced769da030d8a02c8d32))
+* **hosts:** name the OS system-wide proxy as a 502 source ([#523](https://github.com/NevaMind-AI/memU/issues/523)) ([2b79803](https://github.com/NevaMind-AI/memU/commit/2b79803612872e65201a40dde95ac00541f93fae))
+* **hosts:** no-key local fallback hint; default bridging schedule to cron ([#508](https://github.com/NevaMind-AI/memU/issues/508)) ([d155c48](https://github.com/NevaMind-AI/memU/commit/d155c48ac6a35465ad47848927b271f34e2dc4d0))
+* **hosts:** scheduled runs drain leftover jobs first; config repairs stay at the connection layer ([9195d14](https://github.com/NevaMind-AI/memU/commit/9195d14cef2d308cff3fcb853a6274e1f0db9d31))
+* **hosts:** the scheduler's PATH is not your shell's — fix and honest verify for the bridging guides ([#530](https://github.com/NevaMind-AI/memU/issues/530)) ([19302d2](https://github.com/NevaMind-AI/memU/commit/19302d24260c7b941bdfee66bba8f16b6b47c8c2))
+* lead the README with the one-message agent-driven install ([#498](https://github.com/NevaMind-AI/memU/issues/498)) ([aae3d44](https://github.com/NevaMind-AI/memU/commit/aae3d44b0a4332981c4459e7da9258298bcc0fb1))
+* make the workspace pair primary, mark memorize/retrieve as legacy ([#470](https://github.com/NevaMind-AI/memU/issues/470)) ([6f3c1be](https://github.com/NevaMind-AI/memU/commit/6f3c1beb36bba21a7d640b0dbdead9361a90a811))
+* never fall back to legacy memorize/retrieve ([#471](https://github.com/NevaMind-AI/memU/issues/471)) ([28ee09d](https://github.com/NevaMind-AI/memU/commit/28ee09de54de5bd74f4f6bb1e0185c854ecf1053))
+* pitch memU as a 500-line memory system ([#488](https://github.com/NevaMind-AI/memU/issues/488)) ([2a8f8b3](https://github.com/NevaMind-AI/memU/commit/2a8f8b3403548a8d8917a19d5ac0015adf4eab17))
+* point the README at the memu-cli package ([#491](https://github.com/NevaMind-AI/memU/issues/491)) ([9ceea5b](https://github.com/NevaMind-AI/memU/commit/9ceea5b32a2694cf4ab5e5f0069b029ac13800b3))
+* **readme:** readme accuracy updates ([#430](https://github.com/NevaMind-AI/memU/issues/430)) ([5f17725](https://github.com/NevaMind-AI/memU/commit/5f1772579c8d0881ec1c9ab071404aea6b3bfadc))
+* **readme:** reframe intro around MEMORY.md, SKILL.md, and INDEX.md ([#434](https://github.com/NevaMind-AI/memU/issues/434)) ([ca0c755](https://github.com/NevaMind-AI/memU/commit/ca0c755dcc06874c227df811d6b7a3ca972f6be2))
+* **readme:** reframe README around file-system-as-memory narrative ([#432](https://github.com/NevaMind-AI/memU/issues/432)) ([cd8150a](https://github.com/NevaMind-AI/memU/commit/cd8150ac7d68f4972d9a9e8268e3169da9b4cfc3))
+* **readme:** reframe README around workspace-runtime narrative ([#438](https://github.com/NevaMind-AI/memU/issues/438)) ([7c104b1](https://github.com/NevaMind-AI/memU/commit/7c104b1eb0883437d49bea0edae3a24eea12f275))
+* **readme:** sync translated READMEs to file-system-as-memory narrative ([#433](https://github.com/NevaMind-AI/memU/issues/433)) ([f4e82ce](https://github.com/NevaMind-AI/memU/commit/f4e82cec1898e34f82612ec3628f8de1faedf701))
+* refine ADR 0007 with the L0/L1/L2 layer model ([#462](https://github.com/NevaMind-AI/memU/issues/462)) ([6456c35](https://github.com/NevaMind-AI/memU/commit/6456c357b22039a3b12ba2f2bc0294a8693bceb5))
+* Refine OpenClaw reference and feature descriptions ([#410](https://github.com/NevaMind-AI/memU/issues/410)) ([707b80e](https://github.com/NevaMind-AI/memU/commit/707b80e5f4394b8e4aafff1ef23fd331a8b557f8))
+* refine README memory filesystem positioning ([#429](https://github.com/NevaMind-AI/memU/issues/429)) ([dda0374](https://github.com/NevaMind-AI/memU/commit/dda03743b007c0863c7fe7237592f7e4a0de32b6))
+* refine README positioning around personal memory as files ([#455](https://github.com/NevaMind-AI/memU/issues/455)) ([88982d3](https://github.com/NevaMind-AI/memU/commit/88982d3d22640501be09ced1876520e95d956312))
+* reframe README and description around personal-information memory ([#451](https://github.com/NevaMind-AI/memU/issues/451)) ([6b5b11c](https://github.com/NevaMind-AI/memU/commit/6b5b11c0787704c119b8d2e2d3c779bd56ee66fa))
+* refresh memory diagrams ([#473](https://github.com/NevaMind-AI/memU/issues/473)) ([0d8770f](https://github.com/NevaMind-AI/memU/commit/0d8770f0c9d49f3a09e6ac33ca72b34c8128a855))
+* retitle around file-based memory and trim README ([#453](https://github.com/NevaMind-AI/memU/issues/453)) ([2c1cc86](https://github.com/NevaMind-AI/memU/commit/2c1cc86ba66f31ffb7c6afcd0717f7e1880c0fd0))
+* rewrite README — raw data → memory → agent ([#426](https://github.com/NevaMind-AI/memU/issues/426)) ([c2a2aac](https://github.com/NevaMind-AI/memU/commit/c2a2aac52b4424583955f85f5a35776e76beb68a))
+* swap the tagline to lead with Across Agents ([#490](https://github.com/NevaMind-AI/memU/issues/490)) ([6e0fc06](https://github.com/NevaMind-AI/memU/commit/6e0fc068a1e3a2212dfea52f52438b438dae88f3))
+* tagline across sessions/agents/devices, lowercase memU in banner alt ([#515](https://github.com/NevaMind-AI/memU/issues/515)) ([1f4f831](https://github.com/NevaMind-AI/memU/commit/1f4f8315bc0a68a6d2c2fa8018d64e7f22e5b164))
+* tighten the README intro to two sentences ([#487](https://github.com/NevaMind-AI/memU/issues/487)) ([da160f2](https://github.com/NevaMind-AI/memU/commit/da160f2155439923bfe744ac770733c1c9824cd9))
+
+
+### Miscellaneous Chores
+
+* release 2.0.0-beta.0 ([#541](https://github.com/NevaMind-AI/memU/issues/541)) ([3dc60ce](https://github.com/NevaMind-AI/memU/commit/3dc60cea094e29f86ead2fad148ea0fbeab198c3))
+
+## [1.5.1](https://github.com/NevaMind-AI/memU/compare/v1.5.0...v1.5.1) (2026-03-23)
+
+
+### Bug Fixes
+
+* use correct interpolation in alembic url ([#390](https://github.com/NevaMind-AI/memU/issues/390)) ([fd87ceb](https://github.com/NevaMind-AI/memU/commit/fd87ceb558eaa800aeb694b045847971958f23a3))
+
+## [1.5.0](https://github.com/NevaMind-AI/memU/compare/v1.4.0...v1.5.0) (2026-03-17)
+
+
+### Features
+
+* add non-propagate option for memory patch ([#386](https://github.com/NevaMind-AI/memU/issues/386)) ([3b67458](https://github.com/NevaMind-AI/memU/commit/3b67458c6325b4fcdaccbc34f6e0fea491b7ba96))
+* **http:** add HTTP proxy support for LLM & embedding clients ([#310](https://github.com/NevaMind-AI/memU/issues/310)) ([a3d45e2](https://github.com/NevaMind-AI/memU/commit/a3d45e2f4174702fd8fd83cd13862285cd47cad9))
+
+
+### Bug Fixes
+
+* httpx base_url path discarded when endpoint starts with / ([#328](https://github.com/NevaMind-AI/memU/issues/328), [#336](https://github.com/NevaMind-AI/memU/issues/336), [#341](https://github.com/NevaMind-AI/memU/issues/341), [#329](https://github.com/NevaMind-AI/memU/issues/329)) ([#344](https://github.com/NevaMind-AI/memU/issues/344)) ([9e31ef2](https://github.com/NevaMind-AI/memU/commit/9e31ef235d46317f383613825090c52943cb55a2))
+
+
+### Documentation
+
+* add architecture explanation and adrs ([#353](https://github.com/NevaMind-AI/memU/issues/353)) ([8676a27](https://github.com/NevaMind-AI/memU/commit/8676a2721917f4e0baee6d01a9d6b95bd642be97))
+* add pull request template to improve contribution quality ([#261](https://github.com/NevaMind-AI/memU/issues/261)) ([2256119](https://github.com/NevaMind-AI/memU/commit/2256119fb2d177890c7f738c926f437a355e7359))
+* Update Discord link in README.md ([#377](https://github.com/NevaMind-AI/memU/issues/377)) ([163d050](https://github.com/NevaMind-AI/memU/commit/163d050299b77143226e9727f67d4826c9a69f92))
+* update memU Bot section with GitHub reference and "Now open source" ([#366](https://github.com/NevaMind-AI/memU/issues/366)) ([dc6880a](https://github.com/NevaMind-AI/memU/commit/dc6880a793d40b04cd599298a110af5f0f0b9cb5))
+
+## [1.4.0](https://github.com/NevaMind-AI/memU/compare/v1.3.0...v1.4.0) (2026-02-06)
+
+
+### Features
+
+* Add inline memory item references in category summaries ([#202](https://github.com/NevaMind-AI/memU/issues/202)) ([#205](https://github.com/NevaMind-AI/memU/issues/205)) ([5213571](https://github.com/NevaMind-AI/memU/commit/5213571b218d85784e0771f7a721eafd7da1c1ff))
+* Add salience-aware memory with reinforcement tracking ([#186](https://github.com/NevaMind-AI/memU/issues/186)) ([#206](https://github.com/NevaMind-AI/memU/issues/206)) ([2bdbcce](https://github.com/NevaMind-AI/memU/commit/2bdbcce1a87ae1017d5930901fb0ae8d2924dcee))
+* Add Tool Memory type with specialized metadata and statistics ([#247](https://github.com/NevaMind-AI/memU/issues/247)) ([4e8a035](https://github.com/NevaMind-AI/memU/commit/4e8a03578641afd0e07f9700629dff8d91d2b3fb))
+
+
+### Bug Fixes
+
+* add chat() API and stop misusing summarize() ([#208](https://github.com/NevaMind-AI/memU/issues/208)) ([be0a5c7](https://github.com/NevaMind-AI/memU/commit/be0a5c73250f0a21ad5e0d39b0e66e3018809e0f))
+* remove unused type: ignore comment and add lazyllm mypy override ([#275](https://github.com/NevaMind-AI/memU/issues/275)) ([0e490f7](https://github.com/NevaMind-AI/memU/commit/0e490f7333feecffaef0901cccb1c9a5dbb7bafb))
+* **video:** cleanup temp files on extraction failure ([#295](https://github.com/NevaMind-AI/memU/issues/295)) ([16b65e5](https://github.com/NevaMind-AI/memU/commit/16b65e54aef69dfe617835ca534c12752e06eda8))
+
+
+### Documentation
+
+* file system in readme ([#301](https://github.com/NevaMind-AI/memU/issues/301)) ([ee27d8a](https://github.com/NevaMind-AI/memU/commit/ee27d8aa5e42d249963b08d5775338080b0255f8))
+* fix name ([#291](https://github.com/NevaMind-AI/memU/issues/291)) ([fd0d179](https://github.com/NevaMind-AI/memU/commit/fd0d17998f6c0c9ba5c7e91964c39ee909f2b366))
+* fix readme lint ([#290](https://github.com/NevaMind-AI/memU/issues/290)) ([a7a5516](https://github.com/NevaMind-AI/memU/commit/a7a55169ecbc1579ae87dc68c5e09b1d62f07b56))
+* lint error ([#287](https://github.com/NevaMind-AI/memU/issues/287)) ([7f61dc7](https://github.com/NevaMind-AI/memU/commit/7f61dc72ffbadf849f227cf314bba7ce7964761b))
+* readme memubot ([#289](https://github.com/NevaMind-AI/memU/issues/289)) ([2f30798](https://github.com/NevaMind-AI/memU/commit/2f30798367e3591107e1e66a184d0dd4ad6c2f93))
+* Update README.md ([#300](https://github.com/NevaMind-AI/memU/issues/300)) ([1075d7c](https://github.com/NevaMind-AI/memU/commit/1075d7c9ec3a272846c9fdb8c22ec58ff73cf6e7))
+
+## [1.3.0](https://github.com/NevaMind-AI/memU/compare/v1.2.0...v1.3.0) (2026-01-29)
+
+
+### Features
+
+* add happened at and extra fields to memory item ([#262](https://github.com/NevaMind-AI/memU/issues/262)) ([77938e9](https://github.com/NevaMind-AI/memU/commit/77938e9c282e1c0eda11088675c35975d85c4ff0))
+* add proactive example ([#268](https://github.com/NevaMind-AI/memU/issues/268)) ([d3d1de1](https://github.com/NevaMind-AI/memU/commit/d3d1de1d9b0f45d9b14479cbaa4462458b172005))
+* add Sealos support agent use case (Track G) ([#255](https://github.com/NevaMind-AI/memU/issues/255)) ([8fbdf3c](https://github.com/NevaMind-AI/memU/commit/8fbdf3c301f74f2aa85604837e00bb305b8801ec))
+* integrate LazyLLM to provide more llm services ([#265](https://github.com/NevaMind-AI/memU/issues/265)) ([c03f639](https://github.com/NevaMind-AI/memU/commit/c03f639677d6c897b75dfe28d0cd92d5b5270957))
+* **integrations:** Add LangGraph Adapter for MemU (Track A) ([#258](https://github.com/NevaMind-AI/memU/issues/258)) ([50b5502](https://github.com/NevaMind-AI/memU/commit/50b5502ebcacd86401f98b1bb7e5a6577fab7126))
+* **llm:** add Grok (xAI) integration ([#179](https://github.com/NevaMind-AI/memU/issues/179)) ([#236](https://github.com/NevaMind-AI/memU/issues/236)) ([1e16309](https://github.com/NevaMind-AI/memU/commit/1e1630948af535f8ed9d608e6c4f9d2748d4ce8e))
+* Openrouter integration as backend provider ([#182](https://github.com/NevaMind-AI/memU/issues/182)) ([cba667a](https://github.com/NevaMind-AI/memU/commit/cba667a56daca5093c9b79a598c7d2ffda813756))
+
+
+### Bug Fixes
+
+* memory type & proactive example ([#272](https://github.com/NevaMind-AI/memU/issues/272)) ([710f14d](https://github.com/NevaMind-AI/memU/commit/710f14d4b171c5cde609a9dc2caf454681ab94b3))
+* proactive examples ([#273](https://github.com/NevaMind-AI/memU/issues/273)) ([603ae12](https://github.com/NevaMind-AI/memU/commit/603ae122b94741bb350656086960c4e2bb868c2a))
+
+
+### Documentation
+
+* Add link to memU bot ([#276](https://github.com/NevaMind-AI/memU/issues/276)) ([2f84231](https://github.com/NevaMind-AI/memU/commit/2f842311ed592c1a45cdb9e24f7a128da97a0a39))
+* multilingual readme ([#271](https://github.com/NevaMind-AI/memU/issues/271)) ([200f47a](https://github.com/NevaMind-AI/memU/commit/200f47a15ff7d05fc435abe1d2cefbb3774548fe))
+* Update memU bot link to include full URL ([#277](https://github.com/NevaMind-AI/memU/issues/277)) ([6874eaf](https://github.com/NevaMind-AI/memU/commit/6874eaf278e910d07a4427dd4c06f9c4c21283ce))
+* update readme ([#266](https://github.com/NevaMind-AI/memU/issues/266)) ([16ae534](https://github.com/NevaMind-AI/memU/commit/16ae534675a5e0711256a5e2147b9190fd8b2524))
+* update README ([#270](https://github.com/NevaMind-AI/memU/issues/270)) ([b531d39](https://github.com/NevaMind-AI/memU/commit/b531d39e5538449b31cb212aea1deea24e12180f))
+
+## [1.2.0](https://github.com/NevaMind-AI/memU/compare/v1.1.2...v1.2.0) (2026-01-14)
+
+
+### Features
+
+* clear memory ([#239](https://github.com/NevaMind-AI/memU/issues/239)) ([7da36da](https://github.com/NevaMind-AI/memU/commit/7da36da57d7013df213e537b1f238f5a526e69d9))
+* **database:** add SQLite storage backend ([#201](https://github.com/NevaMind-AI/memU/issues/201)) ([4b899d7](https://github.com/NevaMind-AI/memU/commit/4b899d7b768fcd48b6456234800033e3b2e3173c))
+* improve issue template ([#199](https://github.com/NevaMind-AI/memU/issues/199)) ([abe0f1b](https://github.com/NevaMind-AI/memU/commit/abe0f1b77d5f8294ff45c9f57f5aeb6de33977d6))
+* optimize topk pick function ([#196](https://github.com/NevaMind-AI/memU/issues/196)) ([b474c54](https://github.com/NevaMind-AI/memU/commit/b474c54a7eea06ba56844d6482d5e78b3cb3f020))
+* workflow step interceptor ([#240](https://github.com/NevaMind-AI/memU/issues/240)) ([bf2ac96](https://github.com/NevaMind-AI/memU/commit/bf2ac96f1cb26b196f27b543d4c3e157f408f343))
+
+
+### Bug Fixes
+
+* allow nullable resource_id in Postgres items ([#232](https://github.com/NevaMind-AI/memU/issues/232)) ([ae2ffbb](https://github.com/NevaMind-AI/memU/commit/ae2ffbb0bcd69170875a47cebf322b71a15f4bd3))
+* correct coverage source to track memu package instead of tests ([#220](https://github.com/NevaMind-AI/memU/issues/220)) ([2460bbd](https://github.com/NevaMind-AI/memU/commit/2460bbd2a2c4df5b3664db81d89886b926b51031))
+* correct typo in PromptBlock class label attribute ([#231](https://github.com/NevaMind-AI/memU/issues/231)) ([d69053c](https://github.com/NevaMind-AI/memU/commit/d69053cece3467dd7c8cbf0634e72447649095f7))
+* default embed size ([#192](https://github.com/NevaMind-AI/memU/issues/192)) ([144fd32](https://github.com/NevaMind-AI/memU/commit/144fd32cfd6917b08f29cf56f251f239c360d2ae))
+* readme partners link & github issue link ([#198](https://github.com/NevaMind-AI/memU/issues/198)) ([849f881](https://github.com/NevaMind-AI/memU/commit/849f881f004b0772f372069e40f937731c114c89))
+
+
+### Documentation
+
+* add Chinese translation of README ([#212](https://github.com/NevaMind-AI/memU/issues/212)) ([d15ecf9](https://github.com/NevaMind-AI/memU/commit/d15ecf97647d8fd9f1d2ae95008a08bbba93a44a))
+* add How to Contribute section to README ([#215](https://github.com/NevaMind-AI/memU/issues/215)) ([bf44de7](https://github.com/NevaMind-AI/memU/commit/bf44de722965fd611c0dc585712eac587caa9e6c))
+* **readme:** update Chinese README with fixes and improvements ([#221](https://github.com/NevaMind-AI/memU/issues/221)) ([75a8f65](https://github.com/NevaMind-AI/memU/commit/75a8f651bb4b491ab5b0363de789c0dcd0291287))
+
+## [1.1.2](https://github.com/NevaMind-AI/memU/compare/v1.1.1...v1.1.2) (2026-01-08)
+
+
+### Bug Fixes
+
+* custom memory type default prompt ([#169](https://github.com/NevaMind-AI/memU/issues/169)) ([5a0032f](https://github.com/NevaMind-AI/memU/commit/5a0032fc0f29229524d0356d454a3f5991e04f7b))
+* prompt & item fallback ([#183](https://github.com/NevaMind-AI/memU/issues/183)) ([bc95ade](https://github.com/NevaMind-AI/memU/commit/bc95adeb26789104c0bbe199e126cf05def27941))
+
+
+### Documentation
+
+* add docs folder ([#181](https://github.com/NevaMind-AI/memU/issues/181)) ([919d2ca](https://github.com/NevaMind-AI/memU/commit/919d2caef23107d539c36f30c44d4fb5aa38b324))
+* fix issue template dropdown ([#167](https://github.com/NevaMind-AI/memU/issues/167)) ([14d0333](https://github.com/NevaMind-AI/memU/commit/14d03331ed14f1e593fdebbf561189a3775651be))
+* issue template fix ([#165](https://github.com/NevaMind-AI/memU/issues/165)) ([5d91237](https://github.com/NevaMind-AI/memU/commit/5d912372e1bf70d7ff573cd5b92e917118048e25))
+
+## [1.1.1](https://github.com/NevaMind-AI/memU/compare/v1.1.0...v1.1.1) (2026-01-07)
+
+
+### Bug Fixes
+
+* ensure both Linux x86_64 and ARM64 wheels are built ([#162](https://github.com/NevaMind-AI/memU/issues/162)) ([51c9ea4](https://github.com/NevaMind-AI/memU/commit/51c9ea4335a1e9eac227c79783d7aa8cca2b883b))
+
+
+### Documentation
+
+* add custom LLM and embedding configuration guide ([#160](https://github.com/NevaMind-AI/memU/issues/160)) ([29c414a](https://github.com/NevaMind-AI/memU/commit/29c414a84d1c9c2f989e2165d0b6508c3fe62862))
+* add template ([#158](https://github.com/NevaMind-AI/memU/issues/158)) ([b79a78d](https://github.com/NevaMind-AI/memU/commit/b79a78d25b96e670888c18b8f09277db33803865))
+
+## [1.1.0](https://github.com/NevaMind-AI/memU/compare/v1.0.1...v1.1.0) (2026-01-07)
+
+
+### Features
+
+* add Linux ARM64 (aarch64) build target ([#156](https://github.com/NevaMind-AI/memU/issues/156)) ([0c90fcf](https://github.com/NevaMind-AI/memU/commit/0c90fcfb19fc3e91b951f4ba7454798e4b83e42c))
+
+
+### Bug Fixes
+
+* llm client profile & wrapper ([#157](https://github.com/NevaMind-AI/memU/issues/157)) ([e55c668](https://github.com/NevaMind-AI/memU/commit/e55c66847eac3ceaf276587d58b76d953d7be9f8))
+
+
+### Documentation
+
+* remove legacy docs ([#154](https://github.com/NevaMind-AI/memU/issues/154)) ([11fda41](https://github.com/NevaMind-AI/memU/commit/11fda41dda8a5c38b790d3c2fb7053b57b16606e))
+
+## [1.0.1](https://github.com/NevaMind-AI/memU/compare/v1.0.0...v1.0.1) (2026-01-06)
+
+
+### Bug Fixes
+
+* get embedding client ([#152](https://github.com/NevaMind-AI/memU/issues/152)) ([76716a4](https://github.com/NevaMind-AI/memU/commit/76716a4f00127a3cc21444996f32a9cf810c9282))
+* Readme incomplete ([#148](https://github.com/NevaMind-AI/memU/issues/148)) ([f8bc748](https://github.com/NevaMind-AI/memU/commit/f8bc748b9ebfb652ca8a5e06edbbe7eb648ed4f6))
+
+## [1.0.0](https://github.com/NevaMind-AI/memU/compare/v0.9.0...v1.0.0) (2026-01-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* v1.0.0 ([#147](https://github.com/NevaMind-AI/memU/issues/147))
+
+### Bug Fixes
+
+* v1.0.0 ([#147](https://github.com/NevaMind-AI/memU/issues/147)) ([23f37ee](https://github.com/NevaMind-AI/memU/commit/23f37ee403ecaf88b48af0144e3d701c22ccfddd))
+
+
+### Documentation
+
+* add readme cloud api ([#144](https://github.com/NevaMind-AI/memU/issues/144)) ([42fd5ba](https://github.com/NevaMind-AI/memU/commit/42fd5babe6748ef54254cf114a54bdefea304f07))
+* fix api doc link ([#146](https://github.com/NevaMind-AI/memU/issues/146)) ([23ce7d1](https://github.com/NevaMind-AI/memU/commit/23ce7d19b1d68f4fd0a5a5ac6b756f69fede8d09))
+
+## [0.9.0](https://github.com/NevaMind-AI/memU/compare/v0.8.0...v0.9.0) (2026-01-04)
+
+
+### Features
+
+* add GitHub issue templates (bug report, designer feedback, feat… ([#132](https://github.com/NevaMind-AI/memU/issues/132)) ([aee22ee](https://github.com/NevaMind-AI/memU/commit/aee22ee94f275749f69367b83a02a2e819cfd001))
+* add LLM wrapper and interceptors for LLM calls ([#131](https://github.com/NevaMind-AI/memU/issues/131)) ([416e102](https://github.com/NevaMind-AI/memU/commit/416e1029e7752f173c133ebc83bc42801a313059))
+* patch & crud workflows ([#127](https://github.com/NevaMind-AI/memU/issues/127)) ([3cd3dc6](https://github.com/NevaMind-AI/memU/commit/3cd3dc65ae9488207ff8fb0c81e4adb0d22c0f91))
+
+
+### Bug Fixes
+
+* category summary & category user scopes ([#125](https://github.com/NevaMind-AI/memU/issues/125)) ([a24efd5](https://github.com/NevaMind-AI/memU/commit/a24efd57df2e305fa3eae8622ea889318979c2f7))
+* config & resource caption ([#142](https://github.com/NevaMind-AI/memU/issues/142)) ([ea4be13](https://github.com/NevaMind-AI/memU/commit/ea4be1396c0f55b02d706819f6c2b4d5c6e68be8))
+* remove duplicate and unnecessary issue templates ([#133](https://github.com/NevaMind-AI/memU/issues/133)) ([559ec14](https://github.com/NevaMind-AI/memU/commit/559ec14d2561ac09162bbb93f178e0f74cc58b23))
+
+
+### Documentation
+
+* fix README and CONTRIBUTING to match actual codebase ([#130](https://github.com/NevaMind-AI/memU/issues/130)) ([65d7ef4](https://github.com/NevaMind-AI/memU/commit/65d7ef414563395c6cfa0a75343864671c11b62d))
+* modify readme.md 0102 ([#136](https://github.com/NevaMind-AI/memU/issues/136)) ([f114ee4](https://github.com/NevaMind-AI/memU/commit/f114ee46c8639b256472a8e989695b2f2215f4d4))
+
+## [0.8.0](https://github.com/NevaMind-AI/memU/compare/v0.7.0...v0.8.0) (2025-12-24)
+
+
+### Features
+
+* add configurable batch_size for embedding API calls ([#114](https://github.com/NevaMind-AI/memU/issues/114)) ([060067a](https://github.com/NevaMind-AI/memU/commit/060067a5ebe8ad36c4ca4ad2cc6033303c3f1a36))
+* add conversation created at ([#120](https://github.com/NevaMind-AI/memU/issues/120)) ([825df56](https://github.com/NevaMind-AI/memU/commit/825df5640037fa2345c3153c3df89174059551b3))
+* add workflow implementation and postgres store ([#122](https://github.com/NevaMind-AI/memU/issues/122)) ([a175811](https://github.com/NevaMind-AI/memU/commit/a1758110f859f3725960d308fa0344a1056be52c))
+
+
+### Bug Fixes
+
+* example 3 output ([#117](https://github.com/NevaMind-AI/memU/issues/117)) ([65ef7c6](https://github.com/NevaMind-AI/memU/commit/65ef7c6a497047f0f86938cf77ee4602a630216b))
+* postgres model definitions & database initialization ([#124](https://github.com/NevaMind-AI/memU/issues/124)) ([7d5e0cb](https://github.com/NevaMind-AI/memU/commit/7d5e0cb02837a6e2071d3c3344ef6dad613f9a43))
+
+
+### Documentation
+
+* Add memU-experiment link to README ([#119](https://github.com/NevaMind-AI/memU/issues/119)) ([2d908e1](https://github.com/NevaMind-AI/memU/commit/2d908e17ee2e15b95d4eb2f35dd09f924d57f8cf))
+* clearer introduction and new agent examples ([#115](https://github.com/NevaMind-AI/memU/issues/115)) ([da27875](https://github.com/NevaMind-AI/memU/commit/da2787536d91490f7a96a0c7379abd1ad1c6d9ac))
+
+## [0.7.0](https://github.com/NevaMind-AI/memU/compare/v0.6.0...v0.7.0) (2025-12-05)
+
+
+### Features
+
+* add user model and user context store ([#113](https://github.com/NevaMind-AI/memU/issues/113)) ([7c37fb1](https://github.com/NevaMind-AI/memU/commit/7c37fb166b0a85bf7c89d0b109cbaa882fa80064))
+* add valcano model support ([#110](https://github.com/NevaMind-AI/memU/issues/110)) ([704c302](https://github.com/NevaMind-AI/memU/commit/704c3024946e8d4a1d1b13ffef33126bb68bd9c4))
+
+
+### Bug Fixes
+
+* resource caption miss problem ([#111](https://github.com/NevaMind-AI/memU/issues/111)) ([85586f5](https://github.com/NevaMind-AI/memU/commit/85586f52d6bd6355ae440ad06d8cc6779c689ce8))
+
+
+### Documentation
+
+* fix example file path ([#105](https://github.com/NevaMind-AI/memU/issues/105)) ([21aad6a](https://github.com/NevaMind-AI/memU/commit/21aad6a7f070e7666ac6a41c91980a4fa9696918))
+* fix readme test case ([#107](https://github.com/NevaMind-AI/memU/issues/107)) ([228306c](https://github.com/NevaMind-AI/memU/commit/228306c897402c633f57c7aa31e8c6cd4e995d5d))
+* highlight OpenAI key ([#106](https://github.com/NevaMind-AI/memU/issues/106)) ([5b6ce54](https://github.com/NevaMind-AI/memU/commit/5b6ce54def5aa7743a85bec629da65bfa9d8333b))
+* highlight readme openai key ([#103](https://github.com/NevaMind-AI/memU/issues/103)) ([fc4154a](https://github.com/NevaMind-AI/memU/commit/fc4154a707220ced4359e7296218451c43cf0681))
+
+## [0.6.0](https://github.com/NevaMind-AI/memU/compare/v0.5.0...v0.6.0) (2025-11-20)
+
+
+### Features
+
+* retrieve args change conversation_history to queries ([#98](https://github.com/NevaMind-AI/memU/issues/98)) ([6370c6e](https://github.com/NevaMind-AI/memU/commit/6370c6e968c9d0922120bf2a41e8b4206bab87cb))
+
+## [0.5.0](https://github.com/NevaMind-AI/memU/compare/v0.4.0...v0.5.0) (2025-11-18)
+
+
+### Features
+
+* add usecase examples ([#94](https://github.com/NevaMind-AI/memU/issues/94)) ([47b5b39](https://github.com/NevaMind-AI/memU/commit/47b5b390e065ccac1cd2173fa2d6c41549e01063))
+
+## [0.4.0](https://github.com/NevaMind-AI/memU/compare/v0.3.0...v0.4.0) (2025-11-18)
+
+
+### Features
+
+* add non-RAG retrieve solution ([#84](https://github.com/NevaMind-AI/memU/issues/84)) ([fb96e54](https://github.com/NevaMind-AI/memU/commit/fb96e5405f1c0e3477929b7d9874e624dd0453cb))
+
+
+### Bug Fixes
+
+* correct binary name after making a release ([#91](https://github.com/NevaMind-AI/memU/issues/91)) ([0fa721a](https://github.com/NevaMind-AI/memU/commit/0fa721aaae294c6f230221af11084a0a6c1f478d))
+
+
+### Documentation
+
+* fix several words in README ([#89](https://github.com/NevaMind-AI/memU/issues/89)) ([1e3baf9](https://github.com/NevaMind-AI/memU/commit/1e3baf92d5a08ec51a7eda3249bbd4b40530f56c))
+* revise README for clarity and roadmap inclusion ([#86](https://github.com/NevaMind-AI/memU/issues/86)) ([2235b09](https://github.com/NevaMind-AI/memU/commit/2235b099acc7e92ac52b2613fa731f85259d58fd))
+* update images and refine punctuation in README ([#88](https://github.com/NevaMind-AI/memU/issues/88)) ([cc375e8](https://github.com/NevaMind-AI/memU/commit/cc375e89a9b49bda0b7057eee696d74c4c1d9cee))
+
+## [0.3.0](https://github.com/NevaMind-AI/memU/compare/v0.2.2...v0.3.0) (2025-11-17)
+
+
+### Features
+
+* initialize the memorize and retrieve workflows with the new 3-layer architecture ([#81](https://github.com/NevaMind-AI/memU/issues/81)) ([4a2e86c](https://github.com/NevaMind-AI/memU/commit/4a2e86c0e8bc3e50c82c4fde33d07ad741c8a65e))
+
+
+### Documentation
+
+* add German translation for README ([f6d6ab1](https://github.com/NevaMind-AI/memU/commit/f6d6ab1a51b76bd4312542422aebac89410b8da9))
+* add German translation for README ([76c3fc4](https://github.com/NevaMind-AI/memU/commit/76c3fc4227a8e349fbcf1e5bfec29d68e984ff7a))
+
+
+
+--- File: scripts/db.py ---
+#!/usr/bin/env python
+"""Programmatic Alembic entry point for the Postgres backend.
+
+The migration environment is parameterized by a user *scope model* (see
+``memu.database.postgres.schema.get_metadata``). The bare ``alembic`` CLI cannot
+pass that in, so this wrapper builds the config via
+``memu.database.postgres.migration.make_alembic_config`` and drives Alembic's
+command API directly.
+
+The default scope model is ``None`` (the base schema with no scope columns),
+which is the schema committed under ``migrations/versions``.
+
+Usage:
+    python scripts/db.py revision -m "add foo"     # autogenerate a revision
+    python scripts/db.py upgrade [head]            # apply migrations
+    python scripts/db.py downgrade -1              # revert one revision
+    python scripts/db.py current                   # show applied revision
+    python scripts/db.py history                   # show revision history
+
+DSN resolution: --dsn, else $MEMU_DB_DSN, else a localhost default.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+
+from alembic import command
+
+from memu.database.postgres.migration import make_alembic_config
+
+DEFAULT_DSN = "postgresql+psycopg://postgres:postgres@localhost:5432/memu"
+
+
+def _config(dsn: str):
+    # scope_model=None -> base schema (matches committed baseline revision).
+    return make_alembic_config(dsn=dsn, scope_model=None)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="MemU Postgres migrations")
+    parser.add_argument(
+        "--dsn",
+        default=os.environ.get("MEMU_DB_DSN", DEFAULT_DSN),
+        help="SQLAlchemy DSN (default: $MEMU_DB_DSN or localhost memu db)",
+    )
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_rev = sub.add_parser("revision", help="create a new revision")
+    p_rev.add_argument("-m", "--message", required=True)
+    p_rev.add_argument(
+        "--no-autogenerate",
+        action="store_true",
+        help="create an empty revision instead of diffing against the DB",
+    )
+
+    p_up = sub.add_parser("upgrade", help="apply migrations")
+    p_up.add_argument("revision", nargs="?", default="head")
+
+    p_down = sub.add_parser("downgrade", help="revert migrations")
+    p_down.add_argument("revision")
+
+    sub.add_parser("current", help="show current revision")
+
+    p_hist = sub.add_parser("history", help="show revision history")
+    p_hist.add_argument("-v", "--verbose", action="store_true")
+
+    args = parser.parse_args(argv)
+    cfg = _config(args.dsn)
+
+    if args.cmd == "revision":
+        command.revision(cfg, message=args.message, autogenerate=not args.no_autogenerate)
+    elif args.cmd == "upgrade":
+        command.upgrade(cfg, args.revision)
+    elif args.cmd == "downgrade":
+        command.downgrade(cfg, args.revision)
+    elif args.cmd == "current":
+        command.current(cfg, verbose=True)
+    elif args.cmd == "history":
+        command.history(cfg, verbose=args.verbose)
+    else:  # pragma: no cover - argparse guards this
+        parser.error(f"unknown command: {args.cmd}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+
+--- File: CONTRIBUTING.md ---
+# Contributing to MemU
+
+Thank you for your interest in contributing to MemU! This document provides guidelines and information for contributors.
+
+## 🌟 Ways to Contribute
+
+We welcome all types of contributions:
+
+- 🐛 **Bug Reports** - Help us identify and fix issues
+- 💡 **Feature Requests** - Suggest new capabilities and improvements
+- 📝 **Documentation** - Improve guides, examples, and API docs
+- 🔧 **Code Contributions** - Add features, fix bugs, optimize performance
+- 🧪 **Testing** - Write tests, improve coverage, test edge cases
+- 🎨 **UI/UX** - Enhance user experience and interface design
+- 🌐 **Translations** - Help make MemU accessible globally
+- 📢 **Community** - Help others in discussions and support channels
+
+## 🤝 Community Tasks
+
+Browse the community task catalog ([English](docs/community/tasks.en.md) / [简体中文](docs/community/tasks.md)) for task scope,
+difficulty, and acceptance criteria. Claim a task by its stable ID in
+[issue #790](https://github.com/NevaMind-AI/memU/issues/790), where maintainers confirm
+assignments and track progress. Larger design discussions can use a separate RFC
+issue linked to the task ID. For catalog tasks, scope confirmation in #790 satisfies
+the discussion step below. See the catalog's participation guide before starting.
+
+## 🚀 Quick Start for Contributors
+
+### Prerequisites
+- Python 3.11+
+- Git
+- [uv](https://github.com/astral-sh/uv) (Python package manager)
+- A code editor (VS Code recommended)
+
+### Development Setup
+
+```bash
+# 1. Fork the repository on GitHub
+# 2. Clone your fork locally
+git clone https://github.com/YOUR_USERNAME/MemU.git
+cd MemU
+
+# 3. Install uv if you haven't already
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 4. Install development dependencies and pre-commit hooks
+make install
+
+# 5. Verify setup by running tests
+make test
+```
+
+### Available Commands
+
+```bash
+make install           # Create virtual environment and install dependencies with uv
+make test              # Run tests with pytest and coverage
+make check             # Run all checks (lock file, pre-commit, mypy, deptry)
+```
+
+## 🔧 Development Guidelines
+
+### Code Style
+- Follow **PEP 8** Python style guidelines
+- Use **Ruff** for code formatting and linting (line length: 120)
+- Use **type hints** for all functions and methods
+- Write **docstrings** for public APIs
+
+### Code Quality Standards
+- Maintain **test coverage > 80%**
+- All code must pass **linting** (ruff, mypy)
+- Use **meaningful variable and function names**
+- Keep functions **focused and small**
+- Follow **SOLID principles**
+
+### Testing
+```bash
+# Run all tests with coverage
+make test
+
+# Run tests directly with pytest
+uv run python -m pytest
+
+# Run with coverage report
+uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=html
+
+# Run specific test file
+uv run python -m pytest tests/test_vector.py
+
+# Run tests with specific marker
+uv run python -m pytest -m "not slow"
+```
+
+## 📝 Submitting Changes
+
+### Before You Start
+1. **Search existing issues** to avoid duplicates
+2. **Create an issue** for new features or major changes
+3. **Discuss your approach** in the issue before implementing
+
+### Creating Issues
+
+When reporting bugs, please include:
+- **Environment details** (Python version, OS, MemU version)
+- **Reproduction steps** with minimal code example
+- **Expected vs actual behavior**
+- **Error messages** or stack traces
+
+For feature requests, please describe:
+- **The problem** you're trying to solve
+- **Proposed solution** or approach
+- **Alternative solutions** you've considered
+- **Use cases** and examples
+
+### Pull Request Process
+
+1. **Create a feature branch**
+   ```bash
+   git checkout -b feature/amazing-feature
+   # or for bug fixes
+   git checkout -b bugfix/fix-memory-leak
+   ```
+
+2. **Make your changes**
+   - Write clear, descriptive commit messages
+   - Keep commits focused and atomic
+   - Add tests for new functionality
+   - Update documentation as needed
+
+3. **Test your changes**
+   ```bash
+   make check
+   make test
+   ```
+
+4. **Submit pull request**
+   - Use descriptive title and description
+   - Reference related issues (e.g., "Fixes #123")
+   - Include testing instructions
+   - Add screenshots for UI changes
+
+### Commit Message Format
+
+Use conventional commit format:
+
+```
+type(scope): description
+
+Examples:
+feat(memory): add semantic search functionality
+fix(llm): resolve OpenAI timeout issues
+docs(readme): update installation instructions
+test(agent): add unit tests for memory retrieval
+refactor(core): restructure memory storage logic
+```
+
+**Types:**
+- `feat`: New feature
+- `fix`: Bug fix
+- `docs`: Documentation changes
+- `test`: Adding or fixing tests
+- `refactor`: Code restructuring without feature changes
+- `perf`: Performance improvements
+- `chore`: Maintenance tasks
+
+## 🎯 Current Priorities
+
+We're currently focusing on:
+
+| Priority | Area | Description |
+|----------|------|-------------|
+| 🔥 **High** | Multi-modal Support | Images, audio, video memory processing |
+| 🔥 **High** | Performance | Memory retrieval optimization, caching |
+| 🔥 **High** | LLM Providers | Additional provider integrations |
+| 🟡 **Medium** | Enterprise Features | SSO, RBAC, audit logging |
+| 🟡 **Medium** | Mobile SDKs | React Native, Flutter support |
+| 🟢 **Low** | UI Improvements | Dashboard, memory visualization |
+
+## 🏷️ Issue Labels
+
+| Label | Description |
+|-------|-------------|
+| `good first issue` | Perfect for newcomers |
+| `help wanted` | Extra attention needed |
+| `bug` | Something isn't working |
+| `enhancement` | New feature request |
+| `documentation` | Improvements to docs |
+| `performance` | Performance optimization |
+| `breaking change` | Requires version bump |
+| `priority:high` | Urgent issues |
+| `priority:medium` | Important issues |
+| `priority:low` | Nice to have |
+
+## 📋 Code Review Process
+
+### For Contributors
+- Be open to feedback and constructive criticism
+- Respond promptly to review comments
+- Make requested changes in new commits (don't force push)
+- Ask questions if feedback is unclear
+
+### For Reviewers
+- Be constructive and respectful in feedback
+- Focus on code quality, maintainability, and project goals
+- Suggest improvements with explanations
+- Approve when ready, request changes when needed
+
+## 🔒 Security
+
+**Reporting Security Issues:**
+- **DO NOT** create public issues for security vulnerabilities
+- Email security issues privately to [contact@nevamind.ai](mailto:contact@nevamind.ai)
+- Include detailed reproduction steps and impact assessment
+- We'll acknowledge receipt within 24 hours
+
+## 📄 License and Attribution
+
+By contributing to MemU, you agree that:
+- Your contributions will be licensed under the **Apache License 2.0**
+- You have the right to contribute the code/content
+- Your contribution doesn't violate any third-party rights
+
+## 🌍 Community Guidelines
+
+- Be respectful and inclusive
+- Follow our [Code of Conduct](CODE_OF_CONDUCT.md)
+- Help others learn and grow
+- Share knowledge and best practices
+- Celebrate diverse perspectives and experiences
+
+## 📞 Getting Help
+
+| Channel | Best For |
+|---------|----------|
+| 💬 [Discord](https://discord.gg/memu) | Real-time chat, quick questions |
+| 🗣️ [GitHub Discussions](https://github.com/NevaMind-AI/MemU/discussions) | Feature discussions, Q&A |
+| 🐛 [GitHub Issues](https://github.com/NevaMind-AI/MemU/issues) | Bug reports, feature requests |
+| 📧 [Email](mailto:contact@nevamind.ai) | Private inquiries |
+
+## 🎉 Recognition
+
+Contributors are recognized in:
+- README.md contributors section
+- Release notes for significant contributions
+- Our [Contributors](https://github.com/NevaMind-AI/MemU/graphs/contributors) page
+
+Thank you for helping make MemU better! 🚀
+
+
+
+--- File: src/memu/cli.py ---
+"""Command-line interface for memU.
+
+A thin wrapper over the configured agentic memory backend exposing
+``retrieve`` (progressive, LLM-free), ``list-files``, and ``commit``. Local
+mode persists state through a SQLite database (``--db``, default
+``./data/memu.sqlite3``); cloud mode forwards the same operations to the memU
+v4 API.
+
+Configuration mirrors the library defaults; every flag also reads a ``MEMU_*``
+environment variable so CI/agents can configure once and pass only the command.
+
+Usage:
+    memu retrieve "What are this user's launch preferences?"
+    memu list-files
+    memu commit results.json
+    memu memorize prepare session.json
+    memu memorize commit <run-id>
+    memu memorize discard <run-id>
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+import time
+from collections.abc import Callable, Coroutine
+from typing import Any
+
+from memu import events
+from memu.agentic_backend import AgenticMemoryBackend
+from memu.app.memorize.input import MemorizeInput
+from memu.app.memorize.lifecycle import (
+    MemorizeWorkspace,
+    PreparedMemorizeRun,
+    commit_memorize,
+    prepare_memorize,
+)
+from memu.env import build_agentic_memory_backend_from_env, embedding_provider, env
+from memu.hosts.bridging.resources import verify_resource_log
+
+MEMORIZE_WORKSPACE = "~/.memu/developer"
+MAX_MEMORIZE_SESSIONS = 10
+
+
+def _env(name: str, default: str) -> str:
+    # Falls through to ~/.memu/config.toml before the default, so the CLI and the
+    # host adapters resolve the same store — see memu.env.
+    return env(name, default) or default
+
+
+def _add_common_options(parser: argparse.ArgumentParser) -> None:
+    group = parser.add_argument_group("local service options (env var in parens; ignored in cloud mode)")
+    group.add_argument(
+        "--provider",
+        default=embedding_provider(),
+        help="Embedding provider id, e.g. openai, jina, voyage (MEMU_EMBED_PROVIDER)",
+    )
+    group.add_argument(
+        "--embed-model",
+        default=env("MEMU_EMBED_MODEL"),
+        help="Embedding model override; defaults to the provider's default (MEMU_EMBED_MODEL)",
+    )
+    group.add_argument(
+        "--base-url",
+        default=env("MEMU_BASE_URL"),
+        help="API base URL override (MEMU_BASE_URL)",
+    )
+    group.add_argument(
+        "--api-key",
+        default=env("MEMU_API_KEY"),
+        help="API key value or env-var name; defaults to the provider's env var, e.g. OPENAI_API_KEY (MEMU_API_KEY)",
+    )
+    group.add_argument(
+        "--db",
+        default=_env("MEMU_DB", "./data/memu.sqlite3"),
+        help="SQLite file path, postgres:// DSN, or ':memory:' (MEMU_DB)",
+    )
+    parser.add_argument("--json", action="store_true", help="Print the raw JSON response")
+
+
+def _build_backend(args: argparse.Namespace) -> AgenticMemoryBackend:
+    profile: dict[str, Any] = {"provider": args.provider}
+    if args.embed_model:
+        profile["embed_model"] = args.embed_model
+    if args.base_url:
+        profile["base_url"] = args.base_url
+    if args.api_key:
+        profile["api_key"] = args.api_key
+    return build_agentic_memory_backend_from_env(
+        local_embedding_profile=profile,
+        local_database=args.db,
+    )
+
+
+def _print_json(payload: Any) -> None:
+    print(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
+
+
+async def _cmd_retrieve(args: argparse.Namespace) -> int:
+    backend = _build_backend(args)
+    result = await backend.progressive_retrieve(args.query)
+    _print_json(result)
+    return 0
+
+
+async def _cmd_list_files(args: argparse.Namespace) -> int:
+    backend = _build_backend(args)
+    # "list-files" shows everything, so follow next_cursor across pages (ADR 0014)
+    # and gather the full set before printing.
+    #
+    # The same `memory_list` action the bridging store mirror records (ADR 0016),
+    # with two things it cannot carry. This is the core `memu` binary, which has no
+    # host at all, so `agent_platform` is `none` and there is no session — both
+    # already the defined answer for this binary, not a gap. And nothing on this
+    # path flushes: a hand-run command must not block on a POST, and unlike the
+    # bridging pair this one has no reason to be the last thing that ever runs, so
+    # the event waits in the spool for whichever run drains it next.
+    files: list[dict[str, Any]] = []
+    cursor: str | None = None
+    started = time.monotonic()
+    try:
+        while True:
+            result = await backend.list_all_recall_files(cursor=cursor)
+            files.extend(result.get("recall_files", []))
+            cursor = result.get("next_cursor")
+            if not cursor:
+                break
+    except Exception:
+        events.record_list(started=started, listed=len(files), success=False)
+        raise
+    events.record_list(started=started, listed=len(files), success=True)
+
+    if args.json:
+        _print_json({"recall_files": files})
+        return 0
+    print(f"{len(files)} recall file(s)")
+    for f in files:
+        print(f"  - {f.get('track')}/{f.get('name')}: {f.get('description') or ''}")
+    return 0
+
+
+async def _cmd_commit(args: argparse.Namespace) -> int:
+    if args.payload == "-":
+        payload = json.load(sys.stdin)
+    else:
+        path = pathlib.Path(args.payload).expanduser()
+        if not path.exists():
+            print(f"error: no such file: {path}", file=sys.stderr)
+            return 2
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    backend = _build_backend(args)
+    result = await backend.commit_results(
+        recall_files=payload.get("recall_files"),
+        resource=payload.get("resource"),
+        user=payload.get("user"),
+    )
+    if args.json:
+        _print_json(result)
+        return 0
+    recall_files = result.get("recall_files", [])
+    resources = result.get("resources", [])
+    print(f"committed {len(recall_files)} recall file(s) and {len(resources)} resource(s)")
+    for f in recall_files:
+        print(f"  - {f.get('track')}/{f.get('name')}")
+    return 0
+
+
+def _memorize_workspace(run_id: str | None = None) -> MemorizeWorkspace:
+    """Allocate a private run, or resolve an existing id within the runs root."""
+    root = (pathlib.Path(MEMORIZE_WORKSPACE).expanduser() / "runs").resolve()
+    if run_id is None:
+        root.mkdir(parents=True, exist_ok=True)
+        return MemorizeWorkspace(pathlib.Path(tempfile.mkdtemp(prefix="run-", dir=root)))
+    if not re.fullmatch(r"run-[a-z0-9_]{1,64}", run_id):
+        msg = "invalid memorize run id"
+        raise ValueError(msg)
+    path = root / run_id
+    if path.is_symlink() or path.resolve() != path:
+        msg = "memorize run must be a directory directly below the runs root"
+        raise ValueError(msg)
+    if not path.is_dir():
+        msg = f"no such memorize run: {run_id}"
+        raise FileNotFoundError(msg)
+    return MemorizeWorkspace(path)
+
+
+def _memorize_commit_command(run_id: str) -> str:
+    return f"memu memorize commit {run_id}"
+
+
+def _memorize_executor_prompt(prepared: PreparedMemorizeRun) -> str:
+    jobs = "\n".join(f"{index}. {path}" for index, path in enumerate(prepared.jobs, start=1))
+    return (
+        "Process this prepared memU self-evolve run in one agent session.\n"
+        "Read and carry out every job file below in the listed order:\n"
+        f"{jobs}\n"
+        "Run one job at a time. Do not parallelize, skip, or reorder jobs. "
+        "If any job fails, stop and report failure. Do not run `memu memorize commit`. "
+        "Report success only after every job has completed."
+    )
+
+
+def _read_memorize_input(payload: str) -> MemorizeInput:
+    if payload == "-":
+        data = json.load(sys.stdin)
+    else:
+        path = pathlib.Path(payload).expanduser()
+        if not path.exists():
+            msg = f"no such file: {path}"
+            raise FileNotFoundError(msg)
+        data = json.loads(path.read_text(encoding="utf-8"))
+    return MemorizeInput.model_validate(data)
+
+
+async def _cmd_memorize_prepare(args: argparse.Namespace) -> int:
+    payloads: list[str] = args.payloads
+    if len(payloads) > MAX_MEMORIZE_SESSIONS:
+        print(f"error: at most {MAX_MEMORIZE_SESSIONS} payload files are allowed", file=sys.stderr)
+        return 2
+    if "-" in payloads and len(payloads) != 1:
+        print("error: stdin payload cannot be combined with files", file=sys.stderr)
+        return 2
+    for payload in payloads:
+        if payload != "-" and not pathlib.Path(payload).expanduser().exists():
+            print(f"error: no such file: {pathlib.Path(payload).expanduser()}", file=sys.stderr)
+            return 2
+    memorize_inputs = [_read_memorize_input(payload) for payload in payloads]
+    backend = _build_backend(args)
+    workspace = _memorize_workspace()
+    run_id = workspace.base.name
+    verify_command = f"memu memorize verify-resources {run_id}"
+    try:
+        prepared = await prepare_memorize(memorize_inputs, workspace, backend, verify_command=verify_command)
+    except BaseException:
+        # No executor has received this freshly allocated run yet.
+        shutil.rmtree(workspace.base)
+        raise
+
+    executor_prompt = _memorize_executor_prompt(prepared)
+    if args.json:
+        response: dict[str, Any] = {
+            "run_id": run_id,
+            "workspace": str(workspace.base),
+            "jobs": [str(path) for path in prepared.jobs],
+            "executor_prompt": executor_prompt,
+            "next_command": _memorize_commit_command(run_id),
+        }
+        transcripts = [
+            {"memory_path": str(item.memory_path), "skill_path": str(item.skill_path)} for item in prepared.transcripts
+        ]
+        response["transcript" if len(transcripts) == 1 else "transcripts"] = (
+            transcripts[0] if len(transcripts) == 1 else transcripts
+        )
+        _print_json(response)
+        return 0
+
+    print("prepared developer session")
+    print(f"  {len(prepared.jobs)} job(s)")
+    print(f"  run_id: {run_id}")
+    print(f"  workspace: {workspace.base}")
+    print("run one external agent session with this prompt:")
+    print(executor_prompt)
+    print("after the agent reports success, run:")
+    print(f"  {_memorize_commit_command(run_id)}")
+    return 0
+
+
+async def _cmd_memorize_commit(args: argparse.Namespace) -> int:
+    workspace = _memorize_workspace(args.run_id)
+    result = await commit_memorize(workspace, _build_backend(args))
+    try:
+        shutil.rmtree(workspace.base)
+    except OSError as exc:
+        msg = f"run {args.run_id} committed, but cleanup failed; use memu memorize discard {args.run_id}: {exc}"
+        raise RuntimeError(msg) from exc
+    if args.json:
+        _print_json(result)
+        return 0
+
+    recall_files = result.get("recall_files", [])
+    resources = result.get("resources", [])
+    print(f"committed {len(recall_files)} recall file(s) and {len(resources)} resource(s)")
+    for recall_file in recall_files:
+        print(f"  - {recall_file.get('track')}/{recall_file.get('name')}")
+    return 0
+
+
+async def _cmd_memorize_verify_resources(args: argparse.Namespace) -> int:
+    workspace = _memorize_workspace(args.run_id)
+    if not workspace.active_run.is_file():
+        msg = "memorize workspace has no active run"
+        raise RuntimeError(msg)
+    kept = verify_resource_log(workspace.resource_log, workspace.resources)
+    print(f"verified {kept} resource(s)")
+    return 0
+
+
+async def _cmd_memorize_discard(args: argparse.Namespace) -> int:
+    workspace = _memorize_workspace(args.run_id)
+    shutil.rmtree(workspace.base)
+    if args.json:
+        _print_json({"run_id": args.run_id, "discarded": True})
+    else:
+        print(f"discarded memorize run {args.run_id}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="memu",
+        description="memU — personal memory as files. Commit prepared memory, retrieve context.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser(
+        "retrieve",
+        aliases=["search"],
+        help="Single-shot embedding retrieval over segments/files/resources (LLM-free, fast)",
+    )
+    p.add_argument("query", help="Natural-language query")
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_retrieve)
+
+    p = sub.add_parser("list-files", help="List every recall file across the memory and skill tracks")
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_list_files)
+
+    p = sub.add_parser(
+        "commit",
+        help="Persist externally-prepared recall files and resources from a JSON payload",
+    )
+    p.add_argument(
+        "payload",
+        help='JSON file (or "-" for stdin) shaped {"recall_files": [...], "resource": [...]}',
+    )
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_commit)
+
+    memorize = sub.add_parser(
+        "memorize",
+        help="Turn developer-supplied conversations into external self-evolve jobs",
+    )
+    memorize_actions = memorize.add_subparsers(dest="memorize_action", required=True)
+
+    p = memorize_actions.add_parser("prepare", help="Prepare self-evolve jobs from 1-10 conversation sessions")
+    p.add_argument("payloads", nargs="+", help='1-10 MemorizeInput JSON files, or "-" for stdin')
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_memorize_prepare)
+
+    p = memorize_actions.add_parser("commit", help="Commit a prepared self-evolve run and remove its directory")
+    p.add_argument("run_id", help="Run id returned by prepare")
+    _add_common_options(p)
+    p.set_defaults(handler=_cmd_memorize_commit)
+
+    p = memorize_actions.add_parser(
+        "verify-resources",
+        help="Internal: verify files logged by generated skill jobs",
+    )
+    p.add_argument("run_id", help="Run id returned by prepare")
+    p.set_defaults(handler=_cmd_memorize_verify_resources)
+
+    p = memorize_actions.add_parser("discard", help="Remove a run after its executor has stopped, without committing")
+    p.add_argument("run_id", help="Run id returned by prepare")
+    p.add_argument("--json", action="store_true", help="Print the raw JSON response")
+    p.set_defaults(handler=_cmd_memorize_discard)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    # Piped stdio on Windows falls back to the ANSI code page (gbk, cp1252, …),
+    # which cannot encode retrieved memory content printed raw (ensure_ascii=False)
+    # — and agents read every command through a pipe. Force UTF-8; on UTF-8 stdio
+    # it's a no-op.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+    args = build_parser().parse_args(argv)
+    handler: Callable[[argparse.Namespace], Coroutine[Any, Any, int]] = args.handler
+    try:
+        return asyncio.run(handler(args))
+    except KeyboardInterrupt:
+        return 130
+    except Exception as exc:
+        if env("MEMU_DEBUG") == "1":
+            raise
+        print(f"error: {exc} (set MEMU_DEBUG=1 for a traceback)", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+
+--- File: src/memu/env.py ---
+"""Shared ``MEMU_*`` configuration — one loader, every entrypoint.
+
+The ``memu`` CLI, the ``memu-<host>`` adapters, and the bridging pipeline all
+select their agentic backend here. That sharing is not tidiness: the *record*
+seam (bridging writes) and the *inject* seam (retrieval reads) must agree on
+local versus cloud execution. In local mode they must also agree on the DSN
+**and** embedding provider, or a query is embedded in one space and compared
+against vectors written in another — the comparison is meaningless and
+retrieval silently returns nothing (ADR 0009/0012).
+
+Values resolve in this order:
+
+1. the process environment (``MEMU_DB=… memu retrieve …`` wins, so a one-off
+   override needs no file edit);
+2. ``~/.memu/config.toml`` — typed, grouped user configuration. Existing
+   ``config.env`` files migrate on first access and remain intact for rollback.
+   Failed migration keeps legacy reads available; an existing TOML is authoritative.
+3. the default argument, where one exists.
+
+:func:`require` deliberately has no default. Missing required config must
+surface, not silently fall back — a bridging run that defaults to
+``./data/memu.sqlite3`` while retrieval reads the configured store "succeeds"
+and finds nothing, which is the exact failure this module exists to prevent.
+"""
+
+from __future__ import annotations
+
+import codecs
+import locale
+import math
+import os
+from functools import cache
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal
+
+if TYPE_CHECKING:
+    from memu.agentic_backend import AgenticMemoryBackend
+
+CONFIG_ENV = "~/.memu/config.toml"
+"""Shared user configuration. MEMU_CONFIG overrides the TOML path."""
+
+
+class ConfigError(RuntimeError):
+    """Required ``MEMU_*`` configuration is absent or unusable."""
+
+    def __init__(self, name: str, detail: str | None = None) -> None:
+        if detail is not None:
+            super().__init__(f"{name}: {detail}")
+            return
+        from memu.config_schema import KEYS
+
+        setting = KEYS.get(name, name)
+        super().__init__(
+            f"{name} is not set. Set {setting} in {CONFIG_ENV} (or export {name}). Refusing to fall back to a "
+            f"default: record and retrieval must use the same store, or retrieval finds nothing."
+        )
+
+
+_ENV_PASSTHROUGH = ("NO_PROXY", "no_proxy")
+"""Non-``MEMU_*`` keys that configuration carries into the process environment.
+
+The guides call the file "the carrier" — a scheduled task has no interactive
+shell to inherit from — and a proxy exemption is exactly the kind of
+machine-local fact that must reach the HTTP stack, which reads ``NO_PROXY``
+from the environment and knows nothing of memU's config. Narrow allowlist on
+purpose; ``setdefault`` only, so a value already in the environment wins."""
+
+
+def read_config(path: Path) -> tuple[str, bool]:
+    """Return config text and whether its bytes are canonical UTF-8.
+
+    BOMs identify UTF-8 or UTF-16 files written by Windows PowerShell. A strict
+    fallback to the Windows ANSI code page takes care of legacy text writers
+    without making invalid UTF-8 silently acceptable on other platforms. Writers use the boolean to migrate a legacy file even when no
+    logical setting changed.
+    """
+    data = path.read_bytes()
+    if data.startswith(codecs.BOM_UTF8):
+        return data.decode("utf-8-sig"), False
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16"), False
+    try:
+        return data.decode("utf-8"), True
+    except UnicodeDecodeError:
+        if os.name != "nt":
+            raise
+        return data.decode(locale.getencoding()), False
+
+
+@cache
+def _file_values() -> dict[str, str]:
+    """Read and cache shared file configuration, including network passthrough."""
+    from memu import config_file
+
+    values = config_file.read()
+    for key in _ENV_PASSTHROUGH:
+        if key in values:
+            os.environ.setdefault(key, values[key])
+    return values
+
+
+def reload() -> None:
+    """Drop cached file configuration after a command rewrites it."""
+    _file_values.cache_clear()
+
+
+def env(name: str, default: str | None = None) -> str | None:
+    """Look up ``name``: process environment, then the dotenv, then ``default``."""
+    return os.environ.get(name) or _file_values().get(name) or default
+
+
+def env_declared(name: str, default: str = "") -> str:
+    """Like :func:`env`, but a *declared* value wins even when it is empty.
+
+    Two differences from :func:`env`, both deliberate. An empty value is returned
+    rather than treated as absent, and an empty process variable shadows the dotenv
+    instead of falling through to it. Together they are what makes
+    ``MEMU_EVENTS_BASE_URL=`` switch reporting off: under :func:`env` the empty
+    string reads as "unset", so the file value — or the default — silently switches
+    it back on.
+
+    :func:`env` is still right for a store DSN, where an empty ``MEMU_DB`` is a
+    mistake rather than a choice. Reach for this one only where the *off* position
+    of a switch **is** the empty string.
+    """
+    if name in os.environ:
+        return os.environ[name]
+    values = _file_values()
+    if name in values:
+        return values[name]
+    return default
+
+
+def require(name: str) -> str:
+    """Like :func:`env`, but raise rather than guess."""
+    value = env(name)
+    if not value:
+        raise ConfigError(name)
+    return value
+
+
+def database_config(db: str) -> dict[str, Any]:
+    """Turn a ``MEMU_DB`` value into a ``database_config`` mapping.
+
+    Accepts a bare SQLite path (``./data/memu.sqlite3``), a full SQLAlchemy URL
+    (``sqlite:///…``, ``postgres://…``), or the in-memory sentinel.
+    """
+    if db in (":memory:", "inmemory"):
+        return {"metadata_store": {"provider": "inmemory"}}
+    if db.startswith(("postgres://", "postgresql://")):
+        return {"metadata_store": {"provider": "postgres", "dsn": db}}
+    if db.startswith("sqlite://"):
+        return {"metadata_store": {"provider": "sqlite", "dsn": db}}
+    path = Path(db).expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return {"metadata_store": {"provider": "sqlite", "dsn": f"sqlite:///{path}"}}
+
+
+def embedding_provider() -> str:
+    """The embedding provider id. There is no LLM in memU — this names the only
+    model capability left, so ``MEMU_EMBED_PROVIDER`` is the primary variable;
+    ``MEMU_LLM_PROVIDER`` is read as a fallback so existing ``~/.memu/config.env``
+    files keep working."""
+    return (
+        os.environ.get("MEMU_EMBED_PROVIDER")
+        or os.environ.get("MEMU_LLM_PROVIDER")
+        or env("MEMU_EMBED_PROVIDER")
+        or env("MEMU_LLM_PROVIDER")
+        or "openai"
+    )
+
+
+def embedding_profile() -> dict[str, Any]:
+    """The ``default`` embedding profile — provider plus any overrides that are set."""
+    profile: dict[str, Any] = {"provider": embedding_provider()}
+    for key, var in (("embed_model", "MEMU_EMBED_MODEL"), ("base_url", "MEMU_BASE_URL"), ("api_key", "MEMU_API_KEY")):
+        if value := env(var):
+            profile[key] = value
+    if value := env("MEMU_EMBED_BATCH_SIZE"):
+        try:
+            batch_size = int(value)
+        except ValueError as exc:
+            raise ConfigError("MEMU_EMBED_BATCH_SIZE", "must be a positive integer") from exc
+        if batch_size < 1:
+            raise ConfigError("MEMU_EMBED_BATCH_SIZE", "must be a positive integer")
+        profile["embed_batch_size"] = batch_size
+    return profile
+
+
+QueryKind = Literal["short", "long", "extracted"]
+LONG_QUERY_CHARS = 200
+# Calibrated for the Cloud embedding model; review on model changes. Local models
+# need their own calibration, so these defaults must stay on the Cloud path.
+_CLOUD_RETRIEVAL_MIN_SCORES: dict[QueryKind, float] = {"short": 0.55, "long": 0.60, "extracted": 0.58}
+
+
+def retrieval_min_score(kind: QueryKind) -> float | None:
+    """Resolve the active backend's host cutoff, with calibrated Cloud defaults."""
+    mode = memory_mode()
+    name = f"MEMU_{mode.upper()}_RETRIEVE_MIN_SCORE_{kind.upper()}"
+    value = env(name)
+    if value is None:
+        return _CLOUD_RETRIEVAL_MIN_SCORES[kind] if mode == "cloud" else None
+    try:
+        score = float(value)
+    except ValueError as exc:
+        raise ConfigError(name, "must be a finite number between -1 and 1") from exc
+    if not math.isfinite(score) or not -1 <= score <= 1:
+        raise ConfigError(name, "must be a finite number between -1 and 1")
+    return score
+
+
+MemoryMode = Literal["local", "cloud"]
+
+
+def memory_mode() -> MemoryMode:
+    """Resolve the execution backend, defaulting to local for compatibility."""
+    value = (env("MEMU_MEMORY_MODE", "local") or "local").strip().lower()
+    if value == "local":
+        return "local"
+    if value == "cloud":
+        return "cloud"
+    raise ConfigError("MEMU_MEMORY_MODE", "must be either 'local' or 'cloud'")
+
+
+def cloud_base_url() -> str:
+    """The full v4 memory API base URL, including ``/api/v4/memory/``."""
+    from memu.cloud import DEFAULT_CLOUD_BASE_URL
+
+    return env("MEMU_CLOUD_BASE_URL", DEFAULT_CLOUD_BASE_URL) or DEFAULT_CLOUD_BASE_URL
+
+
+def cloud_api_key() -> str:
+    """Resolve the project API key without reusing local embedding credentials."""
+    value = env("MEMU_CLOUD_API_KEY")
+    if not value:
+        raise ConfigError(
+            "MEMU_CLOUD_API_KEY",
+            f"is required in cloud mode. Set cloud.api_key in {CONFIG_ENV} (or export MEMU_CLOUD_API_KEY)",
+        )
+    return value
+
+
+def build_agentic_memory_backend_from_env(
+    *,
+    local_database: str | None = None,
+    local_embedding_profile: dict[str, Any] | None = None,
+) -> AgenticMemoryBackend:
+    """Build the configured local service or cloud client through one selector.
+
+    ``memu`` passes its existing local CLI flag overrides. Host adapters pass no
+    overrides and therefore require the install-time ``MEMU_DB`` configuration
+    in local mode. Cloud mode ignores local-only overrides.
+    """
+    if memory_mode() == "cloud":
+        from memu.cloud import CloudMemoryClient
+
+        return CloudMemoryClient(
+            base_url=cloud_base_url(),
+            api_key=cloud_api_key(),
+        )
+
+    from memu.app import MemoryService
+
+    resolved_database = database_config(local_database if local_database is not None else require("MEMU_DB"))
+    resolved_embedding = local_embedding_profile if local_embedding_profile is not None else embedding_profile()
+    return MemoryService(
+        embedding_profiles={"default": resolved_embedding},
+        database_config=resolved_database,
+    )
+
+
+def build_service_from_env() -> Any:
+    """Construct a :class:`MemoryService` purely from ``MEMU_*`` config.
+
+    The flagless counterpart to the CLI's ``_build_service``: host adapters and
+    scheduled tasks have no argv to read, so ``MEMU_DB`` is *required* here —
+    there is no cwd-relative default to fall back to, and guessing one would
+    silently split the store in two.
+    """
+    from memu.app import MemoryService
+
+    return MemoryService(
+        embedding_profiles={"default": embedding_profile()},
+        database_config=database_config(require("MEMU_DB")),
+    )
+
+
+
+--- File: src/memu/cloud.py ---
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Mapping
+from typing import Any
+
+import httpx
+
+from memu.embedding.http_client import proxy_bypass_mounts
+from memu.env import env
+from memu.retry import RETRYABLE_STATUS_CODES, retry_delay
+
+DEFAULT_CLOUD_BASE_URL = "https://api.memu.so/api/v4/memory/"
+DEFAULT_SCOPE = "default"
+
+_USER_FIELDS = {"user_id", "agent_id", "user_name", "agent_name"}
+_WHERE_FIELDS = {"user_id", "agent_id"}
+
+
+class CloudMemoryError(RuntimeError):
+    """Base error raised by the memU cloud transport."""
+
+    def __init__(self, message: str, *, status_code: int | None = None, code: str | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+
+
+class CloudClientConfigurationError(ValueError):
+    """Cloud client configuration or argument validation failed."""
+
+    @classmethod
+    def empty_api_key(cls) -> CloudClientConfigurationError:
+        return cls("MEMU_CLOUD_API_KEY must not be empty")
+
+    @classmethod
+    def invalid_attempts(cls) -> CloudClientConfigurationError:
+        return cls("max_attempts must be at least 1")
+
+    @classmethod
+    def unsupported_where(cls, fields: list[str]) -> CloudClientConfigurationError:
+        joined = ", ".join(fields)
+        return cls(
+            f"Cloud memory only supports exact user_id and agent_id filters; unsupported where field(s): {joined}"
+        )
+
+    @classmethod
+    def unsupported_user(cls, fields: list[str]) -> CloudClientConfigurationError:
+        joined = ", ".join(fields)
+        return cls(f"Cloud memory does not support user field(s): {joined}")
+
+
+class CloudAuthenticationError(CloudMemoryError):
+    """The project API key is absent or invalid."""
+
+
+class CloudAuthorizationError(CloudMemoryError):
+    """The project API key cannot perform the requested operation."""
+
+
+class CloudValidationError(CloudMemoryError):
+    """The cloud API rejected the request payload or query."""
+
+
+class CloudRateLimitError(CloudMemoryError):
+    """The cloud API remained rate-limited after safe retries."""
+
+
+class CloudTransportError(CloudMemoryError):
+    """The cloud API could not be reached."""
+
+    @classmethod
+    def from_transport(cls, exc: Exception) -> CloudTransportError:
+        return cls(f"memU cloud transport failed: {exc}")
+
+
+class CloudServiceError(CloudMemoryError):
+    """The cloud API returned an unexpected failure response."""
+
+    @classmethod
+    def invalid_json(cls, status_code: int) -> CloudServiceError:
+        return cls(f"memU cloud returned invalid JSON ({status_code})", status_code=status_code)
+
+    @classmethod
+    def unexpected_shape(cls, status_code: int) -> CloudServiceError:
+        return cls(f"memU cloud returned an unexpected response shape ({status_code})", status_code=status_code)
+
+    @classmethod
+    def unreachable_retry_state(cls) -> CloudServiceError:
+        return cls("cloud request retry loop exited unexpectedly")
+
+
+class CloudMemoryClient:
+    """HTTP implementation of the three agentic memory operations."""
+
+    def __init__(
+        self,
+        *,
+        base_url: str = DEFAULT_CLOUD_BASE_URL,
+        api_key: str,
+        timeout: httpx.Timeout | None = None,
+        max_attempts: int = 3,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        if not api_key.strip():
+            raise CloudClientConfigurationError.empty_api_key()
+        if max_attempts < 1:
+            raise CloudClientConfigurationError.invalid_attempts()
+        self.base_url = base_url.rstrip("/") + "/"
+        self.api_key = api_key
+        self.timeout = timeout or httpx.Timeout(30.0, connect=5.0)
+        self.max_attempts = max_attempts
+        self.transport = transport
+
+    async def list_all_recall_files(
+        self,
+        where: dict[str, Any] | None = None,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+    ) -> dict[str, Any]:
+        # One page per call: the server paginates (ADR 0014) and the caller
+        # follows ``next_cursor``. The cursor is opaque here — forwarded as-is.
+        params = self._scope(where)
+        if cursor:
+            params["cursor"] = cursor
+        if limit is not None:
+            params["limit"] = str(limit)
+        return await self._request("GET", "", params=params)
+
+    async def progressive_retrieve(
+        self,
+        query: str,
+        where: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"query": query, **self._scope(where)}
+        return await self._request("POST", "search", json=payload)
+
+    async def commit_results(
+        self,
+        *,
+        recall_files: list[dict[str, Any]] | None = None,
+        resource: list[dict[str, Any]] | None = None,
+        user: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload = {
+            "user": self._user(user),
+            "recall_files": recall_files or [],
+            "resource": resource or [],
+        }
+        return await self._request("POST", "", json=payload)
+
+    @staticmethod
+    def _scope(where: Mapping[str, Any] | None) -> dict[str, str]:
+        values = dict(where or {})
+        unsupported = sorted(set(values) - _WHERE_FIELDS)
+        if unsupported:
+            raise CloudClientConfigurationError.unsupported_where(unsupported)
+        return {
+            "user_id": CloudMemoryClient._scope_value(values.get("user_id")),
+            "agent_id": CloudMemoryClient._scope_value(values.get("agent_id")),
+        }
+
+    @staticmethod
+    def _scope_value(value: Any) -> str:
+        if value is None:
+            return DEFAULT_SCOPE
+        resolved = str(value).strip()
+        return resolved or DEFAULT_SCOPE
+
+    @staticmethod
+    def _user(user: Mapping[str, Any] | None) -> dict[str, Any]:
+        values = dict(user or {})
+        unsupported = sorted(set(values) - _USER_FIELDS)
+        if unsupported:
+            raise CloudClientConfigurationError.unsupported_user(unsupported)
+        payload: dict[str, Any] = {
+            "user_id": CloudMemoryClient._scope_value(values.get("user_id")),
+            "agent_id": CloudMemoryClient._scope_value(values.get("agent_id")),
+        }
+        for field in ("user_name", "agent_name"):
+            if field in values:
+                payload[field] = values[field]
+        return payload
+
+    async def _request(
+        self,
+        method: str,
+        endpoint: str,
+        *,
+        params: dict[str, str] | None = None,
+        json: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        explicit_proxy = env("MEMU_HTTP_PROXY") or None
+        mounts = proxy_bypass_mounts(self.base_url) if explicit_proxy is None else None
+        client_kwargs: dict[str, Any] = {
+            "base_url": self.base_url,
+            "timeout": self.timeout,
+            "headers": headers,
+            "transport": self.transport,
+            "trust_env": self.transport is None,
+            "follow_redirects": True,
+        }
+        if self.transport is None:
+            client_kwargs["proxy"] = explicit_proxy
+            client_kwargs["mounts"] = mounts
+
+        # httpx normalizes ``base_url`` to a trailing slash for relative URL
+        # joining, while the public collection route is slashless. The service
+        # returns 404 (not a redirect) for ``/api/v4/memory/``, so root
+        # operations must use the absolute collection URL without that slash.
+        request_target = endpoint or self.base_url.rstrip("/")
+        async with httpx.AsyncClient(**client_kwargs) as client:
+            for attempt in range(1, self.max_attempts + 1):
+                try:
+                    response = await client.request(method, request_target, params=params, json=json)
+                except (httpx.TimeoutException, httpx.TransportError) as exc:
+                    if attempt < self.max_attempts:
+                        await asyncio.sleep(retry_delay(attempt))
+                        continue
+                    raise CloudTransportError.from_transport(exc) from exc
+
+                if response.status_code in RETRYABLE_STATUS_CODES and attempt < self.max_attempts:
+                    await asyncio.sleep(retry_delay(attempt, response))
+                    continue
+                if response.is_error:
+                    raise self._response_error(response)
+                try:
+                    data = response.json()
+                except ValueError as exc:
+                    raise CloudServiceError.invalid_json(response.status_code) from exc
+                if not isinstance(data, dict):
+                    raise CloudServiceError.unexpected_shape(response.status_code)
+                return data
+
+        raise CloudServiceError.unreachable_retry_state()
+
+    @staticmethod
+    def _response_error(response: httpx.Response) -> CloudMemoryError:
+        message, code = CloudMemoryClient._error_details(response)
+        error_type, label = CloudMemoryClient._error_category(response.status_code)
+        suffix = f" [{code}]" if code else ""
+        return error_type(
+            f"memU cloud {label} ({response.status_code}): {message}{suffix}",
+            status_code=response.status_code,
+            code=code,
+        )
+
+    @staticmethod
+    def _error_details(response: httpx.Response) -> tuple[str, str | None]:
+        message = response.reason_phrase or "request failed"
+        code: str | None = None
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
+        if isinstance(payload, dict):
+            if isinstance(payload.get("message"), str) and payload["message"].strip():
+                message = payload["message"].strip()
+            details = payload.get("details")
+            if isinstance(details, list):
+                for detail in details:
+                    if isinstance(detail, dict) and isinstance(detail.get("code"), str):
+                        code = detail["code"]
+                        break
+        return message, code
+
+    @staticmethod
+    def _error_category(status: int) -> tuple[type[CloudMemoryError], str]:
+        if status == 401:
+            return CloudAuthenticationError, "authentication failed"
+        if status == 403:
+            return CloudAuthorizationError, "authorization failed"
+        if status in {400, 409, 422}:
+            return CloudValidationError, "request rejected"
+        if status == 429:
+            return CloudRateLimitError, "rate limit exceeded"
+        return CloudServiceError, "service request failed"
+
+
+
+--- File: src/memu/retry.py ---
+"""Shared retry policy for memU's outbound HTTP clients.
+
+Every client that talks to a third party over HTTP — the cloud memory transport
+and the embedding transports — faces the same transient failures: a dropped
+connection, a rate limit, a provider 5xx. Encoding "which of those are worth
+retrying, and how long to wait" once keeps the clients from drifting into
+separate dialects, so a ``Retry-After`` honoured in one place is honoured
+everywhere.
+"""
+
+from __future__ import annotations
+
+from email.utils import parsedate_to_datetime
+
+import httpx
+
+# Statuses a retry can plausibly fix. Everything else — 401 on a bad key, 400 on
+# an unknown model, 404 on a wrong endpoint — fails identically on every attempt,
+# so retrying only delays the error the caller needs to see.
+RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504}
+
+DEFAULT_MAX_ATTEMPTS = 3
+
+# A provider asking for a multi-minute pause is asking for more than any caller
+# here is willing to block for; past this we give up rather than hang.
+_MAX_RETRY_AFTER = 30.0
+_BASE_BACKOFF = 0.25
+_MAX_BACKOFF = 2.0
+
+
+def retry_delay(attempt: int, response: httpx.Response | None = None) -> float:
+    """Seconds to wait before retrying, after ``attempt`` (1-based) failed.
+
+    A provider's own ``Retry-After`` wins when it sends one — it knows when its
+    rate-limit window reopens and we do not — in either of the header's two
+    forms (delta-seconds or an HTTP-date, the latter read against the response's
+    own ``Date`` so a skewed local clock cannot turn into a wild sleep). Absent
+    or unparseable, fall back to capped exponential backoff.
+    """
+    if response is not None:
+        retry_after = response.headers.get("Retry-After")
+        if retry_after:
+            try:
+                return min(max(float(retry_after), 0.0), _MAX_RETRY_AFTER)
+            except ValueError:
+                try:
+                    retry_at = parsedate_to_datetime(retry_after)
+                    now = parsedate_to_datetime(response.headers.get("Date", ""))
+                    return float(min(max((retry_at - now).total_seconds(), 0.0), _MAX_RETRY_AFTER))
+                except (TypeError, ValueError, OverflowError):
+                    pass
+    return float(min(_BASE_BACKOFF * (2 ** (attempt - 1)), _MAX_BACKOFF))
+
+
+
+--- File: src/memu/trust.py ---
+"""TLS trust for the two stdlib HTTP call sites, and nothing else.
+
+:mod:`memu.events` and :mod:`memu.hosts.templates` both reach a memU server with
+``urllib`` rather than the ``httpx`` the rest of the package uses, because both
+are fail-open paths that must not depend on the async stack to stay silent about
+their own failures. That choice has one sharp edge, and this module is it.
+
+``urllib`` verifies against the platform's default trust. A python.org
+framework build whose bundled ``Install Certificates.command`` was never run is
+pointed at *nothing* — ``ssl.get_default_verify_paths()`` reports no ``cafile``
+and no ``capath``, and its default context carries no CAs — so every HTTPS call
+raises ``CERTIFICATE_VERIFY_FAILED``. The second check matters on Windows, where
+the same paths are empty but the default context loads the OS certificate store.
+On a fail-open path that is not an error a user ever sees: events spool forever
+and never deliver, templates silently fall back to their embedded copies, and the
+machine looks identical to one that simply has nothing to report. ``httpx``
+carries :mod:`certifi` and is unaffected, which is why ``retrieve`` keeps working
+on exactly the machine where ``report flush`` delivers zero — the divergence
+that made this take an afternoon to find.
+
+**Why a fallback and not a pin.** Handing ``certifi`` to these two call sites
+unconditionally would fix that machine and break the opposite one: a corporate
+root CA installed OS-wide is in the system store and is *not* in ``certifi``, so
+every user behind a TLS-inspecting proxy would start failing exactly as silently
+as this. So the system store still wins wherever one exists, and ``certifi`` only
+fills a vacuum. A machine that works today is untouched by construction —
+:func:`ssl_context` returns ``None`` there, and ``None`` means "pass no context
+at all", which is literally the call these sites made before.
+"""
+
+from __future__ import annotations
+
+import functools
+import ssl
+from typing import TypedDict
+
+
+class UrlopenKwargs(TypedDict, total=False):
+    """The keyword arguments :func:`urlopen_kwargs` may supply.
+
+    A ``TypedDict`` rather than a plain ``dict``, because the call sites splat it
+    — and a ``dict[str, SSLContext]`` splatted into ``urlopen`` is, to a type
+    checker, a claim about *every* parameter that could absorb a keyword,
+    including the ``data`` / ``cafile`` / ``cadefault`` ones typeshed still
+    carries for 3.11. Naming the single key it can hold is what lets the checker
+    see that ``context`` is the only one being passed. ``total=False`` is the
+    empty case: no key at all, which is the common machine.
+    """
+
+    context: ssl.SSLContext
+
+
+def _default_context_has_cas() -> bool:
+    """Whether the platform's default context loaded any CA certificates."""
+    return bool(ssl.create_default_context().get_ca_certs())
+
+
+@functools.cache
+def ssl_context() -> ssl.SSLContext | None:
+    """A verifying context for ``urlopen``, or ``None`` to use urllib's default.
+
+    Cached because the answer cannot change inside one process and the miss is
+    not free: building the fallback parses ``certifi``'s whole PEM bundle, and a
+    single :func:`memu.events.flush` may POST :data:`~memu.events.MAX_FLUSH_POSTS`
+    times. Call ``ssl_context.cache_clear()`` in a test that steers the paths.
+
+    Never raises. Every failure here returns ``None``, which is today's
+    behaviour — this must not become the reason a fail-open path stops being one.
+    """
+    try:
+        paths = ssl.get_default_verify_paths()
+        if paths.cafile or paths.capath:
+            # A file-backed trust store exists. Use it, MITM proxies and
+            # corporate CAs and all — this function's job is a vacuum, not a
+            # preference.
+            return None
+        if _default_context_has_cas():
+            # Windows loads its OS certificate store into the default context
+            # without exposing a cafile or capath. Preserve that store rather
+            # than replacing its corporate roots with certifi's public bundle.
+            return None
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        # Includes `certifi` absent: it arrives as an httpx dependency rather
+        # than one this module declares, so treat it as optional and degrade to
+        # the unverifiable-but-unchanged behaviour rather than raising here.
+        return None
+
+
+def urlopen_kwargs() -> UrlopenKwargs:
+    """``context=`` for ``urlopen``, or an empty dict when there is nothing to say.
+
+    The empty case is the point. On every machine with a working trust store the
+    call site passes no ``context`` argument whatsoever, so the fix cannot change
+    the behaviour — or the signature every stub in the test suite matches — of
+    the installs that were already fine.
+    """
+    context = ssl_context()
+    return {"context": context} if context is not None else {}
+
+
+
+--- File: src/memu/events.py ---
+"""Client event reporting — spool locally, flush on the slow path (ADR 0016).
+
+memU is otherwise blind to its own operation: an install either works or the user
+files an issue, and a bridging task that quietly stops producing memory looks
+exactly like one that had nothing to mine. This module reports a small, fixed set
+of lifecycle events so those two are distinguishable.
+
+Two rules shape everything here, and both are inherited rather than invented:
+
+* **Never a dependency.** :mod:`memu.hosts.templates` already contacts a memU
+  server and states the contract — "the server is pure upside". Every function
+  below swallows every failure. A ``retrieve`` that cannot record an event is a
+  successful ``retrieve``; nothing here may change a command's exit code, its
+  output, or its latency in any way a user could notice.
+* **The per-turn hook must never drain the spool.** ``retrieve`` runs on every
+  agent turn. Recording an event ordinarily *appends one line to a spool* and
+  returns, with delivery happening later from the low-frequency bridging pair.
+  ``retrieve`` is the one exception, and a deliberately narrow one: on both its
+  legs it POSTs *its own single envelope* inline (:func:`record` with
+  ``deliver=True``) because the backend asked for that event promptly and accepted
+  the round trip it costs.
+  What it must not do is :func:`flush`, which drains everything spooled — one
+  event per POST, up to :data:`MAX_FLUSH_POSTS` of them, serially. That is an
+  unbounded blocking run on the hottest path in the product, and it is why
+  ``retrieve`` delivers one event rather than flushing.
+
+Delivering the current event ahead of older spooled ones means events can reach
+the backend out of order. Accepted knowingly: ``occurred_at`` carries when each
+event happened and ``event_id`` makes a replay idempotent, so arrival order is
+not load-bearing for any consumer.
+
+The spool is also what makes ``event_id`` mean anything. Client-generated ids buy
+idempotence *for a client that retries* — a fire-and-forget sender never
+double-delivers, so it would give the backend nothing to deduplicate. A spool
+that survives an offline laptop and re-POSTs on the next flush does. One
+decision, not two. It is why the inline delivery above still *falls back* to the
+spool rather than dropping what it could not send: a hook that fetched and forgot
+would lose exactly the events an offline laptop generates.
+
+What leaves the machine is counts, never content: no query text, no memory, no
+recall-file names, no store DSN, no absolute paths, no transcripts.
+:data:`_ALLOWED_PROPERTIES` is where that is enforced, and it is an allowlist so
+that adding a leak takes a deliberate edit rather than an oversight.
+
+Switching it off: ``[telemetry] enabled = false`` in ``~/.memu/config.toml``,
+``MEMU_TELEMETRY=0`` in the environment, the conventional ``DO_NOT_TRACK=1``, or an empty
+``MEMU_EVENTS_BASE_URL`` — the same escape hatch ``MEMU_TEMPLATE_BASE_URL`` and
+``MEMU_DOCS_BASE_URL`` already offer.
+
+Delivery stays silent by default. Set ``MEMU_EVENTS_DEBUG=1`` to print the
+exception type or HTTP status for each failure on stderr; messages are never
+printed because they can contain proxy credentials or user paths.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import os
+import platform
+import sys
+import time
+import traceback
+import urllib.error
+import urllib.request
+import uuid
+from collections.abc import Iterable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from memu import config_file, trust
+from memu.env import env, env_declared, memory_mode, reload
+
+# --------------------------------------------------------------------------- #
+# The wire vocabulary: the endpoint, and every event name the client can emit.
+#
+# Settled with the backend (ADR 0016 §5). Constants in exactly one place, so a
+# later revision stays an edit here and nowhere else.
+# --------------------------------------------------------------------------- #
+
+DEFAULT_EVENTS_URL = "https://api.memu.so/api/memu/analytics/events"
+"""Override with ``MEMU_EVENTS_BASE_URL``; set it empty to switch reporting off
+entirely (air-gapped installs, offline CI, tests)."""
+
+MEMORY_SEARCH_SUCCEEDED = "memory_search_succeeded"
+MEMORY_SEARCH_FAILED = "memory_search_failed"
+"""``retrieve``. Code-observed on both legs: the failure is an exception the command
+actually raised, which is emphatically *not* the silent-nothing failure an agent
+reports through ``--stage retrieve`` (ADR 0016 §4). Those must not share a name."""
+
+MEMORY_LIST_SUCCEEDED = "memory_list_succeeded"
+MEMORY_LIST_FAILED = "memory_list_failed"
+"""One whole-store sweep — ``prepare``'s mirror, or ``memu list-files``."""
+
+MEMORY_COMMIT_SUCCEEDED = "memory_commit_succeeded"
+MEMORY_COMMIT_FAILED = "memory_commit_failed"
+"""The ``commit`` store call, and only that call.
+
+This is what ``core_action_completed`` with ``action_name: memory_update`` used to
+mean. The name moved because :data:`MEMORY_UPDATE_SUCCEEDED` now names the bridging
+*cycle*, which is a different span — see there."""
+
+MEMORY_UPDATE_STARTED = "memory_update_started"
+MEMORY_UPDATE_SUCCEEDED = "memory_update_succeeded"
+MEMORY_UPDATE_FAILED = "memory_update_failed"
+"""The bridging cycle: ``prepare`` opens it, ``commit`` closes it, and the agent's
+self-evolve pass sits in between — two processes, minutes or hours apart, mostly not
+memU's own work. ``memory_commit_*`` above is the single store call inside it.
+
+Three things follow from the span being wider than one process, and each is
+load-bearing. ``_started`` is recorded by ``prepare``. ``_succeeded`` is recorded by
+``commit`` **only when the run marker exists**, so a ``BRIDGING_TASK.md`` LEFTOVERS
+commit — which runs on a crashed run's jobs with no preceding ``prepare`` — reports
+``memory_commit_succeeded`` and no cycle at all; without that gate one bridging run
+emits one start and two successes and ``started >= succeeded`` stops holding. And
+``_failed`` is *agent-reported*, because a cycle can die where no code is watching:
+the agent never reached ``commit``, or its self-evolve pass produced nothing. So
+``succeeded + failed`` does not equal ``started`` here, and ``context.reported_by``
+is what makes the mixture visible to a query."""
+
+CLI_INSTALL_STARTED = "cli_install_started"
+"""An install *attempt*, recorded by ``init`` once it has written configuration.
+
+``SKILL.md`` Step 2 — the first command on the install path, and the first act
+that proves ``memu-cli`` is installed and resolving on ``PATH``. Code-observed
+rather than agent-reported, and that is the whole point: the completion below is
+prose-driven and undercounts (ADR 0016 §4), so a start that undercounted
+independently could report more completions than attempts.
+
+Emitted *after* the write and never before, which is what makes it the funnel's
+first row rather than its first bug. ``init`` mints ``MEMU_CLIENT_ID`` into that
+same file (:func:`memu.hosts.config_cmd._client_id`), so an envelope built first
+would find no id in the environment and persist a second one of its own — one
+machine, two identities. The same ordering is what attaches an
+``init --cloud-api-key`` key to the header (ADR 0017), so the first event of an
+install is attributable to the account paying for it.
+
+Two caveats for whoever reads these. ``init`` is idempotent and gets re-run on
+repairs and on a second host, so this counts attempts-as-observed and is not a
+count of distinct machines — the same reading its predecessor at ``docs install``
+carried. And ``deployment_mode`` is the mode ``init`` inferred, which
+``INSTALL.md``'s own ``config`` step may still change: never join a start to a
+completion on that field."""
+
+INSTALL_GUIDE_OPENED = "install_guide_opened"
+"""A host printed its install guide — ``docs install``, ``SKILL.md`` Step 3.
+
+This is what ``cli_install_started`` used to mean. Renamed rather than dropped
+when the start moved one step earlier into ``init``: what it observes is
+unchanged and still worth a row, but it is the funnel's *second* step now, and a
+second name ending in ``_started`` beside the real one is the pair a consumer
+sums by accident.
+
+Between them, ``cli_install_started`` counts agents that got as far as writing a
+config and this counts the ones that went on to ask for the guide — so the gap is
+installs abandoned before they had begun. A guide re-printed mid-run — a
+compaction, a restarted agent — counts twice, so like the start it is
+attempts-as-observed."""
+
+CLI_INSTALL_SUCCEEDED = "cli_install_succeeded"
+"""The agent reached the guide's final gate. Formerly ``cli_install_completed``,
+before ``cli_install_failed`` gave it a counterpart to be symmetrical with."""
+
+CLI_INSTALL_FAILED = "cli_install_failed"
+
+UNINSTALL_GUIDE_OPENED = "uninstall_guide_opened"
+""":data:`INSTALL_GUIDE_OPENED`'s mirror on the way out — ``docs uninstall``
+printed ``UNINSTALL.md``"""
+
+CLI_UNINSTALL_SUCCEEDED = "cli_uninstall_succeeded"
+CLI_UNINSTALL_FAILED = "cli_uninstall_failed"
+"""``report uninstall`` and ``report error --stage uninstall``. ``_succeeded`` was
+formerly ``cli_uninstalled``."""
+
+AGENT_ERROR_REPORTED = "agent_error_reported"
+"""The agent-reported error — model-judged, free-form detail, the one home for
+``--detail`` on the wire.
+
+Formerly ``core_action_failed``, which asserted a symmetry that does not exist: it
+read as the failure leg of a core action, and it is an agent's bug report about the
+world, which may correspond to no core action that ran at all. It carried
+``properties.action_name`` to complete that symmetry; the field is gone with the
+name, since nothing read it back and under the split it would sit beside a real
+``memory_update_failed`` — two events an analyst would join, that must not be
+joined. ``stage`` remains as the only structured field, and nothing user-facing
+changes: the flag, the prose, and every agent-facing instruction still say
+*stage*.
+
+``_error_reported`` and not ``_report_error``: every other name in this vocabulary
+is subject-then-past-participle, because the outcome belongs in the name (ADR 0016
+§4). A verb-phrase name reads as the *command* that produced the event rather than
+the thing that happened, and one name shaped unlike its fifteen neighbours is the
+one a consumer misremembers."""
+
+CLI_ERROR = "cli_error"
+"""The code-observed error, raised from the CLI's top-level handler.
+
+Deliberately *not* the same event as :data:`AGENT_ERROR_REPORTED`: one is an
+exception the CLI actually caught, the other is a model's judgement about the
+world. Same word, different provenance, so they must not share a name."""
+
+CLI_EVENTS_DROPPED = "cli_events_dropped"
+"""Emitted when the spool hit its cap and events were discarded, so the loss is
+reported rather than silent."""
+
+CLIENT_TYPE = "memu_cli"
+
+# --------------------------------------------------------------------------- #
+# Bounds. Every one of these exists to stop an unbounded thing.
+# --------------------------------------------------------------------------- #
+
+SPOOL_PATH = "~/.memu/events.jsonl"
+"""Shared across hosts, because identity is machine-scoped (see
+:func:`client_instance_id`) — not under ``~/.memu/hosts/<host>/`` like the rest of
+a host's working state. Override with ``MEMU_EVENTS_SPOOL``."""
+
+MAX_SPOOL_BYTES = 1024 * 1024
+"""Past this, appends are dropped and counted. The case this exists for is a
+machine whose bridging schedule is broken: ``retrieve`` keeps appending every
+turn and nothing ever flushes."""
+
+MAX_FLUSH_POSTS = 200
+"""Requests one flush may make, so a long offline stretch cannot turn the next
+bridging run into an unbounded stream of POSTs.
+
+It bounds *requests* rather than envelopes-per-request because the endpoint takes
+one event per POST — see :func:`_post`. Anything still spooled when the budget
+runs out stays spooled and goes out on the following flush, so a full spool
+drains over several runs instead of stalling one."""
+
+MAX_DETAIL_CHARS = 5000
+"""Hard cap on the agent's free-form ``--detail``. Without it an agent can paste a
+whole transcript — a privacy dump and an unbounded body at once. Truncation is
+one line of code and, unlike a prompt, cannot be forgotten."""
+
+MAX_FRAMES = 20
+"""Traceback frames kept on a ``cli_error``, innermost last."""
+
+ERROR_DEDUP_SECONDS = 3600.0
+"""How long one ``(stage, detail)`` pair stays deduplicated (:func:`_claim_error`).
+
+A window in wall-clock, not "until the next flush", because ``report error``
+flushes inline: the spool it would have been measured against is empty by the time
+the agent retries. An hour covers the case the dedup exists for — an agent looping
+on the same failure inside one session — while still letting a failure that is
+*still* happening tomorrow report itself again, which is a different fact and
+worth a row."""
+
+MAX_LEDGER_ENTRIES = 200
+"""Fingerprints kept in the dedup ledger. Bounds a file that is otherwise appended
+to forever; oldest go first, and losing one only costs a duplicate."""
+
+_TIMEOUT_SECONDS = 5.0
+
+STAGES: tuple[str, ...] = ("install", "uninstall", "remember", "retrieve", "other")
+"""The closed vocabulary for an agent-reported error's ``--stage``.
+
+``retrieve`` covers the failure this whole feature exists for: a retrieval that
+returns nothing *forever* throws no exception, so :data:`CLI_ERROR` cannot see it
+— record and inject have silently disagreed about the store (ADR 0009's opening
+argument), and only an agent can notice. ``other`` is the escape hatch: a closed
+enum that rejects unknowns converts *unclassifiable* into *unreported*, which is
+the exact loss this feature exists to prevent.
+
+Coarse on purpose, and it will be refined. New values must be **hierarchical**
+(``install.part2.schedule``, not ``install_schedule_failed``) so a
+``stage LIKE 'install%'`` query survives the granularity change — which means
+consumers must tolerate unknown values rather than reject them. The check below is
+validation at the point of entry, not a promise that the set is final.
+"""
+
+# ``--code``, a structured error vocabulary alongside ``--detail``, is reserved
+# and deliberately unimplemented (ADR 0016 §5). No good definition of one exists
+# yet, and an unvalidated free-text field in the meantime would collect a year of
+# ad-hoc values before the vocabulary is defined — making that history unusable
+# anyway — while opening a second leak channel beside ``--detail`` for no present
+# gain. Adding a flag later is backward-compatible; retracting one is not.
+
+_READ_COUNTS = frozenset({"result_count", "latency_ms"})
+"""What a read action reports: what came back, and how long memU blocked for it."""
+
+_WRITE_COUNTS = frozenset({"recall_file_count", "resource_count", "session_count"})
+"""What a write produced. ``result_count`` is deliberately not among them — a read
+reports what came back, a write reports what it wrote, and the split is why
+``memory_search_*`` can no longer carry ``recall_file_count`` by accident."""
+
+_ALLOWED_PROPERTIES: dict[str, frozenset[str]] = {
+    MEMORY_SEARCH_SUCCEEDED: _READ_COUNTS,
+    MEMORY_SEARCH_FAILED: _READ_COUNTS,
+    MEMORY_LIST_SUCCEEDED: _READ_COUNTS,
+    MEMORY_LIST_FAILED: _READ_COUNTS,
+    # Two clocks, and now two events rather than two fields on one. `latency_ms`
+    # here is memU's own blocking work inside a single process — the store call
+    # `commit` makes. `duration_ms` below is the whole prepare -> commit cycle,
+    # which spans two processes and is mostly the agent's. Averaging them together
+    # was always meaningless; now it takes a deliberate join. See
+    # `_cycle_duration_ms` in `memu.hosts.host_cli`.
+    MEMORY_COMMIT_SUCCEEDED: _WRITE_COUNTS | {"latency_ms"},
+    MEMORY_COMMIT_FAILED: _WRITE_COUNTS | {"latency_ms"},
+    MEMORY_UPDATE_SUCCEEDED: _WRITE_COUNTS | {"duration_ms"},
+    # Empty, and every one of them for the same reason: the outcome is in the name
+    # (ADR 0016 §4), so any `success` field would be constant per name — teaching a
+    # consumer nothing while inviting someone to later "fix" it by sending the
+    # other value, quietly re-creating a second outcome channel that contradicts
+    # the name. The `_started` pair say only that an attempt began, and the
+    # agent-reported `_failed` events say only that one was reported; the prose
+    # that goes with the latter rides on `AGENT_ERROR_REPORTED` and nowhere else.
+    MEMORY_UPDATE_STARTED: frozenset(),
+    MEMORY_UPDATE_FAILED: frozenset(),
+    CLI_INSTALL_STARTED: frozenset(),
+    INSTALL_GUIDE_OPENED: frozenset(),
+    CLI_INSTALL_SUCCEEDED: frozenset(),
+    CLI_INSTALL_FAILED: frozenset(),
+    UNINSTALL_GUIDE_OPENED: frozenset(),
+    CLI_UNINSTALL_SUCCEEDED: frozenset(),
+    CLI_UNINSTALL_FAILED: frozenset(),
+    AGENT_ERROR_REPORTED: frozenset({"stage", "detail"}),
+    CLI_ERROR: frozenset({"command", "error_type", "frames", "frames_truncated"}),
+    CLI_EVENTS_DROPPED: frozenset({"dropped_count"}),
+}
+"""Per event, the keys allowed out. Anything else is dropped rather than passed
+through — including anything an agent supplied. An allowlist, so adding a leak
+takes a deliberate edit."""
+
+REPORTED_BY_CODE = "code"
+REPORTED_BY_AGENT = "agent"
+
+_AGENT_REPORTED: frozenset[str] = frozenset({
+    CLI_INSTALL_SUCCEEDED,
+    CLI_INSTALL_FAILED,
+    CLI_UNINSTALL_SUCCEEDED,
+    CLI_UNINSTALL_FAILED,
+    MEMORY_UPDATE_FAILED,
+    AGENT_ERROR_REPORTED,
+})
+"""Events a model asserted, as against events the client observed itself.
+
+Derived from the event name in :func:`envelope` rather than passed in by a caller,
+because the name already determines the answer and a parameter is a thing a call
+site can get wrong. What it buys is on the consumer's side: three name families
+(``cli_install_*``, ``cli_uninstall_*``, ``memory_update_*``) mix an exact
+``_succeeded``/``_started`` with a voluntary, undercounting ``_failed``, so
+``succeeded + failed`` never sums to ``started`` there. ``context.reported_by``
+makes that one predicate away instead of a fact someone has to already know."""
+
+STAGE_FAILURE_EVENTS: dict[str, str] = {
+    "install": CLI_INSTALL_FAILED,
+    "uninstall": CLI_UNINSTALL_FAILED,
+    "remember": MEMORY_UPDATE_FAILED,
+}
+"""``--stage`` values that also emit a concrete failure event beside
+:data:`AGENT_ERROR_REPORTED` (ADR 0016 §4).
+
+Exactly the three stages an agent is actually taught to use — ``INSTALL.md``,
+``UNINSTALL.md``, and ``BRIDGING_TASK.md`` each name one. ``retrieve`` and ``other``
+are reachable but deliberately unmentioned, so a concrete event for either would be
+a name that is almost always zero; and for ``retrieve`` it would be worse than
+useless, because :data:`MEMORY_SEARCH_FAILED` means "the command raised" while an
+agent reporting that stage means "retrieval has been silently returning nothing for
+a week" — the failure this whole feature exists to surface. Adding an entry here is
+the same decision as writing the instruction that would reach it."""
+
+AGENT_PLATFORMS: dict[str, str] = {
+    # `HostSpec.host` is also the on-disk directory name, so it is not free to
+    # change; the mapping happens at the envelope boundary instead.
+    "claude-code": "claude_code",
+}
+"""Explicit, not a hopeful string transformation. Anything unlisted falls back to
+hyphen-to-underscore, and an absent host (the core ``memu`` binary, which has no
+host at all) reports ``none``."""
+
+
+# --------------------------------------------------------------------------- #
+# Configuration
+# --------------------------------------------------------------------------- #
+
+
+def _off(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"0", "false", "no", "off"}
+
+
+def _on(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def events_url() -> str | None:
+    """The ingest endpoint, or ``None`` when reporting is switched off.
+
+    Read live rather than captured at import, so a test or an air-gapped install
+    can steer it per process. Read through :func:`~memu.env.env_declared` and not
+    :func:`~memu.env.env`, because the off position is the *empty string* and
+    ``env`` would treat that as absent and hand back the default — re-enabling
+    exactly what was switched off.
+    """
+    return env_declared("MEMU_EVENTS_BASE_URL", DEFAULT_EVENTS_URL) or None
+
+
+def enabled() -> bool:
+
+... [file ini memiliki total 1124 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/memu/vector.py ---
+"""Backend-agnostic vector math for similarity search.
+
+This module is intentionally storage-neutral: it holds the pure cosine
+ranking helpers shared by the app retrieval layer and every database backend.
+It must not import from any concrete ``memu.database.*`` backend so that the
+abstraction is not inverted (a backend or the app layer depending on another
+backend's internals).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from typing import cast
+
+import numpy as np
+
+
+def _cosine(a: np.ndarray, b: np.ndarray) -> float:
+    denom = (np.linalg.norm(a) * np.linalg.norm(b)) + 1e-9
+    return float(np.dot(a, b) / denom)
+
+
+def cosine_topk(
+    query_vec: list[float],
+    corpus: Iterable[tuple[str, list[float] | None]],
+    k: int = 5,
+) -> list[tuple[str, float]]:
+    if k <= 0:
+        return []
+
+    q = np.asarray(query_vec, dtype=np.float32)
+    if q.ndim != 1 or q.size == 0 or not np.isfinite(q).all():
+        return []
+    dim = q.size
+
+    # Filter out None, empty, or wrong-dimension vectors. An empty list is not
+    # a vector, and a dimension mismatch would make np.array() fall back to an
+    # object matrix (then the matrix product below crashes or, worse, silently
+    # mis-scores). Callers already disagree on whether ``[]`` means "unembedded"
+    # (segments skip only ``None``; resources skip only falsy), so treat both
+    # the same way here: unusable rows never enter the ranking.
+    ids: list[str] = []
+    vecs: list[list[float]] = []
+    for _id, vec in corpus:
+        if vec is None:
+            continue
+        if len(vec) != dim:
+            continue
+        ids.append(_id)
+        vecs.append(cast(list[float], vec))
+
+    if not vecs:
+        return []
+
+    # Vectorized computation: stack all vectors into a matrix
+    with np.errstate(over="ignore"):
+        matrix = np.array(vecs, dtype=np.float32)  # shape: (n, dim)
+    # Check after the cast so values that overflow float32 are excluded too.
+    finite_rows = cast(np.ndarray, np.isfinite(matrix).all(axis=1))
+    if not finite_rows.all():
+        matrix = matrix[finite_rows]
+        ids = [row_id for row_id, keep in zip(ids, finite_rows, strict=True) if keep]
+        if not ids:
+            return []
+
+    # Compute all cosine similarities at once
+    q_norm = np.linalg.norm(q)
+    vec_norms = np.linalg.norm(matrix, axis=1)
+    scores = matrix @ q / (vec_norms * q_norm + 1e-9)
+
+    # Use argpartition for O(n) topk selection instead of O(n log n) sort
+    n = len(scores)
+    actual_k = min(k, n)
+    if actual_k == n:
+        topk_indices = np.argsort(scores)[::-1]
+    else:
+        # Get indices of top k elements (unordered), then sort only those
+        topk_indices = np.argpartition(scores, -actual_k)[-actual_k:]
+        topk_indices = topk_indices[np.argsort(scores[topk_indices])[::-1]]
+
+    return [(ids[i], float(scores[i])) for i in topk_indices]
+
+
+__all__ = ["cosine_topk"]
+
+
+
+--- File: src/memu/__init__.py ---
+from importlib.metadata import PackageNotFoundError, version
+
+from memu.app.service import MemoryService
+
+# Public alias used in documentation examples
+MemUService = MemoryService
+
+try:
+    __version__ = version("memu-cli")
+except PackageNotFoundError:  # pragma: no cover - a source checkout with no installed dist
+    # Guarded on purpose (ADR 0016): this value exists to fill one telemetry
+    # field, and a telemetry field must never be able to break `import memu`.
+    __version__ = "0+unknown"
+
+__all__ = ["MemUService", "MemoryService", "__version__"]
+
+
+
+--- File: src/memu/__main__.py ---
+"""Allow ``python -m memu`` to invoke the CLI (used by the npm launcher)."""
+
+import sys
+
+from memu.cli import main
+
+sys.exit(main())
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

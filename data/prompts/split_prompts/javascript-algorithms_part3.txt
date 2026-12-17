@@ -1,0 +1,1520 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: src/algorithms/math/bits/updateBit.js ---
+/**
+ * @param {number} number
+ * @param {number} bitPosition - zero based.
+ * @param {number} bitValue - 0 or 1.
+ * @return {number}
+ */
+export default function updateBit(number, bitPosition, bitValue) {
+  // Normalized bit value.
+  const bitValueNormalized = bitValue ? 1 : 0;
+
+  // Init clear mask.
+  const clearMask = ~(1 << bitPosition);
+
+  // Clear bit value and then set it up to required value.
+  return (number & clearMask) | (bitValueNormalized << bitPosition);
+}
+
+
+
+--- File: src/algorithms/math/liu-hui/liuHui.js ---
+/*
+ * Let circleRadius is the radius of circle.
+ * circleRadius is also the side length of the inscribed hexagon
+ */
+const circleRadius = 1;
+
+/**
+ * @param {number} sideLength
+ * @param {number} splitCounter
+ * @return {number}
+ */
+function getNGonSideLength(sideLength, splitCounter) {
+  if (splitCounter <= 0) {
+    return sideLength;
+  }
+
+  const halfSide = sideLength / 2;
+
+  // Liu Hui used the Gou Gu (Pythagorean theorem) theorem repetitively.
+  const perpendicular = Math.sqrt((circleRadius ** 2) - (halfSide ** 2));
+  const excessRadius = circleRadius - perpendicular;
+  const splitSideLength = Math.sqrt((excessRadius ** 2) + (halfSide ** 2));
+
+  return getNGonSideLength(splitSideLength, splitCounter - 1);
+}
+
+/**
+ * @param {number} splitCount
+ * @return {number}
+ */
+function getNGonSideCount(splitCount) {
+  // Liu Hui began with an inscribed hexagon (6-gon).
+  const hexagonSidesCount = 6;
+
+  // On every split iteration we make N-gons: 6-gon, 12-gon, 24-gon, 48-gon and so on.
+  return hexagonSidesCount * (splitCount ? 2 ** splitCount : 1);
+}
+
+/**
+ * Calculate the π value using Liu Hui's π algorithm
+ *
+ * @param {number} splitCount - number of times we're going to split 6-gon.
+ *  On each split we will receive 12-gon, 24-gon and so on.
+ * @return {number}
+ */
+export default function liuHui(splitCount = 1) {
+  const nGonSideLength = getNGonSideLength(circleRadius, splitCount - 1);
+  const nGonSideCount = getNGonSideCount(splitCount - 1);
+  const nGonPerimeter = nGonSideLength * nGonSideCount;
+  const approximateCircleArea = (nGonPerimeter / 2) * circleRadius;
+
+  // Return approximate value of pi.
+  return approximateCircleArea / (circleRadius ** 2);
+}
+
+
+
+--- File: src/algorithms/math/bits/isPositive.js ---
+/**
+ * @param {number} number - 32-bit integer.
+ * @return {boolean}
+ */
+export default function isPositive(number) {
+  // Zero is neither a positive nor a negative number.
+  if (number === 0) {
+    return false;
+  }
+
+  // The most significant 32nd bit can be used to determine whether the number is positive.
+  return ((number >> 31) & 1) === 0;
+}
+
+
+
+--- File: src/algorithms/math/bits/switchSign.js ---
+/**
+ * Switch the sign of the number using "Twos Complement" approach.
+ * @param {number} number
+ * @return {number}
+ */
+export default function switchSign(number) {
+  return ~number + 1;
+}
+
+
+
+--- File: src/data-structures/graph/GraphEdge.js ---
+export default class GraphEdge {
+  /**
+   * @param {GraphVertex} startVertex
+   * @param {GraphVertex} endVertex
+   * @param {number} [weight=0]
+   * @param key
+   */
+  constructor(startVertex, endVertex, weight = 0, key = null) {
+    this.startVertex = startVertex;
+    this.endVertex = endVertex;
+    this.weight = weight;
+    // A custom key (if provided) is a stable identity that is kept on reverse.
+    // Auto-generated keys are recomputed so they always reflect the direction.
+    this.customKey = key;
+    this.key = key;
+  }
+
+  getKey() {
+    if (this.key) {
+      return this.key;
+    }
+
+    const startVertexKey = this.startVertex.getKey();
+    const endVertexKey = this.endVertex.getKey();
+
+    this.key = `${startVertexKey}_${endVertexKey}`;
+
+    return this.key;
+  }
+
+  /**
+   * @return {GraphEdge}
+   */
+  reverse() {
+    const tmp = this.startVertex;
+    this.startVertex = this.endVertex;
+    this.endVertex = tmp;
+
+    // Invalidate the auto-generated key so getKey() recomputes it for the new
+    // direction. A custom key represents a stable identity and is preserved.
+    if (this.customKey === null) {
+      this.key = null;
+    }
+
+    return this;
+  }
+
+  /**
+   * @return {string}
+   */
+  toString() {
+    return this.getKey().toString();
+  }
+}
+
+
+
+--- File: src/algorithms/graph/kruskal/kruskal.js ---
+import Graph from '../../../data-structures/graph/Graph';
+import QuickSort from '../../sorting/quick-sort/QuickSort';
+import DisjointSet from '../../../data-structures/disjoint-set/DisjointSet';
+
+/**
+ * @param {Graph} graph
+ * @return {Graph}
+ */
+export default function kruskal(graph) {
+  // It should fire error if graph is directed since the algorithm works only
+  // for undirected graphs.
+  if (graph.isDirected) {
+    throw new Error('Kruskal\'s algorithms works only for undirected graphs');
+  }
+
+  // Init new graph that will contain minimum spanning tree of original graph.
+  const minimumSpanningTree = new Graph();
+
+  // Sort all graph edges in increasing order.
+  const sortingCallbacks = {
+    /**
+     * @param {GraphEdge} graphEdgeA
+     * @param {GraphEdge} graphEdgeB
+     */
+    compareCallback: (graphEdgeA, graphEdgeB) => {
+      if (graphEdgeA.weight === graphEdgeB.weight) {
+        return 1;
+      }
+
+      return graphEdgeA.weight <= graphEdgeB.weight ? -1 : 1;
+    },
+  };
+  const sortedEdges = new QuickSort(sortingCallbacks).sort(graph.getAllEdges());
+
+  // Create disjoint sets for all graph vertices.
+  const keyCallback = (graphVertex) => graphVertex.getKey();
+  const disjointSet = new DisjointSet(keyCallback);
+
+  graph.getAllVertices().forEach((graphVertex) => {
+    disjointSet.makeSet(graphVertex);
+  });
+
+  // Go through all edges started from the minimum one and try to add them
+  // to minimum spanning tree. The criteria of adding the edge would be whether
+  // it is forms the cycle or not (if it connects two vertices from one disjoint
+  // set or not).
+  for (let edgeIndex = 0; edgeIndex < sortedEdges.length; edgeIndex += 1) {
+    /** @var {GraphEdge} currentEdge */
+    const currentEdge = sortedEdges[edgeIndex];
+
+    // Check if edge forms the cycle. If it does then skip it.
+    if (!disjointSet.inSameSet(currentEdge.startVertex, currentEdge.endVertex)) {
+      // Unite two subsets into one.
+      disjointSet.union(currentEdge.startVertex, currentEdge.endVertex);
+
+      // Add this edge to spanning tree.
+      minimumSpanningTree.addEdge(currentEdge);
+    }
+  }
+
+  return minimumSpanningTree;
+}
+
+
+
+--- File: src/algorithms/math/bits/divideByTwo.js ---
+/**
+ * @param {number} number
+ * @return {number}
+ */
+export default function divideByTwo(number) {
+  return number >> 1;
+}
+
+
+
+--- File: src/algorithms/math/bits/countSetBits.js ---
+/**
+ * @param {number} originalNumber
+ * @return {number}
+ */
+export default function countSetBits(originalNumber) {
+  let setBitsCount = 0;
+  let number = originalNumber;
+
+  while (number) {
+    // Add last bit of the number to the sum of set bits.
+    setBitsCount += number & 1;
+
+    // Shift number right by one bit to investigate other bits.
+    number >>>= 1;
+  }
+
+  return setBitsCount;
+}
+
+
+
+--- File: src/algorithms/math/bits/isPowerOfTwo.js ---
+/**
+ * @param {number} number
+ * @return bool
+ */
+export default function isPowerOfTwo(number) {
+  return (number & (number - 1)) === 0;
+}
+
+
+
+--- File: src/data-structures/graph/GraphVertex.js ---
+import LinkedList from '../linked-list/LinkedList';
+
+export default class GraphVertex {
+  /**
+   * @param {*} value
+   */
+  constructor(value) {
+    if (value === undefined) {
+      throw new Error('Graph vertex must have a value');
+    }
+
+    /**
+     * @param {GraphEdge} edgeA
+     * @param {GraphEdge} edgeB
+     */
+    const edgeComparator = (edgeA, edgeB) => {
+      if (edgeA.getKey() === edgeB.getKey()) {
+        return 0;
+      }
+
+      return edgeA.getKey() < edgeB.getKey() ? -1 : 1;
+    };
+
+    // Normally you would store string value like vertex name.
+    // But generally it may be any object as well
+    this.value = value;
+    this.edges = new LinkedList(edgeComparator);
+  }
+
+  /**
+   * @param {GraphEdge} edge
+   * @returns {GraphVertex}
+   */
+  addEdge(edge) {
+    this.edges.append(edge);
+
+    return this;
+  }
+
+  /**
+   * @param {GraphEdge} edge
+   */
+  deleteEdge(edge) {
+    this.edges.delete(edge);
+  }
+
+  /**
+   * @returns {GraphVertex[]}
+   */
+  getNeighbors() {
+    const edges = this.edges.toArray();
+
+    /** @param {LinkedListNode} node */
+    const neighborsConverter = (node) => {
+      return node.value.startVertex === this ? node.value.endVertex : node.value.startVertex;
+    };
+
+    // Return either start or end vertex.
+    // For undirected graphs it is possible that current vertex will be the end one.
+    return edges.map(neighborsConverter);
+  }
+
+  /**
+   * @return {GraphEdge[]}
+   */
+  getEdges() {
+    return this.edges.toArray().map((linkedListNode) => linkedListNode.value);
+  }
+
+  /**
+   * @return {number}
+   */
+  getDegree() {
+    return this.edges.toArray().length;
+  }
+
+  /**
+   * @param {GraphEdge} requiredEdge
+   * @returns {boolean}
+   */
+  hasEdge(requiredEdge) {
+    const edgeNode = this.edges.find({
+      callback: (edge) => edge === requiredEdge,
+    });
+
+    return !!edgeNode;
+  }
+
+  /**
+   * @param {GraphVertex} vertex
+   * @returns {boolean}
+   */
+  hasNeighbor(vertex) {
+    const vertexNode = this.edges.find({
+      callback: (edge) => edge.startVertex === vertex || edge.endVertex === vertex,
+    });
+
+    return !!vertexNode;
+  }
+
+  /**
+   * @param {GraphVertex} vertex
+   * @returns {(GraphEdge|null)}
+   */
+  findEdge(vertex) {
+    const edgeFinder = (edge) => {
+      return edge.startVertex === vertex || edge.endVertex === vertex;
+    };
+
+    const edge = this.edges.find({ callback: edgeFinder });
+
+    return edge ? edge.value : null;
+  }
+
+  /**
+   * @returns {string}
+   */
+  getKey() {
+    return this.value;
+  }
+
+  /**
+   * @return {GraphVertex}
+   */
+  deleteAllEdges() {
+    this.getEdges().forEach((edge) => this.deleteEdge(edge));
+
+    return this;
+  }
+
+  /**
+   * @param {function} [callback]
+   * @returns {string}
+   */
+  toString(callback) {
+    return callback ? callback(this.value).toString() : this.value.toString();
+  }
+}
+
+
+
+--- File: src/data-structures/heap/MaxHeapAdhoc.js ---
+/**
+ * The minimalistic (ad hoc) version of a MaxHeap data structure that doesn't have
+ * external dependencies and that is easy to copy-paste and use during the
+ * coding interview if allowed by the interviewer (since many data
+ * structures in JS are missing).
+ */
+class MaxHeapAdhoc {
+  constructor(heap = []) {
+    this.heap = [];
+    heap.forEach(this.add);
+  }
+
+  add(num) {
+    this.heap.push(num);
+    this.heapifyUp();
+  }
+
+  peek() {
+    return this.heap[0];
+  }
+
+  poll() {
+    if (this.heap.length === 0) return undefined;
+    const top = this.heap[0];
+    this.heap[0] = this.heap[this.heap.length - 1];
+    this.heap.pop();
+    this.heapifyDown();
+    return top;
+  }
+
+  isEmpty() {
+    return this.heap.length === 0;
+  }
+
+  toString() {
+    return this.heap.join(',');
+  }
+
+  heapifyUp() {
+    let nodeIndex = this.heap.length - 1;
+    while (nodeIndex > 0) {
+      const parentIndex = this.getParentIndex(nodeIndex);
+      if (this.heap[parentIndex] >= this.heap[nodeIndex]) break;
+      this.swap(parentIndex, nodeIndex);
+      nodeIndex = parentIndex;
+    }
+  }
+
+  heapifyDown() {
+    let nodeIndex = 0;
+
+    while (
+      (
+        this.hasLeftChild(nodeIndex) && this.heap[nodeIndex] < this.leftChild(nodeIndex)
+      )
+      || (
+        this.hasRightChild(nodeIndex) && this.heap[nodeIndex] < this.rightChild(nodeIndex)
+      )
+    ) {
+      const leftIndex = this.getLeftChildIndex(nodeIndex);
+      const rightIndex = this.getRightChildIndex(nodeIndex);
+      const left = this.leftChild(nodeIndex);
+      const right = this.rightChild(nodeIndex);
+
+      if (this.hasLeftChild(nodeIndex) && this.hasRightChild(nodeIndex)) {
+        if (left >= right) {
+          this.swap(leftIndex, nodeIndex);
+          nodeIndex = leftIndex;
+        } else {
+          this.swap(rightIndex, nodeIndex);
+          nodeIndex = rightIndex;
+        }
+      } else if (this.hasLeftChild(nodeIndex)) {
+        this.swap(leftIndex, nodeIndex);
+        nodeIndex = leftIndex;
+      }
+    }
+  }
+
+  getLeftChildIndex(parentIndex) {
+    return (2 * parentIndex) + 1;
+  }
+
+  getRightChildIndex(parentIndex) {
+    return (2 * parentIndex) + 2;
+  }
+
+  getParentIndex(childIndex) {
+    return Math.floor((childIndex - 1) / 2);
+  }
+
+  hasLeftChild(parentIndex) {
+    return this.getLeftChildIndex(parentIndex) < this.heap.length;
+  }
+
+  hasRightChild(parentIndex) {
+    return this.getRightChildIndex(parentIndex) < this.heap.length;
+  }
+
+  leftChild(parentIndex) {
+    return this.heap[this.getLeftChildIndex(parentIndex)];
+  }
+
+  rightChild(parentIndex) {
+    return this.heap[this.getRightChildIndex(parentIndex)];
+  }
+
+  swap(indexOne, indexTwo) {
+    const tmp = this.heap[indexTwo];
+    this.heap[indexTwo] = this.heap[indexOne];
+    this.heap[indexOne] = tmp;
+  }
+}
+
+export default MaxHeapAdhoc;
+
+
+
+--- File: src/data-structures/heap/MinHeapAdhoc.js ---
+/**
+ * The minimalistic (ad hoc) version of a MinHeap data structure that doesn't have
+ * external dependencies and that is easy to copy-paste and use during the
+ * coding interview if allowed by the interviewer (since many data
+ * structures in JS are missing).
+ */
+class MinHeapAdhoc {
+  constructor(heap = []) {
+    this.heap = [];
+    heap.forEach(this.add);
+  }
+
+  add(num) {
+    this.heap.push(num);
+    this.heapifyUp();
+  }
+
+  peek() {
+    return this.heap[0];
+  }
+
+  poll() {
+    if (this.heap.length === 0) return undefined;
+    const top = this.heap[0];
+    this.heap[0] = this.heap[this.heap.length - 1];
+    this.heap.pop();
+    this.heapifyDown();
+    return top;
+  }
+
+  isEmpty() {
+    return this.heap.length === 0;
+  }
+
+  toString() {
+    return this.heap.join(',');
+  }
+
+  heapifyUp() {
+    let nodeIndex = this.heap.length - 1;
+    while (nodeIndex > 0) {
+      const parentIndex = this.getParentIndex(nodeIndex);
+      if (this.heap[parentIndex] <= this.heap[nodeIndex]) break;
+      this.swap(parentIndex, nodeIndex);
+      nodeIndex = parentIndex;
+    }
+  }
+
+  heapifyDown() {
+    let nodeIndex = 0;
+
+    while (
+      (
+        this.hasLeftChild(nodeIndex)
+        && this.heap[nodeIndex] > this.leftChild(nodeIndex)
+      )
+      || (
+        this.hasRightChild(nodeIndex)
+        && this.heap[nodeIndex] > this.rightChild(nodeIndex)
+      )
+    ) {
+      const leftIndex = this.getLeftChildIndex(nodeIndex);
+      const rightIndex = this.getRightChildIndex(nodeIndex);
+      const left = this.leftChild(nodeIndex);
+      const right = this.rightChild(nodeIndex);
+
+      if (this.hasLeftChild(nodeIndex) && this.hasRightChild(nodeIndex)) {
+        if (left <= right) {
+          this.swap(leftIndex, nodeIndex);
+          nodeIndex = leftIndex;
+        } else {
+          this.swap(rightIndex, nodeIndex);
+          nodeIndex = rightIndex;
+        }
+      } else if (this.hasLeftChild(nodeIndex)) {
+        this.swap(leftIndex, nodeIndex);
+        nodeIndex = leftIndex;
+      }
+    }
+  }
+
+  getLeftChildIndex(parentIndex) {
+    return 2 * parentIndex + 1;
+  }
+
+  getRightChildIndex(parentIndex) {
+    return 2 * parentIndex + 2;
+  }
+
+  getParentIndex(childIndex) {
+    return Math.floor((childIndex - 1) / 2);
+  }
+
+  hasLeftChild(parentIndex) {
+    return this.getLeftChildIndex(parentIndex) < this.heap.length;
+  }
+
+  hasRightChild(parentIndex) {
+    return this.getRightChildIndex(parentIndex) < this.heap.length;
+  }
+
+  leftChild(parentIndex) {
+    return this.heap[this.getLeftChildIndex(parentIndex)];
+  }
+
+  rightChild(parentIndex) {
+    return this.heap[this.getRightChildIndex(parentIndex)];
+  }
+
+  swap(indexOne, indexTwo) {
+    const tmp = this.heap[indexTwo];
+    this.heap[indexTwo] = this.heap[indexOne];
+    this.heap[indexOne] = tmp;
+  }
+}
+
+export default MinHeapAdhoc;
+
+
+
+--- File: src/algorithms/graph/dijkstra/dijkstra.js ---
+import PriorityQueue from '../../../data-structures/priority-queue/PriorityQueue';
+
+/**
+ * @typedef {Object} ShortestPaths
+ * @property {Object} distances - shortest distances to all vertices
+ * @property {Object} previousVertices - shortest paths to all vertices.
+ */
+
+/**
+ * Implementation of Dijkstra algorithm of finding the shortest paths to graph nodes.
+ * @param {Graph} graph - graph we're going to traverse.
+ * @param {GraphVertex} startVertex - traversal start vertex.
+ * @return {ShortestPaths}
+ */
+export default function dijkstra(graph, startVertex) {
+  // Init helper variables that we will need for Dijkstra algorithm.
+  const distances = {};
+  const visitedVertices = {};
+  const previousVertices = {};
+  const queue = new PriorityQueue();
+
+  // Init all distances with infinity assuming that currently we can't reach
+  // any of the vertices except the start one.
+  graph.getAllVertices().forEach((vertex) => {
+    distances[vertex.getKey()] = Infinity;
+    previousVertices[vertex.getKey()] = null;
+  });
+
+  // We are already at the startVertex so the distance to it is zero.
+  distances[startVertex.getKey()] = 0;
+
+  // Init vertices queue.
+  queue.add(startVertex, distances[startVertex.getKey()]);
+
+  // Iterate over the priority queue of vertices until it is empty.
+  while (!queue.isEmpty()) {
+    // Fetch next closest vertex.
+    const currentVertex = queue.poll();
+
+    // Iterate over every unvisited neighbor of the current vertex.
+    currentVertex.getNeighbors().forEach((neighbor) => {
+      // Don't visit already visited vertices.
+      if (!visitedVertices[neighbor.getKey()]) {
+        // Update distances to every neighbor from current vertex.
+        const edge = graph.findEdge(currentVertex, neighbor);
+
+        const existingDistanceToNeighbor = distances[neighbor.getKey()];
+        const distanceToNeighborFromCurrent = distances[currentVertex.getKey()] + edge.weight;
+
+        // If we've found shorter path to the neighbor - update it.
+        if (distanceToNeighborFromCurrent < existingDistanceToNeighbor) {
+          distances[neighbor.getKey()] = distanceToNeighborFromCurrent;
+
+          // Change priority of the neighbor in a queue since it might have became closer.
+          if (queue.hasValue(neighbor)) {
+            queue.changePriority(neighbor, distances[neighbor.getKey()]);
+          }
+
+          // Remember previous closest vertex.
+          previousVertices[neighbor.getKey()] = currentVertex;
+        }
+
+        // Add neighbor to the queue for further visiting.
+        if (!queue.hasValue(neighbor)) {
+          queue.add(neighbor, distances[neighbor.getKey()]);
+        }
+      }
+    });
+
+    // Add current vertex to visited ones to avoid visiting it again later.
+    visitedVertices[currentVertex.getKey()] = currentVertex;
+  }
+
+  // Return the set of shortest distances to all vertices and the set of
+  // shortest paths to all vertices in a graph.
+  return {
+    distances,
+    previousVertices,
+  };
+}
+
+
+
+--- File: src/algorithms/math/bits/multiplyByTwo.js ---
+/**
+ * @param {number} number
+ * @return {number}
+ */
+export default function multiplyByTwo(number) {
+  return number << 1;
+}
+
+
+
+--- File: src/data-structures/lru-cache/LRUCache.js ---
+/* eslint-disable no-param-reassign, max-classes-per-file */
+
+/**
+ * Simple implementation of the Doubly-Linked List Node
+ * that is used in LRUCache class below.
+ */
+class LinkedListNode {
+  /**
+   * Creates a doubly-linked list node.
+   * @param {string} key
+   * @param {any} val
+   * @param {LinkedListNode} prev
+   * @param {LinkedListNode} next
+   */
+  constructor(key, val, prev = null, next = null) {
+    this.key = key;
+    this.val = val;
+    this.prev = prev;
+    this.next = next;
+  }
+}
+
+/**
+ * Implementation of the LRU (Least Recently Used) Cache
+ * based on the HashMap and Doubly Linked List data-structures.
+ *
+ * Current implementation allows to have fast O(1) (in average) read and write operations.
+ *
+ * At any moment in time the LRU Cache holds not more that "capacity" number of items in it.
+ */
+class LRUCache {
+  /**
+   * Creates a cache instance of a specific capacity.
+   * @param {number} capacity
+   */
+  constructor(capacity) {
+    this.capacity = capacity; // How many items to store in cache at max.
+    this.nodesMap = {}; // The quick links to each linked list node in cache.
+    this.size = 0; // The number of items that is currently stored in the cache.
+    this.head = new LinkedListNode(); // The Head (first) linked list node.
+    this.tail = new LinkedListNode(); // The Tail (last) linked list node.
+  }
+
+  /**
+   * Returns the cached value by its key.
+   * Time complexity: O(1) in average.
+   * @param {string} key
+   * @returns {any}
+   */
+  get(key) {
+    if (this.nodesMap[key] === undefined) return undefined;
+    const node = this.nodesMap[key];
+    this.promote(node);
+    return node.val;
+  }
+
+  /**
+   * Sets the value to cache by its key.
+   * Time complexity: O(1) in average.
+   * @param {string} key
+   * @param {any} val
+   */
+  set(key, val) {
+    if (this.nodesMap[key]) {
+      const node = this.nodesMap[key];
+      node.val = val;
+      this.promote(node);
+    } else {
+      const node = new LinkedListNode(key, val);
+      this.append(node);
+    }
+  }
+
+  /**
+   * Promotes the node to the end of the linked list.
+   * It means that the node is most frequently used.
+   * It also reduces the chance for such node to get evicted from cache.
+   * @param {LinkedListNode} node
+   */
+  promote(node) {
+    this.evict(node);
+    this.append(node);
+  }
+
+  /**
+   * Appends a new node to the end of the cache linked list.
+   * @param {LinkedListNode} node
+   */
+  append(node) {
+    this.nodesMap[node.key] = node;
+
+    if (!this.head.next) {
+      // First node to append.
+      this.head.next = node;
+      this.tail.prev = node;
+      node.prev = this.head;
+      node.next = this.tail;
+    } else {
+      // Append to an existing tail.
+      const oldTail = this.tail.prev;
+      oldTail.next = node;
+      node.prev = oldTail;
+      node.next = this.tail;
+      this.tail.prev = node;
+    }
+
+    this.size += 1;
+
+    if (this.size > this.capacity) {
+      this.evict(this.head.next);
+    }
+  }
+
+  /**
+   * Evicts (removes) the node from cache linked list.
+   * @param {LinkedListNode} node
+   */
+  evict(node) {
+    delete this.nodesMap[node.key];
+    this.size -= 1;
+
+    const prevNode = node.prev;
+    const nextNode = node.next;
+
+    // If one and only node.
+    if (prevNode === this.head && nextNode === this.tail) {
+      this.head.next = null;
+      this.tail.prev = null;
+      this.size = 0;
+      return;
+    }
+
+    // If this is a Head node.
+    if (prevNode === this.head) {
+      nextNode.prev = this.head;
+      this.head.next = nextNode;
+      return;
+    }
+
+    // If this is a Tail node.
+    if (nextNode === this.tail) {
+      prevNode.next = this.tail;
+      this.tail.prev = prevNode;
+      return;
+    }
+
+    // If the node is in the middle.
+    prevNode.next = nextNode;
+    nextNode.prev = prevNode;
+  }
+}
+
+export default LRUCache;
+
+
+
+--- File: src/algorithms/math/factorial/factorial.js ---
+/**
+ * @param {number} number
+ * @return {number}
+ */
+export default function factorial(number) {
+  let result = 1;
+
+  for (let i = 2; i <= number; i += 1) {
+    result *= i;
+  }
+
+  return result;
+}
+
+
+
+--- File: src/algorithms/math/fibonacci/fibonacci.js ---
+/**
+ * Return a fibonacci sequence as an array.
+ *
+ * @param n
+ * @return {number[]}
+ */
+export default function fibonacci(n) {
+  const fibSequence = [1];
+
+  let currentValue = 1;
+  let previousValue = 0;
+
+  if (n === 1) {
+    return fibSequence;
+  }
+
+  let iterationsCounter = n - 1;
+
+  while (iterationsCounter) {
+    currentValue += previousValue;
+    previousValue = currentValue - previousValue;
+
+    fibSequence.push(currentValue);
+
+    iterationsCounter -= 1;
+  }
+
+  return fibSequence;
+}
+
+
+
+--- File: src/algorithms/ml/knn/__test__/knn.test.js ---
+import kNN from '../kNN';
+
+describe('kNN', () => {
+  it('should throw an error on invalid data', () => {
+    expect(() => {
+      kNN();
+    }).toThrow('Either dataSet or labels or toClassify were not set');
+  });
+
+  it('should throw an error on invalid labels', () => {
+    const noLabels = () => {
+      kNN([[1, 1]]);
+    };
+    expect(noLabels).toThrow('Either dataSet or labels or toClassify were not set');
+  });
+
+  it('should throw an error on not giving classification vector', () => {
+    const noClassification = () => {
+      kNN([[1, 1]], [1]);
+    };
+    expect(noClassification).toThrow('Either dataSet or labels or toClassify were not set');
+  });
+
+  it('should throw an error on not giving classification vector', () => {
+    const inconsistent = () => {
+      kNN([[1, 1]], [1], [1]);
+    };
+    expect(inconsistent).toThrow('Matrices have different shapes');
+  });
+
+  it('should find the nearest neighbour', () => {
+    let dataSet;
+    let labels;
+    let toClassify;
+    let expectedClass;
+
+    dataSet = [[1, 1], [2, 2]];
+    labels = [1, 2];
+    toClassify = [1, 1];
+    expectedClass = 1;
+    expect(kNN(dataSet, labels, toClassify)).toBe(expectedClass);
+
+    dataSet = [[1, 1], [6, 2], [3, 3], [4, 5], [9, 2], [2, 4], [8, 7]];
+    labels = [1, 2, 1, 2, 1, 2, 1];
+    toClassify = [1.25, 1.25];
+    expectedClass = 1;
+    expect(kNN(dataSet, labels, toClassify)).toBe(expectedClass);
+
+    dataSet = [[1, 1], [6, 2], [3, 3], [4, 5], [9, 2], [2, 4], [8, 7]];
+    labels = [1, 2, 1, 2, 1, 2, 1];
+    toClassify = [1.25, 1.25];
+    expectedClass = 2;
+    expect(kNN(dataSet, labels, toClassify, 5)).toBe(expectedClass);
+  });
+
+  it('should find the nearest neighbour with equal distances', () => {
+    const dataSet = [[0, 0], [1, 1], [0, 2]];
+    const labels = [1, 3, 3];
+    const toClassify = [0, 1];
+    const expectedClass = 3;
+    expect(kNN(dataSet, labels, toClassify)).toBe(expectedClass);
+  });
+
+  it('should find the nearest neighbour in 3D space', () => {
+    const dataSet = [[0, 0, 0], [0, 1, 1], [0, 0, 2]];
+    const labels = [1, 3, 3];
+    const toClassify = [0, 0, 1];
+    const expectedClass = 3;
+    expect(kNN(dataSet, labels, toClassify)).toBe(expectedClass);
+  });
+});
+
+
+
+--- File: src/data-structures/tree/BinaryTreeNode.js ---
+import Comparator from '../../utils/comparator/Comparator';
+import HashTable from '../hash-table/HashTable';
+
+export default class BinaryTreeNode {
+  /**
+   * @param {*} [value] - node value.
+   */
+  constructor(value = null) {
+    this.left = null;
+    this.right = null;
+    this.parent = null;
+    this.value = value;
+
+    // Any node related meta information may be stored here.
+    this.meta = new HashTable();
+
+    // This comparator is used to compare binary tree nodes with each other.
+    this.nodeComparator = new Comparator();
+  }
+
+  /**
+   * @return {number}
+   */
+  get leftHeight() {
+    if (!this.left) {
+      return 0;
+    }
+
+    return this.left.height + 1;
+  }
+
+  /**
+   * @return {number}
+   */
+  get rightHeight() {
+    if (!this.right) {
+      return 0;
+    }
+
+    return this.right.height + 1;
+  }
+
+  /**
+   * @return {number}
+   */
+  get height() {
+    return Math.max(this.leftHeight, this.rightHeight);
+  }
+
+  /**
+   * @return {number}
+   */
+  get balanceFactor() {
+    return this.leftHeight - this.rightHeight;
+  }
+
+  /**
+   * Get parent's sibling if it exists.
+   * @return {BinaryTreeNode}
+   */
+  get uncle() {
+    // Check if current node has parent.
+    if (!this.parent) {
+      return undefined;
+    }
+
+    // Check if current node has grand-parent.
+    if (!this.parent.parent) {
+      return undefined;
+    }
+
+    // Check if grand-parent has two children.
+    if (!this.parent.parent.left || !this.parent.parent.right) {
+      return undefined;
+    }
+
+    // So for now we know that current node has grand-parent and this
+    // grand-parent has two children. Let's find out who is the uncle.
+    if (this.nodeComparator.equal(this.parent, this.parent.parent.left)) {
+      // Right one is an uncle.
+      return this.parent.parent.right;
+    }
+
+    // Left one is an uncle.
+    return this.parent.parent.left;
+  }
+
+  /**
+   * @param {*} value
+   * @return {BinaryTreeNode}
+   */
+  setValue(value) {
+    this.value = value;
+
+    return this;
+  }
+
+  /**
+   * @param {BinaryTreeNode} node
+   * @return {BinaryTreeNode}
+   */
+  setLeft(node) {
+    // Reset parent for left node since it is going to be detached.
+    if (this.left) {
+      this.left.parent = null;
+    }
+
+    // Attach new node to the left.
+    this.left = node;
+
+    // Make current node to be a parent for new left one.
+    if (this.left) {
+      this.left.parent = this;
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {BinaryTreeNode} node
+   * @return {BinaryTreeNode}
+   */
+  setRight(node) {
+    // Reset parent for right node since it is going to be detached.
+    if (this.right) {
+      this.right.parent = null;
+    }
+
+    // Attach new node to the right.
+    this.right = node;
+
+    // Make current node to be a parent for new right one.
+    if (node) {
+      this.right.parent = this;
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {BinaryTreeNode} nodeToRemove
+   * @return {boolean}
+   */
+  removeChild(nodeToRemove) {
+    if (this.left && this.nodeComparator.equal(this.left, nodeToRemove)) {
+      this.left = null;
+      return true;
+    }
+
+    if (this.right && this.nodeComparator.equal(this.right, nodeToRemove)) {
+      this.right = null;
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * @param {BinaryTreeNode} nodeToReplace
+   * @param {BinaryTreeNode} replacementNode
+   * @return {boolean}
+   */
+  replaceChild(nodeToReplace, replacementNode) {
+    if (!nodeToReplace || !replacementNode) {
+      return false;
+    }
+
+    if (this.left && this.nodeComparator.equal(this.left, nodeToReplace)) {
+      this.left = replacementNode;
+      return true;
+    }
+
+    if (this.right && this.nodeComparator.equal(this.right, nodeToReplace)) {
+      this.right = replacementNode;
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * @param {BinaryTreeNode} sourceNode
+   * @param {BinaryTreeNode} targetNode
+   */
+  static copyNode(sourceNode, targetNode) {
+    targetNode.setValue(sourceNode.value);
+    targetNode.setLeft(sourceNode.left);
+    targetNode.setRight(sourceNode.right);
+  }
+
+  /**
+   * @return {*[]}
+   */
+  traverseInOrder() {
+    let traverse = [];
+
+    // Add left node.
+    if (this.left) {
+      traverse = traverse.concat(this.left.traverseInOrder());
+    }
+
+    // Add root.
+    traverse.push(this.value);
+
+    // Add right node.
+    if (this.right) {
+      traverse = traverse.concat(this.right.traverseInOrder());
+    }
+
+    return traverse;
+  }
+
+  /**
+   * @return {string}
+   */
+  toString() {
+    return this.traverseInOrder().toString();
+  }
+}
+
+
+
+--- File: src/playground/__test__/playground.test.js ---
+import playground from '../playground';
+
+describe('playground', () => {
+  it('should return correct results', () => {
+    // Replace the next dummy test with your playground function tests.
+    expect(playground()).toBe(120);
+  });
+});
+
+
+
+--- File: src/algorithms/sets/power-set/btPowerSet.js ---
+/**
+ * @param {*[]} originalSet - Original set of elements we're forming power-set of.
+ * @param {*[][]} allSubsets - All subsets that have been formed so far.
+ * @param {*[]} currentSubSet - Current subset that we're forming at the moment.
+ * @param {number} startAt - The position of in original set we're starting to form current subset.
+ * @return {*[][]} - All subsets of original set.
+ */
+function btPowerSetRecursive(originalSet, allSubsets = [[]], currentSubSet = [], startAt = 0) {
+  // Let's iterate over originalSet elements that may be added to the subset
+  // without having duplicates. The value of startAt prevents adding the duplicates.
+  for (let position = startAt; position < originalSet.length; position += 1) {
+    // Let's push current element to the subset
+    currentSubSet.push(originalSet[position]);
+
+    // Current subset is already valid so let's memorize it.
+    // We do array destruction here to save the clone of the currentSubSet.
+    // We need to save a clone since the original currentSubSet is going to be
+    // mutated in further recursive calls.
+    allSubsets.push([...currentSubSet]);
+
+    // Let's try to generate all other subsets for the current subset.
+    // We're increasing the position by one to avoid duplicates in subset.
+    btPowerSetRecursive(originalSet, allSubsets, currentSubSet, position + 1);
+
+    // BACKTRACK. Exclude last element from the subset and try the next valid one.
+    currentSubSet.pop();
+  }
+
+  // Return all subsets of a set.
+  return allSubsets;
+}
+
+/**
+ * Find power-set of a set using BACKTRACKING approach.
+ *
+ * @param {*[]} originalSet
+ * @return {*[][]}
+ */
+export default function btPowerSet(originalSet) {
+  return btPowerSetRecursive(originalSet);
+}
+
+
+
+--- File: src/algorithms/sets/power-set/bwPowerSet.js ---
+/**
+ * Find power-set of a set using BITWISE approach.
+ *
+ * @param {*[]} originalSet
+ * @return {*[][]}
+ */
+export default function bwPowerSet(originalSet) {
+  const subSets = [];
+
+  // We will have 2^n possible combinations (where n is a length of original set).
+  // It is because for every element of original set we will decide whether to include
+  // it or not (2 options for each set element).
+  const numberOfCombinations = 2 ** originalSet.length;
+
+  // Each number in binary representation in a range from 0 to 2^n does exactly what we need:
+  // it shows by its bits (0 or 1) whether to include related element from the set or not.
+  // For example, for the set {1, 2, 3} the binary number of 0b010 would mean that we need to
+  // include only "2" to the current set.
+  for (let combinationIndex = 0; combinationIndex < numberOfCombinations; combinationIndex += 1) {
+    const subSet = [];
+
+    for (let setElementIndex = 0; setElementIndex < originalSet.length; setElementIndex += 1) {
+      // Decide whether we need to include current element into the subset or not.
+      if (combinationIndex & (1 << setElementIndex)) {
+        subSet.push(originalSet[setElementIndex]);
+      }
+    }
+
+    // Add current subset to the list of all subsets.
+    subSets.push(subSet);
+  }
+
+  return subSets;
+}
+
+
+
+--- File: src/algorithms/sets/power-set/caPowerSet.js ---
+/**
+ * Find power-set of a set using CASCADING approach.
+ *
+ * @param {*[]} originalSet
+ * @return {*[][]}
+ */
+export default function caPowerSet(originalSet) {
+  // Let's start with an empty set.
+  const sets = [[]];
+
+  /*
+    Now, let's say:
+    originalSet = [1, 2, 3].
+
+    Let's add the first element from the originalSet to all existing sets:
+    [[]] ← 1 = [[], [1]]
+
+    Adding the 2nd element to all existing sets:
+    [[], [1]] ← 2 = [[], [1], [2], [1, 2]]
+
+    Adding the 3nd element to all existing sets:
+    [[], [1], [2], [1, 2]] ← 3 = [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]
+
+    And so on for the rest of the elements from originalSet.
+    On every iteration the number of sets is doubled, so we'll get 2^n sets.
+  */
+  for (let numIdx = 0; numIdx < originalSet.length; numIdx += 1) {
+    const existingSetsNum = sets.length;
+
+    for (let setIdx = 0; setIdx < existingSetsNum; setIdx += 1) {
+      const set = [...sets[setIdx], originalSet[numIdx]];
+      sets.push(set);
+    }
+  }
+
+  return sets;
+}
+
+
+
+--- File: src/data-structures/hash-table/HashTable.js ---
+import LinkedList from '../linked-list/LinkedList';
+
+// Hash table size directly affects on the number of collisions.
+// The bigger the hash table size the less collisions you'll get.
+// For demonstrating purposes hash table size is small to show how collisions
+// are being handled.
+const defaultHashTableSize = 32;
+
+export default class HashTable {
+  /**
+   * @param {number} hashTableSize
+   */
+  constructor(hashTableSize = defaultHashTableSize) {
+    // Create hash table of certain size and fill each bucket with empty linked list.
+    this.buckets = Array(hashTableSize).fill(null).map(() => new LinkedList());
+
+    // Just to keep track of all actual keys in a fast way.
+    this.keys = {};
+  }
+
+  /**
+   * Converts key string to hash number.
+   *
+   * @param {string} key
+   * @return {number}
+   */
+  hash(key) {
+    // For simplicity reasons we will just use character codes sum of all characters of the key
+    // to calculate the hash.
+    //
+    // But you may also use more sophisticated approaches like polynomial string hash to reduce the
+    // number of collisions:
+    //
+    // hash = charCodeAt(0) * PRIME^(n-1) + charCodeAt(1) * PRIME^(n-2) + ... + charCodeAt(n-1)
+    //
+    // where charCodeAt(i) is the i-th character code of the key, n is the length of the key and
+    // PRIME is just any prime number like 31.
+    const hash = Array.from(key).reduce(
+      (hashAccumulator, keySymbol) => (hashAccumulator + keySymbol.charCodeAt(0)),
+      0,
+    );
+
+    // Reduce hash number so it would fit hash table size.
+    return hash % this.buckets.length;
+  }
+
+  /**
+   * @param {string} key
+   * @param {*} value
+   */
+  set(key, value) {
+    const keyHash = this.hash(key);
+    this.keys[key] = keyHash;
+    const bucketLinkedList = this.buckets[keyHash];
+    const node = bucketLinkedList.find({ callback: (nodeValue) => nodeValue.key === key });
+
+    if (!node) {
+      // Insert new node.
+      bucketLinkedList.append({ key, value });
+    } else {
+      // Update value of existing node.
+      node.value.value = value;
+    }
+  }
+
+  /**
+   * @param {string} key
+   * @return {*}
+   */
+  delete(key) {
+    const keyHash = this.hash(key);
+    delete this.keys[key];
+    const bucketLinkedList = this.buckets[keyHash];
+    const node = bucketLinkedList.find({ callback: (nodeValue) => nodeValue.key === key });
+
+    if (node) {
+      return bucketLinkedList.delete(node.value);
+    }
+
+    return null;
+  }
+
+  /**
+   * @param {string} key
+   * @return {*}
+   */
+  get(key) {
+    const bucketLinkedList = this.buckets[this.hash(key)];
+    const node = bucketLinkedList.find({ callback: (nodeValue) => nodeValue.key === key });
+
+    return node ? node.value.value : undefined;
+  }
+
+  /**
+   * @param {string} key
+   * @return {boolean}
+   */
+  has(key) {
+    return Object.hasOwnProperty.call(this.keys, key);
+  }
+
+  /**
+   * @return {string[]}
+   */
+  getKeys() {
+    return Object.keys(this.keys);
+  }
+
+  /**
+   * Gets the list of all the stored values in the hash table.
+   *
+   * @return {*[]}
+   */
+  getValues() {
+    return this.buckets.reduce((values, bucket) => {
+      const bucketValues = bucket.toArray()
+        .map((linkedListNode) => linkedListNode.value.value);
+      return values.concat(bucketValues);
+    }, []);
+  }
+}
+
+
+

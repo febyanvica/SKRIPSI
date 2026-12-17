@@ -1,0 +1,1069 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: packages/reflex-docgen/pyproject.toml ---
+[project]
+name = "reflex-docgen"
+dynamic = ["version"]
+description = "Generate documentation for Reflex components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "griffelib >= 2.0.1",
+    "mistletoe >= 1.4.0",
+    "pyyaml >= 6.0.3",
+    "reflex >= 0.10.0",
+    "typing-inspection>=0.4.2",
+]
+
+[tool.uv.sources]
+reflex = { workspace = true }
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-docgen-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-frontend/package.json ---
+{
+  "name": "reflex-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The javascript a Reflex app runs on: state sync, the event loop, client state and the build plugins.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reflex-dev/reflex.git",
+    "directory": "packages/reflex-frontend"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "lint": "biome lint --config-path=lint.biome.jsonc",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "build": "npm pack"
+  },
+  "dependencies": {
+    "mergician": "2.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3",
+    "socket.io-client": "4.8.4",
+    "universal-cookie": "8.1.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.8",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "^26.1.0",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.0"
+  }
+}
+
+
+
+--- File: packages/reflex-release/pyproject.toml ---
+[project]
+name = "reflex-release"
+dynamic = ["version"]
+description = "Changelog-driven release automation: towncrier news fragments, GitHub Actions workflows and human-gated PyPI publishing for single-package repos and monorepos."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Reflex", email = "maintainers@reflex.dev" }]
+maintainers = [{ name = "Reflex", email = "maintainers@reflex.dev" }]
+keywords = ["release", "changelog", "towncrier", "github-actions", "pypi"]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+  "packaging >=24.2,<27",
+  "towncrier >=24.8.0,<27",
+  "tzdata >=2024.1; sys_platform == 'win32'",
+]
+
+[project.scripts]
+reflex-release = "reflex_release.cli:main"
+
+[project.urls]
+Repository = "https://github.com/reflex-dev/reflex"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-release-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_release"]
+
+[build-system]
+# Exact pins: this package is built from the repository checkout on the release
+# path (cli-command runs it out of uv.lock), and build requirements are resolved
+# fresh rather than locked. Pinning them keeps the one tool that drives every
+# publish from being built by a backend that moved under us.
+requires = ["hatchling == 1.31.0", "uv-dynamic-versioning == 0.14.0"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-workflow/pyproject.toml ---
+[project]
+name = "reflex-workflow"
+dynamic = ["version"]
+description = "Durable workflows as SQLAlchemy tables on Postgres."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+  "sqlalchemy[asyncio] >=2.0.20,<3.0",
+  # Windows has no timezone database of its own, and Cron takes zone names.
+  "tzdata >=2024.1; sys_platform == 'win32'",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-workflow-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_workflow"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/hatch-reflex-pyi/pyproject.toml ---
+[project]
+name = "hatch-reflex-pyi"
+dynamic = ["version"]
+description = "Hatch build hook that generates .pyi stubs for Reflex component packages."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "hatchling",
+]
+
+[project.entry-points.hatch]
+reflex-pyi = "hatch_reflex_pyi.hooks"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "hatch-reflex-pyi-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-build-sdk/pyproject.toml ---
+[project]
+name = "reflex-build-sdk"
+dynamic = ["version"]
+description = "Python client for the Reflex Build API."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = []
+
+[project.optional-dependencies]
+aiohttp = ["aiohttp >=3.10.0,<4.0"]
+httpx = ["httpx >=0.25.1,<1.0"]
+httpx2 = ["httpx2 >=2.0.0,<3.0"]
+triggers = ["cryptography >=43.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-build-sdk-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_build_sdk"]
+
+[tool.hatch.build.targets.sdist]
+# The API schema snapshot and its maintenance scripts are for the monorepo.
+exclude = ["/openapi.json", "/scripts"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/integrations-docs/pyproject.toml ---
+[project]
+name = "reflex-integrations-docs"
+dynamic = ["version"]
+description = "Reflex Integrations Docs."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-integrations-docs-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/integrations_docs"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-hosting-cli/pyproject.toml ---
+[project]
+name = "reflex-hosting-cli"
+dynamic = ["version"]
+description = "Reflex Hosting CLI"
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [
+    { name = "Nikhil Rao", email = "nikhil@reflex.dev" },
+    { name = "Alek Petuskey", email = "alek@reflex.dev" },
+]
+maintainers = [
+    { name = "Simon Young", email = "simon@reflex.dev" },
+    { name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" },
+]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "click >=8.2",
+    # Imported directly by `check_version`, so it is declared here rather than
+    # taken on loan from reflex-build-sdk's own pin.
+    "httpx2 >=2.15.1,<3.0",
+    "packaging >=24.2",
+    "platformdirs >=3.10.0,<5.0",
+    # The SDK is pre-1.0, so every release may break its API: cap at the patch
+    # and raise the cap when adopting a new one. The floor stays at the oldest
+    # release the CLI works with. The cap also admits the following dev builds.
+    "reflex-build-sdk[httpx2] >=0.1.1,<0.1.5.post,!=0.1.5",
+    "rich >=13,<16",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-hosting-cli-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_cli"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-site-shared/pyproject.toml ---
+[project]
+name = "reflex-site-shared"
+dynamic = ["version"]
+description = "Reflex Site Shared."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "email-validator",
+    "httpx2 >=2.15.1,<3.0",
+    "pyyaml",
+    "reflex-components-internal >= 0.0.34",
+    "reflex-docgen",
+    "reflex-integrations-docs",
+    "reflex >= 0.9.0",
+    "ruff-format",
+]
+
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-site-shared-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "email-validator",
+    "httpx2 >=2.15.1,<3.0",
+    "pyyaml",
+    "reflex-base",
+    "reflex-components-code",
+    "reflex-components-core",
+    "reflex-components-dataeditor",
+    "reflex-components-gridjs",
+    "reflex-components-internal",
+    "reflex-components-lucide",
+    "reflex-components-markdown",
+    "reflex-components-moment",
+    "reflex-components-plotly",
+    "reflex-components-radix",
+    "reflex-components-react-player",
+    "reflex-components-recharts",
+    "reflex-components-sonner",
+    "reflex-docgen",
+    "reflex-hosting-cli",
+    "reflex-integrations-docs",
+    "reflex",
+    "ruff-format",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-code/pyproject.toml ---
+[project]
+name = "reflex-components-code"
+dynamic = ["version"]
+description = "Reflex code display components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+    "reflex-components-lucide >= 1.1.0",
+    "reflex-components-radix >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-code-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-radix",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-core/pyproject.toml ---
+[project]
+name = "reflex-components-core"
+dynamic = ["version"]
+description = "UI components for Reflex."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.11.1.dev0",
+    "reflex-components-lucide >= 1.1.0",
+    "reflex-components-sonner >= 0.10.0",
+    "python_multipart >= 0.0.21",
+    "starlette >= 0.47.0",
+    "typing_extensions >= 4.0.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-core-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+    "python_multipart",
+    "starlette",
+    "typing_extensions",
+]
+
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-radix/pyproject.toml ---
+[project]
+name = "reflex-components-radix"
+dynamic = ["version"]
+description = "Reflex radix components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.1",
+    "reflex-components-core >= 0.10.1",
+    "reflex-components-lucide >= 1.1.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-radix-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-gridjs/pyproject.toml ---
+[project]
+name = "reflex-components-gridjs"
+dynamic = ["version"]
+description = "Reflex gridjs components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = ["reflex-base >= 0.10.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-gridjs-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = ["ruff", "reflex-base"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-lucide/pyproject.toml ---
+[project]
+name = "reflex-components-lucide"
+dynamic = ["version"]
+description = "Reflex lucide components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = ["reflex-base >= 0.10.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-lucide-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = ["ruff", "reflex-base"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-moment/pyproject.toml ---
+[project]
+name = "reflex-components-moment"
+dynamic = ["version"]
+description = "Reflex moment components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = ["reflex-base >= 0.10.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-moment-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = ["ruff", "reflex-base"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-plotly/pyproject.toml ---
+[project]
+name = "reflex-components-plotly"
+dynamic = ["version"]
+description = "Reflex plotly components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    # The unversioned "mergician" import resolves against the pin in
+    # reflex-base's PackageJson.DEPENDENCIES.
+    "reflex-base >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-plotly-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-sonner/pyproject.toml ---
+[project]
+name = "reflex-components-sonner"
+dynamic = ["version"]
+description = "Reflex sonner components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-lucide >= 1.1.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-sonner-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = ["ruff", "reflex-base", "reflex-components-lucide"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-internal/pyproject.toml ---
+[project]
+name = "reflex-components-internal"
+dynamic = ["version"]
+description = "Reflex internal components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex >= 0.11.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-internal-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex",
+    "reflex-base",
+    "reflex-components-code",
+    "reflex-components-core",
+    "reflex-components-dataeditor",
+    "reflex-components-gridjs",
+    "reflex-components-lucide",
+    "reflex-components-markdown",
+    "reflex-components-moment",
+    "reflex-components-plotly",
+    "reflex-components-radix",
+    "reflex-components-react-player",
+    "reflex-components-recharts",
+    "reflex-components-sonner",
+    "reflex-hosting-cli",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-markdown/pyproject.toml ---
+[project]
+name = "reflex-components-markdown"
+dynamic = ["version"]
+description = "Reflex markdown components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-code >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+    "reflex-components-radix >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-markdown-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-recharts/pyproject.toml ---
+[project]
+name = "reflex-components-recharts"
+dynamic = ["version"]
+description = "Reflex recharts components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-recharts-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-dataeditor/pyproject.toml ---
+[project]
+name = "reflex-components-dataeditor"
+dynamic = ["version"]
+description = "Reflex dataeditor components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.1",
+    "reflex-components-core >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-dataeditor-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-components-react-player/pyproject.toml ---
+[project]
+name = "reflex-components-react-player"
+dynamic = ["version"]
+description = "Reflex react-player components."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "reflex-base >= 0.10.0",
+    "reflex-components-core >= 0.10.0",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-components-react-player-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/src/**/*.pyi"]
+
+[tool.hatch.build.hooks.reflex-pyi]
+dependencies = [
+    "ruff",
+    "reflex-base",
+    "reflex-components-core",
+    "reflex-components-lucide",
+    "reflex-components-sonner",
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning", "hatch-reflex-pyi"]
+build-backend = "hatchling.build"
+
+
+

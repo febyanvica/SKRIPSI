@@ -1,0 +1,1454 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: tsl/js/Guide.js ---
+import * as THREE from 'three';
+import * as TSL from 'three/tsl';
+
+import { Inspector } from 'three/addons/inspector/Inspector.js';
+
+import { parseGuide, parse, tokenizeCodeToElement } from './utils/MarkdownUtils.js';
+import { CodeRunner } from './code/CodeRunner.js';
+import { CodeEditor } from './editor/CodeEditor.js';
+import { SearchManager } from './managers/SearchManager.js';
+import { HistoryManager } from './managers/HistoryManager.js';
+import { LayoutManager } from './managers/LayoutManager.js';
+import { ConsoleManager } from './managers/ConsoleManager.js';
+import { PlaygroundManager } from './managers/PlaygroundManager.js';
+import { getSVG, compressString } from './utils/GuideUtils.js';
+import mermaid from 'mermaid';
+
+const MOBILE_BREAKPOINT = 768;
+
+let twttr;
+
+function getTwitterWidgets() {
+
+	if ( twttr ) return twttr;
+
+	twttr = ( function ( d, s, id ) {
+
+		var js, fjs = d.getElementsByTagName( s )[ 0 ],
+			t = twttr || {};
+		if ( d.getElementById( id ) ) return t;
+		js = d.createElement( s );
+		js.id = id;
+		js.src = 'https://platform.twitter.com/widgets.js';
+		fjs.parentNode.insertBefore( js, fjs );
+
+		t._e = [];
+		t.ready = function ( f ) {
+
+			t._e.push( f );
+
+		};
+
+		return t;
+
+	}( document, 'script', 'twitter-wjs' ) );
+
+	return twttr;
+
+}
+
+class Guide {
+
+	constructor( title = '*TSL* Guide' ) {
+
+		this.guideTitle = title;
+		this.pages = [];
+		this.pageTree = [];
+		this.currentPageIndex = 0;
+
+		const initialHash = window.location.hash.substring( 1 );
+		const isInitialPlayground = initialHash.startsWith( 'playground=' ) || initialHash.startsWith( 'playground/' );
+
+		this.isSidebarOpen = ( window.innerWidth >= MOBILE_BREAKPOINT ) && ! isInitialPlayground;
+		this.isEditorCollapsed = window.innerWidth < MOBILE_BREAKPOINT;
+		this.isPreviewVisible = window.innerWidth >= MOBILE_BREAKPOINT;
+		this.lastReaderPreviewState = window.innerWidth >= MOBILE_BREAKPOINT;
+		this.isPreviewMaximized = false;
+		this.lastContentWidth = '50%';
+		this.runner = new CodeRunner();
+
+		this.renderer = null;
+		this._refreshPromise = null;
+		this.codeEditor = null;
+		this.debugCodeEditor = null;
+		this.readOnlyEditors = [];
+		this.isPlaygroundActive = false;
+		this.isContentRendered = false;
+		this.hasCriticalError = false;
+		this.refreshOnPageChange = true;
+		this.searchManager = new SearchManager( this );
+		this.historyManager = new HistoryManager( this );
+		this.layoutManager = new LayoutManager( this );
+		this.consoleManager = new ConsoleManager( this );
+		this.playgroundManager = new PlaygroundManager( this );
+
+		this.lastGuidePageHash = '';
+		this.lastHandledHash = initialHash;
+		this.debugStage = 'fragment';
+		this.debugLanguage = 'WGSL';
+
+		this.dom = {};
+
+		this.animate = this.animate.bind( this );
+
+		mermaid.initialize( {
+			startOnLoad: false,
+			theme: 'base',
+			themeVariables: {
+				darkMode: true,
+				background: '#1e1e24',
+				mainBkg: '#2a2a33',
+				primaryColor: '#2a2a33',
+				primaryTextColor: '#f3f4f6',
+				primaryBorderColor: '#3f3f4e',
+				lineColor: '#00aaff',
+				secondaryColor: '#15151a',
+				tertiaryColor: '#1e1e24',
+				secondaryBorderColor: '#3f3f4e',
+				secondaryTextColor: '#d1d5db',
+				fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+				fontSize: '13px',
+				edgeLabelBackground: 'transparent',
+				clusterBkg: 'rgba(21, 21, 26, 0.65)',
+				clusterBorder: '#3f3f4e',
+				titleColor: '#00aaff',
+				nodeBorder: '#3f3f4e'
+			},
+			flowchart: {
+				useMaxWidth: true,
+				htmlLabels: true,
+				curve: 'linear',
+				padding: 14,
+				nodeSpacing: 28,
+				rankSpacing: 34,
+				subGraphTitleMargin: {
+					top: 20,
+					bottom: 28
+				}
+			}
+		} );
+
+		this.setTitle( title );
+
+	}
+
+	setTitle( title ) {
+
+		this.guideTitle = title;
+
+		const parseParts = ( str ) => {
+
+			const parts = [];
+			const regex = /\*([^*]+)\*/g;
+			let lastIndex = 0;
+			let match;
+
+			while ( ( match = regex.exec( str ) ) !== null ) {
+
+				if ( match.index > lastIndex ) {
+
+					parts.push( { text: str.substring( lastIndex, match.index ), highlight: false } );
+
+				}
+
+				parts.push( { text: match[ 1 ], highlight: true } );
+				lastIndex = regex.lastIndex;
+
+			}
+
+			if ( lastIndex < str.length ) {
+
+				parts.push( { text: str.substring( lastIndex ), highlight: false } );
+
+			}
+
+			return parts;
+
+		};
+
+		const parts = parseParts( this.guideTitle );
+
+		const cleanTitle = this.guideTitle.replace( /\*/g, '' );
+
+		const headerTitleEl = this.dom?.headerTitle || document.querySelector( '.header-title' );
+		if ( headerTitleEl ) {
+
+			headerTitleEl.textContent = '';
+			parts.forEach( ( part ) => {
+
+				const span = document.createElement( 'span' );
+				span.className = part.highlight ? 'header-title-accent' : 'header-title-prefix';
+				span.textContent = part.text;
+				headerTitleEl.appendChild( span );
+
+			} );
+
+		}
+
+		const loadingTextEl = this.dom?.loadingText || document.querySelector( '.loading-text' );
+		if ( loadingTextEl ) {
+
+			loadingTextEl.textContent = '';
+			parts.forEach( ( part ) => {
+
+				const span = document.createElement( 'span' );
+				span.className = part.highlight ? 'loading-text-bold' : 'loading-text-light';
+				span.textContent = part.text;
+				loadingTextEl.appendChild( span );
+
+			} );
+
+		}
+
+		document.title = cleanTitle;
+
+		return this;
+
+	}
+
+	async load( url ) {
+
+		try {
+
+			const response = await fetch( url );
+			const text = await response.text();
+			const result = parseGuide( text );
+			this.pages = result.pages;
+			this.pageTree = result.pageTree;
+
+			this.init();
+
+		} catch ( err ) {
+
+			console.error( 'Error loading guide:', err );
+
+		}
+
+	}
+
+	init() {
+
+		this.searchManager.buildIndex();
+
+		// Cache DOM Elements
+		this.dom = {
+			headerTitle: document.querySelector( '.header-title' ),
+			loadingText: document.querySelector( '.loading-text' ),
+			contentArea: document.getElementById( 'content-area' ),
+			codeContainer: document.getElementById( 'code-container' ),
+			previewContainer: document.getElementById( 'preview-container' ),
+			sidebar: document.getElementById( 'sidebar' ),
+			menuToggleMain: document.getElementById( 'menu-toggle-main' ),
+			headerSearchBtn: document.getElementById( 'header-search-btn' ),
+			menuToggleClose: document.getElementById( 'menu-toggle-close' ),
+			tocList: document.getElementById( 'toc-list' ),
+			contentCol: document.querySelector( '.content-col' ),
+			editorCol: document.querySelector( '.editor-col' ),
+			previewSection: document.querySelector( '.preview-section' ),
+			hResizerContainer: document.getElementById( 'h-resizer-container' ),
+			hResizer: document.getElementById( 'h-resizer' ),
+			hResizerToggle: document.getElementById( 'h-resizer-toggle' ),
+			vResizer: document.getElementById( 'v-resizer' ),
+			vResizerToggle: document.getElementById( 'v-resizer-toggle' ),
+			vResizerToggleInverted: document.getElementById( 'v-resizer-toggle-inverted' ),
+			headerEditorToggle: document.getElementById( 'header-editor-toggle' ),
+			headerPreviewToggle: document.getElementById( 'header-preview-toggle' ),
+			previewHide: document.getElementById( 'preview-hide' ),
+			previewFullscreen: document.getElementById( 'preview-fullscreen' ),
+			previewRefresh: document.getElementById( 'preview-refresh' ),
+			previewPlayground: document.getElementById( 'preview-playground' ),
+			editorConsole: document.getElementById( 'editor-console' ),
+			consoleHeader: document.getElementById( 'console-header' ),
+			consoleClearBtn: document.getElementById( 'console-clear-btn' ),
+			consoleCopyBtn: document.getElementById( 'console-copy-btn' ),
+			consoleToggleBtn: document.getElementById( 'console-toggle-btn' ),
+			consoleToggleIcon: document.getElementById( 'console-toggle-icon' ),
+			consoleErrorMessage: document.getElementById( 'console-error-message' ),
+			copyCodeBtnHeader: document.getElementById( 'copy-code-btn-header' ),
+			shareBtnHeader: document.getElementById( 'share-btn-header' ),
+			playgroundBtn: document.getElementById( 'playground-btn' ),
+			debugContainer: document.getElementById( 'debug-container' ),
+			debugEditorContainer: document.getElementById( 'debug-editor-container' ),
+			debugLanguageSelect: document.getElementById( 'debug-language-select' ),
+			debugStageSelect: document.getElementById( 'debug-stage-select' )
+		};
+
+		// Create playground tabs bar and editor sub-container
+		const tabsBar = document.createElement( 'div' );
+		tabsBar.id = 'playground-tabs-bar';
+		tabsBar.className = 'playground-tabs-bar';
+		tabsBar.style.display = 'none';
+
+		const editorSubContainer = document.createElement( 'div' );
+		editorSubContainer.id = 'editor-sub-container';
+		editorSubContainer.className = 'editor-sub-container';
+		editorSubContainer.style.flex = '1';
+		editorSubContainer.style.width = '100%';
+		editorSubContainer.style.height = '100%';
+		editorSubContainer.style.minHeight = '0';
+
+		this.dom.codeContainer.style.display = 'flex';
+		this.dom.codeContainer.style.flexDirection = 'column';
+		this.dom.codeContainer.style.overflow = 'hidden';
+
+		this.dom.codeContainer.appendChild( tabsBar );
+		this.dom.codeContainer.appendChild( editorSubContainer );
+		this.dom.tabsBar = tabsBar;
+		this.dom.editorSubContainer = editorSubContainer;
+
+		// Create and insert search box in sidebar header
+		const sidebarHeader = this.dom.sidebar.querySelector( '.sidebar-header' );
+		const searchContainer = document.createElement( 'div' );
+		searchContainer.className = 'sidebar-search';
+		searchContainer.innerHTML = `
+			<i data-icon="search" class="sidebar-search-icon"></i>
+			<input type="text" id="sidebar-search-input" class="sidebar-search-input" placeholder="Search..." autocomplete="off">
+			<button id="sidebar-search-clear" class="sidebar-search-clear" title="Clear search">
+				<i data-icon="x"></i>
+			</button>
+		`;
+		sidebarHeader.appendChild( searchContainer );
+
+		const suggestionContainer = document.createElement( 'div' );
+		suggestionContainer.id = 'sidebar-search-suggestion';
+		suggestionContainer.className = 'sidebar-search-suggestion';
+		this.dom.sidebar.insertBefore( suggestionContainer, this.dom.sidebar.querySelector( '.sidebar-content' ) );
+		this.dom.searchSuggestionContainer = suggestionContainer;
+
+		this.dom.searchContainer = searchContainer;
+		this.dom.searchInput = document.getElementById( 'sidebar-search-input' );
+		this.dom.searchClear = document.getElementById( 'sidebar-search-clear' );
+
+		this.createIcons( searchContainer );
+
+		this.openedViaHeaderSearch = false;
+
+
+		this.dom.debugLanguageSelect.onchange = () => {
+
+			this.debugLanguage = this.dom.debugLanguageSelect.value;
+			this.updateDebugWGSL();
+
+		};
+
+		this.dom.debugStageSelect.onchange = () => {
+
+			this.debugStage = this.dom.debugStageSelect.value;
+			this.updateDebugWGSL();
+
+		};
+
+
+
+		// Set Three.js release badge with prefix and dev suffix wrapped in spans
+		const releaseEl = document.getElementById( 'threejs-release' );
+		if ( releaseEl ) {
+
+			const revision = THREE.REVISION;
+			const isDev = revision.endsWith( 'dev' );
+			const num = isDev ? revision.slice( 0, - 3 ) : revision;
+
+			let html = `<span class="badge-prefix">r</span><span class="badge-number">${ num }</span>`;
+			if ( isDev ) {
+
+				html += '<span class="badge-suffix">dev</span>';
+
+			}
+
+			releaseEl.innerHTML = html;
+
+		}
+
+		// Initialize Lucide Icons
+		this.createIcons();
+
+		// Set initial state for console clear and copy buttons
+		this.consoleManager.updateConsoleButtonsState();
+
+		if ( window.innerWidth < MOBILE_BREAKPOINT ) {
+
+			document.body.classList.add( 'preview-hidden' );
+			this.dom.headerPreviewToggle.innerHTML = '<i data-icon="eye-off" style="width: 1.25rem; height: 1.25rem;"></i>';
+			this.createIcons( this.dom.headerPreviewToggle );
+
+		}
+
+		this.dom.consoleHeader.onclick = ( e ) => {
+
+			if ( e.target.closest( '.console-header-actions' ) ) return;
+			this.toggleConsole();
+
+		};
+
+		this.dom.consoleClearBtn.onclick = ( e ) => {
+
+			e.stopPropagation();
+			this.clearConsole();
+
+		};
+
+		this.dom.consoleCopyBtn.onclick = ( e ) => {
+
+			e.stopPropagation();
+			this.copyConsole();
+
+		};
+
+		this.dom.consoleToggleBtn.onclick = ( e ) => {
+
+			e.stopPropagation();
+			this.toggleConsole();
+
+... [file ini memiliki total 2661 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: eslint.config.js ---
+import js from '@eslint/js';
+import globals from 'globals';
+import mdcs from 'eslint-config-mdcs';
+import compat from 'eslint-plugin-compat';
+import html from 'eslint-plugin-html';
+import jsdoc from 'eslint-plugin-jsdoc';
+
+export default [
+	// files to ignore
+	{
+		name: 'files to ignore',
+		ignores: [
+			'**/node_modules/**',
+			'**/build/**',
+			'examples/jsm/libs/**',
+			'test/treeshake/*.bundle.js',
+			'test/treeshake/*.bundle.min.js',
+			'editor/js/libs/acorn/**',
+			'editor/js/libs/codemirror/**',
+			'editor/js/libs/tern-threejs/**',
+			'editor/js/libs/ternjs/**',
+			'editor/js/libs/esprima.js',
+			'editor/js/libs/jsonlint.js',
+			'editor/js/libs/signals.min.js',
+			'**/ifc/**',
+			'**/prettify.js',
+			'**/prettify/**',
+			'**/3rdparty/**',
+			'**/shapefile.js',
+			'**/vendor/**',
+			'**/fuse/**',
+			'**/template/static/**',
+		]
+	},
+
+	// recommended
+	js.configs.recommended,
+	// jsdoc.configs['flat/recommended'],
+
+	// base rules
+	{
+		name: 'base rules',
+		files: [ '**/*.js', '**/*.html' ],
+		plugins: {
+			html,
+			compat,
+			jsdoc
+		},
+		languageOptions: {
+			ecmaVersion: 2022,
+			sourceType: 'module',
+			globals: {
+				...globals.browser,
+				...globals.node,
+				...globals.es2017,
+				__THREE_DEVTOOLS__: 'readonly',
+				potpack: 'readonly',
+				fflate: 'readonly',
+				Stats: 'readonly',
+				XRWebGLBinding: 'readonly',
+				XRWebGLLayer: 'readonly',
+				GPUShaderStage: 'readonly',
+				GPUBufferUsage: 'readonly',
+				GPUTextureUsage: 'readonly',
+				GPUTexture: 'readonly',
+				GPUMapMode: 'readonly',
+				QUnit: 'readonly',
+				Ammo: 'readonly',
+				XRRigidTransform: 'readonly',
+				XRMediaBinding: 'readonly',
+				CodeMirror: 'readonly',
+				esprima: 'readonly',
+				jsonlint: 'readonly',
+				VideoFrame: 'readonly',
+				VideoDecoder: 'readonly',
+				Float16Array: 'readonly',
+				BigInt: 'readonly',
+				BigUint64Array: 'readonly'
+			},
+		},
+		settings: {
+			polyfills: [
+				'WebGL2RenderingContext'
+			],
+			jsdoc: {
+				preferredTypes: {
+					Any: 'any',
+					Boolean: 'boolean',
+					Number: 'number',
+					object: 'Object',
+					String: 'string'
+				},
+				tagNamePreference: {
+					returns: 'return',
+					extends: 'augments'
+				},
+			},
+		},
+		rules: {
+			...mdcs.rules,
+			...compat.configs.recommended.rules,
+			'no-throw-literal': 'error',
+			'quotes': [ 'error', 'single' ],
+			'prefer-const': [ 'error', {
+				destructuring: 'any',
+				ignoreReadBeforeAssign: false
+			} ],
+			'no-irregular-whitespace': 'error',
+			'no-duplicate-imports': 'error',
+			'prefer-spread': 'error',
+			// 'eqeqeq': 'error',
+
+			'no-useless-escape': 'off',
+			'no-case-declarations': 'off',
+			'no-cond-assign': 'off',
+			'getter-return': 'off',
+			'no-async-promise-executor': 'off',
+			'no-empty': 'off',
+			'no-fallthrough': 'off',
+			'no-prototype-builtins': 'off',
+			'no-loss-of-precision': 'off',
+			'no-unused-vars': [ 'error', {
+				caughtErrors: 'none',
+			} ],
+			'jsdoc/check-types': 'error',
+			'jsdoc/require-returns': 'off',
+			'jsdoc/require-returns-type': 'error',
+			'jsdoc/require-param-description': 'off',
+			'jsdoc/require-returns-description': 'off',
+			'jsdoc/require-param-type': 'error'
+		}
+	},
+
+	// editor rules
+	{
+		name: 'editor rules',
+		files: [ 'editor/**/*.js' ],
+		languageOptions: {
+			ecmaVersion: 2022,
+			sourceType: 'module'
+		}
+	},
+
+	// tests must import from src, not build
+	{
+		name: 'unit test rules',
+		files: [ 'test/unit/**/*.js' ],
+		rules: {
+			'no-restricted-imports': [ 'error', {
+				patterns: [ {
+					group: [ '**/build/*' ],
+					message: 'Tests must import from /src, not /build as build is not guaranteed to be fresh.'
+				} ]
+			} ]
+		}
+	}
+];
+
+
+
+--- File: manual/list.json ---
+{
+	"Getting Started": {
+		"Installation": "installation",
+		"Creating a Scene": "creating-a-scene",
+		"Creating Text": "creating-text",
+		"Drawing Lines": "drawing-lines",
+		"FAQ": "faq",
+		"Libraries and Plugins": "libraries-and-plugins",
+		"Loading 3D Models": "loading-3d-models",
+		"Uniform Types": "uniform-types",
+		"Useful Links": "useful-links",
+		"WebGL Compatibility Check": "webgl-compatibility-check"
+	},
+	"Next Steps": {
+		"Animation System": "animation-system",
+		"Color Management": "color-management",
+		"How to create VR content": "how-to-create-vr-content",
+		"How to dispose of Objects": "how-to-dispose-of-objects",
+		"How to update Things": "how-to-update-things",
+		"How to use Post Processing": "how-to-use-post-processing",
+		"Matrix Transformations": "matrix-transformations"
+	},
+	"---": {},
+	"Basics": {
+		"Fundamentals": "fundamentals",
+		"Responsive Design": "responsive",
+		"Prerequisites": "prerequisites",
+		"Setup": "setup"
+	},
+	"Fundamentals": {
+		"Primitives": "primitives",
+		"Scenegraph": "scenegraph",
+		"Materials": "materials",
+		"Textures": "textures",
+		"Lights": "lights",
+		"Cameras": "cameras",
+		"Shadows": "shadows",
+		"Fog": "fog",
+		"Render Targets": "rendertargets",
+		"Custom BufferGeometry": "custom-buffergeometry",
+		"Physics": "physics"
+	},
+	"Tips": {
+		"Rendering On Demand": "rendering-on-demand",
+		"Debugging JavaScript": "debugging-javascript",
+		"Debugging GLSL": "debugging-glsl",
+		"Taking a screenshot": "tips#screenshot",
+		"Prevent the Canvas Being Cleared": "tips#preservedrawingbuffer",
+		"Get Keyboard Input From a Canvas": "tips#tabindex",
+		"Make the Canvas Transparent": "tips#transparent-canvas",
+		"Use three.js as Background in HTML": "tips#html-background"
+	},
+	"Optimization": {
+		"Optimizing Lots of Objects": "optimize-lots-of-objects",
+		"Optimizing Lots of Objects Animated": "optimize-lots-of-objects-animated",
+		"Using OffscreenCanvas in a Web Worker": "offscreencanvas"
+	},
+	"Solutions": {
+		"Load an .OBJ file": "load-obj",
+		"Load a .GLTF file": "load-gltf",
+		"Add a Background or Skybox": "backgrounds",
+		"How to Draw Transparent Objects": "transparency",
+		"Multiple Canvases, Multiple Scenes": "multiple-scenes",
+		"Picking Objects with the mouse": "picking",
+		"Post Processing": "post-processing",
+		"Using Shadertoy shaders": "shadertoy",
+		"Aligning HTML Elements to 3D": "align-html-elements-to-3d",
+		"Using Indexed Textures for Picking and Color": "indexed-textures",
+		"Using A Canvas for Dynamic Textures": "canvas-textures",
+		"Billboards and Facades": "billboards",
+		"Freeing Resources": "cleanup",
+		"Making Voxel Geometry (Minecraft)": "voxel-geometry",
+		"Start making a Game": "game"
+	},
+	"WebGPU": {
+		"WebGPURenderer": "webgpurenderer",
+		"Post-Processing": "webgpu-postprocessing"
+	},
+	"WebXR": {
+		"VR - Basics": "webxr-basics",
+		"VR - Look To Select": "webxr-look-to-select",
+		"VR - Point To Select": "webxr-point-to-select"
+	},
+	"Reference": {
+		"Material Table": "material-table"
+	}
+}
+
+
+
+--- File: src/Three.TSL.js ---
+export * from './Three.Nodes.js';
+
+
+
+--- File: src/constants.js ---
+export const REVISION = '188dev';
+
+/**
+ * Represents mouse buttons and interaction types in context of controls.
+ *
+ * @type {ConstantsMouse}
+ * @constant
+ */
+export const MOUSE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 };
+
+/**
+ * Represents touch interaction types in context of controls.
+ *
+ * @type {ConstantsTouch}
+ * @constant
+ */
+export const TOUCH = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 };
+
+/**
+ * Disables face culling.
+ *
+ * @type {number}
+ * @constant
+ */
+export const CullFaceNone = 0;
+
+/**
+ * Culls back faces.
+ *
+ * @type {number}
+ * @constant
+ */
+export const CullFaceBack = 1;
+
+/**
+ * Culls front faces.
+ *
+ * @type {number}
+ * @constant
+ */
+export const CullFaceFront = 2;
+
+/**
+ * Culls both front and back faces.
+ *
+ * @type {number}
+ * @constant
+ */
+export const CullFaceFrontBack = 3;
+
+/**
+ * Gives unfiltered shadow maps - fastest, but lowest quality.
+ *
+ * @type {number}
+ * @constant
+ */
+export const BasicShadowMap = 0;
+
+/**
+ * Filters shadow maps using the Percentage-Closer Filtering (PCF) algorithm.
+ *
+ * @type {number}
+ * @constant
+ */
+export const PCFShadowMap = 1;
+
+/**
+ * Filters shadow maps using the Percentage-Closer Filtering (PCF) algorithm with
+ * better soft shadows especially when using low-resolution shadow maps.
+ *
+ * @type {number}
+ * @constant
+ * @deprecated since r186. Use `PCFShadowMap` instead.
+ */
+export const PCFSoftShadowMap = 2;
+
+/**
+ * Filters shadow maps using the Variance Shadow Map (VSM) algorithm.
+ * When using VSMShadowMap all shadow receivers will also cast shadows.
+ *
+ * @type {number}
+ * @constant
+ */
+export const VSMShadowMap = 3;
+
+/**
+ * Only front faces are rendered.
+ *
+ * @type {number}
+ * @constant
+ */
+export const FrontSide = 0;
+
+/**
+ * Only back faces are rendered.
+ *
+ * @type {number}
+ * @constant
+ */
+export const BackSide = 1;
+
+/**
+ * Both front and back faces are rendered.
+ *
+ * @type {number}
+ * @constant
+ */
+export const DoubleSide = 2;
+
+/**
+ * No blending is performed which effectively disables
+ * alpha transparency.
+ *
+ * @type {number}
+ * @constant
+ */
+export const NoBlending = 0;
+
+/**
+ * The default blending.
+ *
+ * @type {number}
+ * @constant
+ */
+export const NormalBlending = 1;
+
+/**
+ * Represents additive blending.
+ *
+ * @type {number}
+ * @constant
+ */
+export const AdditiveBlending = 2;
+
+/**
+ * Represents subtractive blending.
+ *
+ * @type {number}
+ * @constant
+ */
+export const SubtractiveBlending = 3;
+
+/**
+ * Represents multiply blending.
+ *
+ * @type {number}
+ * @constant
+ */
+export const MultiplyBlending = 4;
+
+/**
+ * Represents custom blending.
+ *
+ * @type {number}
+ * @constant
+ */
+export const CustomBlending = 5;
+
+/**
+ * Represents material blending.
+ *
+ * @type {number}
+ * @constant
+ */
+export const MaterialBlending = 6;
+
+/**
+ * A `source + destination` blending equation.
+ *
+ * @type {number}
+ * @constant
+ */
+export const AddEquation = 100;
+
+/**
+ * A `source - destination` blending equation.
+ *
+ * @type {number}
+ * @constant
+ */
+export const SubtractEquation = 101;
+
+/**
+ * A `destination - source` blending equation.
+ *
+ * @type {number}
+ * @constant
+ */
+export const ReverseSubtractEquation = 102;
+
+/**
+ * A blend equation that uses the minimum of source and destination.
+ *
+ * @type {number}
+ * @constant
+ */
+export const MinEquation = 103;
+
+/**
+ * A blend equation that uses the maximum of source and destination.
+ *
+ * @type {number}
+ * @constant
+ */
+export const MaxEquation = 104;
+
+/**
+ * Multiplies all colors by `0`.
+ *
+ * @type {number}
+ * @constant
+ */
+export const ZeroFactor = 200;
+
+/**
+ * Multiplies all colors by `1`.
+ *
+ * @type {number}
+ * @constant
+ */
+export const OneFactor = 201;
+
+/**
+ * Multiplies all colors by the source colors.
+ *
+ * @type {number}
+ * @constant
+ */
+export const SrcColorFactor = 202;
+
+/**
+ * Multiplies all colors by `1` minus each source color.
+ *
+ * @type {number}
+ * @constant
+ */
+export const OneMinusSrcColorFactor = 203;
+
+/**
+ * Multiplies all colors by the source alpha value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const SrcAlphaFactor = 204;
+
+/**
+ * Multiplies all colors by 1 minus the source alpha value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const OneMinusSrcAlphaFactor = 205;
+
+/**
+ * Multiplies all colors by the destination alpha value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const DstAlphaFactor = 206;
+
+/**
+ * Multiplies all colors by `1` minus the destination alpha value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const OneMinusDstAlphaFactor = 207;
+
+/**
+ * Multiplies all colors by the destination color.
+ *
+ * @type {number}
+ * @constant
+ */
+export const DstColorFactor = 208;
+
+/**
+ * Multiplies all colors by `1` minus each destination color.
+ *
+ * @type {number}
+ * @constant
+ */
+export const OneMinusDstColorFactor = 209;
+
+/**
+ * Multiplies the RGB colors by the smaller of either the source alpha
+ * value or the value of `1` minus the destination alpha value. The alpha
+ * value is multiplied by `1`.
+ *
+ * @type {number}
+ * @constant
+ */
+export const SrcAlphaSaturateFactor = 210;
+
+/**
+ * Multiplies all colors by a constant color.
+ *
+ * @type {number}
+ * @constant
+ */
+export const ConstantColorFactor = 211;
+
+/**
+ * Multiplies all colors by `1` minus a constant color.
+ *
+ * @type {number}
+ * @constant
+ */
+export const OneMinusConstantColorFactor = 212;
+
+/**
+ * Multiplies all colors by a constant alpha value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const ConstantAlphaFactor = 213;
+
+/**
+ * Multiplies all colors by 1 minus a constant alpha value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const OneMinusConstantAlphaFactor = 214;
+
+/**
+ * Never pass.
+ *
+ * @type {number}
+ * @constant
+ */
+export const NeverDepth = 0;
+
+/**
+ * Always pass.
+ *
+ * @type {number}
+ * @constant
+ */
+export const AlwaysDepth = 1;
+
+/**
+ * Pass if the incoming value is less than the depth buffer value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const LessDepth = 2;
+
+/**
+ * Pass if the incoming value is less than or equal to the depth buffer value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const LessEqualDepth = 3;
+
+/**
+ * Pass if the incoming value equals the depth buffer value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const EqualDepth = 4;
+
+/**
+ * Pass if the incoming value is greater than or equal to the depth buffer value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const GreaterEqualDepth = 5;
+
+/**
+ * Pass if the incoming value is greater than the depth buffer value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const GreaterDepth = 6;
+
+/**
+ * Pass if the incoming value is not equal to the depth buffer value.
+ *
+ * @type {number}
+ * @constant
+ */
+export const NotEqualDepth = 7;
+
+/**
+ * Multiplies the environment map color with the surface color.
+ *
+ * @type {number}
+ * @constant
+ */
+export const MultiplyOperation = 0;
+
+
+... [file ini memiliki total 1774 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/math/Box2.js ---
+import { Vector2 } from './Vector2.js';
+
+const _vector = /*@__PURE__*/ new Vector2();
+
+/**
+ * Represents an axis-aligned bounding box (AABB) in 2D space.
+ */
+class Box2 {
+
+	/**
+	 * Constructs a new bounding box.
+	 *
+	 * @param {Vector2} [min=(Infinity,Infinity)] - A vector representing the lower boundary of the box.
+	 * @param {Vector2} [max=(-Infinity,-Infinity)] - A vector representing the upper boundary of the box.
+	 */
+	constructor( min = new Vector2( + Infinity, + Infinity ), max = new Vector2( - Infinity, - Infinity ) ) {
+
+		/**
+		 * This flag can be used for type testing.
+		 *
+		 * @type {boolean}
+		 * @readonly
+		 * @default true
+		 */
+		this.isBox2 = true;
+
+		/**
+		 * The lower boundary of the box.
+		 *
+		 * @type {Vector2}
+		 */
+		this.min = min;
+
+		/**
+		 * The upper boundary of the box.
+		 *
+		 * @type {Vector2}
+		 */
+		this.max = max;
+
+	}
+
+	/**
+	 * Sets the lower and upper boundaries of this box.
+	 * Please note that this method only copies the values from the given objects.
+	 *
+	 * @param {Vector2} min - The lower boundary of the box.
+	 * @param {Vector2} max - The upper boundary of the box.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	set( min, max ) {
+
+		this.min.copy( min );
+		this.max.copy( max );
+
+		return this;
+
+	}
+
+	/**
+	 * Sets the upper and lower bounds of this box so it encloses the position data
+	 * in the given array.
+	 *
+	 * @param {Array<Vector2>} points - An array holding 2D position data as instances of {@link Vector2}.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	setFromPoints( points ) {
+
+		this.makeEmpty();
+
+		for ( let i = 0, il = points.length; i < il; i ++ ) {
+
+			this.expandByPoint( points[ i ] );
+
+		}
+
+		return this;
+
+	}
+
+	/**
+	 * Centers this box on the given center vector and sets this box's width, height and
+	 * depth to the given size values.
+	 *
+	 * @param {Vector2} center - The center of the box.
+	 * @param {Vector2} size - The x and y dimensions of the box.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	setFromCenterAndSize( center, size ) {
+
+		const halfSize = _vector.copy( size ).multiplyScalar( 0.5 );
+		this.min.copy( center ).sub( halfSize );
+		this.max.copy( center ).add( halfSize );
+
+		return this;
+
+	}
+
+	/**
+	 * Returns a new box with copied values from this instance.
+	 *
+	 * @return {Box2} A clone of this instance.
+	 */
+	clone() {
+
+		return new this.constructor().copy( this );
+
+	}
+
+	/**
+	 * Copies the values of the given box to this instance.
+	 *
+	 * @param {Box2} box - The box to copy.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	copy( box ) {
+
+		this.min.copy( box.min );
+		this.max.copy( box.max );
+
+		return this;
+
+	}
+
+	/**
+	 * Makes this box empty which means in encloses a zero space in 2D.
+	 *
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	makeEmpty() {
+
+		this.min.x = this.min.y = + Infinity;
+		this.max.x = this.max.y = - Infinity;
+
+		return this;
+
+	}
+
+	/**
+	 * Returns true if this box includes zero points within its bounds.
+	 * Note that a box with equal lower and upper bounds still includes one
+	 * point, the one both bounds share.
+	 *
+	 * @return {boolean} Whether this box is empty or not.
+	 */
+	isEmpty() {
+
+		// this is a more robust check for empty than ( volume <= 0 ) because volume can get positive with two negative axes
+
+		return ( this.max.x < this.min.x ) || ( this.max.y < this.min.y );
+
+	}
+
+	/**
+	 * Returns the center point of this box.
+	 *
+	 * @param {Vector2} target - The target vector that is used to store the method's result.
+	 * @return {Vector2} The center point.
+	 */
+	getCenter( target ) {
+
+		return this.isEmpty() ? target.set( 0, 0 ) : target.addVectors( this.min, this.max ).multiplyScalar( 0.5 );
+
+	}
+
+	/**
+	 * Returns the dimensions of this box.
+	 *
+	 * @param {Vector2} target - The target vector that is used to store the method's result.
+	 * @return {Vector2} The size.
+	 */
+	getSize( target ) {
+
+		return this.isEmpty() ? target.set( 0, 0 ) : target.subVectors( this.max, this.min );
+
+	}
+
+	/**
+	 * Expands the boundaries of this box to include the given point.
+	 *
+	 * @param {Vector2} point - The point that should be included by the bounding box.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	expandByPoint( point ) {
+
+		this.min.min( point );
+		this.max.max( point );
+
+		return this;
+
+	}
+
+	/**
+	 * Expands this box equilaterally by the given vector. The width of this
+	 * box will be expanded by the x component of the vector in both
+	 * directions. The height of this box will be expanded by the y component of
+	 * the vector in both directions.
+	 *
+	 * @param {Vector2} vector - The vector that should expand the bounding box.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	expandByVector( vector ) {
+
+		this.min.sub( vector );
+		this.max.add( vector );
+
+		return this;
+
+	}
+
+	/**
+	 * Expands each dimension of the box by the given scalar. If negative, the
+	 * dimensions of the box will be contracted.
+	 *
+	 * @param {number} scalar - The scalar value that should expand the bounding box.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	expandByScalar( scalar ) {
+
+		this.min.addScalar( - scalar );
+		this.max.addScalar( scalar );
+
+		return this;
+
+	}
+
+	/**
+	 * Returns `true` if the given point lies within or on the boundaries of this box.
+	 *
+	 * @param {Vector2} point - The point to test.
+	 * @return {boolean} Whether the bounding box contains the given point or not.
+	 */
+	containsPoint( point ) {
+
+		return point.x >= this.min.x && point.x <= this.max.x &&
+			point.y >= this.min.y && point.y <= this.max.y;
+
+	}
+
+	/**
+	 * Returns `true` if this bounding box includes the entirety of the given bounding box.
+	 * If this box and the given one are identical, this function also returns `true`.
+	 *
+	 * @param {Box2} box - The bounding box to test.
+	 * @return {boolean} Whether the bounding box contains the given bounding box or not.
+	 */
+	containsBox( box ) {
+
+		return this.min.x <= box.min.x && box.max.x <= this.max.x &&
+			this.min.y <= box.min.y && box.max.y <= this.max.y;
+
+	}
+
+	/**
+	 * Returns a point as a proportion of this box's width and height.
+	 *
+	 * @param {Vector2} point - A point in 2D space.
+	 * @param {Vector2} target - The target vector that is used to store the method's result.
+	 * @return {Vector2} A point as a proportion of this box's width and height.
+	 */
+	getParameter( point, target ) {
+
+		// This can potentially have a divide by zero if the box
+		// has a size dimension of 0.
+
+		return target.set(
+			( point.x - this.min.x ) / ( this.max.x - this.min.x ),
+			( point.y - this.min.y ) / ( this.max.y - this.min.y )
+		);
+
+	}
+
+	/**
+	 * Returns `true` if the given bounding box intersects with this bounding box.
+	 *
+	 * @param {Box2} box - The bounding box to test.
+	 * @return {boolean} Whether the given bounding box intersects with this bounding box.
+	 */
+	intersectsBox( box ) {
+
+		// using 4 splitting planes to rule out intersections
+
+		return box.max.x >= this.min.x && box.min.x <= this.max.x &&
+			box.max.y >= this.min.y && box.min.y <= this.max.y;
+
+	}
+
+	/**
+	 * Clamps the given point within the bounds of this box.
+	 *
+	 * @param {Vector2} point - The point to clamp.
+	 * @param {Vector2} target - The target vector that is used to store the method's result.
+	 * @return {Vector2} The clamped point.
+	 */
+	clampPoint( point, target ) {
+
+		return target.copy( point ).clamp( this.min, this.max );
+
+	}
+
+	/**
+	 * Returns the euclidean distance from any edge of this box to the specified point. If
+	 * the given point lies inside of this box, the distance will be `0`.
+	 *
+	 * @param {Vector2} point - The point to compute the distance to.
+	 * @return {number} The euclidean distance.
+	 */
+	distanceToPoint( point ) {
+
+		return this.clampPoint( point, _vector ).distanceTo( point );
+
+	}
+
+	/**
+	 * Computes the intersection of this bounding box and the given one, setting the upper
+	 * bound of this box to the lesser of the two boxes' upper bounds and the
+	 * lower bound of this box to the greater of the two boxes' lower bounds. If
+	 * there's no overlap, makes this box empty.
+	 *
+	 * @param {Box2} box - The bounding box to intersect with.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	intersect( box ) {
+
+		this.min.max( box.min );
+		this.max.min( box.max );
+
+		if ( this.isEmpty() ) this.makeEmpty();
+
+		return this;
+
+	}
+
+	/**
+	 * Computes the union of this box and another and the given one, setting the upper
+	 * bound of this box to the greater of the two boxes' upper bounds and the
+	 * lower bound of this box to the lesser of the two boxes' lower bounds.
+	 *
+	 * @param {Box2} box - The bounding box that will be unioned with this instance.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	union( box ) {
+
+		this.min.min( box.min );
+		this.max.max( box.max );
+
+		return this;
+
+	}
+
+	/**
+	 * Adds the given offset to both the upper and lower bounds of this bounding box,
+	 * effectively moving it in 2D space.
+	 *
+	 * @param {Vector2} offset - The offset that should be used to translate the bounding box.
+	 * @return {Box2} A reference to this bounding box.
+	 */
+	translate( offset ) {
+
+		this.min.add( offset );
+		this.max.add( offset );
+
+		return this;
+
+	}
+
+	/**
+	 * Returns `true` if this bounding box is equal with the given one.
+	 *
+	 * @param {Box2} box - The box to test for equality.
+	 * @return {boolean} Whether this bounding box is equal with the given one.
+	 */
+	equals( box ) {
+
+		return box.min.equals( this.min ) && box.max.equals( this.max );
+
+	}
+
+}
+
+export { Box2 };
+
+
+

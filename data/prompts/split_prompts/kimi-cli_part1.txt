@@ -1,0 +1,1163 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: kimi-cli
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── .agents
+│   └── skills
+│       ├── codex-worker
+│       ├── feature-smoke-test
+│       ├── gen-changelog
+│       ├── gen-docs
+│       ├── gen-rust
+│       ├── pull-request
+│       ├── release
+│       ├── translate-docs
+│       └── worktree-status
+├── klips
+│   ├── klip-0-klip.md
+│   ├── klip-1-kimi-cli-monorepo.md
+│   ├── klip-10-agent-flow.md
+│   ├── klip-11-kimi-code-rename.md
+│   ├── klip-12-wire-initialize-external-tools.md
+│   ├── klip-14-kimi-code-oauth-login.md
+│   ├── klip-15-kagent-sidecar-integration.md
+│   ├── klip-2-acpkaos.md
+│   ├── klip-3-kimi-cli-user-docs.md
+│   ├── klip-6-setup-auto-refresh-models.md
+│   ├── klip-7-kimi-sdk.md
+│   ├── klip-8-config-and-skills-layout.md
+│   └── klip-9-shell-ui-flicker-mitigation.md
+├── packages
+│   ├── kaos
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── LICENSE
+│   │   ├── NOTICE
+│   │   └── pyproject.toml
+│   ├── kimi-code
+│   │   ├── src
+│   │   └── pyproject.toml
+│   └── kosong
+│       ├── src
+│       ├── CHANGELOG.md
+│       ├── LICENSE
+│       ├── NOTICE
+│       └── pyproject.toml
+├── scripts
+│   ├── build_vis.py
+│   ├── build_web.py
+│   ├── check_kimi_dependency_versions.py
+│   ├── check_version_tag.py
+│   ├── cleanup_tmp_sessions.py
+│   ├── inject_build_sha.py
+│   ├── install.ps1
+│   ├── install.sh
+│   └── telemetry_debug_server.py
+├── sdks
+│   └── kimi-sdk
+│       ├── src
+│       ├── CHANGELOG.md
+│       ├── LICENSE
+│       ├── NOTICE
+│       └── pyproject.toml
+├── src
+│   └── kimi_cli
+│       ├── acp
+│       ├── agents
+│       ├── approval_runtime
+│       ├── auth
+│       ├── background
+│       ├── cli
+│       ├── deps
+│       ├── hooks
+│       ├── notifications
+│       ├── plugin
+│       ├── prompts
+│       ├── skill
+│       ├── skills
+│       ├── soul
+│       ├── subagents
+│       ├── telemetry
+│       ├── tools
+│       ├── ui
+│       ├── utils
+│       ├── vis
+│       ├── web
+│       ├── wire
+│       ├── __init__.py
+│       ├── __main__.py
+│       ├── agentspec.py
+│       ├── app.py
+│       ├── CHANGELOG.md
+│       ├── config.py
+│       ├── constant.py
+│       ├── deprecation.py
+│       ├── exception.py
+│       ├── llm.py
+│       ├── mcp_oauth.py
+│       ├── metadata.py
+│       ├── py.typed
+│       ├── session.py
+│       ├── session_fork.py
+│       ├── session_state.py
+│       └── share.py
+├── tests_ai
+│   ├── accuracy_smoke
+│   │   ├── scripts
+│   │   ├── local_kimi_cli_agent.py
+│   │   └── terminal_bench_2_tasks_default.txt
+│   ├── scripts
+│   │   ├── main.yaml
+│   │   ├── run.py
+│   │   └── worker.yaml
+│   ├── test_cli_loading_time.md
+│   ├── test_encoding_error_handling.md
+│   └── test_utf8_encoding.md
+├── tests_e2e
+│   ├── __init__.py
+│   ├── AGENTS.md
+│   ├── test_mcp_cli.py
+│   ├── test_wire_approvals_tools.py
+│   ├── test_wire_auth.py
+│   ├── test_wire_config.py
+│   ├── test_wire_errors.py
+│   ├── test_wire_prompt.py
+│   ├── test_wire_protocol.py
+│   ├── test_wire_question.py
+│   ├── test_wire_real_llm.py
+│   ├── test_wire_sessions.py
+│   ├── test_wire_skills_mcp.py
+│   ├── test_wire_steer.py
+│   └── wire_helpers.py
+├── vis
+│   ├── src
+│   │   ├── components
+│   │   ├── features
+│   │   ├── hooks
+│   │   ├── lib
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
+│   ├── components.json
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── tsconfig.app.json
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   └── vite.config.ts
+├── web
+│   ├── public
+│   ├── scripts
+│   │   └── generate-api.sh
+│   ├── src
+│   │   ├── components
+│   │   ├── config
+│   │   ├── features
+│   │   ├── hooks
+│   │   ├── lib
+│   │   ├── App.tsx
+│   │   ├── bootstrap.tsx
+│   │   ├── index.css
+│   │   ├── main.tsx
+│   │   └── react-scan.d.ts
+│   ├── biome.jsonc
+│   ├── components.json
+│   ├── index.html
+│   ├── openapi.json
+│   ├── openapitools.json
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── tsconfig.app.json
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   └── vite.config.ts
+├── AGENTS.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── flake.nix
+├── kimi.spec
+├── LICENSE
+├── Makefile
+├── NOTICE
+├── pyproject.toml
+├── pytest.ini
+└── SECURITY.md
+
+METADATA PAKET (jika ada):
+
+### pyproject.toml
+```
+[project]
+name = "kimi-cli"
+version = "1.52.0"
+description = "[Archived] Legacy Python Kimi CLI, no longer maintained. Use Kimi Code CLI instead: https://github.com/MoonshotAI/kimi-code"
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = ["Development Status :: 7 - Inactive"]
+dependencies = [
+    "agent-client-protocol==0.8.0",
+    "aiofiles>=24.0,<26.0",
+    "aiohttp==3.13.3",
+    "typer==0.21.1",
+    "kosong[contrib]==0.56.0",
+    # loguru stays >=0.6.0 because notify-py (via batrachian-toad) caps it at <=0.6.0 on 3.14+.
+    "loguru>=0.6.0,<0.8",
+    "prompt-toolkit==3.0.52",
+    "pillow==12.2.0",
+    "pyyaml==6.0.3",
+    "rich==14.2.0",
+    "ripgrepy==2.2.0",
+    "streamingjson==0.0.5",
+    "trafilatura==2.0.0",
+    # lxml is used by trafilatura/htmldate/justext; keep pinned for binary wheels.
+    "lxml==6.0.2",
+    "tenacity==9.1.2",
+    "fastmcp==3.2.4",
+    "pydantic==2.12.5",
+    "httpx[socks]==0.28.1",
+    "pykaos==0.9.0",
+    "batrachian-toad==0.5.23; python_version >= \"3.14\"",
+    "tomlkit==0.14.0",
+    "jinja2==3.1.6",
+    "pyobjc-framework-cocoa>=12.1 ; sys_platform == 'darwin'",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "scalar-fastapi>=1.5.0",
+    "websockets>=14.0",
+    "keyring>=25.7.0",
+    "setproctitle>=1.3.0",
+]
+
+[project.urls]
+"Kimi Code CLI" = "https://github.com/MoonshotAI/kimi-code"
+"Migration Guide" = "https://moonshotai.github.io/kimi-code/en/guides/migration"
+Source = "https://github.com/MoonshotAI/kimi-cli"
+
+[dependency-groups]
+dev = [
+    "pyinstaller==6.18.0",
+    "inline-snapshot[black]>=0.31.1",
+    "pyright>=1.1.407",
+    "ty>=0.0.9",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "ruff>=0.14.10",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.5,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["kimi_cli"]
+source-exclude = ["examples/**/*", "tests/**/*", "src/kimi_cli/deps/**/*"]
+
+[tool.uv.workspace]
+members = [
+    "packages/kosong",
+    "packages/kaos",
+    "packages/kimi-code",
+    "sdks/kimi-sdk",
+]
+
+[tool.uv.sources]
+kosong = { workspace = true }
+pykaos = { workspace = true }
+kimi-cli = { workspace = true }
+
+[project.scripts]
+kimi = "kimi_cli.__main__:main"
+kimi-cli = "kimi_cli.__main__:main"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # Pyflakes
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "I",   # isort
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["E501"]
+"tests_e2e/**/*.py" = ["E501"]
+"src/kimi_cli/web/api/**/*.py" = ["B008"]  # FastAPI Depends() is standard usage
+
+
+... [file ini memiliki total 130 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: pyproject.toml ---
+[project]
+name = "kimi-cli"
+version = "1.52.0"
+description = "[Archived] Legacy Python Kimi CLI, no longer maintained. Use Kimi Code CLI instead: https://github.com/MoonshotAI/kimi-code"
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = ["Development Status :: 7 - Inactive"]
+dependencies = [
+    "agent-client-protocol==0.8.0",
+    "aiofiles>=24.0,<26.0",
+    "aiohttp==3.13.3",
+    "typer==0.21.1",
+    "kosong[contrib]==0.56.0",
+    # loguru stays >=0.6.0 because notify-py (via batrachian-toad) caps it at <=0.6.0 on 3.14+.
+    "loguru>=0.6.0,<0.8",
+    "prompt-toolkit==3.0.52",
+    "pillow==12.2.0",
+    "pyyaml==6.0.3",
+    "rich==14.2.0",
+    "ripgrepy==2.2.0",
+    "streamingjson==0.0.5",
+    "trafilatura==2.0.0",
+    # lxml is used by trafilatura/htmldate/justext; keep pinned for binary wheels.
+    "lxml==6.0.2",
+    "tenacity==9.1.2",
+    "fastmcp==3.2.4",
+    "pydantic==2.12.5",
+    "httpx[socks]==0.28.1",
+    "pykaos==0.9.0",
+    "batrachian-toad==0.5.23; python_version >= \"3.14\"",
+    "tomlkit==0.14.0",
+    "jinja2==3.1.6",
+    "pyobjc-framework-cocoa>=12.1 ; sys_platform == 'darwin'",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "scalar-fastapi>=1.5.0",
+    "websockets>=14.0",
+    "keyring>=25.7.0",
+    "setproctitle>=1.3.0",
+]
+
+[project.urls]
+"Kimi Code CLI" = "https://github.com/MoonshotAI/kimi-code"
+"Migration Guide" = "https://moonshotai.github.io/kimi-code/en/guides/migration"
+Source = "https://github.com/MoonshotAI/kimi-cli"
+
+[dependency-groups]
+dev = [
+    "pyinstaller==6.18.0",
+    "inline-snapshot[black]>=0.31.1",
+    "pyright>=1.1.407",
+    "ty>=0.0.9",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "ruff>=0.14.10",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.5,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["kimi_cli"]
+source-exclude = ["examples/**/*", "tests/**/*", "src/kimi_cli/deps/**/*"]
+
+[tool.uv.workspace]
+members = [
+    "packages/kosong",
+    "packages/kaos",
+    "packages/kimi-code",
+    "sdks/kimi-sdk",
+]
+
+[tool.uv.sources]
+kosong = { workspace = true }
+pykaos = { workspace = true }
+kimi-cli = { workspace = true }
+
+[project.scripts]
+kimi = "kimi_cli.__main__:main"
+kimi-cli = "kimi_cli.__main__:main"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # Pyflakes
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "I",   # isort
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["E501"]
+"tests_e2e/**/*.py" = ["E501"]
+"src/kimi_cli/web/api/**/*.py" = ["B008"]  # FastAPI Depends() is standard usage
+
+[tool.pyright]
+typeCheckingMode = "standard"
+pythonVersion = "3.14"
+include = [
+    "src/**/*.py",
+    "tests/**/*.py",
+    "tests_ai/scripts/**/*.py",
+    "tests_e2e/**/*.py",
+]
+strict = ["src/kimi_cli/**/*.py"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = [
+    "src/**/*.py",
+    "tests/**/*.py",
+    "tests_ai/scripts/**/*.py",
+    "tests_e2e/**/*.py",
+]
+
+[tool.typos.files]
+extend-exclude = ["kimi.spec", "pyinstaller.py"]
+
+[tool.typos.default.extend-words]
+datas = "datas"
+Seeked = "Seeked"
+seeked = "seeked"
+iterm = "iterm"
+
+
+
+--- File: vis/package.json ---
+{
+  "name": "kimi-vis",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@radix-ui/react-collapsible": "^1.1.12",
+    "@radix-ui/react-scroll-area": "^1.2.10",
+    "@radix-ui/react-select": "^2.2.6",
+    "@radix-ui/react-separator": "^1.1.8",
+    "@radix-ui/react-tabs": "^1.1.13",
+    "@radix-ui/react-tooltip": "^1.2.8",
+    "@tailwindcss/vite": "^4.1.17",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.561.0",
+    "radix-ui": "^1.4.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-virtuoso": "4.17.0",
+    "shadcn": "^3.7.0",
+    "streamdown": "^2.3.0",
+    "tailwind-merge": "^3.4.0",
+    "tailwindcss": "^4.1.17",
+    "tw-animate-css": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.4"
+  }
+}
+
+
+
+--- File: web/package.json ---
+{
+  "name": "kimi-cli-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "host": "vite --host",
+    "typecheck": "tsc -b --noEmit",
+    "build": "tsc -b && vite build",
+    "generate": "./scripts/generate-api.sh",
+    "format": "biome check --write .",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@codemirror/lang-yaml": "^6.1.2",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource/iosevka": "^5.2.5",
+    "@radix-ui/react-collapsible": "^1.1.12",
+    "@radix-ui/react-context-menu": "^2.2.16",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-dropdown-menu": "^2.1.16",
+    "@radix-ui/react-hover-card": "^1.1.15",
+    "@radix-ui/react-progress": "^1.1.8",
+    "@radix-ui/react-scroll-area": "^1.2.10",
+    "@radix-ui/react-select": "^2.2.6",
+    "@radix-ui/react-separator": "^1.1.8",
+    "@radix-ui/react-slot": "^1.2.4",
+    "@radix-ui/react-switch": "^1.2.6",
+    "@radix-ui/react-tabs": "^1.1.13",
+    "@radix-ui/react-toggle": "^1.1.10",
+    "@radix-ui/react-toggle-group": "^1.1.11",
+    "@radix-ui/react-tooltip": "^1.2.8",
+    "@radix-ui/react-use-controllable-state": "^1.2.2",
+    "@tailwindcss/vite": "^4.1.17",
+    "@tanstack/react-table": "^8.21.3",
+    "@uiw/react-codemirror": "^4.25.3",
+    "@xyflow/react": "^12.9.3",
+    "ai": "^5.0.99",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "diff": "^8.0.2",
+    "embla-carousel-react": "^8.6.0",
+    "gitdiff-parser": "^0.3.1",
+    "js-md5": "^0.8.3",
+    "js-yaml": "^4.1.1",
+    "lucide-react": "^0.561.0",
+    "motion": "^12.23.24",
+    "nanoid": "^5.1.6",
+    "radix-ui": "^1.4.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-error-boundary": "^6.0.0",
+    "react-resizable-panels": "^4.0.7",
+    "react-scan": "^0.4.3",
+    "react-virtuoso": "4.17.0",
+    "refractor": "^5.0.0",
+    "shadcn": "^3.7.0",
+    "shiki": "^3.20.0",
+    "sonner": "^2.0.7",
+    "streamdown": "^1.6.10",
+    "swr": "^2.3.6",
+    "tailwind-merge": "^3.4.0",
+    "tailwindcss": "^4.1.17",
+    "tokenlens": "^1.3.1",
+    "tw-animate-css": "^1.4.0",
+    "use-stick-to-bottom": "^1.1.1",
+    "uuid": "^13.0.0",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.8",
+    "@types/js-md5": "^0.8.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "rollup-plugin-visualizer": "6.0.3",
+    "typescript": "~5.9.3",
+    "ultracite": "^7.1.1",
+    "vite": "^7.2.4",
+    "vite-plugin-node-polyfills": "0.24.0"
+  }
+}
+
+
+
+--- File: src/kimi_cli/app.py ---
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import dataclasses
+import sys
+import time
+import warnings
+from collections.abc import AsyncGenerator, Callable
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import kaos
+from kaos.path import KaosPath
+from pydantic import SecretStr
+
+from kimi_cli.agentspec import DEFAULT_AGENT_FILE
+from kimi_cli.auth.oauth import KIMI_CODE_OAUTH_KEY, OAuthManager, get_device_id
+from kimi_cli.background.models import is_terminal_status
+from kimi_cli.cli import InputFormat, OutputFormat
+from kimi_cli.config import Config, LLMModel, LLMProvider, load_config
+from kimi_cli.constant import VERSION
+from kimi_cli.llm import augment_provider_with_env_vars, create_llm, model_display_name
+from kimi_cli.session import Session
+from kimi_cli.share import get_share_dir
+from kimi_cli.soul import RunCancelled, run_soul
+from kimi_cli.soul.agent import Runtime, load_agent
+from kimi_cli.soul.context import Context
+from kimi_cli.soul.kimisoul import KimiSoul
+from kimi_cli.soul.toolset import KimiToolset
+from kimi_cli.utils.aioqueue import QueueShutDown
+from kimi_cli.utils.envvar import get_env_bool
+from kimi_cli.utils.logging import logger, open_original_stderr, redirect_stderr_to_logger
+from kimi_cli.utils.path import shorten_home
+from kimi_cli.wire import Wire, WireUISide
+from kimi_cli.wire.types import ApprovalRequest, ApprovalResponse, ContentPart, WireMessage
+
+if TYPE_CHECKING:
+    from fastmcp.mcp_config import MCPConfig
+
+
+def _patch_session_id(record: dict[str, Any]) -> None:
+    """Inject the current session ID (from ContextVar) into log records."""
+    try:
+        from kimi_cli.soul.toolset import get_session_id
+
+        sid = get_session_id()
+        record["extra"]["sid"] = sid if sid else ""
+    except Exception:
+        record["extra"].setdefault("sid", "")
+
+
+def enable_logging(debug: bool = False, *, redirect_stderr: bool = True) -> None:
+    # NOTE: stderr redirection is implemented by swapping the process-level fd=2 (dup2).
+    # That can hide Click/Typer error output during CLI startup, so some entrypoints delay
+    # installing it until after critical initialization succeeds.
+    logger.remove()  # Remove default stderr handler
+    logger.enable("kimi_cli")
+    if debug:
+        logger.enable("kosong")
+    logger.add(
+        get_share_dir() / "logs" / "kimi.log",
+        # FIXME: configure level for different modules
+        level="TRACE" if debug else "INFO",
+        format=(
+            "{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} | "
+            "{name}:{function}:{line} | {extra[sid]} - {message}"
+        ),
+        rotation="06:00",
+        retention="10 days",
+    )
+    logger.configure(extra={"sid": ""}, patcher=_patch_session_id)
+    if redirect_stderr:
+        redirect_stderr_to_logger()
+
+
+def _write_original_stderr(text: str) -> None:
+    """Write a user-facing notice to the terminal even if ``fd=2`` has been
+    redirected into the logger by ``redirect_stderr_to_logger``.
+
+    Falls back to ``sys.stderr`` when no redirector is installed (tests,
+    early-startup code paths), matching the semantics of ``_emit_fatal_error``
+    in ``cli/__init__.py``.
+    """
+    with open_original_stderr() as stream:
+        if stream is not None:
+            stream.write(text.encode("utf-8", errors="replace"))
+            stream.flush()
+            return
+    sys.stderr.write(text)
+
+
+async def _refresh_managed_models_silent(config: Config) -> None:
+    from kimi_cli.auth.platforms import refresh_managed_models
+
+    try:
+        await refresh_managed_models(config)
+    except Exception as exc:
+        logger.warning("Background managed-model refresh failed: {error}", error=exc)
+
+
+def _cleanup_stale_foreground_subagents(runtime: Runtime) -> None:
+    subagent_store = getattr(runtime, "subagent_store", None)
+    if subagent_store is None:
+        return
+
+    stale_agent_ids = [
+        record.agent_id
+        for record in subagent_store.list_instances()
+        if record.status == "running_foreground"
+    ]
+    for agent_id in stale_agent_ids:
+        logger.warning(
+            "Marking stale foreground subagent instance as failed during startup: {agent_id}",
+            agent_id=agent_id,
+        )
+        subagent_store.update_instance(agent_id, status="failed")
+
+
+class KimiCLI:
+    @staticmethod
+    async def create(
+        session: Session,
+        *,
+        # Basic configuration
+        config: Config | Path | None = None,
+        model_name: str | None = None,
+        thinking: bool | None = None,
+        # Run mode
+        yolo: bool = False,
+        afk: bool = False,
+        runtime_afk: bool = False,
+        plan_mode: bool = False,
+        resumed: bool = False,
+        ui_mode: str = "shell",
+        # Extensions
+        agent_file: Path | None = None,
+        mcp_configs: list[MCPConfig] | list[dict[str, Any]] | None = None,
+        skills_dirs: list[KaosPath] | None = None,
+        # Loop control
+        max_steps_per_turn: int | None = None,
+        max_retries_per_step: int | None = None,
+        max_ralph_iterations: int | None = None,
+        startup_progress: Callable[[str], None] | None = None,
+        defer_mcp_loading: bool = False,
+    ) -> KimiCLI:
+        """
+        Create a KimiCLI instance.
+
+        Args:
+            session (Session): A session created by `Session.create` or `Session.continue_`.
+            config (Config | Path | None, optional): Configuration to use, or path to config file.
+                Defaults to None.
+            model_name (str | None, optional): Name of the model to use. Defaults to None.
+            thinking (bool | None, optional): Whether to enable thinking mode. Defaults to None.
+            yolo (bool, optional): Approve all actions without confirmation. Defaults to False.
+            afk (bool, optional): Invocation-level away-from-keyboard mode (no user is present
+                to answer questions or approve actions). Implies auto-approve. Defaults to False.
+            runtime_afk (bool, optional): Internal invocation-only afk overlay, used by print mode
+                so it stays non-interactive without changing persisted session afk. Defaults to
+                False.
+            agent_file (Path | None, optional): Path to the agent file. Defaults to None.
+            mcp_configs (list[MCPConfig | dict[str, Any]] | None, optional): MCP configs to load
+                MCP tools from. Defaults to None.
+            skills_dirs (list[KaosPath] | None, optional): Custom skills directories that
+                override default user/project discovery. Defaults to None.
+            max_steps_per_turn (int | None, optional): Maximum number of steps in one turn.
+                Defaults to None.
+            max_retries_per_step (int | None, optional): Maximum number of retries in one step.
+                Defaults to None.
+            max_ralph_iterations (int | None, optional): Extra iterations after the first turn in
+                Ralph mode. Defaults to None.
+            startup_progress (Callable[[str], None] | None, optional): Progress callback used by
+                interactive startup UI. Defaults to None.
+            defer_mcp_loading (bool, optional): Defer MCP startup until the interactive shell is
+                ready. Defaults to False.
+
+        Raises:
+            FileNotFoundError: When the agent file is not found.
+            ConfigError(KimiCLIException, ValueError): When the configuration is invalid.
+            AgentSpecError(KimiCLIException, ValueError): When the agent specification is invalid.
+            SystemPromptTemplateError(KimiCLIException, ValueError): When the system prompt
+                template is invalid.
+            InvalidToolError(KimiCLIException, ValueError): When any tool cannot be loaded.
+            MCPConfigError(KimiCLIException, ValueError): When any MCP configuration is invalid.
+            MCPRuntimeError(KimiCLIException, RuntimeError): When any MCP server cannot be
+                connected.
+        """
+        _create_t0 = time.monotonic()
+        _phase_timings_ms: dict[str, int] = {}
+
+        if startup_progress is not None:
+            startup_progress("Loading configuration...")
+
+        _phase_t = time.monotonic()
+        config = config if isinstance(config, Config) else load_config(config)
+        _phase_timings_ms["config_ms"] = int((time.monotonic() - _phase_t) * 1000)
+        if max_steps_per_turn is not None:
+            config.loop_control.max_steps_per_turn = max_steps_per_turn
+        if max_retries_per_step is not None:
+            config.loop_control.max_retries_per_step = max_retries_per_step
+        if max_ralph_iterations is not None:
+            config.loop_control.max_ralph_iterations = max_ralph_iterations
+        logger.info("Loaded config: {config}", config=config)
+
+        _phase_t = time.monotonic()
+        oauth = OAuthManager(config)
+
+        bg_refresh_task = asyncio.create_task(_refresh_managed_models_silent(config))
+
+        model: LLMModel | None = None
+        provider: LLMProvider | None = None
+
+        # try to use config file
+        if not model_name and config.default_model:
+            # no --model specified && default model is set in config
+            model = config.models[config.default_model]
+            provider = config.providers[model.provider]
+        if model_name and model_name in config.models:
+            # --model specified && model is set in config
+            model = config.models[model_name]
+            provider = config.providers[model.provider]
+
+        if not model:
+            model = LLMModel(provider="", model="", max_context_size=100_000)
+            provider = LLMProvider(type="kimi", base_url="", api_key=SecretStr(""))
+
+        # try overwrite with environment variables
+        assert provider is not None
+        assert model is not None
+        env_overrides = augment_provider_with_env_vars(provider, model)
+
+        # determine thinking mode
+        thinking = config.default_thinking if thinking is None else thinking
+
+        # determine yolo mode
+        yolo = yolo if yolo else config.default_yolo
+
+        # determine plan mode (only for new sessions, not restored)
+        if not resumed:
+            plan_mode = plan_mode if plan_mode else config.default_plan_mode
+
+        llm = create_llm(
+            provider,
+            model,
+            thinking=thinking,
+            session_id=session.id,
+            oauth=oauth,
+        )
+        if llm is not None:
+            logger.info("Using LLM provider: {provider}", provider=provider)
+            logger.info("Using LLM model: {model}", model=model)
+            logger.info("Thinking mode: {thinking}", thinking=thinking)
+
+        if startup_progress is not None:
+            startup_progress("Scanning workspace...")
+
+        runtime = await Runtime.create(
+            config,
+            oauth,
+            llm,
+            session,
+            yolo,
+            afk=afk,
+            runtime_afk=runtime_afk,
+            skills_dirs=skills_dirs,
+        )
+        runtime.ui_mode = ui_mode
+        runtime.resumed = resumed
+        runtime.notifications.recover()
+        runtime.background_tasks.reconcile()
+        _cleanup_stale_foreground_subagents(runtime)
+        _phase_timings_ms["init_ms"] = int((time.monotonic() - _phase_t) * 1000)
+
+        # Refresh plugin configs with fresh credentials (e.g. OAuth tokens)
+        try:
+            from kimi_cli.plugin.manager import (
+                collect_host_values,
+                get_plugins_dir,
+                refresh_plugin_configs,
+            )
+
+            host_values = collect_host_values(config, oauth)
+            if host_values.get("api_key"):
+                refresh_plugin_configs(get_plugins_dir(), host_values)
+        except Exception:
+            logger.debug("Failed to refresh plugin configs, skipping")
+
+        if agent_file is None:
+            agent_file = DEFAULT_AGENT_FILE
+        if startup_progress is not None:
+            startup_progress("Loading agent...")
+
+        _phase_t = time.monotonic()
+        agent = await load_agent(
+            agent_file,
+            runtime,
+            mcp_configs=mcp_configs or [],
+            start_mcp_loading=not defer_mcp_loading,
+        )
+        _phase_timings_ms["mcp_ms"] = int((time.monotonic() - _phase_t) * 1000)
+
+        if startup_progress is not None:
+            startup_progress("Restoring conversation...")
+        context = Context(session.context_file)
+        await context.restore()
+
+        if context.system_prompt is not None:
+            agent = dataclasses.replace(agent, system_prompt=context.system_prompt)
+        else:
+            await context.write_system_prompt(agent.system_prompt)
+
+        soul = KimiSoul(agent, context=context)
+
+        # Activate plan mode if requested (for new sessions or --plan flag)
+        if plan_mode and not soul.plan_mode:
+            await soul.set_plan_mode_from_manual(True)
+        elif plan_mode and soul.plan_mode:
+            # Already in plan mode from restored session, trigger activation reminder
+            soul.schedule_plan_activation_reminder()
+
+        # Create and inject hook engine
+        from kimi_cli.hooks.engine import HookEngine
+
+        hook_engine = HookEngine(config.hooks, cwd=str(session.work_dir))
+        soul.set_hook_engine(hook_engine)
+        runtime.hook_engine = hook_engine
+
+        # --- Initialize telemetry ---
+        from kimi_cli.telemetry import attach_sink, set_context
+        from kimi_cli.telemetry import disable as disable_telemetry
+
+        telemetry_disabled = not config.telemetry or get_env_bool("KIMI_DISABLE_TELEMETRY")
+        if telemetry_disabled:
+            disable_telemetry()
+        else:
+            device_id = get_device_id()
+            set_context(device_id=device_id, session_id=session.id)
+            from kimi_cli.telemetry.sink import EventSink
+            from kimi_cli.telemetry.transport import AsyncTransport
+
+            def _get_token() -> str | None:
+                return oauth.get_cached_access_token(KIMI_CODE_OAUTH_KEY)
+
+            transport = AsyncTransport(device_id=device_id, get_access_token=_get_token)
+            sink = EventSink(
+                transport,
+                version=VERSION,
+                model=model.model if model else "",
+                ui_mode=ui_mode,
+            )
+            attach_sink(sink)
+
+        from kimi_cli.telemetry import track, track_session_started_once
+        from kimi_cli.telemetry.crash import install_asyncio_handler, set_phase
+
+        # App init finished — enter runtime phase and hook asyncio crashes.
+        install_asyncio_handler()
+        set_phase("runtime")
+
+        if ui_mode != "wire":
+            track_session_started_once(ui_mode=ui_mode, resumed=resumed)
+        track(
+            "started",
+            resumed=resumed,
+            yolo=runtime.approval.is_yolo(),
+            afk=runtime.approval.is_afk(),
+        )
+        track(
+            "startup_perf",
+            duration_ms=int((time.monotonic() - _create_t0) * 1000),
+            config_ms=_phase_timings_ms.get("config_ms", 0),
+            init_ms=_phase_timings_ms.get("init_ms", 0),
+            mcp_ms=_phase_timings_ms.get("mcp_ms", 0),
+        )
+
+        return KimiCLI(soul, runtime, env_overrides, bg_refresh_task)
+
+    def __init__(
+        self,
+        _soul: KimiSoul,
+        _runtime: Runtime,
+        _env_overrides: dict[str, str],
+        _bg_refresh_task: asyncio.Task[None] | None = None,
+    ) -> None:
+        self._soul = _soul
+        self._runtime = _runtime
+        self._env_overrides = _env_overrides
+        self._bg_refresh_task = _bg_refresh_task
+
+    @property
+    def soul(self) -> KimiSoul:
+        """Get the KimiSoul instance."""
+        return self._soul
+
+    @property
+    def session(self) -> Session:
+        """Get the Session instance."""
+        return self._runtime.session
+
+
+... [file ini memiliki total 825 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/kimi_cli/vis/app.py ---
+"""Kimi Agent Tracing Visualizer application."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, cast
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from kimi_cli.utils.server import (
+    find_available_port,
+    format_url,
+    get_network_addresses,
+    is_local_host,
+    print_banner,
+)
+from kimi_cli.vis.api import sessions_router, statistics_router, system_router
+from kimi_cli.web.api.open_in import router as open_in_router
+
+STATIC_DIR = Path(__file__).parent / "static"
+GZIP_MINIMUM_SIZE = 1024
+GZIP_COMPRESSION_LEVEL = 6
+DEFAULT_PORT = 5495
+_ENV_RESTRICT_OPEN_IN = "KIMI_VIS_RESTRICT_OPEN_IN"
+
+
+def create_app() -> FastAPI:
+    """Create the FastAPI application for the tracing visualizer."""
+    import os
+
+    restrict_open_in = os.environ.get(_ENV_RESTRICT_OPEN_IN, "").strip().lower() in {
+        "1",
+        "true",
+    }
+
+    application = FastAPI(
+        title="Kimi Agent Tracing Visualizer",
+        docs_url=None,
+        separate_input_output_schemas=False,
+    )
+
+    application.add_middleware(
+        cast(Any, GZipMiddleware),
+        minimum_size=GZIP_MINIMUM_SIZE,
+        compresslevel=GZIP_COMPRESSION_LEVEL,
+    )
+
+    application.add_middleware(
+        cast(Any, CORSMiddleware),
+        allow_origins=["*"],  # Local-only tool; port is dynamic so wildcard is acceptable
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    application.state.restrict_open_in = restrict_open_in
+
+    application.include_router(sessions_router)
+    application.include_router(statistics_router)
+    application.include_router(system_router)
+    if not restrict_open_in:
+        application.include_router(open_in_router)
+
+    @application.get("/healthz")
+    async def health_probe() -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        return {"status": "ok"}
+
+    if STATIC_DIR.exists():
+        application.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+
+    return application
+
+
+def run_vis_server(
+    host: str = "127.0.0.1",
+    port: int = DEFAULT_PORT,
+    reload: bool = False,
+    open_browser: bool = True,
+) -> None:
+    """Run the visualizer web server."""
+    import os
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    actual_port = find_available_port(host, port)
+    if actual_port != port:
+        print(f"\nPort {port} is in use, using port {actual_port} instead")
+
+    public_mode = not is_local_host(host)
+
+    # Disable open-in API when exposed to the network (security)
+    os.environ[_ENV_RESTRICT_OPEN_IN] = "1" if public_mode else "0"
+
+    # Build display hosts (same logic as kimi web)
+    display_hosts: list[tuple[str, str]] = []
+    if host == "0.0.0.0":
+        display_hosts.append(("Local", "localhost"))
+        for addr in get_network_addresses():
+            display_hosts.append(("Network", addr))
+    else:
+        label = "Local" if is_local_host(host) else "Network"
+        display_hosts.append((label, host))
+
+    # Browser should open localhost
+    browser_host = "localhost" if host == "0.0.0.0" else host
+    browser_url = format_url(browser_host, actual_port)
+
+    banner_lines = [
+        "<center>██╗  ██╗██╗███╗   ███╗██╗    ██╗   ██╗██╗███████╗",
+        "<center>██║ ██╔╝██║████╗ ████║██║    ██║   ██║██║██╔════╝",
+        "<center>█████╔╝ ██║██╔████╔██║██║    ██║   ██║██║███████╗",
+        "<center>██╔═██╗ ██║██║╚██╔╝██║██║    ╚██╗ ██╔╝██║╚════██║",
+        "<center>██║  ██╗██║██║ ╚═╝ ██║██║     ╚████╔╝ ██║███████║",
+        "<center>╚═╝  ╚═╝╚═╝╚═╝     ╚═╝╚═╝      ╚═══╝  ╚═╝╚══════╝",
+        "",
+        "<center>AGENT TRACING VISUALIZER (Technical Preview)",
+        "",
+        "<hr>",
+        "",
+    ]
+
+    for label, host_addr in display_hosts:
+        banner_lines.append(f"<nowrap>  ➜  {label:8} {format_url(host_addr, actual_port)}")
+
+    banner_lines.append("")
+    banner_lines.append("<hr>")
+    banner_lines.append("")
+
+    if not public_mode:
+        banner_lines.extend(
+            [
+                "<nowrap>  Tips:",
+                "<nowrap>    • Use -n / --network to share on LAN",
+                "",
+            ]
+        )
+    else:
+        banner_lines.extend(
+            [
+                "<nowrap>  This feature is in Technical Preview and may be unstable.",
+                "<nowrap>  Please report issues to the kimi-cli team.",
+                "",
+            ]
+        )
+
+    print_banner(banner_lines)
+
+    if open_browser:
+
+        def open_browser_after_delay() -> None:
+            import time
+
+            time.sleep(1.5)
+            webbrowser.open(browser_url)
+
+        thread = threading.Thread(target=open_browser_after_delay, daemon=True)
+        thread.start()
+
+    uvicorn.run(
+        "kimi_cli.vis.app:create_app",
+        factory=True,
+        host=host,
+        port=actual_port,
+        reload=reload,
+        log_level="info",
+        timeout_graceful_shutdown=3,
+    )
+
+
+__all__ = ["create_app", "run_vis_server"]
+
+
+

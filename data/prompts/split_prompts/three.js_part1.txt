@@ -1,0 +1,1134 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: three.js
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── devtools
+│   ├── icons
+│   ├── panel
+│   │   ├── panel.css
+│   │   ├── panel.html
+│   │   └── panel.js
+│   ├── background.js
+│   ├── bridge.js
+│   ├── constants.js
+│   ├── content-script.js
+│   ├── devtools.js
+│   ├── highlight.js
+│   ├── index.html
+│   ├── manifest.json
+│   └── preview.js
+├── editor
+│   ├── css
+│   │   └── main.css
+│   ├── images
+│   │   └── icon.xcf
+│   ├── js
+│   │   ├── commands
+│   │   ├── libs
+│   │   ├── Animation.js
+│   │   ├── AnimationResizer.js
+│   │   ├── Command.js
+│   │   ├── Config.js
+│   │   ├── Editor.js
+│   │   ├── EditorControls.js
+│   │   ├── GLTFImportDialog.js
+│   │   ├── History.js
+│   │   ├── Loader.js
+│   │   ├── LoaderUtils.js
+│   │   ├── Menubar.Add.js
+│   │   ├── Menubar.Edit.js
+│   │   ├── Menubar.File.js
+│   │   ├── Menubar.Help.js
+│   │   ├── Menubar.js
+│   │   ├── Menubar.Render.js
+│   │   ├── Menubar.Status.js
+│   │   ├── Menubar.View.js
+│   │   ├── Player.js
+│   │   ├── Resizer.js
+│   │   ├── Script.js
+│   │   ├── Selector.js
+│   │   ├── Sidebar.Geometry.BoxGeometry.js
+│   │   ├── Sidebar.Geometry.BufferGeometry.js
+│   │   ├── Sidebar.Geometry.CapsuleGeometry.js
+│   │   ├── Sidebar.Geometry.CircleGeometry.js
+│   │   ├── Sidebar.Geometry.CylinderGeometry.js
+│   │   ├── Sidebar.Geometry.DodecahedronGeometry.js
+│   │   ├── Sidebar.Geometry.ExtrudeGeometry.js
+│   │   ├── Sidebar.Geometry.IcosahedronGeometry.js
+│   │   ├── Sidebar.Geometry.js
+│   │   ├── Sidebar.Geometry.LatheGeometry.js
+│   │   ├── Sidebar.Geometry.Modifiers.js
+│   │   ├── Sidebar.Geometry.OctahedronGeometry.js
+│   │   ├── Sidebar.Geometry.PlaneGeometry.js
+│   │   ├── Sidebar.Geometry.RingGeometry.js
+│   │   ├── Sidebar.Geometry.ShapeGeometry.js
+│   │   ├── Sidebar.Geometry.SphereGeometry.js
+│   │   ├── Sidebar.Geometry.TetrahedronGeometry.js
+│   │   ├── Sidebar.Geometry.TextGeometry.js
+│   │   ├── Sidebar.Geometry.TorusGeometry.js
+│   │   ├── Sidebar.Geometry.TorusKnotGeometry.js
+│   │   ├── Sidebar.Geometry.TubeGeometry.js
+│   │   ├── Sidebar.js
+│   │   ├── Sidebar.Material.BooleanProperty.js
+│   │   ├── Sidebar.Material.ColorProperty.js
+│   │   ├── Sidebar.Material.ConstantProperty.js
+│   │   ├── Sidebar.Material.js
+│   │   ├── Sidebar.Material.MapProperty.js
+│   │   ├── Sidebar.Material.NumberProperty.js
+│   │   ├── Sidebar.Material.Program.js
+│   │   ├── Sidebar.Object.js
+│   │   ├── Sidebar.Project.App.js
+│   │   ├── Sidebar.Project.js
+│   │   ├── Sidebar.Project.Materials.js
+│   │   ├── Sidebar.Project.Renderer.js
+│   │   ├── Sidebar.Project.Resources.js
+│   │   ├── Sidebar.Properties.js
+│   │   ├── Sidebar.Scene.js
+│   │   ├── Sidebar.Script.js
+│   │   ├── Sidebar.Settings.History.js
+│   │   ├── Sidebar.Settings.js
+│   │   ├── Sidebar.Settings.Shortcuts.js
+│   │   ├── Storage.js
+│   │   ├── Strings.js
+│   │   ├── TextureParametersDialog.js
+│   │   ├── Toolbar.js
+│   │   ├── Viewport.Controls.js
+│   │   ├── Viewport.Info.js
+│   │   ├── Viewport.js
+│   │   ├── Viewport.Pathtracer.js
+│   │   ├── Viewport.ViewHelper.js
+│   │   └── Viewport.XR.js
+│   ├── index.html
+│   ├── manifest.json
+│   └── sw.js
+├── files
+│   └── main.css
+├── manual
+│   ├── 3rdparty
+│   │   └── split.min.js
+│   ├── pages
+│   │   ├── align-html-elements-to-3d.html
+│   │   ├── animation-system.html
+│   │   ├── backgrounds.html
+│   │   ├── billboards.html
+│   │   ├── cameras.html
+│   │   ├── canvas-textures.html
+│   │   ├── cleanup.html
+│   │   ├── color-management.html
+│   │   ├── creating-a-scene.html
+│   │   ├── creating-text.html
+│   │   ├── custom-buffergeometry.html
+│   │   ├── debugging-glsl.html
+│   │   ├── debugging-javascript.html
+│   │   ├── drawing-lines.html
+│   │   ├── faq.html
+│   │   ├── fog.html
+│   │   ├── fundamentals.html
+│   │   ├── game.html
+│   │   ├── how-to-create-vr-content.html
+│   │   ├── how-to-dispose-of-objects.html
+│   │   ├── how-to-update-things.html
+│   │   ├── how-to-use-post-processing.html
+│   │   ├── indexed-textures.html
+│   │   ├── installation.html
+│   │   ├── libraries-and-plugins.html
+│   │   ├── lights.html
+│   │   ├── load-gltf.html
+│   │   ├── load-obj.html
+│   │   ├── loading-3d-models.html
+│   │   ├── material-table.html
+│   │   ├── materials.html
+│   │   ├── matrix-transformations.html
+│   │   ├── multiple-scenes.html
+│   │   ├── offscreencanvas.html
+│   │   ├── optimize-lots-of-objects-animated.html
+│   │   ├── optimize-lots-of-objects.html
+│   │   ├── physics.html
+│   │   ├── picking.html
+│   │   ├── post-processing.html
+│   │   ├── prerequisites.html
+│   │   ├── primitives.html
+│   │   ├── rendering-on-demand.html
+│   │   ├── rendertargets.html
+│   │   ├── responsive.html
+│   │   ├── scenegraph.html
+│   │   ├── setup.html
+│   │   ├── shadertoy.html
+│   │   ├── shadows.html
+│   │   ├── textures.html
+│   │   ├── tips.html
+│   │   ├── transparency.html
+│   │   ├── uniform-types.html
+│   │   ├── useful-links.html
+│   │   ├── voxel-geometry.html
+│   │   ├── webgl-compatibility-check.html
+│   │   ├── webgpu-postprocessing.html
+│   │   ├── webgpurenderer.html
+│   │   ├── webxr-basics.html
+│   │   ├── webxr-look-to-select.html
+│   │   └── webxr-point-to-select.html
+│   ├── resources
+│   │   ├── images
+│   │   ├── tools
+│   │   ├── canvas-wrapper.js
+│   │   ├── index.css
+│   │   ├── lang.css
+│   │   ├── lesson.css
+│   │   ├── lesson.js
+│   │   ├── moon-orbit.html
+│   │   ├── prettify.js
+│   │   ├── threejs-align-html-elements-to-3d.css
+│   │   ├── threejs-align-html-elements-to-3d.js
+│   │   ├── threejs-cameras.js
+│   │   ├── threejs-custom-buffergeometry.js
+│   │   ├── threejs-fog.js
+│   │   ├── threejs-lesson-utils.js
+│   │   ├── threejs-lessons.css
+│   │   ├── threejs-lights.js
+│   │   ├── threejs-lots-of-objects.js
+│   │   ├── threejs-material-table.css
+│   │   ├── threejs-material-table.js
+│   │   ├── threejs-materials.js
+│   │   ├── threejs-post-processing-3dlut.js
+│   │   ├── threejs-primitives.css
+│   │   ├── threejs-primitives.js
+│   │   ├── threejs-textures.css
+│   │   ├── threejs-textures.js
+│   │   └── threejs-voxel-geometry.js
+│   ├── index.html
+│   └── list.json
+├── src
+│   ├── animation
+│   │   ├── tracks
+│   │   ├── AnimationAction.js
+│   │   ├── AnimationClip.js
+│   │   ├── AnimationMixer.js
+│   │   ├── AnimationObjectGroup.js
+│   │   ├── AnimationUtils.js
+│   │   ├── KeyframeTrack.js
+│   │   ├── PropertyBinding.js
+│   │   └── PropertyMixer.js
+│   ├── audio
+│   │   ├── Audio.js
+│   │   ├── AudioAnalyser.js
+│   │   ├── AudioContext.js
+│   │   ├── AudioListener.js
+│   │   └── PositionalAudio.js
+│   ├── cameras
+│   │   ├── ArrayCamera.js
+│   │   ├── Camera.js
+│   │   ├── CubeCamera.js
+│   │   ├── OrthographicCamera.js
+│   │   ├── PerspectiveCamera.js
+│   │   └── StereoCamera.js
+│   ├── core
+│   │   ├── BufferAttribute.js
+│   │   ├── BufferGeometry.js
+│   │   ├── Clock.js
+│   │   ├── EventDispatcher.js
+│   │   ├── GLBufferAttribute.js
+│   │   ├── InstancedBufferAttribute.js
+│   │   ├── InstancedBufferGeometry.js
+│   │   ├── InstancedInterleavedBuffer.js
+│   │   ├── InterleavedBuffer.js
+│   │   ├── InterleavedBufferAttribute.js
+│   │   ├── Layers.js
+│   │   ├── Object3D.js
+│   │   ├── Raycaster.js
+│   │   ├── RenderTarget.js
+│   │   ├── RenderTarget3D.js
+│   │   ├── Timer.js
+│   │   ├── Uniform.js
+│   │   └── UniformsGroup.js
+│   ├── extras
+│   │   ├── core
+│   │   ├── curves
+│   │   ├── lib
+│   │   ├── Controls.js
+│   │   ├── DataUtils.js
+│   │   ├── Earcut.js
+│   │   ├── ImageUtils.js
+│   │   ├── PMREMGenerator.js
+│   │   ├── ShapeUtils.js
+│   │   └── TextureUtils.js
+│   ├── geometries
+│   │   ├── BoxGeometry.js
+│   │   ├── CapsuleGeometry.js
+│   │   ├── CircleGeometry.js
+│   │   ├── ConeGeometry.js
+│   │   ├── CylinderGeometry.js
+│   │   ├── DodecahedronGeometry.js
+│   │   ├── EdgesGeometry.js
+│   │   ├── ExtrudeGeometry.js
+│   │   ├── Geometries.js
+│   │   ├── IcosahedronGeometry.js
+│   │   ├── LatheGeometry.js
+│   │   ├── OctahedronGeometry.js
+│   │   ├── PlaneGeometry.js
+│   │   ├── PolyhedronGeometry.js
+│   │   ├── RingGeometry.js
+│   │   ├── ShapeGeometry.js
+│   │   ├── SphereGeometry.js
+│   │   ├── TetrahedronGeometry.js
+│   │   ├── TorusGeometry.js
+│   │   ├── TorusKnotGeometry.js
+│   │   ├── TubeGeometry.js
+│   │   └── WireframeGeometry.js
+│   ├── helpers
+│   │   ├── ArrowHelper.js
+│   │   ├── AxesHelper.js
+│   │   ├── Box3Helper.js
+│   │   ├── BoxHelper.js
+│   │   ├── CameraHelper.js
+│   │   ├── DirectionalLightHelper.js
+│   │   ├── GridHelper.js
+│   │   ├── HemisphereLightHelper.js
+│   │   ├── PlaneHelper.js
+│   │   ├── PointLightHelper.js
+│   │   ├── PolarGridHelper.js
+│   │   ├── SkeletonHelper.js
+│   │   └── SpotLightHelper.js
+│   ├── lights
+│   │   ├── webgpu
+│   │   ├── AmbientLight.js
+│   │   ├── DirectionalLight.js
+│   │   ├── DirectionalLightShadow.js
+│   │   ├── HemisphereLight.js
+│   │   ├── Light.js
+│   │   ├── LightProbe.js
+│   │   ├── LightShadow.js
+│   │   ├── PointLight.js
+│   │   ├── PointLightShadow.js
+│   │   ├── RectAreaLight.js
+│   │   ├── SpotLight.js
+│   │   └── SpotLightShadow.js
+│   ├── loaders
+│   │   ├── nodes
+│   │   ├── AnimationLoader.js
+│   │   ├── AudioLoader.js
+│   │   ├── BufferGeometryLoader.js
+│   │   ├── Cache.js
+│   │   ├── CompressedTextureLoader.js
+│   │   ├── CubeTextureLoader.js
+│   │   ├── DataTextureLoader.js
+│   │   ├── FileLoader.js
+│   │   ├── ImageBitmapLoader.js
+│   │   ├── ImageLoader.js
+│   │   ├── Loader.js
+│   │   ├── LoaderUtils.js
+│   │   ├── LoadingManager.js
+│   │   ├── MaterialLoader.js
+│   │   ├── ObjectLoader.js
+│   │   └── TextureLoader.js
+│   ├── materials
+│   │   ├── nodes
+│   │   ├── LineBasicMaterial.js
+│   │   ├── LineDashedMaterial.js
+│   │   ├── Material.js
+│   │   ├── Materials.js
+│   │   ├── MeshBasicMaterial.js
+│   │   ├── MeshDepthMaterial.js
+│   │   ├── MeshDistanceMaterial.js
+│   │   ├── MeshLambertMaterial.js
+│   │   ├── MeshMatcapMaterial.js
+│   │   ├── MeshNormalMaterial.js
+│   │   ├── MeshPhongMaterial.js
+│   │   ├── MeshPhysicalMaterial.js
+│   │   ├── MeshStandardMaterial.js
+│   │   ├── MeshToonMaterial.js
+│   │   ├── PointsMaterial.js
+│   │   ├── RawShaderMaterial.js
+│   │   ├── ShaderMaterial.js
+│   │   ├── ShadowMaterial.js
+│   │   └── SpriteMaterial.js
+│   ├── math
+│   │   ├── interpolants
+│   │   ├── Box2.js
+│   │   ├── Box3.js
+│   │   ├── Color.js
+│   │   ├── ColorManagement.js
+│   │   ├── Cylindrical.js
+│   │   ├── Euler.js
+│   │   ├── Frustum.js
+│   │   ├── FrustumArray.js
+│   │   ├── Interpolant.js
+│   │   ├── Line3.js
+│   │   ├── MathUtils.js
+│   │   ├── Matrix2.js
+│   │   ├── Matrix3.js
+│   │   ├── Matrix4.js
+│   │   ├── Plane.js
+│   │   ├── Quaternion.js
+│   │   ├── Ray.js
+│   │   ├── Sphere.js
+│   │   ├── Spherical.js
+│   │   ├── SphericalHarmonics3.js
+│   │   ├── Triangle.js
+│   │   ├── Vector2.js
+│   │   ├── Vector3.js
+│   │   └── Vector4.js
+│   ├── nodes
+│   │   ├── accessors
+│   │   ├── code
+│   │   ├── core
+│   │   ├── display
+│   │   ├── fog
+│   │   ├── functions
+│   │   ├── geometry
+│   │   ├── gpgpu
+│   │   ├── lighting
+│   │   ├── materialx
+│   │   ├── math
+│   │   ├── parsers
+│   │   ├── pmrem
+│   │   ├── procedural
+│   │   ├── shapes
+│   │   ├── tsl
+│   │   ├── utils
+│   │   ├── Nodes.js
+│   │   └── TSL.js
+│   ├── objects
+│   │   ├── BatchedMesh.js
+│   │   ├── Bone.js
+│   │   ├── ClippingGroup.js
+│   │   ├── Group.js
+│   │   ├── InstancedMesh.js
+│   │   ├── Line.js
+│   │   ├── LineLoop.js
+│   │   ├── LineSegments.js
+│   │   ├── LOD.js
+│   │   ├── Mesh.js
+│   │   ├── Points.js
+│   │   ├── Skeleton.js
+│   │   ├── SkinnedMesh.js
+│   │   └── Sprite.js
+│   ├── renderers
+│   │   ├── common
+│   │   ├── shaders
+│   │   ├── webgl
+│   │   ├── webgl-fallback
+│   │   ├── webgpu
+│   │   ├── webxr
+│   │   ├── WebGL3DRenderTarget.js
+│   │   ├── WebGLArrayRenderTarget.js
+│   │   ├── WebGLCubeRenderTarget.js
+│   │   ├── WebGLRenderer.js
+│   │   └── WebGLRenderTarget.js
+│   ├── scenes
+│   │   ├── Fog.js
+│   │   ├── FogExp2.js
+│   │   └── Scene.js
+│   ├── textures
+│   │   ├── CanvasTexture.js
+│   │   ├── CompressedArrayTexture.js
+│   │   ├── CompressedCubeTexture.js
+│   │   ├── CompressedTexture.js
+│   │   ├── CubeDepthTexture.js
+│   │   ├── CubeTexture.js
+│   │   ├── Data3DTexture.js
+│   │   ├── DataArrayTexture.js
+│   │   ├── DataTexture.js
+│   │   ├── DepthTexture.js
+│   │   ├── ExternalTexture.js
+│   │   ├── FramebufferTexture.js
+│   │   ├── HTMLTexture.js
+│   │   ├── Texture.js
+│   │   ├── TextureSource.js
+│   │   ├── VideoFrameTexture.js
+│   │   └── VideoTexture.js
+│   ├── constants.js
+│   ├── Three.Core.js
+│   ├── Three.js
+│   ├── Three.Legacy.js
+│   ├── Three.Nodes.js
+│   ├── Three.TSL.js
+│   ├── Three.WebGPU.js
+│   └── utils.js
+├── tsl
+│   ├── content
+│   │   └── Guide.md
+│   ├── css
+│   │   └── guide.css
+│   ├── js
+│   │   ├── code
+│   │   ├── editor
+│   │   ├── imports
+│   │   ├── managers
+│   │   ├── utils
+│   │   └── Guide.js
+│   └── index.html
+├── utils
+│   ├── llms
+│   │   └── build.js
+│   ├── changelog.js
+│   ├── generateDFGLUT.js
+│   ├── generateMaterialXNodeInterfaceRegistry.js
+│   ├── generatePMREM.js
+│   ├── packLDrawModel.mjs
+│   └── server.js
+├── AGENTS.md
+├── eslint.config.js
+├── LICENSE
+├── llms.txt
+├── package-lock.json
+├── package.json
+└── SECURITY.md
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "three",
+  "version": "0.187.0",
+  "description": "JavaScript 3D library",
+  "type": "module",
+  "main": "./build/three.cjs",
+  "module": "./build/three.module.js",
+  "exports": {
+    ".": {
+      "import": "./build/three.module.js",
+      "require": "./build/three.cjs"
+    },
+    "./examples/fonts/*": "./examples/fonts/*",
+    "./examples/jsm/*": "./examples/jsm/*",
+    "./addons": "./examples/jsm/Addons.js",
+    "./addons/*": "./examples/jsm/*",
+    "./src/*": "./src/*",
+    "./webgpu": "./build/three.webgpu.js",
+    "./tsl": "./build/three.tsl.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mrdoob/three.js"
+  },
+  "sideEffects": [
+    "./src/nodes/**/*"
+  ],
+  "files": [
+    "build",
+    "examples/jsm",
+    "LICENSE",
+    "package.json",
+    "README.md",
+    "src"
+  ],
+  "directories": {
+    "doc": "docs",
+    "example": "examples",
+    "test": "test"
+  },
+  "browserslist": [
+    "> 1%, not dead, not ie 11, not op_mini all"
+  ],
+  "scripts": {
+    "start": "npm run dev",
+    "test": "npm run lint && npm run test-unit && npm run test-unit-addons",
+    "build": "rollup -c utils/build/rollup.config.js",
+    "build-docs": "jsdoc -c utils/docs/jsdoc.config.json && npm run build-llms",
+    "build-llms": "node utils/llms/build.js",
+    "dev": "node utils/build/dev.js && node utils/server.js -p 8080",
+    "preview": "node utils/build/preview.js",
+    "lint-core": "eslint src",
+    "lint-addons": "eslint examples/jsm",
+    "lint-examples": "eslint examples",
+    "lint-editor": "eslint editor",
+    "lint-manual": "eslint manual",
+    "lint-test": "eslint test",
+    "lint-utils": "eslint utils",
+    "lint-tsl": "eslint tsl",
+    "lint": "npm run lint-core",
+    "lint-fix": "npm run lint-core -- --fix && npm run lint-addons -- --fix && npm run lint-examples -- --fix && npm run lint-editor -- --fix && npm run lint-manual -- --fix && npm run lint-test -- --fix && npm run lint-utils -- --fix && npm run lint-tsl -- --fix",
+    "test-unit": "node test/unit/puppeteer.unit.js --testPage=UnitTests.html --mode=headless",
+    "benchmark-node-material-instance": "node test/benchmarks/node-material-instance.js",
+    "test-unit-headful": "node test/unit/puppeteer.unit.js --testPage=UnitTests.html --mode=headful",
+    "test-unit-addons": "node test/unit/puppeteer.unit.js --testPage=UnitTestsAddons.html --mode=headless",
+    "test-unit-addons-headful": "node test/unit/puppeteer.unit.js --testPage=UnitTestsAddons.html --mode=headful",
+    "test-e2e": "node test/e2e/puppeteer.js",
+    "test-e2e-cov": "node test/e2e/check-coverage.js",
+    "test-e2e-webgpu": "node test/e2e/puppeteer.js --webgpu",
+    "test-treeshake": "rollup -c test/rollup.treeshake.config.js",
+    "make-screenshot": "node test/e2e/puppeteer.js --make",
+    "make-tsl-reference": "node test/unit/tsl/make.js"
+  },
+  "keywords": [
+    "three",
+    "three.js",
+    "javascript",
+    "3d",
+    "virtual-reality",
+    "augmented-reality",
+    "webgl",
+    "webgl2",
+    "webaudio",
+    "webgpu",
+    "webxr",
+    "canvas",
+    "svg",
+    "html5"
+  ],
+  "author": "mrdoob",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/mrdoob/three.js/issues"
+  },
+  "homepage": "https://threejs.org/",
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "@rollup/plugin-terser": "^1.0.0",
+    "eslint": "^10.8.0",
+
+... [file ini memiliki total 118 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "name": "three",
+  "version": "0.187.0",
+  "description": "JavaScript 3D library",
+  "type": "module",
+  "main": "./build/three.cjs",
+  "module": "./build/three.module.js",
+  "exports": {
+    ".": {
+      "import": "./build/three.module.js",
+      "require": "./build/three.cjs"
+    },
+    "./examples/fonts/*": "./examples/fonts/*",
+    "./examples/jsm/*": "./examples/jsm/*",
+    "./addons": "./examples/jsm/Addons.js",
+    "./addons/*": "./examples/jsm/*",
+    "./src/*": "./src/*",
+    "./webgpu": "./build/three.webgpu.js",
+    "./tsl": "./build/three.tsl.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mrdoob/three.js"
+  },
+  "sideEffects": [
+    "./src/nodes/**/*"
+  ],
+  "files": [
+    "build",
+    "examples/jsm",
+    "LICENSE",
+    "package.json",
+    "README.md",
+    "src"
+  ],
+  "directories": {
+    "doc": "docs",
+    "example": "examples",
+    "test": "test"
+  },
+  "browserslist": [
+    "> 1%, not dead, not ie 11, not op_mini all"
+  ],
+  "scripts": {
+    "start": "npm run dev",
+    "test": "npm run lint && npm run test-unit && npm run test-unit-addons",
+    "build": "rollup -c utils/build/rollup.config.js",
+    "build-docs": "jsdoc -c utils/docs/jsdoc.config.json && npm run build-llms",
+    "build-llms": "node utils/llms/build.js",
+    "dev": "node utils/build/dev.js && node utils/server.js -p 8080",
+    "preview": "node utils/build/preview.js",
+    "lint-core": "eslint src",
+    "lint-addons": "eslint examples/jsm",
+    "lint-examples": "eslint examples",
+    "lint-editor": "eslint editor",
+    "lint-manual": "eslint manual",
+    "lint-test": "eslint test",
+    "lint-utils": "eslint utils",
+    "lint-tsl": "eslint tsl",
+    "lint": "npm run lint-core",
+    "lint-fix": "npm run lint-core -- --fix && npm run lint-addons -- --fix && npm run lint-examples -- --fix && npm run lint-editor -- --fix && npm run lint-manual -- --fix && npm run lint-test -- --fix && npm run lint-utils -- --fix && npm run lint-tsl -- --fix",
+    "test-unit": "node test/unit/puppeteer.unit.js --testPage=UnitTests.html --mode=headless",
+    "benchmark-node-material-instance": "node test/benchmarks/node-material-instance.js",
+    "test-unit-headful": "node test/unit/puppeteer.unit.js --testPage=UnitTests.html --mode=headful",
+    "test-unit-addons": "node test/unit/puppeteer.unit.js --testPage=UnitTestsAddons.html --mode=headless",
+    "test-unit-addons-headful": "node test/unit/puppeteer.unit.js --testPage=UnitTestsAddons.html --mode=headful",
+    "test-e2e": "node test/e2e/puppeteer.js",
+    "test-e2e-cov": "node test/e2e/check-coverage.js",
+    "test-e2e-webgpu": "node test/e2e/puppeteer.js --webgpu",
+    "test-treeshake": "rollup -c test/rollup.treeshake.config.js",
+    "make-screenshot": "node test/e2e/puppeteer.js --make",
+    "make-tsl-reference": "node test/unit/tsl/make.js"
+  },
+  "keywords": [
+    "three",
+    "three.js",
+    "javascript",
+    "3d",
+    "virtual-reality",
+    "augmented-reality",
+    "webgl",
+    "webgl2",
+    "webaudio",
+    "webgpu",
+    "webxr",
+    "canvas",
+    "svg",
+    "html5"
+  ],
+  "author": "mrdoob",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/mrdoob/three.js/issues"
+  },
+  "homepage": "https://threejs.org/",
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "@rollup/plugin-terser": "^1.0.0",
+    "eslint": "^10.8.0",
+    "eslint-config-mdcs": "^5.0.0",
+    "eslint-plugin-compat": "^7.0.0",
+    "eslint-plugin-html": "^8.1.3",
+    "eslint-plugin-jsdoc": "^65.0.0",
+    "globals": "^17.0.0",
+    "jpeg-js": "^0.4.4",
+    "jsdoc": "^4.0.5",
+    "magic-string": "^1.0.0",
+    "pngjs": "^7.0.0",
+    "puppeteer": "^25.0.0",
+    "rollup": "^4.6.0",
+    "turndown": "^7.2.2"
+  },
+  "allowScripts": {
+    "puppeteer": true,
+    "fsevents": true
+  }
+}
+
+
+
+--- File: utils/server.js ---
+import http from 'http';
+import path from 'path';
+import os from 'os';
+import { createReadStream, existsSync, statSync, readdirSync } from 'fs';
+import { fileURLToPath } from 'url';
+
+function escapeHtml( str ) {
+
+	return str
+		.replace( /&/g, '&amp;' )
+		.replace( /</g, '&lt;' )
+		.replace( />/g, '&gt;' )
+		.replace( /"/g, '&quot;' );
+
+}
+
+const mimeTypes = {
+	'.html': 'text/html',
+	'.js': 'application/javascript',
+	'.css': 'text/css',
+	'.json': 'application/json',
+	'.png': 'image/png',
+	'.jpg': 'image/jpeg',
+	'.gif': 'image/gif',
+	'.svg': 'image/svg+xml',
+	'.mp3': 'audio/mpeg',
+	'.mp4': 'video/mp4',
+	'.webm': 'video/webm',
+	'.ogv': 'video/ogg',
+	'.ogg': 'audio/ogg',
+	'.woff': 'font/woff',
+	'.woff2': 'font/woff2',
+	'.ttf': 'font/ttf',
+	'.glb': 'model/gltf-binary',
+	'.gltf': 'model/gltf+json',
+	'.hdr': 'application/octet-stream',
+	'.exr': 'application/octet-stream',
+	'.fbx': 'application/octet-stream',
+	'.bin': 'application/octet-stream',
+	'.cube': 'text/plain',
+	'.wasm': 'application/wasm',
+	'.ktx2': 'image/ktx2'
+};
+
+function createHandler( rootDirectory ) {
+
+	return ( req, res ) => {
+
+		const pathname = decodeURIComponent( req.url.split( '?' )[ 0 ] );
+		let filePath = path.join( rootDirectory, pathname );
+
+		// Prevent path traversal attacks
+		if ( ! filePath.startsWith( rootDirectory ) ) {
+
+			res.writeHead( 403 );
+			res.end( 'Forbidden' );
+			return;
+
+		}
+
+		// Handle directories
+		if ( existsSync( filePath ) && statSync( filePath ).isDirectory() ) {
+
+			const indexPath = path.join( filePath, 'index.html' );
+
+			if ( existsSync( indexPath ) ) {
+
+				filePath = indexPath;
+
+			} else {
+
+				// Show directory listing
+				const files = readdirSync( filePath )
+					.filter( f => ! f.startsWith( '.' ) )
+					.map( f => ( { name: f, isDir: statSync( path.join( filePath, f ) ).isDirectory() } ) )
+					.sort( ( a, b ) => {
+
+						if ( a.isDir && ! b.isDir ) return - 1;
+						if ( ! a.isDir && b.isDir ) return 1;
+						return a.name.localeCompare( b.name );
+
+					} );
+
+				const base = pathname.endsWith( '/' ) ? pathname : pathname + '/';
+				const items = files.map( ( { name, isDir } ) => {
+
+					const safeFile = escapeHtml( name );
+					const safeHref = escapeHtml( base + name + ( isDir ? '/' : '' ) );
+					const icon = isDir ? '📁' : '📄';
+					return `<a href="${safeHref}"><span class="i">${icon}</span>${safeFile}</a>`;
+
+				} ).join( '\n' );
+
+				const safePath = escapeHtml( pathname );
+				const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark">
+<title>Index of ${safePath}</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 20px; }
+h1 { font-weight: normal; font-size: 1.2em; margin-bottom: 10px; }
+a { display: block; padding: 6px 8px; color: inherit; text-decoration: none; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a:hover { background: rgba(128,128,128,0.2); }
+.i { display: inline-block; width: 1.5em; }
+</style>
+</head>
+<body>
+<h1>Index of ${safePath}</h1>
+${pathname !== '/' ? '<a href="../"><span class="i">📁</span>..</a>' : ''}
+${items}
+</body>
+</html>`;
+
+				res.writeHead( 200, { 'Content-Type': 'text/html' } );
+				res.end( html );
+				return;
+
+			}
+
+		}
+
+		if ( ! existsSync( filePath ) ) {
+
+			if ( existsSync( filePath + '.html' ) ) {
+
+				filePath += '.html';
+
+			} else {
+
+				res.writeHead( 404 );
+				res.end( 'File not found' );
+				return;
+
+			}
+
+		}
+
+		const ext = path.extname( filePath ).toLowerCase();
+		const contentType = mimeTypes[ ext ] || 'application/octet-stream';
+		const stat = statSync( filePath );
+		const fileSize = stat.size;
+		const range = req.headers.range;
+
+		if ( range ) {
+
+			const parts = range.replace( /bytes=/, '' ).split( '-' );
+			const start = parseInt( parts[ 0 ], 10 );
+			const end = parts[ 1 ] ? parseInt( parts[ 1 ], 10 ) : fileSize - 1;
+
+			res.writeHead( 206, {
+				'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+				'Accept-Ranges': 'bytes',
+				'Content-Length': end - start + 1,
+				'Content-Type': contentType
+			} );
+
+			createReadStream( filePath, { start, end } ).pipe( res );
+
+		} else {
+
+			res.writeHead( 200, {
+				'Content-Length': fileSize,
+				'Content-Type': contentType
+			} );
+
+			createReadStream( filePath ).pipe( res );
+
+		}
+
+	};
+
+}
+
+export function createServer( options = {} ) {
+
+	const rootDirectory = options.root || path.resolve();
+	const handler = createHandler( rootDirectory );
+
+	return http.createServer( handler );
+
+}
+
+function tryListen( server, port, maxAttempts = 20 ) {
+
+	return new Promise( ( resolve, reject ) => {
+
+		let attempts = 0;
+
+		const onError = ( err ) => {
+
+			if ( err.code === 'EADDRINUSE' && attempts < maxAttempts ) {
+
+				attempts ++;
+				server.once( 'error', onError );
+				server.listen( port + attempts );
+
+			} else {
+
+				reject( err );
+
+			}
+
+		};
+
+		const onListening = () => {
+
+			server.off( 'error', onError );
+			resolve( server.address().port );
+
+		};
+
+		server.once( 'error', onError );
+		server.once( 'listening', onListening );
+		server.listen( port );
+
+	} );
+
+}
+
+// CLI mode
+const isMain = process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === path.resolve( fileURLToPath( import.meta.url ) );
+
+if ( isMain ) {
+
+	const args = process.argv.slice( 2 );
+	const requestedPort = parseInt( args.find( ( _, i, arr ) => arr[ i - 1 ] === '-p' ) || '8080', 10 );
+	const rootDirectory = path.resolve();
+
+	const handler = createHandler( rootDirectory );
+	const server = http.createServer( handler );
+
+	const port = await tryListen( server, requestedPort );
+
+	if ( port !== requestedPort ) {
+
+		console.log( `\x1b[33mPort ${requestedPort} in use, using ${port} instead.\x1b[0m` );
+
+	}
+
+	console.log( `\x1b[32mServer running at http://localhost:${port}/\x1b[0m` );
+
+	// Show network addresses
+	const interfaces = os.networkInterfaces();
+	for ( const name of Object.keys( interfaces ) ) {
+
+		for ( const net of interfaces[ name ] ) {
+
+			if ( net.family === 'IPv4' && ! net.internal ) {
+
+				console.log( `  http://${net.address}:${port}/` );
+
+			}
+
+		}
+
+	}
+
+	console.log( '\nPress Ctrl+C to stop.' );
+
+	process.on( 'SIGINT', () => {
+
+		console.log( '\nShutting down...' );
+		server.close();
+		process.exit( 0 );
+
+	} );
+
+}
+
+
+
+--- File: LICENSE ---
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+
+--- File: llms.txt ---
+# Three.js
+
+> Three.js is a cross-browser JavaScript library for creating 3D graphics using WebGL and WebGPU.
+
+See the full documentation for LLMs at: https://threejs.org/docs/llms.txt
+
+For complete inline documentation including TSL: https://threejs.org/docs/llms-full.txt
+
+
+
+--- File: AGENTS.md ---
+# AGENTS.md
+
+Guidelines for AI coding agents working in the three.js repository. Also read [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), especially the [AI Policy](.github/CONTRIBUTING.md#ai-policy).
+
+## Scope and Expectations
+
+- **Target `dev`**: Base branches and pull requests on `dev`.
+- **Solve real, reproduced problems**: Do not scan the codebase for hypothetical bugs or submit speculative fixes without reproducing and verifying the issue.
+- **Keep diffs minimal**: Change only what is needed. Avoid unrelated stylistic refactors, unnecessary abstractions, or speculative defensive checks.
+- **Never commit `build/` or `docs/`**: Both directories are auto-generated and rejected by CI in pull requests. If you run `npm run build` locally to test, discard changes to `build/` before committing.
+
+## Repository Layout
+
+- `src/` — Core library (`src/renderers/` for WebGL & WebGPU, `src/nodes/` for TSL / node system).
+- `examples/jsm/` — Addons (controls, loaders, post-processing, etc.).
+- `examples/` — HTML examples (indexed in `examples/files.json`).
+- `test/unit/` — QUnit unit tests (must import from `src/`, never `build/`).
+- `build/`, `docs/` — Generated artifacts; do not edit or commit.
+
+## Code Style and Performance
+
+- **MDCS formatting**: Tabs for indentation, single quotes, spaces inside parentheses/brackets (see `eslint.config.js`). Match surrounding code and run ESLint before finishing.
+- **JSDoc**: Use `@return` (not `@returns`), `@augments` (not `@extends`), and include types on `@param` and `@return` tags.
+- **Hot paths**: Avoid per-frame allocations in render, math, and update loops. Reuse module-scoped scratch objects (e.g. `_v1`, `_m1`) following existing file patterns.
+- **Stable object shapes**: Declare fields up front in constructors with consistent types; avoid dynamically adding or deleting properties.
+- **Bundle size and tree-shaking**: Keep `src/` additions lean and free of unintended top-level side effects (CI checks bundle size and tree-shaking on `src/` PRs).
+
+## Verification
+
+Run the checks relevant to your changes:
+
+- `npx eslint <path>` — Lint specific modified files (or `npm run lint`, `npm run lint-addons`, `npm run lint-examples`, `npm run lint-editor`, `npm run lint-test`, `npm run lint-tsl`, `npm run lint-utils`).
+- `npm run test-unit` — Core unit tests.
+- `npm run test-unit-addons` — Addon unit tests.
+- `npm run test` — Runs `lint`, `test-unit`, and `test-unit-addons`.
+- `npm run build && npm run test-treeshake` — Verify build and tree-shaking when modifying `src/` (revert `build/` afterward).
+- `npm run test-e2e-cov` — Verify example coverage when adding or removing examples.
+
+## Pull Requests
+
+- Follow [.github/pull_request_template.md](.github/pull_request_template.md).
+- Keep the PR description clear and concise — state the problem and the fix directly without verbose boilerplate.
+- Reference related issues (`Related issue: #XXXX`).
+
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+If you have discovered a security vulnerability in this project, please report it
+privately. **Do not disclose it as a public issue.** This gives us time to work with you
+to fix the issue before public exposure, reducing the chance that the exploit will be
+used before a patch is released.
+
+You may submit the report in the following ways:
+
+- Send an email to hello@mrdoob.com.
+
+Please provide the following information in your report:
+
+- A description of the vulnerability and its impact.
+- How to reproduce the issue.
+
+This project is maintained by volunteers on a reasonable-effort basis. As such,
+we ask that you give us 90 days to work on a fix before public exposure.
+
+
+
+--- File: editor/sw.js ---
+self.addEventListener( 'install', function () {
+
+	self.skipWaiting();
+
+} );
+
+self.addEventListener( 'activate', function () {
+
+	self.registration.unregister();
+
+	caches.keys().then( function ( names ) {
+
+		for ( const name of names ) caches.delete( name );
+
+	} );
+
+} );
+
+
+
+--- File: src/Three.js ---
+export * from './Three.Core.js';
+
+export { WebGLRenderer } from './renderers/WebGLRenderer.js';
+export { WebGLCubeRenderTarget } from './renderers/WebGLCubeRenderTarget.js';
+export { ShaderLib } from './renderers/shaders/ShaderLib.js';
+export { UniformsLib } from './renderers/shaders/UniformsLib.js';
+export { UniformsUtils } from './renderers/shaders/UniformsUtils.js';
+export { ShaderChunk } from './renderers/shaders/ShaderChunk.js';
+export { PMREMGenerator } from './extras/PMREMGenerator.js';
+export { WebGLUtils } from './renderers/webgl/WebGLUtils.js';
+
+
+

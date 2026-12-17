@@ -1,0 +1,1440 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: packages-internal/core-docs/package.json ---
+{
+  "name": "@mui/internal-core-docs",
+  "version": "10.0.0-alpha.0",
+  "author": "MUI Team",
+  "description": "MUI Docs - Documentation building blocks.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "react-component",
+    "material-ui",
+    "material design",
+    "docs"
+  ],
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages-internal/core-docs"
+  },
+  "bugs": {
+    "url": "https://github.com/mui/material-ui/issues"
+  },
+  "homepage": "https://github.com/mui/material-ui/tree/master/packages-internal/core-docs",
+  "scripts": {
+    "build": "code-infra build-new --bundle esm --copy \"src/translations/translations.json\" --copy \"src/nextFonts/fonts\" --copy \"src/ThemeContext/syntax.css\"",
+    "release": "pnpm build && pnpm publish",
+    "test": "exit 0",
+    "typescript": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@mui/internal-docs-infra": "catalog:docs",
+    "@mui/internal-markdown": "workspace:^",
+    "clipboard-copy": "^4.0.1",
+    "clsx": "^2.1.1",
+    "es-toolkit": "^1.53.2",
+    "fg-loadcss": "^3.1.0",
+    "lz-string": "^1.5.0",
+    "nprogress": "^0.2.0",
+    "stylis": "catalog:docs"
+  },
+  "devDependencies": {
+    "@mui/icons-material": "workspace:*",
+    "@mui/internal-api-docs-builder": "workspace:*",
+    "@mui/material": "workspace:*",
+    "@mui/material-nextjs": "workspace:*",
+    "@mui/stylis-plugin-rtl": "workspace:*",
+    "@mui/system": "workspace:*",
+    "@mui/utils": "workspace:*",
+    "@types/fg-loadcss": "3.1.3",
+    "@types/gtag.js": "0.0.20",
+    "@types/node": "22.20.7",
+    "@types/nprogress": "0.2.3",
+    "@types/prop-types": "15.7.15",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "next": "16.4.6",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "peerDependencies": {
+    "@base-ui/react": "^1",
+    "@docsearch/react": "catalog:docs",
+    "@emotion/cache": "catalog:docs",
+    "@emotion/react": "catalog:docs",
+    "@emotion/styled": "catalog:docs",
+    "@mui/icons-material": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^9.0.0 || ^9.0.0-alpha || ^9.0.0-beta || ^10.0.0-alpha",
+    "@mui/material": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^9.0.0 || ^9.0.0-alpha || ^9.0.0-beta || ^10.0.0-alpha",
+    "@mui/material-nextjs": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^9.0.0 || ^9.0.0-alpha || ^9.0.0-beta || ^10.0.0-alpha",
+    "@mui/stylis-plugin-rtl": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^9.0.0 || ^9.0.0-alpha || ^9.0.0-beta || ^10.0.0-alpha",
+    "@mui/system": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^9.0.0 || ^9.0.0-alpha || ^9.0.0-beta || ^10.0.0-alpha",
+    "@mui/utils": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^9.0.0 || ^9.0.0-alpha || ^9.0.0-beta || ^10.0.0-alpha",
+    "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "@types/stylis": "^4.2.7",
+    "csstype": "^3.1.3",
+    "next": "^13.5.1 || ^14 || ^15.0.0 || ^16.0.0",
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-runner": "^1.0.5",
+    "react-simple-code-editor": "^0.14.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "engines": {
+    "node": ">=22.23.5"
+  },
+  "exports": {
+    "./*": "./src/*/index.ts",
+    "./ApiPage/private": "./src/ApiPage/private.ts",
+    "./utils/createDemo": "./src/utils/createDemo.tsx",
+    "./utils/createDemoClient": "./src/utils/createDemoClient.ts"
+  }
+}
+
+
+
+--- File: packages/mui-icons-material/lib/index.js ---
+/**
+ * @mui/icons-material v9.1.1
+ *
+ * @license MIT
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+"use strict";
+
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+Object.defineProperty(exports, "Abc", {
+  enumerable: true,
+  get: function () {
+    return _Abc.default;
+  }
+});
+Object.defineProperty(exports, "AbcOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AbcOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AbcRounded", {
+  enumerable: true,
+  get: function () {
+    return _AbcRounded.default;
+  }
+});
+Object.defineProperty(exports, "AbcSharp", {
+  enumerable: true,
+  get: function () {
+    return _AbcSharp.default;
+  }
+});
+Object.defineProperty(exports, "AbcTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AbcTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AcUnit", {
+  enumerable: true,
+  get: function () {
+    return _AcUnit.default;
+  }
+});
+Object.defineProperty(exports, "AcUnitOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AcUnitOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AcUnitRounded", {
+  enumerable: true,
+  get: function () {
+    return _AcUnitRounded.default;
+  }
+});
+Object.defineProperty(exports, "AcUnitSharp", {
+  enumerable: true,
+  get: function () {
+    return _AcUnitSharp.default;
+  }
+});
+Object.defineProperty(exports, "AcUnitTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AcUnitTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarm", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarm.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarmOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarmOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarmRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarmRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarmSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarmSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarmTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarmTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarms", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarms.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarmsOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarmsOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarmsRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarmsRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarmsSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarmsSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccessAlarmsTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccessAlarmsTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccessTime", {
+  enumerable: true,
+  get: function () {
+    return _AccessTime.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeFilled", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeFilled.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeFilledOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeFilledOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeFilledRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeFilledRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeFilledSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeFilledSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeFilledTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeFilledTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccessTimeTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccessTimeTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "Accessibility", {
+  enumerable: true,
+  get: function () {
+    return _Accessibility.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilityNew", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilityNew.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilityNewOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilityNewOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilityNewRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilityNewRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilityNewSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilityNewSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilityNewTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilityNewTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilityOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilityOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilityRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilityRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilitySharp", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilitySharp.default;
+  }
+});
+Object.defineProperty(exports, "AccessibilityTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccessibilityTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "Accessible", {
+  enumerable: true,
+  get: function () {
+    return _Accessible.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleForward", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleForward.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleForwardOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleForwardOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleForwardRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleForwardRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleForwardSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleForwardSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleForwardTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleForwardTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccessibleTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccessibleTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalance", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalance.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceWallet", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceWallet.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceWalletOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceWalletOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceWalletRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceWalletRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceWalletSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceWalletSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccountBalanceWalletTwoTone", {
+  enumerable: true,
+  get: function () {
+    return _AccountBalanceWalletTwoTone.default;
+  }
+});
+Object.defineProperty(exports, "AccountBox", {
+  enumerable: true,
+  get: function () {
+    return _AccountBox.default;
+  }
+});
+Object.defineProperty(exports, "AccountBoxOutlined", {
+  enumerable: true,
+  get: function () {
+    return _AccountBoxOutlined.default;
+  }
+});
+Object.defineProperty(exports, "AccountBoxRounded", {
+  enumerable: true,
+  get: function () {
+    return _AccountBoxRounded.default;
+  }
+});
+Object.defineProperty(exports, "AccountBoxSharp", {
+  enumerable: true,
+  get: function () {
+    return _AccountBoxSharp.default;
+  }
+});
+Object.defineProperty(exports, "AccountBoxTwoTone", {
+  enumerable: true,
+  get: function () {
+
+... [file ini memiliki total 75263 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/mui-icons-material/package.json ---
+{
+  "name": "@mui/icons-material",
+  "version": "10.0.0-alpha.0",
+  "author": "MUI Team",
+  "description": "Material Design icons distributed as SVG React components.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "react-component",
+    "mui",
+    "material-ui",
+    "material design",
+    "icons"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages/mui-icons-material"
+  },
+  "bugs": {
+    "url": "https://github.com/mui/material-ui/issues"
+  },
+  "homepage": "https://mui.com/material-ui/material-icons/",
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/mui-org"
+  },
+  "scripts": {
+    "build": "rimraf build && shx cp -r lib/ build/ && pnpm build:copy-files && pnpm build:typings && pnpm build:pkg-json",
+    "build:pkg-json": "node ./scripts/merge-package-json.mjs",
+    "build:lib": "code-infra build-new --buildTypes false --no-expand && node ./scripts/strip-icon-banners.mjs",
+    "build:lib:clean": "rimraf lib && pnpm build:lib && shx cp -R build lib && rimraf build",
+    "build:copy-files": "shx cp README.md ../../CHANGELOG.md ../../LICENSE build",
+    "build:typings": "node ./scripts/create-typings.mjs",
+    "release": "pnpm build && pnpm publish",
+    "src:download": "node ./scripts/download.mjs",
+    "src:icons": "cross-env UV_THREADPOOL_SIZE=64 node ./builder.mjs --output-dir src --svg-dir material-icons --renameFilter ./renameFilters/material-design-icons.mjs && pnpm build:lib:clean",
+    "test": "pnpm --workspace-root test:unit --project \"*:@mui/icons-material\"",
+    "typescript": "tsc -p tsconfig.json",
+    "attw": "attw --pack ./build --entrypoints \".\" \"ZoomOutTwoTone\""
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7 || ^8.0.5"
+  },
+  "devDependencies": {
+    "@mui/icons-material": "workspace:*",
+    "@mui/material": "workspace:^",
+    "@types/react": "19.3.3",
+    "chalk": "6.0.1",
+    "cross-fetch": "4.1.0",
+    "es-toolkit": "1.53.2",
+    "fast-glob": "3.3.3",
+    "mustache": "4.2.0",
+    "react": "19.3.1",
+    "rimraf": "6.1.4",
+    "shx": "0.4.0",
+    "svgo": "4.1.0",
+    "yargs": "18.2.0"
+  },
+  "peerDependencies": {
+    "@mui/material": "workspace:*",
+    "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./*": "./src/*.js",
+    "./index*": null,
+    "./utils/createSvgIcon": "./src/utils/createSvgIcon.js",
+    "./utils/*": null
+  }
+}
+
+
+
+--- File: packages/mui-lab/src/DatePicker/index.ts ---
+export { default } from './DatePicker';
+export * from './DatePicker';
+
+
+
+--- File: packages/mui-lab/src/PickersDay/index.ts ---
+export { default } from './PickersDay';
+export * from './PickersDay';
+
+
+
+--- File: packages/mui-lab/src/TabContext/index.ts ---
+export { default } from './TabContext';
+export * from './TabContext';
+
+
+
+--- File: packages/mui-lab/src/TimePicker/index.ts ---
+export { default } from './TimePicker';
+export * from './TimePicker';
+
+
+
+--- File: packages/mui-lab/src/YearPicker/index.ts ---
+export { default } from './YearPicker';
+export * from './YearPicker';
+
+
+
+--- File: packages/mui-material/src/Alert/index.js ---
+export { default } from './Alert';
+
+export { default as alertClasses } from './alertClasses';
+export * from './alertClasses';
+
+
+
+--- File: packages/mui-material/src/Badge/index.js ---
+export { default } from './Badge';
+
+export { default as badgeClasses } from './badgeClasses';
+export * from './badgeClasses';
+
+
+
+--- File: packages/mui-material/src/Input/index.js ---
+export { default } from './Input';
+export { default as inputClasses } from './inputClasses';
+export * from './inputClasses';
+
+
+
+--- File: packages/mui-material/src/Modal/index.js ---
+export { ModalManager } from './ModalManager';
+
+export { default } from './Modal';
+
+export { default as modalClasses } from './modalClasses';
+export * from './modalClasses';
+
+
+
+--- File: packages/mui-material/src/NoSsr/index.ts ---
+export { default } from './NoSsr';
+export type * from './NoSsr.types';
+
+
+
+--- File: packages/mui-material/src/Paper/index.js ---
+export { default } from './Paper';
+
+export { default as paperClasses } from './paperClasses';
+export * from './paperClasses';
+
+
+
+--- File: packages/mui-material/src/Radio/index.js ---
+export { default } from './Radio';
+
+export { default as radioClasses } from './radioClasses';
+export * from './radioClasses';
+
+
+
+--- File: packages/mui-material/src/Slide/index.js ---
+export { default } from './Slide';
+
+
+
+--- File: packages/mui-material/src/Stack/index.js ---
+export { default } from './Stack';
+export { default as stackClasses } from './stackClasses';
+export * from './stackClasses';
+
+
+
+--- File: packages/mui-material/src/Table/index.js ---
+export { default } from './Table';
+
+export { default as tableClasses } from './tableClasses';
+export * from './tableClasses';
+
+
+
+--- File: packages/mui-material/src/utils/index.ts ---
+'use client';
+import ClassNameGenerator from '@mui/utils/ClassNameGenerator';
+
+export { default as capitalize } from './capitalize';
+export { default as createChainedFunction } from './createChainedFunction';
+export { default as createSvgIcon } from './createSvgIcon';
+export { default as debounce } from './debounce';
+export { default as deprecatedPropType } from './deprecatedPropType';
+export { default as isMuiElement } from './isMuiElement';
+export { default as getActiveElement } from './getActiveElement';
+export { default as unstable_memoTheme } from './memoTheme';
+export { default as ownerDocument } from './ownerDocument';
+export { default as ownerWindow } from './ownerWindow';
+export { default as requirePropFactory } from './requirePropFactory';
+export { default as setRef } from './setRef';
+export { default as unstable_useEnhancedEffect } from './useEnhancedEffect';
+export { default as unstable_useId } from './useId';
+export { default as unsupportedProp } from './unsupportedProp';
+export { default as useControlled } from './useControlled';
+export { default as useEventCallback } from './useEventCallback';
+export { default as useForkRef } from './useForkRef';
+export { default as mergeSlotProps } from './mergeSlotProps';
+// `export *` is not allowed in a module with the 'use client' pragma.
+export type {
+  EventHandlers,
+  WithOptionalOwnerState,
+  SlotComponentProps,
+  SlotComponentPropsWithSlotState,
+  DataAttributesOverrides,
+  WithDataAttributes,
+  SlotCommonProps,
+  SlotProps,
+  CreateSlotsAndSlotProps,
+} from './types';
+// TODO: remove this export once ClassNameGenerator is stable
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export const unstable_ClassNameGenerator = {
+  configure: (generator: Parameters<typeof ClassNameGenerator.configure>[0]) => {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(
+        [
+          'MUI: `ClassNameGenerator` import from `@mui/material/utils` is outdated and might cause unexpected issues.',
+          '',
+          "You should use `import { unstable_ClassNameGenerator } from '@mui/material/className'` instead",
+          '',
+          'The detail of the issue: https://github.com/mui/material-ui/issues/30011#issuecomment-1024993401',
+          '',
+          'The updated documentation: https://mui.com/guides/classname-generator/',
+        ].join('\n'),
+      );
+    }
+    ClassNameGenerator.configure(generator);
+  },
+} as unknown as typeof ClassNameGenerator;
+
+
+
+--- File: packages/mui-system/src/borders/index.ts ---
+export { default } from './borders';
+export * from './borders';
+
+
+
+--- File: packages/mui-system/src/compose/index.ts ---
+export { default, type ComposedStyleFunction } from './compose';
+
+
+
+--- File: packages/mui-system/src/cssGrid/index.ts ---
+export { default } from './cssGrid';
+export * from './cssGrid';
+
+
+
+--- File: packages/mui-system/src/cssVars/index.ts ---
+export { default } from './createCssVarsProvider';
+export type {
+  CreateCssVarsProviderResult,
+  CssVarsProviderConfig,
+  ColorSchemeContextValue,
+} from './createCssVarsProvider';
+
+export { default as prepareCssVars } from './prepareCssVars';
+export { default as prepareTypographyVars } from './prepareTypographyVars';
+export type { ExtractTypographyTokens } from './prepareTypographyVars';
+export { default as createCssVarsTheme } from './createCssVarsTheme';
+export { createGetColorSchemeSelector } from './getColorSchemeSelector';
+export type { StorageManager } from './localStorageManager';
+
+
+
+--- File: packages/mui-system/src/display/index.ts ---
+export { default } from './display';
+export * from './display';
+
+
+
+--- File: packages/mui-system/src/flexbox/index.ts ---
+export { default } from './flexbox';
+export * from './flexbox';
+
+
+
+--- File: packages/mui-system/src/memoize/index.ts ---
+export { default } from './memoize';
+
+
+
+--- File: packages/mui-system/src/palette/index.ts ---
+export { default } from './palette';
+export * from './palette';
+
+
+
+--- File: packages/mui-system/src/shadows/index.ts ---
+export { default } from './shadows';
+
+
+
+--- File: packages/mui-system/src/spacing/index.ts ---
+export { default } from './spacing';
+export * from './spacing';
+
+
+
+--- File: packages/mui-system/src/version/index.ts ---
+export const version = process.env.MUI_VERSION;
+export const major = Number(process.env.MUI_MAJOR_VERSION);
+export const minor = Number(process.env.MUI_MINOR_VERSION);
+export const patch = Number(process.env.MUI_PATCH_VERSION);
+export const prerelease = process.env.MUI_PRERELEASE;
+
+export default version;
+
+
+
+--- File: packages/mui-utils/src/contains/index.ts ---
+export { default } from './contains';
+
+
+
+--- File: packages/mui-utils/src/debounce/index.ts ---
+export { default } from './debounce';
+export * from './debounce';
+
+
+
+--- File: packages-internal/docs-utils/package.json ---
+{
+  "name": "@mui/internal-docs-utils",
+  "version": "4.0.0",
+  "author": "MUI Team",
+  "description": "Utilities for MUI docs. This is an internal package not meant for general use.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages-internal/docs-utils"
+  },
+  "scripts": {
+    "prebuild": "rimraf ./build",
+    "build": "code-infra build-new",
+    "typescript": "tsc -p tsconfig.json",
+    "release:publish": "pnpm build && pnpm publish --tag latest",
+    "release:publish:dry-run": "pnpm build && pnpm publish --tag latest --registry=\"http://localhost:4873/\""
+  },
+  "dependencies": {
+    "@typescript/typescript6": "^6.0.2",
+    "rimraf": "^6.1.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
+
+
+
+--- File: packages-internal/docs-utils/src/index.ts ---
+import { EOL } from 'os';
+
+export * from './createTypeScriptProject';
+export { type ComponentClassDefinition } from './ComponentClassDefinition';
+export * from './getPropsFromComponentNode';
+
+export function getLineFeed(source: string): string {
+  const match = source.match(/\r?\n/);
+  return match === null ? EOL : match[0];
+}
+
+const fixBabelIssuesRegExp = /(?<=(\/>)|,)(\r?\n){2}/g;
+
+export function fixBabelGeneratorIssues(source: string): string {
+  return source.replace(fixBabelIssuesRegExp, '\n');
+}
+
+export function fixLineEndings(source: string, target: string): string {
+  return target.replace(/\r?\n/g, getLineFeed(source));
+}
+
+/**
+ * Converts styled or regular component d.ts file to unstyled d.ts
+ * @param filename - the file of the styled or regular mui component
+ */
+export function getUnstyledFilename(filename: string, definitionFile: boolean = false): string {
+  if (filename.includes('mui-base')) {
+    return filename;
+  }
+  let unstyledFile = '';
+
+  const separator = filename.includes('/') ? '/' : '\\';
+
+  if (!filename.includes('mui-base')) {
+    unstyledFile = filename
+      .replace(/.d.ts$/, '')
+      .replace(/.tsx?$/, '')
+      .replace(/.js$/, '');
+    unstyledFile = unstyledFile.replace(/Styled/g, '');
+
+    if (separator === '/') {
+      unstyledFile = unstyledFile.replace(
+        /packages\/mui-lab|packages\/mui-material/g,
+        'packages/mui-base',
+      );
+    } else {
+      unstyledFile = unstyledFile.replace(
+        /packages\\mui-lab|packages\\mui-material/g,
+        'packages\\mui-base',
+      );
+    }
+  }
+
+  return definitionFile ? `${unstyledFile}.d.ts` : `${unstyledFile}.js`;
+}
+
+
+
+--- File: packages/mui-lab/src/ClockPicker/index.ts ---
+export { default } from './ClockPicker';
+export * from './ClockPicker';
+
+
+
+--- File: packages/mui-lab/src/MonthPicker/index.ts ---
+export { default } from './MonthPicker';
+export * from './MonthPicker';
+
+
+
+--- File: packages/mui-lab/src/TimelineDot/index.ts ---
+export { default } from './TimelineDot';
+export type * from './TimelineDot';
+
+export { default as timelineDotClasses } from './timelineDotClasses';
+export * from './timelineDotClasses';
+
+
+
+--- File: packages/mui-lab/src/zero-styled/index.ts ---
+/* eslint-disable import/prefer-default-export */
+export { styled } from '@mui/material/styles';
+
+
+
+--- File: packages/mui-material-nextjs/package.json ---
+{
+  "name": "@mui/material-nextjs",
+  "version": "10.0.0-alpha.0",
+  "author": "MUI Team",
+  "description": "Collection of utilities for integration between Material UI and Next.js.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "next",
+    "material-ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages/mui-material-nextjs"
+  },
+  "bugs": {
+    "url": "https://github.com/mui/material-ui/issues"
+  },
+  "homepage": "https://mui.com/material-ui/guides/nextjs/",
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/mui-org"
+  },
+  "scripts": {
+    "build": "code-infra build-new --cjsCopy",
+    "release": "pnpm build && pnpm publish",
+    "test": "pnpm --workspace-root test:unit --project \"*:@mui/material-nextjs\"",
+    "typescript": "tsc -p tsconfig.json",
+    "attw": "attw --pack ./build --entrypoints \"v13-pagesRouter\" \"v16-appRouter\" \"v15-appRouter\""
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7 || ^8.0.5"
+  },
+  "devDependencies": {
+    "@emotion/cache": "11.14.0",
+    "@emotion/react": "11.14.0",
+    "@emotion/server": "11.11.0",
+    "@types/react": "19.3.3",
+    "next": "16.4.6",
+    "react": "19.3.1"
+  },
+  "peerDependencies": {
+    "@emotion/cache": "^11.11.0",
+    "@emotion/react": "^11.11.4",
+    "@emotion/server": "^11.11.0",
+    "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "next": "^13.0.0 || ^14.0.0 || ^15.0.0 || ^16.0.0",
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "@emotion/cache": {
+      "optional": true
+    },
+    "@emotion/server": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "exports": {
+    "./v13-pagesRouter": "./src/v13-pagesRouter/index.ts",
+    "./*": "./src/*/index.ts"
+  }
+}
+
+
+
+--- File: packages/mui-material/src/AppBar/index.js ---
+export { default } from './AppBar';
+
+export { default as appBarClasses } from './appBarClasses';
+export * from './appBarClasses';
+
+
+
+--- File: packages/mui-material/src/Avatar/index.js ---
+export { default } from './Avatar';
+
+export { default as avatarClasses } from './avatarClasses';
+export * from './avatarClasses';
+
+
+
+--- File: packages/mui-material/src/Button/index.js ---
+export { default } from './Button';
+
+export { default as buttonClasses } from './buttonClasses';
+export * from './buttonClasses';
+
+
+
+--- File: packages/mui-material/src/Dialog/index.js ---
+export { default } from './Dialog';
+
+export { default as dialogClasses } from './dialogClasses';
+export * from './dialogClasses';
+
+
+
+--- File: packages/mui-material/src/Drawer/index.js ---
+export { default } from './Drawer';
+
+export { default as drawerClasses } from './drawerClasses';
+export * from './drawerClasses';
+
+
+
+--- File: packages/mui-material/src/Popper/index.ts ---
+export { default } from './Popper';
+export type * from './Popper';
+export { default as popperClasses } from './popperClasses';
+export * from './popperClasses';
+export type { PopperPlacementType } from './BasePopper.types';
+
+
+
+--- File: packages/mui-material/src/Portal/index.ts ---
+export { default } from './Portal';
+export type * from './Portal.types';
+
+
+
+--- File: packages/mui-material/src/Rating/index.js ---
+export { default } from './Rating';
+
+export { default as ratingClasses } from './ratingClasses';
+export * from './ratingClasses';
+
+
+
+--- File: packages/mui-material/src/Select/index.js ---
+export { default } from './Select';
+export * from './utils';
+
+export { default as selectClasses } from './selectClasses';
+export * from './selectClasses';
+
+
+
+--- File: packages/mui-material/src/Slider/index.js ---
+export { default } from './Slider';
+export * from './Slider';
+
+export { default as sliderClasses } from './sliderClasses';
+export * from './sliderClasses';
+
+
+
+--- File: packages/mui-material/src/Switch/index.js ---
+export { default } from './Switch';
+
+export { default as switchClasses } from './switchClasses';
+export * from './switchClasses';
+
+
+
+--- File: packages/mui-material/src/colors/index.ts ---
+export { default as common } from './common';
+export { default as red } from './red';
+export { default as pink } from './pink';
+export { default as purple } from './purple';
+export { default as deepPurple } from './deepPurple';
+export { default as indigo } from './indigo';
+export { default as blue } from './blue';
+export { default as lightBlue } from './lightBlue';
+export { default as cyan } from './cyan';
+export { default as teal } from './teal';
+export { default as green } from './green';
+export { default as lightGreen } from './lightGreen';
+export { default as lime } from './lime';
+export { default as yellow } from './yellow';
+export { default as amber } from './amber';
+export { default as orange } from './orange';
+export { default as deepOrange } from './deepOrange';
+export { default as brown } from './brown';
+export { default as grey } from './grey';
+export { default as blueGrey } from './blueGrey';
+
+
+
+--- File: packages/mui-material/src/locale/index.ts ---
+export * from './utils/LocaleTextApi';
+export * from './amET';
+export * from './arEG';
+export * from './arSA';
+export * from './arSD';
+export * from './azAZ';
+export * from './beBY';
+export * from './bgBG';
+export * from './bnBD';
+export * from './caES';
+export * from './csCZ';
+export * from './daDK';
+export * from './deDE';
+export * from './elGR';
+export * from './enUS';
+export * from './esES';
+export * from './etEE';
+export * from './faIR';
+export * from './fiFI';
+export * from './frFR';
+export * from './heIL';
+export * from './hiIN';
+export * from './hrHR';
+export * from './huHU';
+export * from './hyAM';
+export * from './idID';
+export * from './isIS';
+export * from './itIT';
+export * from './jaJP';
+export * from './kmKH';
+export * from './koKR';
+export * from './kuCKB';
+export * from './kuLatn';
+export * from './kkKZ';
+export * from './mkMK';
+export * from './msMS';
+export * from './myMY';
+export * from './nbNO';
+export * from './neNP';
+export * from './nnNO';
+export * from './nlNL';
+export * from './plPL';
+export * from './psAF';
+export * from './ptBR';
+export * from './ptPT';
+export * from './roRO';
+export * from './ruRU';
+export * from './siLK';
+export * from './skSK';
+export * from './srRS';
+export * from './svSE';
+export * from './thTH';
+export * from './trTR';
+export * from './tlTL';
+export * from './ukUA';
+export * from './urPK';
+export * from './uzUZ';
+export * from './viVN';
+export * from './zhCN';
+export * from './zhHK';
+export * from './zhTW';
+
+
+
+--- File: packages/mui-material/src/styles/index.js ---
+export { default as THEME_ID } from './identifier';
+export { default as adaptV4Theme } from './adaptV4Theme';
+export {
+  hexToRgb,
+  rgbToHex,
+  hslToRgb,
+  decomposeColor,
+  recomposeColor,
+  getContrastRatio,
+  getLuminance,
+  emphasize,
+  alpha,
+  darken,
+  lighten,
+  css,
+  keyframes,
+} from '@mui/system';
+export { unstable_createBreakpoints } from '@mui/system/createBreakpoints';
+// TODO: Remove this function in v6.
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export function experimental_sx() {
+  throw /* minify-error */ new Error(
+    'MUI: The `experimental_sx` has been moved to `theme.unstable_sx`.' +
+      'For more details, see https://github.com/mui/material-ui/pull/35150.',
+  );
+}
+export { default as createTheme } from './createTheme';
+export { default as enhanceHighContrast } from './enhanceHighContrast';
+export { default as unstable_enhanceDensity } from './enhanceDensity';
+export { default as unstable_createMuiStrictModeTheme } from './createMuiStrictModeTheme';
+export { default as createStyles } from './createStyles';
+export { getUnit as unstable_getUnit, toUnitless as unstable_toUnitless } from './cssUtils';
+export { default as responsiveFontSizes } from './responsiveFontSizes';
+export { default as createTransitions, duration, easing } from './createTransitions';
+export { default as createColorScheme } from './createColorScheme';
+export { default as useTheme } from './useTheme';
+export { default as useThemeProps } from './useThemeProps';
+export { default as styled } from './styled';
+export { default as ThemeProvider } from './ThemeProvider';
+export { StyledEngineProvider } from '@mui/system';
+// The legacy utilities from @mui/styles
+// These are just empty functions that throws when invoked
+export { default as makeStyles } from './makeStyles';
+export { default as withStyles } from './withStyles';
+export { default as withTheme } from './withTheme';
+
+export { useColorScheme } from './ThemeProviderWithVars';
+export { default as getOverlayAlpha } from './getOverlayAlpha';
+export { default as shouldSkipGeneratingVar } from './shouldSkipGeneratingVar';
+
+// Private methods for creating parts of the theme
+export { default as private_createTypography } from './createTypography';
+export { default as private_createMixins } from './createMixins';
+export { default as private_excludeVariablesFromRoot } from './excludeVariablesFromRoot';
+export { applyChildrenFocusVisible as private_applyChildrenFocusVisible } from './focusVisible';
+
+
+
+--- File: packages/mui-private-theming/package.json ---
+{
+  "name": "@mui/private-theming",
+  "version": "10.0.0-alpha.0",
+  "author": "MUI Team",
+  "description": "Private - The React theme context to be shared between `@mui/styles` and `@mui/material`.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "react-component",
+    "mui",
+    "theme"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages/mui-private-theming"
+  },
+  "bugs": {
+    "url": "https://github.com/mui/material-ui/issues"
+  },
+  "homepage": "https://github.com/mui/material-ui/tree/master/packages/mui-private-theming",
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/mui-org"
+  },
+  "scripts": {
+    "build": "code-infra build-new",
+    "release": "pnpm build && pnpm publish",
+    "test": "pnpm --workspace-root test:unit --project \"*:@mui/private-theming\"",
+    "typescript": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@mui/utils": "workspace:*",
+    "prop-types": "^15.8.1"
+  },
+  "devDependencies": {
+    "@mui/types": "workspace:^",
+    "@types/prop-types": "15.7.15",
+    "@types/react": "19.3.3",
+    "react": "19.3.1"
+  },
+  "peerDependencies": {
+    "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*/index.ts"
+  }
+}
+
+
+
+--- File: packages/mui-private-theming/src/index.ts ---
+export { default as ThemeProvider } from './ThemeProvider';
+export * from './ThemeProvider';
+
+export { default as useTheme } from './useTheme';
+
+export type * from './defaultTheme';
+
+
+
+--- File: packages/mui-system/src/useTheme/index.ts ---
+export { default } from './useTheme';
+export * from './useTheme';
+
+
+
+--- File: packages/mui-utils/src/deepmerge/index.ts ---
+export { default } from './deepmerge';
+export * from './deepmerge';
+
+
+
+--- File: packages/mui-utils/src/exactProp/index.ts ---
+export { default } from './exactProp';
+
+
+
+--- File: packages/mui-lab/src/AdapterDayjs/index.ts ---
+export { default } from './AdapterDayjs';
+
+
+
+--- File: packages/mui-lab/src/AdapterLuxon/index.ts ---
+export { default } from './AdapterLuxon';
+
+
+
+--- File: packages/mui-lab/src/TimelineItem/index.ts ---
+export { default } from './TimelineItem';
+export type * from './TimelineItem';
+
+export { default as timelineItemClasses } from './timelineItemClasses';
+export * from './timelineItemClasses';
+
+
+
+--- File: packages/mui-material/src/Divider/index.js ---
+export { default } from './Divider';
+
+export { default as dividerClasses } from './dividerClasses';
+export * from './dividerClasses';
+
+
+
+--- File: packages/mui-material/src/Popover/index.js ---
+export { default } from './Popover';
+
+export * from './Popover';
+export { default as popoverClasses } from './popoverClasses';
+export * from './popoverClasses';
+
+
+
+--- File: packages/mui-material/src/Stepper/index.js ---
+export { default } from './Stepper';
+
+export { default as stepperClasses } from './stepperClasses';
+export * from './stepperClasses';
+
+export { default as StepperContext } from './StepperContext';
+export * from './StepperContext';
+
+
+
+--- File: packages/mui-material/src/SvgIcon/index.js ---
+export { default } from './SvgIcon';
+export { default as createSvgIcon } from './createSvgIcon';
+
+export { default as svgIconClasses } from './svgIconClasses';
+export * from './svgIconClasses';
+
+
+
+--- File: packages/mui-material/src/Toolbar/index.js ---
+export { default } from './Toolbar';
+
+export { default as toolbarClasses } from './toolbarClasses';
+export * from './toolbarClasses';
+
+
+
+--- File: packages/mui-material/src/Tooltip/index.js ---
+export { default } from './Tooltip';
+
+export { default as tooltipClasses } from './tooltipClasses';
+export * from './tooltipClasses';
+
+
+

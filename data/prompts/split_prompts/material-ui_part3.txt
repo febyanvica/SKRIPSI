@@ -1,0 +1,1357 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: packages/mui-material/package.json ---
+{
+  "name": "@mui/material",
+  "version": "10.0.0-alpha.0",
+  "author": "MUI Team",
+  "description": "Material UI is an open-source React component library that implements Google's Material Design. It's comprehensive and can be used in production out of the box.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "react-component",
+    "mui",
+    "material-ui",
+    "material design"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages/mui-material"
+  },
+  "bugs": {
+    "url": "https://github.com/mui/material-ui/issues"
+  },
+  "homepage": "https://mui.com/material-ui/",
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/mui-org"
+  },
+  "scripts": {
+    "prebuild": "node ./scripts/stagePublishedDocs.mjs",
+    "build": "code-infra build-new --copy \"published-docs/**:docs\"",
+    "release": "pnpm build && pnpm publish",
+    "test": "pnpm --workspace-root test:unit --project \"*:@mui/material\"",
+    "typescript": "tsc -p tsconfig.json",
+    "attw": "attw --pack ./build --entrypoints \".\" \"Button\" \"styles\" \"utils\""
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@mui/core-downloads-tracker": "workspace:^",
+    "@mui/system": "workspace:*",
+    "@mui/types": "workspace:^",
+    "@mui/utils": "workspace:*",
+    "@popperjs/core": "^2.11.8",
+    "@types/react-transition-group": "^4.4.12",
+    "clsx": "^2.1.1",
+    "csstype": "^3.2.4",
+    "prop-types": "^15.8.1",
+    "react-is": "^19.3.1",
+    "react-transition-group": "^4.4.5"
+  },
+  "devDependencies": {
+    "@types/prop-types": "15.7.15",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/sinon": "22.0.2",
+    "css-mediaquery": "0.1.2",
+    "es-toolkit": "1.53.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3",
+    "sinon": "22.1.0"
+  },
+  "peerDependencies": {
+    "@emotion/react": "^11.5.0",
+    "@emotion/styled": "^11.3.0",
+    "@mui/material-pigment-css": "workspace:^",
+    "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "@emotion/react": {
+      "optional": true
+    },
+    "@emotion/styled": {
+      "optional": true
+    },
+    "@mui/material-pigment-css": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "browser": {
+    "react-transition-group/cjs/TransitionGroupContext.js": "react-transition-group/esm/TransitionGroupContext.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./ButtonBase/TouchRipple": "./src/ButtonBase/TouchRipple.js",
+    "./zero-styled": "./src/zero-styled/index.tsx",
+    "./className": "./src/className/index.ts",
+    "./ClickAwayListener": "./src/ClickAwayListener/index.ts",
+    "./colors": "./src/colors/index.ts",
+    "./darkScrollbar": "./src/darkScrollbar/index.ts",
+    "./DefaultPropsProvider": "./src/DefaultPropsProvider/index.ts",
+    "./generateUtilityClass": "./src/generateUtilityClass/index.ts",
+    "./generateUtilityClasses": "./src/generateUtilityClasses/index.ts",
+    "./Grid": "./src/Grid/index.ts",
+    "./InitColorSchemeScript": "./src/InitColorSchemeScript/index.ts",
+    "./internal": "./src/internal/index.ts",
+    "./locale": "./src/locale/index.ts",
+    "./NoSsr": "./src/NoSsr/index.ts",
+    "./OverridableComponent": "./src/OverridableComponent/index.ts",
+    "./PigmentContainer": "./src/PigmentContainer/index.ts",
+    "./PigmentGrid": "./src/PigmentGrid/index.ts",
+    "./PigmentStack": "./src/PigmentStack/index.ts",
+    "./Popper": "./src/Popper/index.ts",
+    "./Portal": "./src/Portal/index.ts",
+    "./TextareaAutosize": "./src/TextareaAutosize/index.ts",
+    "./themeCssVarsAugmentation": "./src/themeCssVarsAugmentation/index.ts",
+    "./themeDensityAugmentation": "./src/themeDensityAugmentation/index.ts",
+    "./transitions": "./src/transitions/index.ts",
+    "./Unstable_TrapFocus": "./src/Unstable_TrapFocus/index.ts",
+    "./useLazyRipple": "./src/useLazyRipple/index.ts",
+    "./useMediaQuery": "./src/useMediaQuery/index.ts",
+    "./utils": "./src/utils/index.ts",
+    "./version": "./src/version/index.ts",
+    "./*": "./src/*/index.js"
+  },
+  "pigment-css": {
+    "vite": {
+      "include": [
+        "prop-types",
+        "react-is",
+        "hoist-non-react-statics",
+        "react",
+        "react-dom",
+        "@emotion/react"
+      ]
+    }
+  }
+}
+
+
+
+--- File: packages/mui-material/src/index.js ---
+/* eslint-disable import/export */
+import * as colors from './colors';
+
+export { colors };
+export * from './styles';
+
+// TODO remove, import directly from Base UI or create one folder per module
+export * from './utils';
+
+export { default as Accordion } from './Accordion';
+export * from './Accordion';
+
+export { default as AccordionActions } from './AccordionActions';
+export * from './AccordionActions';
+
+export { default as AccordionDetails } from './AccordionDetails';
+export * from './AccordionDetails';
+
+export { default as AccordionSummary } from './AccordionSummary';
+export * from './AccordionSummary';
+
+export { default as Alert } from './Alert';
+export * from './Alert';
+
+export { default as AlertTitle } from './AlertTitle';
+export * from './AlertTitle';
+
+export { default as AppBar } from './AppBar';
+export * from './AppBar';
+
+export { default as Autocomplete } from './Autocomplete';
+export * from './Autocomplete';
+
+export { default as Avatar } from './Avatar';
+export * from './Avatar';
+
+export { default as AvatarGroup } from './AvatarGroup';
+export * from './AvatarGroup';
+
+export { default as Backdrop } from './Backdrop';
+export * from './Backdrop';
+
+export { default as Badge } from './Badge';
+export * from './Badge';
+
+export { default as BottomNavigation } from './BottomNavigation';
+export * from './BottomNavigation';
+
+export { default as BottomNavigationAction } from './BottomNavigationAction';
+export * from './BottomNavigationAction';
+
+export { default as Box } from './Box';
+export * from './Box';
+
+export { default as Breadcrumbs } from './Breadcrumbs';
+export * from './Breadcrumbs';
+
+export { default as Button } from './Button';
+export * from './Button';
+
+export { default as ButtonBase } from './ButtonBase';
+export * from './ButtonBase';
+
+export { default as ButtonGroup } from './ButtonGroup';
+export * from './ButtonGroup';
+
+export { default as Card } from './Card';
+export * from './Card';
+
+export { default as CardActionArea } from './CardActionArea';
+export * from './CardActionArea';
+
+export { default as CardActions } from './CardActions';
+export * from './CardActions';
+
+export { default as CardContent } from './CardContent';
+export * from './CardContent';
+
+export { default as CardHeader } from './CardHeader';
+export * from './CardHeader';
+
+export { default as CardMedia } from './CardMedia';
+export * from './CardMedia';
+
+export { default as Checkbox } from './Checkbox';
+export * from './Checkbox';
+
+export { default as Chip } from './Chip';
+export * from './Chip';
+
+export { default as CircularProgress } from './CircularProgress';
+export * from './CircularProgress';
+
+export { default as ClickAwayListener } from './ClickAwayListener';
+export * from './ClickAwayListener';
+
+export { default as Collapse } from './Collapse';
+export * from './Collapse';
+
+export { default as Container } from './Container';
+export * from './Container';
+
+export { default as CssBaseline } from './CssBaseline';
+export * from './CssBaseline';
+
+export { default as darkScrollbar } from './darkScrollbar';
+export * from './darkScrollbar';
+
+export { default as Dialog } from './Dialog';
+export * from './Dialog';
+
+export { default as DialogActions } from './DialogActions';
+export * from './DialogActions';
+
+export { default as DialogContent } from './DialogContent';
+export * from './DialogContent';
+
+export { default as DialogContentText } from './DialogContentText';
+export * from './DialogContentText';
+
+export { default as DialogTitle } from './DialogTitle';
+export * from './DialogTitle';
+
+export { default as Divider } from './Divider';
+export * from './Divider';
+
+export { default as Drawer } from './Drawer';
+export * from './Drawer';
+
+export { default as Fab } from './Fab';
+export * from './Fab';
+
+export { default as Fade } from './Fade';
+export * from './Fade';
+
+export { default as FilledInput } from './FilledInput';
+export * from './FilledInput';
+
+export { default as FormControl } from './FormControl';
+export * from './FormControl';
+
+export { default as FormControlLabel } from './FormControlLabel';
+export * from './FormControlLabel';
+
+export { default as FormGroup } from './FormGroup';
+export * from './FormGroup';
+
+export { default as FormHelperText } from './FormHelperText';
+export * from './FormHelperText';
+
+export { default as FormLabel } from './FormLabel';
+export * from './FormLabel';
+
+export { default as Grid } from './Grid';
+export * from './Grid';
+
+export { default as Grow } from './Grow';
+export * from './Grow';
+
+export { default as Icon } from './Icon';
+export * from './Icon';
+
+export { default as IconButton } from './IconButton';
+export * from './IconButton';
+
+export { default as ImageList } from './ImageList';
+export * from './ImageList';
+
+export { default as ImageListItem } from './ImageListItem';
+export * from './ImageListItem';
+
+export { default as ImageListItemBar } from './ImageListItemBar';
+export * from './ImageListItemBar';
+
+export { default as Input } from './Input';
+export * from './Input';
+
+export { default as InputAdornment } from './InputAdornment';
+export * from './InputAdornment';
+
+export { default as InputBase } from './InputBase';
+export * from './InputBase';
+
+export { default as InputLabel } from './InputLabel';
+export * from './InputLabel';
+
+export { default as LinearProgress } from './LinearProgress';
+export * from './LinearProgress';
+
+export { default as Link } from './Link';
+export * from './Link';
+
+export { default as List } from './List';
+export * from './List';
+
+export { default as ListItem } from './ListItem';
+export * from './ListItem';
+
+export { default as ListItemAvatar } from './ListItemAvatar';
+export * from './ListItemAvatar';
+
+export { default as ListItemButton } from './ListItemButton';
+export * from './ListItemButton';
+
+export { default as ListItemIcon } from './ListItemIcon';
+export * from './ListItemIcon';
+
+export { default as ListItemSecondaryAction } from './ListItemSecondaryAction';
+export * from './ListItemSecondaryAction';
+
+export { default as ListItemText } from './ListItemText';
+export * from './ListItemText';
+
+export { default as ListSubheader } from './ListSubheader';
+export * from './ListSubheader';
+
+export { default as Menu } from './Menu';
+export * from './Menu';
+
+export { default as MenuItem } from './MenuItem';
+export * from './MenuItem';
+
+export { default as MenuList } from './MenuList';
+export * from './MenuList';
+
+export { default as MobileStepper } from './MobileStepper';
+export * from './MobileStepper';
+
+export { default as Modal } from './Modal';
+export * from './Modal';
+
+export { default as NativeSelect } from './NativeSelect';
+export * from './NativeSelect';
+
+export { default as NoSsr } from './NoSsr';
+export * from './NoSsr';
+
+export { default as OutlinedInput } from './OutlinedInput';
+export * from './OutlinedInput';
+
+export { default as Pagination } from './Pagination';
+export * from './Pagination';
+
+export { default as PaginationItem } from './PaginationItem';
+export * from './PaginationItem';
+
+export { default as Paper } from './Paper';
+export * from './Paper';
+
+export { default as Popover } from './Popover';
+export * from './Popover';
+
+export { default as Popper } from './Popper';
+export * from './Popper';
+
+export { default as Portal } from './Portal';
+export * from './Portal';
+
+export { default as Radio } from './Radio';
+export * from './Radio';
+
+export { default as RadioGroup } from './RadioGroup';
+export * from './RadioGroup';
+
+export { default as Rating } from './Rating';
+export * from './Rating';
+
+export { default as ScopedCssBaseline } from './ScopedCssBaseline';
+export * from './ScopedCssBaseline';
+
+export { default as Select } from './Select';
+export * from './Select';
+
+export { default as Skeleton } from './Skeleton';
+export * from './Skeleton';
+
+export { default as Slide } from './Slide';
+export * from './Slide';
+
+export { default as Slider } from './Slider';
+export * from './Slider';
+
+export { default as Snackbar } from './Snackbar';
+export * from './Snackbar';
+
+export { default as SnackbarContent } from './SnackbarContent';
+export * from './SnackbarContent';
+
+export { default as SpeedDial } from './SpeedDial';
+export * from './SpeedDial';
+
+export { default as SpeedDialAction } from './SpeedDialAction';
+export * from './SpeedDialAction';
+
+export { default as SpeedDialIcon } from './SpeedDialIcon';
+export * from './SpeedDialIcon';
+
+export { default as Stack } from './Stack';
+export * from './Stack';
+
+export { default as Step } from './Step';
+export * from './Step';
+
+export { default as StepButton } from './StepButton';
+export * from './StepButton';
+
+export { default as StepConnector } from './StepConnector';
+export * from './StepConnector';
+
+export { default as StepContent } from './StepContent';
+export * from './StepContent';
+
+export { default as StepIcon } from './StepIcon';
+export * from './StepIcon';
+
+export { default as StepLabel } from './StepLabel';
+export * from './StepLabel';
+
+export { default as Stepper } from './Stepper';
+export * from './Stepper';
+
+export { default as SvgIcon } from './SvgIcon';
+export * from './SvgIcon';
+
+export { default as SwipeableDrawer } from './SwipeableDrawer';
+export * from './SwipeableDrawer';
+
+export { default as Switch } from './Switch';
+export * from './Switch';
+
+export { default as Tab } from './Tab';
+export * from './Tab';
+
+export { default as Table } from './Table';
+export * from './Table';
+
+export { default as TableBody } from './TableBody';
+export * from './TableBody';
+
+export { default as TableCell } from './TableCell';
+export * from './TableCell';
+
+export { default as TableContainer } from './TableContainer';
+export * from './TableContainer';
+
+export { default as TableFooter } from './TableFooter';
+export * from './TableFooter';
+
+export { default as TableHead } from './TableHead';
+export * from './TableHead';
+
+export { default as TablePagination } from './TablePagination';
+export * from './TablePagination';
+
+export { default as TablePaginationActions } from './TablePaginationActions';
+export * from './TablePaginationActions';
+
+export { default as TableRow } from './TableRow';
+export * from './TableRow';
+
+export { default as TableSortLabel } from './TableSortLabel';
+export * from './TableSortLabel';
+
+export { default as Tabs } from './Tabs';
+export * from './Tabs';
+
+export { default as TabScrollButton } from './TabScrollButton';
+export * from './TabScrollButton';
+
+export { default as TextField } from './TextField';
+export * from './TextField';
+
+export { default as TextareaAutosize } from './TextareaAutosize';
+export * from './TextareaAutosize';
+
+export { default as ToggleButton } from './ToggleButton';
+export * from './ToggleButton';
+
+export { default as ToggleButtonGroup } from './ToggleButtonGroup';
+export * from './ToggleButtonGroup';
+
+export { default as Toolbar } from './Toolbar';
+export * from './Toolbar';
+
+export { default as Tooltip } from './Tooltip';
+export * from './Tooltip';
+
+export { default as Typography } from './Typography';
+export * from './Typography';
+
+export { default as useMediaQuery } from './useMediaQuery';
+export * from './useMediaQuery';
+
+export { default as usePagination } from './usePagination';
+export * from './usePagination';
+
+export { default as useScrollTrigger } from './useScrollTrigger';
+export * from './useScrollTrigger';
+
+export { default as Zoom } from './Zoom';
+
+... [file ini memiliki total 420 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/mui-system/src/Box/index.ts ---
+export { default } from './Box';
+export * from './Box';
+
+export { default as boxClasses } from './boxClasses';
+export * from './boxClasses';
+
+
+
+--- File: packages/mui-lab/src/Masonry/index.ts ---
+export { default } from './Masonry';
+export type * from './Masonry';
+
+export * from './masonryClasses';
+export { default as masonryClasses } from './masonryClasses';
+
+
+
+--- File: packages/mui-lab/src/TabList/index.ts ---
+export { default } from './TabList';
+export type * from './TabList';
+
+
+
+--- File: packages/mui-system/src/Grid/index.ts ---
+export { default } from './Grid';
+export { default as createGrid } from './createGrid';
+export * from './GridProps';
+export { default as gridClasses } from './gridClasses';
+export * from './gridClasses';
+export { traverseBreakpoints as unstable_traverseBreakpoints } from './traverseBreakpoints';
+export {
+  generateDirectionClasses as unstable_generateDirectionClasses,
+  generateSizeClassNames as unstable_generateSizeClassNames,
+  generateSpacingClassNames as unstable_generateSpacingClassNames,
+} from './gridGenerator';
+
+
+
+--- File: packages/mui-utils/src/clamp/index.ts ---
+export { default } from './clamp';
+
+
+
+--- File: packages/mui-utils/src/types/index.ts ---
+import type * as React from 'react';
+import type { WithDataAttributes } from './DataAttributes';
+
+// Re-export only what consumers need: `DataAttributesOverrides` to augment and
+// `WithDataAttributes` for typing custom slot props. `DataAttributes` stays
+// internal — it is a bare alias of `DataAttributesOverrides` with no behavior.
+export type { DataAttributesOverrides, WithDataAttributes } from './DataAttributes';
+
+export type EventHandlers = Record<string, React.EventHandler<any>>;
+
+export type WithOptionalOwnerState<Props extends { ownerState: unknown }> = Omit<
+  Props,
+  'ownerState'
+> &
+  Partial<Pick<Props, 'ownerState'>>;
+
+export type SlotComponentProps<TSlotComponent extends React.ElementType, TOverrides, TOwnerState> =
+  | WithDataAttributes<Partial<React.ComponentPropsWithRef<TSlotComponent>> & TOverrides>
+  | ((
+      ownerState: TOwnerState,
+    ) => WithDataAttributes<Partial<React.ComponentPropsWithRef<TSlotComponent>> & TOverrides>);
+
+export type SlotComponentPropsWithSlotState<
+  TSlotComponent extends React.ElementType,
+  TOverrides,
+  TOwnerState,
+  TSlotState,
+> =
+  | WithDataAttributes<Partial<React.ComponentPropsWithRef<TSlotComponent>> & TOverrides>
+  | ((
+      ownerState: TOwnerState,
+      slotState: TSlotState,
+    ) => WithDataAttributes<Partial<React.ComponentPropsWithRef<TSlotComponent>> & TOverrides>);
+
+
+
+--- File: packages/mui-utils/src/useId/index.ts ---
+export { default } from './useId';
+
+
+
+--- File: packages-internal/scripts/package.json ---
+{
+  "name": "@mui/internal-scripts",
+  "version": "4.0.0",
+  "author": "MUI Team",
+  "description": "Utilities supporting MUI libraries build and docs generation. This is an internal package not meant for general use.",
+  "license": "MIT",
+  "exports": {
+    "./typescript-to-proptypes": {
+      "types": "./build/typescript-to-proptypes/index.d.ts",
+      "default": "./build/typescript-to-proptypes/index.js"
+    },
+    "./generate-llms-txt": {
+      "types": "./build/generate-llms-txt/index.d.ts",
+      "default": "./build/generate-llms-txt/index.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages-internal/scripts"
+  },
+  "scripts": {
+    "prebuild": "rimraf ./build",
+    "build": "tsc -b tsconfig.json",
+    "release:publish": "pnpm build && pnpm publish --tag latest",
+    "release:publish:dry-run": "pnpm build && pnpm publish --tag latest --registry=\"http://localhost:4873/\"",
+    "test": "pnpm --workspace-root test:unit --project \"*:@mui/internal-scripts\"",
+    "typescript": "tsc -b tsconfig.typecheck.json"
+  },
+  "dependencies": {
+    "@babel/core": "^8.1.4",
+    "@babel/plugin-syntax-jsx": "^8.0.1",
+    "@babel/plugin-syntax-typescript": "^8.0.3",
+    "@babel/types": "^8.1.3",
+    "@mui/internal-docs-infra": "catalog:docs",
+    "@mui/internal-docs-utils": "workspace:^",
+    "@typescript/typescript6": "^6.0.2",
+    "doctrine": "^3.0.0",
+    "es-toolkit": "^1.53.2"
+  },
+  "devDependencies": {
+    "@babel/register": "8.1.2",
+    "@types/doctrine": "0.0.9",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "fast-glob": "3.3.3",
+    "prettier": "3.10.1",
+    "rimraf": "6.1.4",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
+
+
+
+--- File: packages/mui-lab/src/TabPanel/index.ts ---
+export { default } from './TabPanel';
+export type * from './TabPanel';
+
+export { default as tabPanelClasses } from './tabPanelClasses';
+export * from './tabPanelClasses';
+
+
+
+--- File: packages/mui-lab/src/Timeline/index.ts ---
+export { default } from './Timeline';
+export * from './Timeline.types';
+
+export { default as timelineClasses } from './timelineClasses';
+export * from './timelineClasses';
+
+
+
+--- File: packages/mui-lab/src/TreeItem/index.ts ---
+export { default } from './TreeItem';
+export * from './TreeItem';
+
+
+
+--- File: packages/mui-lab/src/TreeView/index.ts ---
+export { default } from './TreeView';
+export * from './TreeView';
+
+
+
+--- File: packages/mui-material/src/Box/index.js ---
+export { default } from './Box';
+
+export { default as boxClasses } from './boxClasses';
+export * from './boxClasses';
+
+
+
+--- File: packages/mui-material/src/Fab/index.js ---
+export { default } from './Fab';
+
+export { default as fabClasses } from './fabClasses';
+export * from './fabClasses';
+
+
+
+--- File: packages/mui-material/src/Tab/index.js ---
+export { default } from './Tab';
+
+export { default as tabClasses } from './tabClasses';
+export * from './tabClasses';
+
+
+
+--- File: packages/mui-system/src/Stack/index.ts ---
+export { default } from './Stack';
+export { default as createStack } from './createStack';
+export * from './StackProps';
+
+export { default as stackClasses } from './stackClasses';
+export * from './stackClasses';
+
+
+
+--- File: packages/mui-system/src/merge/index.ts ---
+export { default } from './merge';
+
+
+
+--- File: packages/mui-system/src/style/index.ts ---
+export { default } from './style';
+export { default as style } from './style';
+export * from './style';
+
+
+
+--- File: packages/mui-utils/src/setRef/index.ts ---
+export { default } from './setRef';
+
+
+
+--- File: packages-internal/markdown/package.json ---
+{
+  "name": "@mui/internal-markdown",
+  "version": "4.0.0",
+  "author": "MUI Team",
+  "description": "MUI markdown parser. This is an internal package not meant for general use.",
+  "license": "MIT",
+  "main": "./index.mjs",
+  "browser": "./index.mjs",
+  "types": "./index.d.mts",
+  "exports": {
+    ".": "./index.mjs",
+    "./loader": "./loader.mjs",
+    "./apiPageTranslationLoader": "./apiPageTranslationLoader.mjs",
+    "./prism": {
+      "types": "./prism.d.mts",
+      "require": null,
+      "import": "./prism.mjs"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages-internal/markdown"
+  },
+  "scripts": {
+    "release:publish": "pnpm publish --tag latest",
+    "release:publish:dry-run": "pnpm publish --tag latest --registry=\"http://localhost:4873/\""
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "es-toolkit": "^1.53.2",
+    "marked": "^18.4.0",
+    "prismjs": "^1.30.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
+
+
+
+--- File: packages/mui-codemod/testUtils/index.js ---
+import { describe, it, expect } from 'vitest';
+import j from 'jscodeshift';
+import { EOL } from 'os';
+import path from 'path';
+import readFile from '../src/util/readFile';
+
+export const jscodeshift = j.withParser('tsx');
+
+function read(dirname, fileName) {
+  return readFile(path.join(dirname, fileName));
+}
+
+export function describeJscodeshiftTransform({ transformName, transform, testCases, dirname }) {
+  describe(transformName, () => {
+    testCases.forEach((testCase) => {
+      it('transforms as needed', () => {
+        const actual = transform(
+          { source: read(dirname, testCase.actual) },
+          { jscodeshift },
+          {
+            ...testCase.options,
+            printOptions: {
+              ...testCase.options?.printOptions,
+              lineTerminator: EOL,
+            },
+          },
+        );
+
+        const expected = read(dirname, testCase.expected);
+        expect(actual).to.equal(expected, 'The transformed version should be correct');
+      });
+
+      it('should be idempotent', () => {
+        const actual = transform(
+          { source: read(dirname, testCase.expected) },
+          { jscodeshift },
+          {
+            ...testCase.options,
+            printOptions: {
+              ...testCase.options?.printOptions,
+              lineTerminator: EOL,
+            },
+          },
+        );
+
+        const expected = read(dirname, testCase.expected);
+        expect(actual).to.equal(expected, 'The transformed version should be correct');
+      });
+    });
+  });
+}
+
+
+
+--- File: packages/mui-material/src/Card/index.js ---
+export { default } from './Card';
+
+export { default as cardClasses } from './cardClasses';
+export * from './cardClasses';
+
+
+
+--- File: packages/mui-material/src/Chip/index.js ---
+export { default } from './Chip';
+
+export { default as chipClasses } from './chipClasses';
+export * from './chipClasses';
+
+
+
+--- File: packages/mui-material/src/Fade/index.js ---
+export { default } from './Fade';
+
+
+
+--- File: packages/mui-material/src/Grid/index.ts ---
+export { default } from './Grid';
+export * from './Grid';
+export { default as gridClasses } from './gridClasses';
+export * from './gridClasses';
+
+
+
+--- File: packages/mui-material/src/Grow/index.js ---
+export { default } from './Grow';
+
+
+
+--- File: packages/mui-material/src/Icon/index.js ---
+export { default } from './Icon';
+
+export { default as iconClasses } from './iconClasses';
+export * from './iconClasses';
+
+
+
+--- File: packages/mui-material/src/Link/index.js ---
+export { default } from './Link';
+
+export { default as linkClasses } from './linkClasses';
+export * from './linkClasses';
+
+
+
+--- File: packages/mui-material/src/List/index.js ---
+export { default } from './List';
+
+export { default as listClasses } from './listClasses';
+export * from './listClasses';
+
+
+
+--- File: packages/mui-material/src/Menu/index.js ---
+export { default } from './Menu';
+
+export { default as menuClasses } from './menuClasses';
+export * from './menuClasses';
+
+
+
+--- File: packages/mui-material/src/Step/index.js ---
+export { default } from './Step';
+
+export { default as stepClasses } from './stepClasses';
+export * from './stepClasses';
+
+export { default as StepContext } from './StepContext';
+export * from './StepContext';
+
+
+
+--- File: packages/mui-material/src/Tabs/index.js ---
+export { default } from './Tabs';
+
+export { default as tabsClasses } from './tabsClasses';
+export * from './tabsClasses';
+
+
+
+--- File: packages/mui-material/src/Zoom/index.js ---
+export { default } from './Zoom';
+
+
+
+--- File: packages/mui-styled-engine/package.json ---
+{
+  "name": "@mui/styled-engine",
+  "version": "10.0.0-alpha.0",
+  "author": "MUI Team",
+  "description": "styled() API wrapper package for emotion.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "react-component",
+    "mui",
+    "emotion"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages/mui-styled-engine"
+  },
+  "bugs": {
+    "url": "https://github.com/mui/material-ui/issues"
+  },
+  "homepage": "https://mui.com/system/styled/",
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/mui-org"
+  },
+  "scripts": {
+    "build": "code-infra build-new",
+    "release": "pnpm build && pnpm publish",
+    "test": "pnpm --workspace-root test:unit --project \"*:@mui/styled-engine\"",
+    "typescript": "tsc -p tsconfig.json",
+    "attw": "attw --pack ./build --entrypoints \".\" \"GlobalStyles\" \"StyledEngineProvider\""
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@emotion/cache": "^11.14.0",
+    "@emotion/serialize": "^1.3.3",
+    "@emotion/sheet": "^1.4.0",
+    "csstype": "^3.2.4",
+    "prop-types": "^15.8.1"
+  },
+  "devDependencies": {
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@mui/styled-engine": "workspace:*",
+    "@types/prop-types": "15.7.15",
+    "@types/react": "19.3.3",
+    "react": "19.3.1"
+  },
+  "peerDependencies": {
+    "@emotion/react": "^11.4.1",
+    "@emotion/styled": "^11.3.0",
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@emotion/react": {
+      "optional": true
+    },
+    "@emotion/styled": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*/index.ts"
+  }
+}
+
+
+
+--- File: packages/mui-styled-engine/src/index.ts ---
+'use client';
+/* eslint-disable no-underscore-dangle */
+import emStyled from '@emotion/styled';
+import type { CreateStyled, StyledComponent, StyledOptions } from '@emotion/styled';
+import { serializeStyles as emSerializeStyles } from '@emotion/serialize';
+import type * as CSS from 'csstype';
+import { __unsafe_useEmotionCache } from '@emotion/react';
+import type { PropsOf } from '@emotion/react';
+
+// Re-export the public type surface of `@emotion/styled`. Explicit names rather
+// than `export type *`: an `export *` (even type-only) is disallowed by the
+// `'use client'` Next.js lint rule. Names locally redeclared below intentionally
+// shadow Emotion's and are not re-exported here.
+export type { CreateStyled, StyledComponent, StyledOptions, StyledTags } from '@emotion/styled';
+
+function styled(tag: React.ElementType, options?: StyledOptions<any>) {
+  // Emotion's `styled` overloads each expect a specific tag/component shape;
+  // none accept the broadened `React.ElementType` union, so cast the passthrough.
+  const stylesFactory = emStyled(tag as any, options);
+
+  if (process.env.NODE_ENV !== 'production') {
+    return (...styles: any[]) => {
+      const component = typeof tag === 'string' ? `"${tag}"` : 'component';
+      if (styles.length === 0) {
+        console.error(
+          [
+            `MUI: Seems like you called \`styled(${component})()\` without a \`style\` argument.`,
+            'You must provide a `styles` argument: `styled("div")(styleYouForgotToPass)`.',
+          ].join('\n'),
+        );
+      } else if (styles.some((style) => style === undefined)) {
+        console.error(
+          `MUI: the styled(${component})(...args) API requires all its args to be defined.`,
+        );
+      }
+      return stylesFactory(...styles);
+    };
+  }
+
+  return stylesFactory;
+}
+
+export default styled as unknown as CreateStyled;
+
+/**
+ * For internal usage in `@mui/system` package
+ */
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export function internal_mutateStyles(
+  tag: React.ElementType,
+  processor: (styles: any) => any,
+): void {
+  // Emotion attaches all the styles as `__emotion_styles`.
+  // Ref: https://github.com/emotion-js/emotion/blob/16d971d0da229596d6bcc39d282ba9753c9ee7cf/packages/styled/src/base.js#L186
+  if (Array.isArray((tag as any).__emotion_styles)) {
+    (tag as any).__emotion_styles = processor((tag as any).__emotion_styles);
+  }
+}
+
+// Emotion only accepts an array, but we want to avoid allocations
+const wrapper: any[] = [];
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export function internal_serializeStyles<P>(styles: Interpolation<P>): object {
+  wrapper[0] = styles;
+  return emSerializeStyles(wrapper);
+}
+
+/**
+ * For internal usage in `@mui/system` package.
+ * Returns the nonce of the Emotion cache in context, for style tags created outside of Emotion.
+ */
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export function internal_useNonce(): string | undefined {
+  return __unsafe_useEmotionCache()?.nonce;
+}
+
+export { ThemeContext, keyframes, css } from '@emotion/react';
+export { default as StyledEngineProvider } from './StyledEngineProvider';
+export type { StyledEngineProviderProps } from './StyledEngineProvider';
+export { default as GlobalStyles } from './GlobalStyles';
+export type { GlobalStylesProps } from './GlobalStyles';
+
+export type MUIStyledComponent<
+  ComponentProps extends {},
+  SpecificComponentProps extends {} = {},
+  JSXProps extends {} = {},
+> = StyledComponent<ComponentProps, SpecificComponentProps, JSXProps>;
+
+export interface SerializedStyles {
+  name: string;
+  styles: string;
+  map?: string | undefined;
+  next?: SerializedStyles | undefined;
+}
+
+export type CSSProperties = CSS.PropertiesFallback<number | string>;
+export type CSSPropertiesWithMultiValues = {
+  [K in keyof CSSProperties]: CSSProperties[K] | ReadonlyArray<Extract<CSSProperties[K], string>>;
+};
+
+// TODO v6 - check if we can drop the unknown, as it breaks the autocomplete
+// For more info on why it was added, see https://github.com/mui/material-ui/pull/26228
+export type CSSPseudos = { [K in CSS.Pseudos]?: unknown | CSSObject };
+
+// TODO v6 - check if we can drop the unknown, as it breaks the autocomplete
+// For more info on why it was added, see https://github.com/mui/material-ui/pull/26228
+export interface CSSOthersObject {
+  [propertiesName: string]: unknown | CSSInterpolation;
+}
+export type CSSPseudosForCSSObject = { [K in CSS.Pseudos]?: CSSObject };
+
+export interface ArrayCSSInterpolation extends ReadonlyArray<CSSInterpolation> {}
+
+export interface CSSOthersObjectForCSSObject {
+  [propertiesName: string]: CSSInterpolation;
+}
+
+// Omit variants as a key, because we have a special handling for it
+export interface CSSObject extends CSSPropertiesWithMultiValues, CSSPseudos, CSSOthersObject {}
+
+export interface ComponentSelector {
+  __emotion_styles: any;
+}
+
+export type Keyframes = {
+  name: string;
+  styles: string;
+  anim: number;
+  toString: () => string;
+} & string;
+
+export type Equal<A, B, T, F> = A extends B ? (B extends A ? T : F) : F;
+
+export type InterpolationPrimitive =
+  | null
+  | undefined
+  | boolean
+  | number
+  | string
+  | ComponentSelector
+  | Keyframes
+  | SerializedStyles
+  | CSSObject;
+
+export type CSSInterpolation = InterpolationPrimitive | ArrayCSSInterpolation;
+
+export interface FunctionInterpolation<Props> {
+  (props: Props): Interpolation<Props>;
+}
+
+export interface ArrayInterpolation<Props> extends ReadonlyArray<Interpolation<Props>> {}
+
+export type Interpolation<Props> =
+  | null
+  | undefined
+  | boolean
+  | number
+  | string
+  | ComponentSelector
+  | Keyframes
+  | SerializedStyles
+  | CSSPropertiesWithMultiValues
+  | (CSSObject & {
+      variants?:
+        | Array<{
+            props:
+              | (Props extends { ownerState: infer O }
+                  ? Partial<Omit<Props, 'ownerState'> & O>
+                  : Partial<Props>)
+              | ((
+                  props: Props extends { ownerState: infer O }
+                    ? Props & O & { ownerState: O }
+                    : Props,
+                ) => boolean);
+            style:
+              | CSSObject
+              | ((
+                  args: Props extends { theme: any } ? { theme: Props['theme'] } : any,
+                ) => CSSObject);
+          }>
+        | undefined;
+    })
+  | ArrayInterpolation<Props>
+  | FunctionInterpolation<Props>;
+
+export declare function shouldForwardProp(propName: PropertyKey): boolean;
+
+/** Same as StyledOptions but shouldForwardProp must be a type guard */
+export interface FilteringStyledOptions<Props, ForwardedProps extends PropertyKey = keyof Props> {
+  label?: string | undefined;
+  shouldForwardProp?(propName: PropertyKey): propName is ForwardedProps;
+  target?: string | undefined;
+}
+
+/**
+ * @typeparam ComponentProps  Props which will be included when withComponent is called
+ * @typeparam SpecificComponentProps  Props which will *not* be included when withComponent is called
+ */
+export interface CreateStyledComponent<
+  ComponentProps extends {},
+  SpecificComponentProps extends {} = {},
+  JSXProps extends {} = {},
+  T extends object = {},
+> {
+  (
+    ...styles: Array<Interpolation<ComponentProps & SpecificComponentProps & { theme: T }>>
+  ): StyledComponent<ComponentProps, SpecificComponentProps, JSXProps>;
+
+  /**
+   * @typeparam AdditionalProps  Additional props to add to your styled component
+   */
+  <AdditionalProps extends {}>(
+    ...styles: Array<
+      Interpolation<ComponentProps & SpecificComponentProps & AdditionalProps & { theme: T }>
+    >
+  ): StyledComponent<ComponentProps & AdditionalProps, SpecificComponentProps, JSXProps>;
+
+  (
+    template: TemplateStringsArray,
+    ...styles: Array<Interpolation<ComponentProps & SpecificComponentProps & { theme: T }>>
+  ): StyledComponent<ComponentProps, SpecificComponentProps, JSXProps>;
+
+  /**
+   * @typeparam AdditionalProps  Additional props to add to your styled component
+   */
+  <AdditionalProps extends {}>(
+    template: TemplateStringsArray,
+    ...styles: Array<
+      Interpolation<ComponentProps & SpecificComponentProps & AdditionalProps & { theme: T }>
+    >
+  ): StyledComponent<ComponentProps & AdditionalProps, SpecificComponentProps, JSXProps>;
+}
+
+export interface CreateMUIStyled<
+  MUIStyledCommonProps extends {},
+  MuiStyledOptions,
+  Theme extends object,
+> {
+  <
+    C extends React.ComponentClass<React.ComponentProps<C>>,
+    ForwardedProps extends PropertyKey = keyof React.ComponentProps<C>,
+  >(
+    component: C,
+    options: FilteringStyledOptions<React.ComponentProps<C>, ForwardedProps> & MuiStyledOptions,
+  ): CreateStyledComponent<
+    Pick<PropsOf<C>, ForwardedProps & keyof PropsOf<C>> & MUIStyledCommonProps,
+    {},
+    {
+      ref?: React.Ref<InstanceType<C>> | undefined;
+    },
+    Theme
+  >;
+
+  <C extends React.ComponentClass<React.ComponentProps<C>>>(
+    component: C,
+    options?: StyledOptions<PropsOf<C> & MUIStyledCommonProps> & MuiStyledOptions,
+  ): CreateStyledComponent<
+    PropsOf<C> & MUIStyledCommonProps,
+    {},
+    {
+      ref?: React.Ref<InstanceType<C>> | undefined;
+    },
+    Theme
+  >;
+
+  <
+    C extends React.JSXElementConstructor<React.ComponentProps<C>>,
+    ForwardedProps extends PropertyKey = keyof React.ComponentProps<C>,
+  >(
+    component: C,
+    options: FilteringStyledOptions<React.ComponentProps<C>, ForwardedProps> & MuiStyledOptions,
+  ): CreateStyledComponent<
+    Pick<PropsOf<C>, ForwardedProps & keyof PropsOf<C>> & MUIStyledCommonProps,
+    {},
+    {},
+    Theme
+  >;
+
+  <C extends React.JSXElementConstructor<React.ComponentProps<C>>>(
+    component: C,
+    options?: StyledOptions<PropsOf<C> & MUIStyledCommonProps> & MuiStyledOptions,
+  ): CreateStyledComponent<PropsOf<C> & MUIStyledCommonProps, {}, {}, Theme>;
+
+  <
+    Tag extends keyof React.JSX.IntrinsicElements,
+    ForwardedProps extends keyof React.JSX.IntrinsicElements[Tag] =
+      keyof React.JSX.IntrinsicElements[Tag],
+  >(
+    tag: Tag,
+    options: FilteringStyledOptions<React.JSX.IntrinsicElements[Tag], ForwardedProps> &
+      MuiStyledOptions,
+  ): CreateStyledComponent<
+    MUIStyledCommonProps,
+    Pick<React.JSX.IntrinsicElements[Tag], ForwardedProps>,
+    {},
+    Theme
+  >;
+
+  <Tag extends keyof React.JSX.IntrinsicElements>(
+    tag: Tag,
+    options?: StyledOptions<MUIStyledCommonProps> & MuiStyledOptions,
+  ): CreateStyledComponent<MUIStyledCommonProps, React.JSX.IntrinsicElements[Tag], {}, Theme>;
+}
+
+
+
+--- File: packages/mui-system/src/sizing/index.ts ---
+export { default } from './sizing';
+export * from './sizing';
+
+
+
+--- File: packages/mui-system/src/styled/index.ts ---
+export { default } from './styled';
+
+
+
+--- File: packages/mui-utils/src/refType/index.ts ---
+export { default } from './refType';
+
+
+

@@ -1,0 +1,1198 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: browse/cmd/caveman-browse/main.go ---
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/JuliusBrussee/caveman/browse"
+	"github.com/JuliusBrussee/caveman/engine"
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+	"github.com/JuliusBrussee/caveman/mcp"
+)
+
+func main() {
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	// Before runDirect, which opens the recovery store.
+	if len(os.Args) > 1 && os.Args[1] == "version" {
+		runVersion(os.Args[2:], os.Stdout)
+		return
+	}
+	if len(os.Args) > 1 {
+		runDirect(logger, os.Args[1:])
+		return
+	}
+
+	// Installed before Chrome launches: a signal during startup is held until
+	// runUntilSignal sees it, so the deferred Close calls below still run.
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	defer cancel()
+
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		os.Exit(1)
+	}
+	defer store.Close()
+
+	driver, err := browse.NewCDPDriver(context.Background(), browse.CDPOptions{
+		Endpoint:    os.Getenv("CAVEMAN_BROWSE_CDP"),
+		UserDataDir: os.Getenv("CAVEMAN_BROWSE_USER_DATA_DIR"),
+		BrowserPath: os.Getenv("CAVEMAN_BROWSE_CHROME"),
+		Headless:    os.Getenv("CAVEMAN_BROWSE_HEADFUL") != "1",
+	})
+	if err != nil {
+		logger.Error("open browser driver", "err", err)
+		os.Exit(1)
+	}
+	defer driver.Close()
+
+	eng := engine.New(store, nil)
+	session := browse.NewSession(eng, driver, logger)
+	defer session.Close()
+
+	srv := mcp.NewServer("caveman-browse", browse.BrowserTools(session), logger)
+	if err := runUntilSignal(ctx, srv, os.Stdin, os.Stdout); err != nil {
+		logger.Error("serve", "err", err)
+		os.Exit(1)
+	}
+}
+
+// version is the build version (go build -ldflags "-X main.version=...").
+var version = "dev"
+
+// runVersion prints the version, or with --json {version, schema, capabilities}: the
+// shape every caveman binary answers so the CLI can probe what a build supports.
+// The capabilities are the MCP server (no arguments) and its direct commands.
+func runVersion(args []string, stdout io.Writer) {
+	if len(args) > 0 && args[0] == "--json" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.browse.version.v1",
+			"capabilities": []string{"mcp", "snapshot", "act", "eval", "recover", "close"},
+		})
+		return
+	}
+	fmt.Fprintln(stdout, version)
+}
+
+// runUntilSignal returns as soon as srv.Serve finishes or ctx is done, instead of
+// blocking on it directly: an unwrapped call cannot be interrupted by a signal, so
+// main's deferred Close calls never run and the browser is orphaned.
+func runUntilSignal(ctx context.Context, srv *mcp.Server, in io.Reader, out io.Writer) error {
+	serveErr := make(chan error, 1)
+	go func() { serveErr <- srv.Serve(in, out) }()
+	select {
+	case err := <-serveErr:
+		return err
+	case <-ctx.Done():
+		return nil
+	}
+}
+
+func openRecoveryStore() (*ccr.Store, error) {
+	if os.Getenv("CAVEMAN_BROWSE_EPHEMERAL") == "1" {
+		return ccr.OpenMemory()
+	}
+	path := os.Getenv("CAVEMAN_CCR_DB")
+	if path == "" {
+		home := os.Getenv("CAVEMAN_HOME")
+		if home == "" {
+			h, err := os.UserHomeDir()
+			if err != nil {
+				return ccr.OpenMemory()
+			}
+			home = filepath.Join(h, ".caveman")
+		}
+		path = filepath.Join(home, "ccr.db")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, err
+	}
+	return ccr.Open(path)
+}
+
+type directState struct {
+	Endpoint string                   `json:"endpoint"`
+	TargetID string                   `json:"target_id"`
+	Targets  map[string]browse.Target `json:"targets"`
+	Owned    bool                     `json:"owned"`
+}
+
+func runDirect(logger *slog.Logger, args []string) {
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		os.Exit(1)
+	}
+	defer store.Close()
+	eng := engine.New(store, nil)
+	switch args[0] {
+	case "snapshot":
+		session, driver, endpoint, owned, started := directBrowserSession(logger, eng, "")
+		url := ""
+		if len(args) > 1 {
+			url = args[1]
+		}
+		query := ""
+		if len(args) > 2 {
+			query = strings.Join(args[2:], " ")
+		}
+		res := callTool(session, browse.ToolSnapshot, map[string]any{"url": url, "query": query})
+		if !res.IsError {
+			saveDirectState(logger, directState{Endpoint: endpoint, TargetID: driver.TargetID(), Targets: session.TargetsSnapshot(), Owned: owned})
+		} else if started {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			if err := driver.Shutdown(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Warn("close browser after failed first snapshot", "err", err)
+			}
+			cancel()
+		}
+		writeDirectResult(res)
+	case "act":
+		if len(args) < 3 {
+			logger.Error("usage: caveman-browse act <uid> <action> [text]")
+			os.Exit(2)
+		}
+		state := loadDirectState(logger)
+		session, _, _, _, _ := directBrowserSession(logger, eng, state.TargetID)
+		session.LoadTargets(state.Targets)
+		payload := map[string]any{"uid": args[1], "action": args[2]}
+		if len(args) > 3 {
+			text := strings.Join(args[3:], " ")
+			payload["text"] = text
+			payload["option"] = text
+		}
+		writeDirectResult(callTool(session, browse.ToolAct, payload))
+	case "eval":
+		if len(args) < 2 {
+			logger.Error("usage: caveman-browse eval <expression>")
+			os.Exit(2)
+		}
+		state := loadDirectState(logger)
+		session, _, _, _, _ := directBrowserSession(logger, eng, state.TargetID)
+		writeDirectResult(callTool(session, browse.ToolEval, map[string]any{"expression": strings.Join(args[1:], " ")}))
+	case "recover":
+		if len(args) < 2 {
+			logger.Error("usage: caveman-browse recover <handle> [query]")
+			os.Exit(2)
+		}
+		session := browse.NewSession(eng, nilDriver{}, logger)
+		if len(args) > 2 {
+			writeDirectResult(callTool(session, browse.ToolRecover, map[string]any{"recovery_handle": args[1], "query": strings.Join(args[2:], " ")}))
+		} else {
+			writeDirectResult(callTool(session, browse.ToolRecover, map[string]any{"recovery_handle": args[1]}))
+		}
+	case "close":
+		closeDirectBrowser(logger, eng)
+	default:
+		logger.Error("unknown caveman-browse command", "command", args[0])
+		os.Exit(2)
+	}
+}
+
+func callTool(session *browse.Session, name string, payload any) mcp.ToolResult {
+	b, _ := json.Marshal(payload)
+	for _, tool := range browse.BrowserTools(session) {
+		if tool.Name == name {
+			return tool.Handler(b)
+		}
+	}
+	return mcp.ToolError("cave_unknown_tool", "unknown tool")
+}
+
+func writeDirectResult(res mcp.ToolResult) {
+	if len(res.Content) > 0 {
+		if res.IsError {
+			os.Stderr.WriteString(res.Content[0].Text)
+			os.Stderr.WriteString("\n")
+		} else {
+			os.Stdout.WriteString(res.Content[0].Text)
+			os.Stdout.WriteString("\n")
+		}
+	}
+	if res.IsError {
+		os.Exit(1)
+	}
+}
+
+func directBrowserSession(logger *slog.Logger, eng *engine.Engine, targetID string) (*browse.Session, *browse.CDPDriver, string, bool, bool) {
+	endpoint, owned, started := directEndpoint(logger)
+	driver, err := browse.NewCDPDriver(context.Background(), browse.CDPOptions{
+		Endpoint:    endpoint,
+		BrowserPath: os.Getenv("CAVEMAN_BROWSE_CHROME"),
+		Headless:    os.Getenv("CAVEMAN_BROWSE_HEADFUL") != "1",
+		TargetID:    targetID,
+	})
+	if err != nil {
+		logger.Error("open browser driver", "err", err)
+		os.Exit(1)
+	}
+	return browse.NewSession(eng, driver, logger), driver, endpoint, owned, started
+}
+
+func directEndpoint(logger *slog.Logger) (string, bool, bool) {
+	if endpoint := os.Getenv("CAVEMAN_BROWSE_CDP"); endpoint != "" {
+		return endpoint, false, false
+	}
+	port := 9333
+	if raw := os.Getenv("CAVEMAN_BROWSE_PORT"); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed <= 0 || parsed > 65535 {
+			logger.Error("invalid CAVEMAN_BROWSE_PORT", "value", raw)
+			os.Exit(2)
+		}
+		port = parsed
+	}
+	endpoint := "http://127.0.0.1:" + strconv.Itoa(port)
+	if chromeHealthy(endpoint) {
+		return endpoint, directStateOwnsEndpoint(endpoint), false
+	}
+	pid := launchDirectChrome(logger, port)
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		if chromeHealthy(endpoint) {
+			return endpoint, true, true
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if err := terminateDetachedProcess(pid); err != nil {
+		logger.Warn("terminate unready Chrome", "pid", pid, "err", err)
+	}
+	logger.Error("browser did not become ready", "endpoint", endpoint)
+	os.Exit(1)
+	return endpoint, false, false
+}
+
+func directStateOwnsEndpoint(endpoint string) bool {
+	b, err := os.ReadFile(statePath())
+	if err != nil {
+		return false
+	}
+	var state directState
+	return json.Unmarshal(b, &state) == nil && state.Owned && state.Endpoint == endpoint
+}
+
+func chromeHealthy(endpoint string) bool {
+	client := http.Client{Timeout: 500 * time.Millisecond}
+	resp, err := client.Get(strings.TrimRight(endpoint, "/") + "/json/version")
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return false
+	}
+	var version struct {
+		WebSocketDebuggerURL string `json:"webSocketDebuggerUrl"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&version); err != nil {
+		return false
+	}
+	return strings.HasPrefix(version.WebSocketDebuggerURL, "ws://") || strings.HasPrefix(version.WebSocketDebuggerURL, "wss://")
+}
+
+func launchDirectChrome(logger *slog.Logger, port int) int {
+	chrome := os.Getenv("CAVEMAN_BROWSE_CHROME")
+	if chrome == "" {
+		chrome = defaultChromePath()
+	}
+	if chrome == "" {
+		logger.Error("cannot find Chrome; set CAVEMAN_BROWSE_CHROME")
+		os.Exit(1)
+	}
+	profile := os.Getenv("CAVEMAN_BROWSE_USER_DATA_DIR")
+	if profile == "" {
+		profile = browse.DefaultUserDataDir(os.Getenv("CAVEMAN_HOME"))
+	}
+	if err := os.MkdirAll(profile, 0o700); err != nil {
+		logger.Error("create browse profile", "err", err)
+		os.Exit(1)
+	}
+	args := []string{
+		"--no-first-run",
+		"--no-default-browser-check",
+		"--disable-gpu",
+		"--remote-debugging-port=" + strconv.Itoa(port),
+		"--user-data-dir=" + profile,
+		"about:blank",
+	}
+	if os.Getenv("CAVEMAN_BROWSE_HEADFUL") != "1" {
+		args = append([]string{"--headless=new"}, args...)
+	}
+	logPath := filepath.Join(filepath.Dir(statePath()), "browse-chrome.log")
+	logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		logger.Error("open Chrome log", "err", err)
+		os.Exit(1)
+	}
+	cmd := exec.Command(chrome, args...)
+	configureDetachedProcess(cmd)
+	cmd.Stdin = nil
+	cmd.Stdout = logFile
+	cmd.Stderr = logFile
+	if err := cmd.Start(); err != nil {
+		_ = logFile.Close()
+		logger.Error("launch Chrome", "err", err)
+		os.Exit(1)
+	}
+	pid := cmd.Process.Pid
+	if err := cmd.Process.Release(); err != nil {
+		logger.Warn("release Chrome process", "err", err)
+	}
+	_ = logFile.Close()
+	return pid
+}
+
+func closeDirectBrowser(logger *slog.Logger, eng *engine.Engine) {
+	state := loadDirectState(logger)
+	if !state.Owned {
+		_ = os.Remove(statePath())
+		writeDirectResult(mcp.ToolText(map[string]any{"ok": true, "note": "external CDP browser left running; local state removed"}))
+		return
+	}
+	if !chromeHealthy(state.Endpoint) {
+		_ = os.Remove(statePath())
+		writeDirectResult(mcp.ToolText(map[string]any{"ok": true, "note": "browser already closed; stale state removed"}))
+		return
+	}
+	_, driver, _, _, _ := directBrowserSession(logger, eng, state.TargetID)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	err := driver.Shutdown(ctx)
+	if err != nil && !errors.Is(err, context.Canceled) {
+		logger.Error("close browser", "err", err)
+		os.Exit(1)
+	}
+	_ = os.Remove(statePath())
+	writeDirectResult(mcp.ToolText(map[string]any{"ok": true}))
+}
+
+func defaultChromePath() string {
+	candidates := defaultChromeCandidates(runtime.GOOS, os.Getenv)
+	for _, path := range candidates {
+		if st, err := os.Stat(path); err == nil && !st.IsDir() {
+			return path
+		}
+	}
+	for _, name := range []string{"google-chrome", "chromium", "chrome"} {
+		if path, err := exec.LookPath(name); err == nil {
+			return path
+		}
+	}
+	return ""
+}
+
+func defaultChromeCandidates(goos string, getenv func(string) string) []string {
+	if goos == "darwin" {
+
+... [file ini memiliki total 510 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: engine/cmd/caveman-engine/main.go ---
+// Command caveman-engine is the standalone compression-engine binary that the
+// CLI and other tools shell out to. Token figures are local estimates.
+//
+// Subcommands:
+//
+//	caveman-engine compress        compress stdin → stdout; JSON report on stderr
+//	caveman-engine detect          print the detected content type of stdin
+//	caveman-engine retrieve <h> [q] print the original bytes for a CCR handle; with
+//	                               a query, only the most relevant sections (BM25)
+//	caveman-engine stats           print aggregate compression stats as JSON
+//	caveman-engine registry        print transform capability registry JSON
+//	caveman-engine toon encode     JSON stdin → lossless TOON stdout (stateless)
+//	caveman-engine toon decode     TOON stdin → JSON stdout (stateless)
+//	caveman-engine pixel render    text file → <file>.pxN.png pages + JSONL metrics
+//	caveman-engine pixel simulate  request JSON → pixel TransformInfo JSON
+//	caveman-engine evals run [--fixtures DIR]
+//	                               run embedded or caller-supplied eval fixtures
+//	caveman-engine version [--json] print the version; --json adds capabilities
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"runtime/debug"
+	"strconv"
+	"strings"
+
+	"github.com/JuliusBrussee/caveman/engine"
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+	"github.com/JuliusBrussee/caveman/engine/compressors"
+	"github.com/JuliusBrussee/caveman/engine/evals"
+	"github.com/JuliusBrussee/caveman/engine/pixel"
+	"github.com/JuliusBrussee/caveman/engine/tokens"
+)
+
+const maxStdinBytes int64 = 64 << 20
+
+// version is the build version (go build -ldflags "-X main.version=...").
+var version = "dev"
+
+// runVersion prints the version, or with --json {version, schema, capabilities}: the
+// shape every caveman binary answers so the CLI can probe what a build supports.
+// The capabilities are its subcommands.
+func runVersion(args []string, stdout io.Writer) {
+	if len(args) > 0 && args[0] == "--json" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.engine.version.v1",
+			"capabilities": []string{"compress", "detect", "retrieve", "stats", "registry", "toon", "pixel", "evals"},
+		})
+		return
+	}
+	fmt.Fprintln(stdout, version)
+}
+
+// exitInternalError is the status for an engine defect that reached the CLI as
+// a panic. It is deliberately distinct from fatal()'s 1 (an operational or
+// usage failure the caller can act on) and from the unknown-subcommand 2, so a
+// wrapper can tell "caveman is misconfigured" from "the engine has a bug on
+// this payload" — #1522 reported `caveman tools shrink` reading the latter as
+// the former and telling the user to run `caveman setup`.
+const exitInternalError = 3
+
+func main() {
+	args := os.Args[1:]
+	cmd := "help"
+	if len(args) > 0 {
+		cmd = args[0]
+	}
+	if code := guardInternalError(cmd, os.Stderr, func() { dispatch(cmd, args) }); code != 0 {
+		os.Exit(code)
+	}
+}
+
+// guardInternalError converts a panic out of the engine into a readable error
+// and a non-zero status, instead of a Go panic trace and the runtime's exit 2.
+//
+// The engine is reachable by payload shape alone: #1508's whitespace-only
+// listing body and #1522's `{"exit_code":0,"output":"\n"}` tool result both
+// panicked inside unwrapFileWrapper. The proxy already turns such a panic into
+// a per-segment decline (Server.safeEngineCall), so the request fails open; the
+// CLI had no equivalent and surfaced a raw trace, which reads as a crashed tool
+// rather than a bug report worth filing.
+//
+// This is a backstop for a defect, not an excuse for one, so the stack still
+// goes to stderr — it is what makes the report actionable. It changes no data
+// path: a panic in `compress` happens before emitCompressResult writes, so
+// stdout was empty then and is empty now. A panic on another goroutine cannot
+// be recovered here and still takes the process down.
+func guardInternalError(cmd string, stderr io.Writer, run func()) (code int) {
+	defer func() {
+		v := recover()
+		if v == nil {
+			return
+		}
+		code = exitInternalError
+		fmt.Fprintf(stderr, "caveman-engine: internal error in %q: %v\n", cmd, v)
+		fmt.Fprintln(stderr, "nothing was written to stdout and no input was transformed.")
+		fmt.Fprintln(stderr, "this is a bug in the compression engine, not a configuration problem.")
+		fmt.Fprintln(stderr, "please report it with the command you ran and, if you can share it, the input:")
+		fmt.Fprintln(stderr, "  https://github.com/JuliusBrussee/caveman/issues")
+		fmt.Fprintf(stderr, "\n%s", debug.Stack())
+	}()
+	run()
+	return 0
+}
+
+func dispatch(cmd string, args []string) {
+	switch cmd {
+	case "compress":
+		runCompress(args[1:])
+	case "detect":
+		runDetect()
+	case "retrieve":
+		runRetrieve(args[1:])
+	case "stats":
+		runStats()
+	case "registry":
+		runRegistry()
+	case "toon":
+		runTOON(args[1:])
+	case "pixel":
+		runPixel(args[1:])
+	case "evals":
+		runEvals(args[1:])
+	case "version":
+		runVersion(args[1:], os.Stdout)
+	case "help", "--help", "-h":
+		fmt.Fprintln(os.Stderr, "caveman-engine compress | detect | retrieve <handle> | stats | registry | toon encode|decode | pixel render|simulate | evals run [--fixtures DIR] | version [--json]")
+	default:
+		fmt.Fprintf(os.Stderr, "unknown caveman-engine subcommand: %s\n", cmd)
+		os.Exit(2)
+	}
+}
+
+// openEngine opens the on-disk recovery store under ~/.caveman/ and builds the
+// engine with the default offline counter.
+func openEngine() (*engine.Engine, func()) {
+	store, err := ccr.Open(ccrPath())
+	if err != nil {
+		fatal("cannot open recovery store: %v", err)
+	}
+	return engine.New(store, nil), func() { _ = store.Close() }
+}
+
+func runCompress(args []string) {
+	forcedType := ""
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--type":
+			if i+1 >= len(args) {
+				fatal("usage: caveman-engine compress [--type <content-type>]")
+			}
+			forcedType = args[i+1]
+			if forcedType == "auto" {
+				forcedType = ""
+			}
+			i++
+		default:
+			fatal("unknown compress flag: %s", args[i])
+		}
+	}
+	input, err := readBoundedInput(os.Stdin, maxStdinBytes)
+	if err != nil {
+		fatal("read stdin: %v", err)
+	}
+	eng, closeFn := openEngine()
+	defer closeFn()
+	res, err := eng.Compress(input, engine.Options{Mode: engine.ModeCompress, Type: forcedType})
+	if err := emitCompressResult(input, res, err, os.Stdout, os.Stderr); err != nil {
+		fatal("compress: %v", err)
+	}
+}
+
+type compressReport struct {
+	engine.Result
+	Error string `json:"error,omitempty"`
+}
+
+// emitCompressResult preserves the engine's byte-safety contract at the CLI
+// boundary. CCR failures are expected operational conditions: the engine has
+// already returned an accounted pass-through result, so stdout must still get
+// the original bytes. Any contradictory result fails rather than guessing.
+func emitCompressResult(input []byte, res engine.Result, compressErr error, stdout, stderr io.Writer) error {
+	code := ""
+	if compressErr != nil {
+		if !bytes.Equal(res.Output, input) || !res.PassedThrough() || res.TokensAfter != res.TokensBefore {
+			return fmt.Errorf("unsafe recovery failure result: %w", compressErr)
+		}
+		code = "cave_ccr_unavailable"
+		if errors.Is(compressErr, ccr.ErrBudgetExceeded) {
+			code = "cave_ccr_budget_exceeded"
+		}
+	}
+	if _, err := stdout.Write(res.Output); err != nil {
+		return fmt.Errorf("write stdout: %w", err)
+	}
+	// Report stays on stderr so stdout remains clean payload bytes.
+	report, err := json.Marshal(compressReport{Result: res, Error: code})
+	if err != nil {
+		return fmt.Errorf("encode report: %w", err)
+	}
+	if _, err := fmt.Fprintln(stderr, string(report)); err != nil {
+		return fmt.Errorf("write report: %w", err)
+	}
+	return nil
+}
+
+func runDetect() {
+	input, err := readBoundedInput(os.Stdin, maxStdinBytes)
+	if err != nil {
+		fatal("read stdin: %v", err)
+	}
+	// Detection needs no store.
+	eng := engine.New(nil, nil)
+	fmt.Println(eng.Detect(input))
+}
+
+func runRetrieve(args []string) {
+	if len(args) < 1 {
+		fatal("usage: caveman-engine retrieve <handle> [query]")
+	}
+	eng, closeFn := openEngine()
+	defer closeFn()
+	// A second arg narrows the recovery to the sections most relevant to the query
+	// (the same BM25 path the MCP caveman_retrieve tool uses); no query returns the
+	// byte-exact original.
+	query := ""
+	if len(args) >= 2 {
+		query = args[1]
+	}
+	original, err := eng.RetrieveQuery(args[0], query)
+	if err != nil {
+		fatal("retrieve: %v", err)
+	}
+	if _, err := os.Stdout.Write(original); err != nil {
+		fatal("write stdout: %v", err)
+	}
+}
+
+func runStats() {
+	eng, closeFn := openEngine()
+	defer closeFn()
+	stats, err := eng.Stats()
+	if err != nil {
+		fatal("stats: %v", err)
+	}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(stats); err != nil {
+		fatal("stats output: %v", err)
+	}
+}
+
+func runRegistry() {
+	manifest, err := compressors.Default().CapabilityManifest()
+	if err != nil {
+		fatal("registry: %v", err)
+	}
+	if _, err := os.Stdout.Write(append(manifest, '\n')); err != nil {
+		fatal("write stdout: %v", err)
+	}
+}
+
+// runTOON handles `caveman-engine toon encode|decode` — a stateless, CCR-free
+// JSON⇄TOON converter. It exists so an agent can emit the compact TOON form (and
+// have downstream recover JSON) or read a TOON rendering of large JSON, WITHOUT
+// ever writing or reading the verbose JSON in its own context. The conversion
+// output must not be fed back into the agent that produced the other form — that
+// would double the tokens the agent sees and defeat the point.
+func runTOON(args []string) {
+	if len(args) < 1 {
+		fatal("usage: caveman-engine toon encode|decode")
+	}
+	input, err := readBoundedInput(os.Stdin, maxStdinBytes)
+	if err != nil {
+		fatal("read stdin: %v", err)
+	}
+	var out []byte
+	switch args[0] {
+	case "encode":
+		out, err = toonEncodeBytes(input)
+	case "decode":
+		out, err = toonDecodeBytes(input)
+	default:
+		fatal("usage: caveman-engine toon encode|decode")
+	}
+	if err != nil {
+		fatal("toon %s: %v", args[0], err)
+	}
+	if _, err := os.Stdout.Write(out); err != nil {
+		fatal("write stdout: %v", err)
+	}
+}
+
+func readBoundedInput(r io.Reader, maxBytes int64) ([]byte, error) {
+	input, err := io.ReadAll(io.LimitReader(r, maxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(input)) > maxBytes {
+		return nil, fmt.Errorf("cave_input_too_large: stdin exceeds %d bytes", maxBytes)
+	}
+	return input, nil
+}
+
+func runPixel(args []string) {
+	if len(args) < 1 {
+		pixelUsage()
+		os.Exit(2)
+	}
+	switch args[0] {
+	case "render":
+		runPixelRender(args[1:])
+	case "simulate":
+		runPixelSimulate(args[1:])
+	case "help", "--help", "-h":
+		pixelUsage()
+	default:
+		fatal("usage: caveman-engine pixel render|simulate")
+	}
+}
+
+func pixelUsage() {
+	fmt.Fprintln(os.Stderr, "usage: caveman-engine pixel render [--cols N] [--multicol N] [--density conservative|balanced|max] [--dense] [--no-reflow] <file>")
+	fmt.Fprintln(os.Stderr, "  render reflows by default to match pxpipe export; --no-reflow preserves hard line layout.")
+	fmt.Fprintln(os.Stderr, "  --density picks the pack geometry (default balanced; falsey CAVE_PIXEL_DENSITY → conservative): conservative uses the standard mono grid; balanced uses a denser zebra grid; max adds a 2-layer red/blue overlay. An invalid --density is a usage error; the flag wins over CAVE_PIXEL_DENSITY.")
+	fmt.Fprintln(os.Stderr, "  --density and --dense compose: --dense is the pxpipe content-shrink + multi-column packing, --density is the per-cell geometry it draws with (the 2-layer max overlay applies to single-column output only).")
+	fmt.Fprintln(os.Stderr, "usage: caveman-engine pixel simulate [--model MODEL] [--density conservative|balanced|max] <request.json>")
+	fmt.Fprintln(os.Stderr, "  simulate sniffs request JSON without network: input -> OpenAI Responses, contents -> Gemini, messages -> Anthropic Messages. --model overrides or fills the body model. --density overrides CAVE_PIXEL_DENSITY for the simulated transform (still reader-model gated).")
+}
+
+// resolvePixelDensity turns a CLI --density flag into a level. The flag is the
+// dev-tool surface, so it is LOUD: an invalid value is a usage error, not a silent
+// fall to conservative (the engine's env path stays fail-closed instead). An empty
+// flag defers to CAVE_PIXEL_DENSITY (default balanced, falsey → conservative).
+func resolvePixelDensity(flag string) pixel.DensityLevel {
+	if flag == "" {
+		return pixel.DensityFromEnv()
+	}
+	switch pixel.DensityLevel(strings.ToLower(strings.TrimSpace(flag))) {
+	case pixel.DensityConservative:
+		return pixel.DensityConservative
+	case pixel.DensityBalanced:
+		return pixel.DensityBalanced
+	case pixel.DensityMax:
+		return pixel.DensityMax
+	default:
+		fatal("--density must be one of conservative|balanced|max (got %q)", flag)
+		return pixel.DensityConservative // unreachable; fatal exits
+	}
+}
+
+func runPixelRender(args []string) {
+	cols := pixel.DefaultCols
+	colsSet := false
+	multicol := 1
+	dense := false
+	reflow := true
+	densityFlag := ""
+	file := ""
+	usage := "usage: caveman-engine pixel render [--cols N] [--multicol N] [--density conservative|balanced|max] [--dense] [--no-reflow] <file>"
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--cols":
+			i++
+			if i >= len(args) {
+				fatal(usage)
+			}
+			cols = parsePositiveInt("--cols", args[i])
+			colsSet = true
+		case "--multicol":
+			i++
+			if i >= len(args) {
+				fatal(usage)
+			}
+			multicol = parsePositiveInt("--multicol", args[i])
+		case "--density":
+			i++
+			if i >= len(args) {
+				fatal(usage)
+			}
+			densityFlag = args[i]
+		case "--dense":
+			dense = true
+		case "--no-reflow":
+			reflow = false
+		case "--help", "-h":
+			pixelUsage()
+			return
+		default:
+			if len(args[i]) > 0 && args[i][0] == '-' {
+				fatal("unknown pixel render flag: %s", args[i])
+			}
+
+... [file ini memiliki total 836 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/device-auth/package.json ---
+{
+  "name": "@caveman-ai/device-auth",
+  "version": "0.1.0",
+  "description": "Shared Caveman device authorization client.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
+
+
+
+--- File: packages/device-auth/src/index.ts ---
+export interface DeviceCode {
+  device_code: string;
+  user_code: string;
+  verification_uri: string;
+  verification_uri_complete?: string;
+  expires_in: number;
+  interval?: number;
+  gateway_url?: string;
+}
+
+export interface DeviceCredentials {
+  access_token: string;
+  refresh_token?: string;
+  gateway_api_key?: string;
+  gateway_key_id?: string;
+  project_id?: string;
+  delivery_ack_token?: string;
+  [key: string]: unknown;
+}
+
+export interface DeviceGrant {
+  code: DeviceCode;
+  credentials: DeviceCredentials;
+  acknowledge(): Promise<void>;
+}
+
+export function nextDevicePollIntervalMs(currentMs: number, errorCode?: string): number {
+  const current = Math.max(0, Number.isFinite(currentMs) ? currentMs : 0);
+  return errorCode === "slow_down" ? current + 5000 : current;
+}
+
+// DeviceAuthError carries the HTTP status and the server's error code so a
+// caller can tell "sign-in is closed here" (403 cave_device_login_disabled, or
+// 404 where the endpoint does not exist) from a broken network.
+export class DeviceAuthError extends Error {
+  readonly status: number;
+  readonly code: string | undefined;
+  constructor(message: string, status: number, code: string | undefined) {
+    super(message);
+    this.name = "DeviceAuthError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+// An abort ends the wait early; the next request then throws the abort reason.
+function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      resolve();
+    }, { once: true });
+  });
+}
+
+function errorCode(body: unknown): string | undefined {
+  const error = (body as { error?: unknown } | null)?.error;
+  if (typeof error === "string") return error;
+  const code = (error as { code?: unknown } | null | undefined)?.code;
+  return typeof code === "string" ? code : undefined;
+}
+
+function requestSignal(signal: AbortSignal | undefined, timeoutMs: number): AbortSignal {
+  const timeout = AbortSignal.timeout(timeoutMs);
+  return signal === undefined ? timeout : AbortSignal.any([signal, timeout]);
+}
+
+async function acknowledge(
+  options: {
+    baseURL: string;
+    client: string;
+    code: DeviceCode;
+    credentials: DeviceCredentials;
+    fetcher: typeof globalThis.fetch;
+    signal?: AbortSignal;
+    sleep: (ms: number) => Promise<void>;
+  },
+): Promise<void> {
+  const durable = Boolean(options.credentials.refresh_token || options.credentials.gateway_api_key ||
+    options.credentials.gateway_key_id || options.credentials.project_id);
+  if (!durable) return;
+  const ackToken = options.credentials.delivery_ack_token;
+  if (typeof ackToken !== "string" || ackToken === "") {
+    throw new Error("device login failed: server did not provide a delivery acknowledgement token");
+  }
+  let lastError = "unknown error";
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const response = await options.fetcher(`${options.baseURL}/api/v1/auth/device/ack`, {
+        method: "POST",
+        redirect: "manual",
+        headers: {
+          authorization: `Bearer ${options.credentials.access_token}`,
+          "content-type": "application/json",
+          "x-cave-client": options.client,
+        },
+        body: JSON.stringify({ device_code: options.code.device_code, ack_token: ackToken }),
+        signal: requestSignal(options.signal, 5000),
+      });
+      if (response.ok) return;
+      const body = await response.json().catch(() => null) as { error?: { code?: unknown } } | null;
+      const code = typeof body?.error?.code === "string" ? body.error.code : `HTTP ${response.status}`;
+      lastError = code;
+      if (response.status < 500 && response.status !== 429) break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+    }
+    if (attempt < 4) await options.sleep(Math.min(2000, 200 * 2 ** attempt));
+  }
+  throw new Error(`device credential delivery acknowledgement failed (${lastError}); credentials were persisted locally but the server may revoke them after the delivery window`);
+}
+
+export async function runCavemanDeviceFlow(options: {
+  baseURL: string;
+  client: string;
+  fetch?: typeof globalThis.fetch;
+  signal?: AbortSignal;
+  sleep?: (ms: number) => Promise<void>;
+  onCode?: (code: DeviceCode) => void | Promise<void>;
+}): Promise<DeviceGrant> {
+  const fetcher = options.fetch ?? globalThis.fetch;
+  const wait = options.sleep ?? ((ms: number) => defaultSleep(ms, options.signal));
+  const baseURL = options.baseURL.replace(/\/$/, "");
+  // Device codes never follow redirects: a redirected endpoint is not the
+  // control plane the user asked to sign in to.
+  const codeResponse = await fetcher(`${baseURL}/api/v1/auth/device/code`, {
+    method: "POST",
+    redirect: "error",
+    headers: { "content-type": "application/json", "x-cave-client": options.client },
+    body: "{}",
+    signal: requestSignal(options.signal, 5000),
+  });
+  if (!codeResponse.ok) {
+    const body = await codeResponse.json().catch(() => null);
+    throw new DeviceAuthError(`device authorization failed: HTTP ${codeResponse.status}`, codeResponse.status, errorCode(body));
+  }
+  const rawCode = await codeResponse.json().catch(() => null) as Partial<DeviceCode> | null;
+  if (rawCode === null || typeof rawCode.device_code !== "string" || rawCode.device_code === "" ||
+    typeof rawCode.user_code !== "string" || typeof rawCode.verification_uri !== "string" ||
+    typeof rawCode.expires_in !== "number" || !Number.isFinite(rawCode.expires_in) || rawCode.expires_in <= 0) {
+    throw new Error(`device authorization failed: ${JSON.stringify(rawCode)}`);
+  }
+  const code = rawCode as DeviceCode;
+  await options.onCode?.(structuredClone(code));
+  let intervalMs = Math.max(0, Number(code.interval ?? 5)) * 1000;
+  const deadline = Date.now() + code.expires_in * 1000;
+  while (Date.now() < deadline) {
+    let payload: Record<string, unknown>;
+    let status = 0;
+    let retryAfterMs = 0;
+    try {
+      const response = await fetcher(`${baseURL}/api/v1/auth/device/token`, {
+        method: "POST",
+        redirect: "manual",
+        headers: { "content-type": "application/json", "x-cave-client": options.client },
+        body: JSON.stringify({ device_code: code.device_code }),
+        signal: requestSignal(options.signal, 5000),
+      });
+      status = response.status;
+      const retryAfter = response.headers.get("retry-after");
+      if (retryAfter !== null) {
+        const seconds = Number(retryAfter);
+        if (Number.isFinite(seconds) && seconds >= 0) retryAfterMs = seconds * 1000;
+      }
+      payload = status >= 300 && status < 400 ? {} : await response.json() as Record<string, unknown>;
+    } catch (error) {
+      if (options.signal?.aborted) throw options.signal.reason;
+      if (Date.now() >= deadline) {
+        throw new Error(`device login polling failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+      await wait(Math.max(intervalMs, retryAfterMs, 200));
+      continue;
+    }
+    if (status >= 300 && status < 400) throw new Error("device login refused a redirected token endpoint");
+    if (status === 429) {
+      await wait(Math.max(intervalMs, retryAfterMs, 200));
+      continue;
+    }
+    const accessToken = typeof payload.access_token === "string" ? payload.access_token : "";
+    if (accessToken !== "") {
+      // A token on an error response is not a grant.
+      if (status < 200 || status >= 300) throw new Error(`device login failed: token response HTTP ${status}`);
+      const credentials = { ...payload, access_token: accessToken } as DeviceCredentials;
+      let acknowledged = false;
+      return {
+        code: structuredClone(code),
+        credentials: structuredClone(credentials),
+        async acknowledge() {
+          if (acknowledged) return;
+          await acknowledge({
+            baseURL,
+            client: options.client,
+            code,
+            credentials,
+            fetcher,
+            ...(options.signal === undefined ? {} : { signal: options.signal }),
+            sleep: wait,
+          });
+          acknowledged = true;
+        },
+      };
+    }
+    const errorCode = typeof payload.error === "string" ? payload.error : "";
+    if (errorCode === "slow_down") intervalMs = nextDevicePollIntervalMs(intervalMs, errorCode);
+    else if (errorCode !== "" && errorCode !== "authorization_pending") {
+      throw new Error(`device login failed: ${errorCode}`);
+    }
+    await wait(Math.max(intervalMs, 200));
+  }
+  throw new Error("device login timed out before approval");
+}
+
+
+
+--- File: shrink/cmd/caveman-shrink/main.go ---
+// Command caveman-shrink compresses MCP/OpenAI tool catalogs.
+//
+//	caveman-shrink               compress stdin → stdout; JSON report on stderr
+//	caveman-shrink shrink        same as above (explicit)
+//	caveman-shrink lint FILE     print per-tool inferred token reductions
+//	caveman-shrink recover HAND  print the original catalog for a recovery handle
+//	caveman-shrink version       print the version; --json adds capabilities
+//
+// Everything it reports is `inferred`. The S4 compress path is fail-open: on any
+// problem it forwards the original bytes unchanged. A shrink writes the original to
+// the durable recovery store (CAVEMAN_CCR_DB / ~/.caveman/ccr.db), so a handle it
+// prints resolves later via `recover`.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+
+	"github.com/JuliusBrussee/caveman/shrink"
+)
+
+const maxStdinBytes int64 = 32 << 20
+
+// version is the build version (go build -ldflags "-X main.version=...").
+var version = "dev"
+
+// runVersion prints the version, or with --json {version, schema, capabilities}: the
+// shape every caveman binary answers so the CLI can probe what a build supports.
+// The capabilities are its subcommands.
+func runVersion(args []string, stdout io.Writer) {
+	if len(args) > 0 && args[0] == "--json" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.shrink.version.v1",
+			"capabilities": []string{"shrink", "lint", "recover"},
+		})
+		return
+	}
+	fmt.Fprintln(stdout, version)
+}
+
+func main() {
+	args := os.Args[1:]
+	cmd := "shrink"
+	if len(args) > 0 {
+		cmd = args[0]
+	}
+	switch cmd {
+	case "shrink":
+		runShrink()
+	case "lint":
+		runLint(args[1:])
+	case "recover":
+		runRecover(args[1:])
+	case "version":
+		runVersion(args[1:], os.Stdout)
+	case "help", "--help", "-h":
+		fmt.Fprintln(os.Stderr, "caveman-shrink [shrink] | lint <file> | recover <handle> | version [--json]")
+	default:
+		// No subcommand: treat the whole invocation as a shrink over stdin.
+		runShrink()
+	}
+}
+
+func runShrink() {
+	input, err := readBoundedInput(os.Stdin, maxStdinBytes)
+	if err != nil {
+		fatal("read stdin: %v", err)
+	}
+	res, err := shrink.Shrink(input)
+	if err != nil {
+		// Byte-safe: forward the original unchanged rather than fail.
+		_, _ = os.Stdout.Write(input)
+		fmt.Fprintf(os.Stderr, `{"ratio":0,"basis":"inferred","note":"passed through: %v"}`+"\n", err)
+		return
+	}
+	if _, err := os.Stdout.Write(res.Output); err != nil {
+		fatal("write stdout: %v", err)
+	}
+	report, _ := json.Marshal(res)
+	fmt.Fprintln(os.Stderr, string(report))
+}
+
+func readBoundedInput(r io.Reader, maxBytes int64) ([]byte, error) {
+	input, err := io.ReadAll(io.LimitReader(r, maxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(input)) > maxBytes {
+		return nil, fmt.Errorf("cave_input_too_large: stdin exceeds %d bytes", maxBytes)
+	}
+	return input, nil
+}
+
+func runLint(args []string) {
+	if len(args) < 1 {
+		fatal("usage: caveman-shrink lint <file>")
+	}
+	input, err := os.ReadFile(args[0])
+	if err != nil {
+		fatal("read %s: %v", args[0], err)
+	}
+	rep, err := shrink.Lint(input)
+	if err != nil {
+		fatal("lint: %v", err)
+	}
+	fmt.Printf("%-28s %10s %10s %8s\n", "TOOL", "BEFORE", "AFTER", "RATIO")
+	for _, t := range rep.Tools {
+		fmt.Printf("%-28s %10d %10d %7.1f%%\n", t.Name, t.TokensBefore, t.TokensAfter, t.Ratio*100)
+	}
+	fmt.Printf("%-28s %10d %10d %7.1f%%  (basis: %s)\n", "TOTAL", rep.TokensBefore, rep.TokensAfter, rep.Ratio*100, rep.Basis)
+}
+
+func runRecover(args []string) {
+	if len(args) < 1 {
+		fatal("usage: caveman-shrink recover <handle>")
+	}
+	original, err := shrink.Recover(args[0])
+	if err != nil {
+		fatal("recover %s: %v", args[0], err)
+	}
+	if _, err := os.Stdout.Write(original); err != nil {
+		fatal("write stdout: %v", err)
+	}
+}
+
+func fatal(format string, args ...any) {
+	fmt.Fprintf(os.Stderr, format+"\n", args...)
+	os.Exit(1)
+}
+
+
+

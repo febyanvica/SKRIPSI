@@ -1,0 +1,1111 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: manifest.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"reflect"
+	"regexp"
+	"sort"
+	"sync"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/pkgtree"
+	"github.com/pelletier/go-toml"
+	"github.com/pkg/errors"
+)
+
+// ManifestName is the manifest file name used by dep.
+const ManifestName = "Gopkg.toml"
+
+// Errors
+var (
+	errInvalidConstraint   = errors.Errorf("%q must be a TOML array of tables", "constraint")
+	errInvalidOverride     = errors.Errorf("%q must be a TOML array of tables", "override")
+	errInvalidRequired     = errors.Errorf("%q must be a TOML list of strings", "required")
+	errInvalidIgnored      = errors.Errorf("%q must be a TOML list of strings", "ignored")
+	errInvalidNoVerify     = errors.Errorf("%q must be a TOML list of strings", "noverify")
+	errInvalidPrune        = errors.Errorf("%q must be a TOML table of booleans", "prune")
+	errInvalidPruneProject = errors.Errorf("%q must be a TOML array of tables", "prune.project")
+	errInvalidMetadata     = errors.New("metadata should be a TOML table")
+
+	errInvalidProjectRoot = errors.New("ProjectRoot name validation failed")
+
+	errInvalidPruneValue = errors.New("prune options values must be booleans")
+	errPruneSubProject   = errors.New("prune projects should not contain sub projects")
+
+	errRootPruneContainsName   = errors.Errorf("%q should not include a name", "prune")
+	errInvalidRootPruneValue   = errors.New("root prune options must be omitted instead of being set to false")
+	errInvalidPruneProjectName = errors.Errorf("%q in %q must be a string", "name", "prune.project")
+	errNoName                  = errors.New("no name provided")
+)
+
+// Manifest holds manifest file data and implements gps.RootManifest.
+type Manifest struct {
+	Constraints gps.ProjectConstraints
+	Ovr         gps.ProjectConstraints
+
+	Ignored  []string
+	Required []string
+
+	NoVerify []string
+
+	PruneOptions gps.CascadingPruneOptions
+}
+
+type rawManifest struct {
+	Constraints  []rawProject    `toml:"constraint,omitempty"`
+	Overrides    []rawProject    `toml:"override,omitempty"`
+	Ignored      []string        `toml:"ignored,omitempty"`
+	Required     []string        `toml:"required,omitempty"`
+	NoVerify     []string        `toml:"noverify,omitempty"`
+	PruneOptions rawPruneOptions `toml:"prune,omitempty"`
+}
+
+type rawProject struct {
+	Name     string `toml:"name"`
+	Branch   string `toml:"branch,omitempty"`
+	Revision string `toml:"revision,omitempty"`
+	Version  string `toml:"version,omitempty"`
+	Source   string `toml:"source,omitempty"`
+}
+
+type rawPruneOptions struct {
+	UnusedPackages bool `toml:"unused-packages,omitempty"`
+	NonGoFiles     bool `toml:"non-go,omitempty"`
+	GoTests        bool `toml:"go-tests,omitempty"`
+
+	//Projects []map[string]interface{} `toml:"project,omitempty"`
+	Projects []map[string]interface{}
+}
+
+const (
+	pruneOptionUnusedPackages = "unused-packages"
+	pruneOptionGoTests        = "go-tests"
+	pruneOptionNonGo          = "non-go"
+)
+
+// Constants representing per-project prune uint8 values.
+const (
+	pvnone  uint8 = 0 // No per-project prune value was set in Gopkg.toml.
+	pvtrue  uint8 = 1 // Per-project prune value was explicitly set to true.
+	pvfalse uint8 = 2 // Per-project prune value was explicitly set to false.
+)
+
+// NewManifest instantites a new manifest.
+func NewManifest() *Manifest {
+	return &Manifest{
+		Constraints: make(gps.ProjectConstraints),
+		Ovr:         make(gps.ProjectConstraints),
+		PruneOptions: gps.CascadingPruneOptions{
+			DefaultOptions:    gps.PruneNestedVendorDirs,
+			PerProjectOptions: map[gps.ProjectRoot]gps.PruneOptionSet{},
+		},
+	}
+}
+
+func validateManifest(s string) ([]error, error) {
+	var warns []error
+	// Load the TomlTree from string
+	tree, err := toml.Load(s)
+	if err != nil {
+		return warns, errors.Wrap(err, "unable to load TomlTree from string")
+	}
+	// Convert tree to a map
+	manifest := tree.ToMap()
+
+	// match abbreviated git hash (7chars) or hg hash (12chars)
+	abbrevRevHash := regexp.MustCompile("^[a-f0-9]{7}([a-f0-9]{5})?$")
+	// Look for unknown fields and collect errors
+	for prop, val := range manifest {
+		switch prop {
+		case "metadata":
+			// Check if metadata is of Map type
+			if reflect.TypeOf(val).Kind() != reflect.Map {
+				warns = append(warns, errInvalidMetadata)
+			}
+		case "constraint", "override":
+			valid := true
+			// Invalid if type assertion fails. Not a TOML array of tables.
+			if rawProj, ok := val.([]interface{}); ok {
+				// Check element type. Must be a map. Checking one element would be
+				// enough because TOML doesn't allow mixing of types.
+				if reflect.TypeOf(rawProj[0]).Kind() != reflect.Map {
+					valid = false
+				}
+
+				if valid {
+					// Iterate through each array of tables
+					for _, v := range rawProj {
+						ruleProvided := false
+						props := v.(map[string]interface{})
+						// Check the individual field's key to be valid
+						for key, value := range props {
+							// Check if the key is valid
+							switch key {
+							case "name":
+							case "branch", "version", "source":
+								ruleProvided = true
+							case "revision":
+								ruleProvided = true
+								if valueStr, ok := value.(string); ok {
+									if abbrevRevHash.MatchString(valueStr) {
+										warns = append(warns, fmt.Errorf("revision %q should not be in abbreviated form", valueStr))
+									}
+								}
+							case "metadata":
+								// Check if metadata is of Map type
+								if reflect.TypeOf(value).Kind() != reflect.Map {
+									warns = append(warns, fmt.Errorf("metadata in %q should be a TOML table", prop))
+								}
+							default:
+								// unknown/invalid key
+								warns = append(warns, fmt.Errorf("invalid key %q in %q", key, prop))
+							}
+						}
+						if _, ok := props["name"]; !ok {
+							warns = append(warns, errNoName)
+						} else if !ruleProvided && prop == "constraint" {
+							warns = append(warns, fmt.Errorf("branch, version, revision, or source should be provided for %q", props["name"]))
+						}
+					}
+				}
+			} else {
+				valid = false
+			}
+
+			if !valid {
+				if prop == "constraint" {
+					return warns, errInvalidConstraint
+				}
+				if prop == "override" {
+					return warns, errInvalidOverride
+				}
+			}
+		case "ignored", "required", "noverify":
+			valid := true
+			if rawList, ok := val.([]interface{}); ok {
+				// Check element type of the array. TOML doesn't let mixing of types in
+				// array. Checking one element would be enough. Empty array is valid.
+				if len(rawList) > 0 && reflect.TypeOf(rawList[0]).Kind() != reflect.String {
+					valid = false
+				}
+			} else {
+				valid = false
+			}
+
+			if !valid {
+				if prop == "ignored" {
+					return warns, errInvalidIgnored
+				}
+				if prop == "required" {
+					return warns, errInvalidRequired
+				}
+				if prop == "noverify" {
+					return warns, errInvalidNoVerify
+				}
+			}
+		case "prune":
+			pruneWarns, err := validatePruneOptions(val, true)
+			warns = append(warns, pruneWarns...)
+			if err != nil {
+				return warns, err
+			}
+		default:
+			warns = append(warns, fmt.Errorf("unknown field in manifest: %v", prop))
+		}
+	}
+
+	return warns, nil
+}
+
+func validatePruneOptions(val interface{}, root bool) (warns []error, err error) {
+	if reflect.TypeOf(val).Kind() != reflect.Map {
+		return warns, errInvalidPrune
+	}
+
+	for key, value := range val.(map[string]interface{}) {
+		switch key {
+		case pruneOptionNonGo, pruneOptionGoTests, pruneOptionUnusedPackages:
+			if option, ok := value.(bool); !ok {
+				return warns, errInvalidPruneValue
+			} else if root && !option {
+				return warns, errInvalidRootPruneValue
+			}
+		case "name":
+			if root {
+				warns = append(warns, errRootPruneContainsName)
+			} else if _, ok := value.(string); !ok {
+				return warns, errInvalidPruneProjectName
+			}
+		case "project":
+			if !root {
+				return warns, errPruneSubProject
+			}
+			if reflect.TypeOf(value).Kind() != reflect.Slice {
+				return warns, errInvalidPruneProject
+			}
+
+			for _, project := range value.([]interface{}) {
+				projectWarns, err := validatePruneOptions(project, false)
+				warns = append(warns, projectWarns...)
+				if err != nil {
+					return nil, err
+				}
+			}
+
+		default:
+			if root {
+				warns = append(warns, errors.Errorf("unknown field %q in %q", key, "prune"))
+			} else {
+				warns = append(warns, errors.Errorf("unknown field %q in %q", key, "prune.project"))
+			}
+		}
+	}
+
+	return warns, err
+}
+
+func checkRedundantPruneOptions(co gps.CascadingPruneOptions) (warns []error) {
+	for name, project := range co.PerProjectOptions {
+		if project.UnusedPackages != pvnone {
+			if (co.DefaultOptions&gps.PruneUnusedPackages != 0) == (project.UnusedPackages == pvtrue) {
+				warns = append(warns, errors.Errorf("redundant prune option %q set for %q", pruneOptionUnusedPackages, name))
+			}
+		}
+
+		if project.NonGoFiles != pvnone {
+			if (co.DefaultOptions&gps.PruneNonGoFiles != 0) == (project.NonGoFiles == pvtrue) {
+				warns = append(warns, errors.Errorf("redundant prune option %q set for %q", pruneOptionNonGo, name))
+			}
+		}
+
+		if project.GoTests != pvnone {
+			if (co.DefaultOptions&gps.PruneGoTestFiles != 0) == (project.GoTests == pvtrue) {
+				warns = append(warns, errors.Errorf("redundant prune option %q set for %q", pruneOptionGoTests, name))
+			}
+		}
+	}
+
+	return warns
+}
+
+// ValidateProjectRoots validates the project roots present in manifest.
+func ValidateProjectRoots(c *Ctx, m *Manifest, sm gps.SourceManager) error {
+	// Channel to receive all the errors
+	errorCh := make(chan error, len(m.Constraints)+len(m.Ovr))
+
+	var wg sync.WaitGroup
+
+	validate := func(pr gps.ProjectRoot) {
+		defer wg.Done()
+		origPR, err := sm.DeduceProjectRoot(string(pr))
+		if err != nil {
+			errorCh <- err
+		} else if origPR != pr {
+			errorCh <- fmt.Errorf("the name for %q should be changed to %q", pr, origPR)
+		}
+	}
+
+	for pr := range m.Constraints {
+		wg.Add(1)
+		go validate(pr)
+	}
+	for pr := range m.Ovr {
+		wg.Add(1)
+		go validate(pr)
+	}
+	for pr := range m.PruneOptions.PerProjectOptions {
+		wg.Add(1)
+		go validate(pr)
+	}
+
+	wg.Wait()
+	close(errorCh)
+
+	var valErr error
+	if len(errorCh) > 0 {
+		valErr = errInvalidProjectRoot
+		c.Err.Printf("The following issues were found in Gopkg.toml:\n\n")
+		for err := range errorCh {
+			c.Err.Println("  ✗", err.Error())
+		}
+		c.Err.Println()
+	}
+
+	return valErr
+}
+
+// readManifest returns a Manifest read from r and a slice of validation warnings.
+func readManifest(r io.Reader) (*Manifest, []error, error) {
+	buf := &bytes.Buffer{}
+	_, err := buf.ReadFrom(r)
+	if err != nil {
+		return nil, nil, errors.Wrap(err, "unable to read byte stream")
+	}
+
+	warns, err := validateManifest(buf.String())
+	if err != nil {
+		return nil, warns, errors.Wrap(err, "manifest validation failed")
+	}
+
+	raw := rawManifest{}
+	err = toml.Unmarshal(buf.Bytes(), &raw)
+	if err != nil {
+		return nil, warns, errors.Wrap(err, "unable to parse the manifest as TOML")
+	}
+
+	m, err := fromRawManifest(raw, buf)
+	if err != nil {
+		return nil, warns, err
+	}
+
+	warns = append(warns, checkRedundantPruneOptions(m.PruneOptions)...)
+	return m, warns, nil
+}
+
+func fromRawManifest(raw rawManifest, buf *bytes.Buffer) (*Manifest, error) {
+	m := NewManifest()
+
+	m.Constraints = make(gps.ProjectConstraints, len(raw.Constraints))
+	m.Ovr = make(gps.ProjectConstraints, len(raw.Overrides))
+	m.Ignored = raw.Ignored
+	m.Required = raw.Required
+	m.NoVerify = raw.NoVerify
+
+	for i := 0; i < len(raw.Constraints); i++ {
+		name, prj, err := toProject(raw.Constraints[i])
+		if err != nil {
+			return nil, err
+		}
+		if _, exists := m.Constraints[name]; exists {
+			return nil, errors.Errorf("multiple dependencies specified for %s, can only specify one", name)
+		}
+		m.Constraints[name] = prj
+	}
+
+	for i := 0; i < len(raw.Overrides); i++ {
+		name, prj, err := toProject(raw.Overrides[i])
+		if err != nil {
+			return nil, err
+		}
+		if _, exists := m.Ovr[name]; exists {
+			return nil, errors.Errorf("multiple overrides specified for %s, can only specify one", name)
+		}
+		m.Ovr[name] = prj
+	}
+
+... [file ini memiliki total 656 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: CHANGELOG.md ---
+# v0.5.4
+
+Released on June 13, 2019. We are [looking for
+sponsors!](https://github.com/golang/dep/issues/2165)
+
+- Fix an error in the TOML example for the Gopkg.toml documentation.
+  ([#2174][2174])
+
+- Fix error when cleaning up git submodules with newer versions of git. Thanks
+  @geearu for the fix. ([#2168][2168], [#2176][2176])
+
+[2168]: https://github.com/golang/dep/pull/2168
+[2174]: https://github.com/golang/dep/pull/2174
+[2176]: https://github.com/golang/dep/pull/2176
+
+# v0.5.3
+
+Released on May 13, 2019
+
+0.5.2 was released without a "v" prefix on the tag. The contents of this release
+are identical to 0.5.2.
+
+# 0.5.2
+
+Released on May 8, 2019
+
+IMPROVEMENTS:
+
+* Dep will read a netrc file now, which should allow you to authenticate against
+  Gitlab and other private repositories that require basic auth. ([#2155][2155])
+
+* Ignore "mod" VCS type in parseMetaGoImports ([#2152][2152])
+
+* Use correct filename for ARM releases.
+
+# v0.5.1
+
+Released on February 16, 2019
+
+IMPROVEMENTS:
+
+* Add CI tests against go1.11.
+* Fix indefinite hang cloning Git repositories that failed fsck checks. ([#2070][2070])
+* The `noverify` field in `Gopkg.toml` allows for the preservation of excess files under `vendor`. ([#2002](https://github.com/golang/dep/issue/2002))
+* Add releases for `arm`, `armv6` ([#2102][2102]), `s390x` ([#2070][2070]), and `ppc` architectures.
+* Fix handling of cyclic import graphs ([#2003][2003]).
+* Fix error in preservation of vendor/.git ([#2000][2000]).
+* Fix an edge case in lockdiff where all the projects may be removed from the lock file ([#1972][1972]).
+* Fix panic related to projects. ([#1945][1945])
+
+[2102]: https://github.com/golang/dep/pull/2102
+[2070]: https://github.com/golang/dep/pull/2070
+[2000]: https://github.com/golang/dep/pull/2000
+[1981]: https://github.com/golang/dep/pull/1981
+[2003]: https://github.com/golang/dep/pull/2003
+[1972]: https://github.com/golang/dep/pull/1972
+[1945]: https://github.com/golang/dep/pull/1945
+
+BUG FIXES:
+
+* Correctly handle certain cases where `dep ensure` removed projects from Gopkg.lock. ([#1945](https://github.com/golang/dep/issue/1945)).
+
+# v0.5.0
+
+NEW FEATURES:
+
+* Add CI tests against go1.10. Drop support for go1.8. ([#1620](https://github.com/golang/dep/pull/1620)).
+* Added `install.sh` script. ([#1533](https://github.com/golang/dep/pull/1533)).
+* List out of date projects in dep status ([#1553](https://github.com/golang/dep/pull/1553)).
+* Enabled opt-in persistent caching via `DEPCACHEAGE` env var. ([#1711](https://github.com/golang/dep/pull/1711)).
+* Allow `DEPPROJECTROOT` [environment variable](https://golang.github.io/dep/docs/env-vars.html#depprojectroot) to supersede GOPATH deduction and explicitly set the current project's [root](https://golang.github.io/dep/docs/glossary.html#project-root) ([#1883](https://github.com/golang/dep/pull/1883)).
+* `dep ensure` now explains what changes to the code or Gopkg.toml have induced solving ([#1912](https://github.com/golang/dep/pull/1912)).
+* Hash digests of vendor contents are now stored in `Gopkg.lock`, and the contents of vendor are only rewritten on change or hash mismatch ([#1912](https://github.com/golang/dep/pull/1912)).
+* Added support for ppc64/ppc64le.
+* New subcommand `dep check` quickly reports if imports, Gopkg.toml, Gopkg.lock, and vendor are out of sync ([#1932](https://github.com/golang/dep/pull/1932)).
+
+BUG FIXES:
+
+* Excise certain git-related environment variables. ([#1872](https://github.com/golang/dep/pull/1872))
+
+IMPROVEMENTS:
+
+* Add template operations support in dep status template output ([#1549](https://github.com/golang/dep/pull/1549)).
+* Reduce network access by trusting local source information and only pulling from upstream when necessary ([#1250](https://github.com/golang/dep/pull/1250)).
+* Update our dependency on Masterminds/semver to follow upstream again now that [Masterminds/semver#67](https://github.com/Masterminds/semver/pull/67) is merged([#1792](https://github.com/golang/dep/pull/1792)).
+* `inputs-digest` was removed from `Gopkg.lock` ([#1912](https://github.com/golang/dep/pull/1912)).
+* Hash digests of vendor contents are now stored in `Gopkg.lock`, and the contents of vendor are only rewritten on change or hash mismatch ([#1912](https://github.com/golang/dep/pull/1912)).
+* Don't exclude `Godeps` folder ([#1822](https://github.com/golang/dep/issues/1822)).
+* Add project-package relationship graph support in graphviz ([#1588](https://github.com/golang/dep/pull/1588)).
+* Limit concurrency of `dep status` to avoid hitting open file limits ([#1923](https://github.com/golang/dep/issue/1923)).
+
+WIP:
+* Enable importing external configuration from dependencies during init (#1277). This is feature flagged and disabled by default.
+
+# v0.4.1
+
+NEW FEATURES:
+
+BUG FIXES:
+
+* Fix per-project prune option handling ([#1570](https://github.com/golang/dep/pull/1570))
+
+# v0.4.0
+
+NEW FEATURES:
+
+* Absorb `dep prune` into `dep ensure`. ([#944](https://github.com/golang/dep/issues/944))
+* Add support for importing from [glock](https://github.com/robfig/glock) based projects. ([#1422](https://github.com/golang/dep/pull/1422))
+* Add support for importing from [govendor](https://github.com/kardianos/govendor) based projects. ([#815](https://github.com/golang/dep/pull/815))
+* Allow override of cache directory location using environment variable `DEPCACHEDIR`. ([#1234](https://github.com/golang/dep/pull/1234))
+* Add support for template output in `dep status`. ([#1389](https://github.com/golang/dep/pull/1389))
+* Each element in a multi-item TOML array is output on its own line. ([#1461](https://github.com/golang/dep/pull/1461))
+
+BUG FIXES:
+
+* Releases targeting Windows now have a `.exe` suffix. ([#1291](https://github.com/golang/dep/pull/1291))
+* Adaptively recover from dirty and corrupted git repositories in cache. ([#1279](https://github.com/golang/dep/pull/1279))
+* Suppress git password prompts in more places. ([#1357](https://github.com/golang/dep/pull/1357))
+* Fix `-no-vendor` flag for `ensure -update`. ([#1361](https://github.com/golang/dep/pull/1361))
+* Validate `git ls-remote` output and ignore all malformed lines. ([#1379](https://github.com/golang/dep/pull/1379))
+* Support [gopkg.in version zero](http://labix.org/gopkg.in#VersionZero). ([#1243](https://github.com/golang/dep/pull/1243))
+* Fix how dep status print revision constraints. ([#1421](https://github.com/golang/dep/pull/1421))
+* Add optional `-v` flag to ensure sub command's syntax. ([#1458](https://github.com/golang/dep/pull/1458))
+* Allow URLs containing ports in `Gopkg.toml` `source` fields. ([#1509](https://github.com/golang/dep/pull/1509))
+
+IMPROVEMENTS:
+
+* Log as dependencies are pre-fetched during dep init. ([#1176](https://github.com/golang/dep/pull/1176))
+* Make the gps package importable. ([#1349](https://github.com/golang/dep/pull/1349))
+* Improve file copy performance by not forcing a file sync. ([#1408](https://github.com/golang/dep/pull/1408))
+* Skip empty constraints during import. ([#1414](https://github.com/golang/dep/pull/1349))
+* Handle errors when writing status output. ([#1420](https://github.com/golang/dep/pull/1420))
+* Add constraint for locked projects in `dep status`. ([#962](https://github.com/golang/dep/pull/962))
+* Make external config importers error tolerant. ([#1315](https://github.com/golang/dep/pull/1315))
+* Show LATEST and VERSION as the same type in status. ([#1515](https://github.com/golang/dep/pull/1515))
+* Warn when [[constraint]] rules that will have no effect. ([#1534](https://github.com/golang/dep/pull/1534))
+
+# v0.3.2
+
+NEW FEATURES:
+
+* Add support for importing from [gvt](https://github.com/FiloSottile/gvt)
+and [gb](https://godoc.org/github.com/constabulary/gb/cmd/gb-vendor).
+([#1149](https://github.com/golang/dep/pull/1149))
+* Wildcard ignore support. ([#1156](https://github.com/golang/dep/pull/1156))
+* Disable SourceManager lock by setting `DEPNOLOCK` environment variable.
+([#1206](https://github.com/golang/dep/pull/1206))
+* `dep ensure -no-vendor -dry-run` now exits with an error when changes would
+have to be made to `Gopkg.lock`. This is useful for CI. ([#1256](https://github.com/golang/dep/pull/1256))
+
+BUG FIXES:
+
+* gps: Fix case mismatch error with multiple dependers. ([#1233](https://github.com/golang/dep/pull/1233))
+* Skip broken `vendor` symlink rather than returning an error. ([#1191](https://github.com/golang/dep/pull/1191))
+* Fix `status` shows incorrect reason for lock mismatch when ignoring packages.
+([#1216](https://github.com/golang/dep/pull/1216))
+
+IMPROVEMENTS:
+
+* Allow `dep ensure -add` and `-update` when lock is out-of-sync. ([#1225](https://github.com/golang/dep/pull/1225))
+* gps: vcs: Dedupe git version list ([#1212](https://github.com/golang/dep/pull/1212))
+* gps: Add prune functions to gps. ([#1020](https://github.com/golang/dep/pull/1020))
+* gps: Skip broken vendor symlinks. ([#1191](https://github.com/golang/dep/pull/1191))
+* `dep ensure -add` now concurrently fetches the source and adds the projects.
+([#1218](https://github.com/golang/dep/pull/1218))
+* File name case check is now performed on `Gopkg.toml` and `Gopkg.lock`.
+([#1114](https://github.com/golang/dep/pull/1114))
+* gps: gps now supports pruning. ([#1020](https://github.com/golang/dep/pull/1020))
+* `dep ensure -update` now concurrently validates the passed project arguments.
+Improving performance when updating dependencies with `-update`. ([#1175](https://github.com/golang/dep/pull/1175))
+* `dep status` now concurrently fetches repo info. Improving status performance.
+([#1135](https://github.com/golang/dep/pull/1135))
+* gps: Add SourceURLsForPath() to SourceManager. ([#1166](https://github.com/golang/dep/pull/1166))
+* gps: Include output in error. ([#1180](https://github.com/golang/dep/pull/1180))
+
+WIP:
+
+* gps: Process canonical import paths. ([#1017](https://github.com/golang/dep/pull/1017))
+* gps: Persistent cache. ([#1127](https://github.com/golang/dep/pull/1127), [#1215](https://github.com/golang/dep/pull/1215))
+
+
+# v0.3.1
+
+* gps: Add satisfiability check for case variants ([#1079](https://github.com/golang/dep/pull/1079))
+* Validate Project Roots in manifest ([#1116](https://github.com/golang/dep/pull/1116))
+* gps: Properly separate sources for different gopkg.in versions & github
+([#1132](https://github.com/golang/dep/pull/1132))
+* gps: Add persistent BoltDB cache ([#1098](https://github.com/golang/dep/pull/1098))
+* gps: Increase default subcommand timeout to 30s ([#1087](https://github.com/golang/dep/pull/1087))
+* Fix importer [issue](https://github.com/golang/dep/issues/939) where the
+importer would drop the imported version of a project ([#1100](https://github.com/golang/dep/pull/1100))
+* Import analyzer now always uses the same name, fixing the lock mismatch
+immediately after dep init issue ([#1099](https://github.com/golang/dep/pull/1099))
+* Add support for importing from [govend](https://github.com/govend/govend)
+(#1040) and [LK4D4/vndr](https://github.com/LK4D4/vndr) ([#978](https://github.com/golang/dep/pull/978)) based projects
+* gps: gps no longer assumes that every git repo has a HEAD ([#1053](https://github.com/golang/dep/pull/1053))
+* `os.Chmod` failures on Windows due to long path length has been fixed ([#925](https://github.com/golang/dep/pull/925))
+* Add `version` command ([#996](https://github.com/golang/dep/pull/996))
+* Drop support for building with go1.7 ([#714](https://github.com/golang/dep/pull/714))
+* gps: Parse abbreviated git revisions ([#1027](https://github.com/golang/dep/pull/1027))
+* gps: Parallelize writing dep tree ([#1021](https://github.com/golang/dep/pull/1021))
+* `status` now shows the progress in verbose mode ([#1009](https://github.com/golang/dep/pull/1009), [#1037](https://github.com/golang/dep/pull/1037))
+* Fix empty `Constraint` and `Version` in `status` json output ([#976](https://github.com/golang/dep/pull/976))
+* `status` table output now shows override constraints ([#918](https://github.com/golang/dep/pull/918))
+* gps: Display warning message every 15 seconds when lockfile is busy ([#958](https://github.com/golang/dep/pull/958))
+* gps: Hashing directory tree and tree verification ([#959](https://github.com/golang/dep/pull/959))
+* `ensure` now has `-vendor-only` mode to populate vendor/ without updating
+Gopkg.lock ([#954](https://github.com/golang/dep/pull/954))
+* Use fork of Masterminds/semver until
+Masterminds/semver [issue#59](https://github.com/Masterminds/semver/issues/59)
+is fixed upstream ([#938](https://github.com/golang/dep/pull/938))
+* gps: Ensure packages are deducible before attempting to solve ([#697](https://github.com/golang/dep/pull/697))
+
+
+
+--- File: CONTRIBUTORS ---
+# This source code was written by the Go contributors.
+# The master list of contributors is in the main Go distribution,
+# visible at http://tip.golang.org/CONTRIBUTORS.
+
+
+
+--- File: appveyor.yml ---
+version: "{build}"
+
+# Source Config
+
+clone_folder: c:\gopath\src\github.com\golang\dep
+
+# Build host
+
+environment:
+  GOPATH: c:\gopath
+  DEPTESTBYPASS501: 1
+  GOVERSION: 1.9
+
+init:
+  - git config --global core.autocrlf input
+
+# Build
+
+install:
+  # Install the specific Go version.
+  - rmdir c:\go /s /q
+  - appveyor DownloadFile https://storage.googleapis.com/golang/go%GOVERSION%.windows-amd64.msi
+  - msiexec /i go%GOVERSION%.windows-amd64.msi /q
+  - choco install bzr
+  - set Path=c:\go\bin;c:\gopath\bin;C:\Program Files (x86)\Bazaar\;C:\Program Files\Mercurial\%Path%
+  - go version
+  - go env
+
+build: false
+deploy: false
+
+test_script:
+  - go build github.com/golang/dep/cmd/dep
+  - for /f "" %%G in ('go list github.com/golang/dep/...') do ( go test %%G & IF ERRORLEVEL == 1 EXIT 1)
+
+
+
+--- File: gps/error.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"bytes"
+	"fmt"
+)
+
+type errorSlice []error
+
+func (errs errorSlice) Error() string {
+	var buf bytes.Buffer
+	fmt.Fprintln(&buf)
+	for i, err := range errs {
+		fmt.Fprintf(&buf, "\t(%d) %s\n", i+1, err)
+	}
+	return buf.String()
+}
+
+func (errs errorSlice) Format(f fmt.State, c rune) {
+	fmt.Fprintln(f)
+	for i, err := range errs {
+		if ferr, ok := err.(fmt.Formatter); ok {
+			fmt.Fprintf(f, "\t(%d) ", i+1)
+			ferr.Format(f, c)
+			fmt.Fprint(f, "\n")
+		} else {
+			fmt.Fprintf(f, "\t(%d) %s\n", i+1, err)
+		}
+	}
+}
+
+
+
+--- File: gps/prune.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/golang/dep/internal/fs"
+	"github.com/pkg/errors"
+)
+
+// PruneOptions represents the pruning options used to write the dependecy tree.
+type PruneOptions uint8
+
+const (
+	// PruneNestedVendorDirs indicates if nested vendor directories should be pruned.
+	PruneNestedVendorDirs PruneOptions = 1 << iota
+	// PruneUnusedPackages indicates if unused Go packages should be pruned.
+	PruneUnusedPackages
+	// PruneNonGoFiles indicates if non-Go files should be pruned.
+	// Files matching licenseFilePrefixes and legalFileSubstrings are kept in
+	// an attempt to comply with legal requirements.
+	PruneNonGoFiles
+	// PruneGoTestFiles indicates if Go test files should be pruned.
+	PruneGoTestFiles
+)
+
+// PruneOptionSet represents trinary distinctions for each of the types of
+// prune rules (as expressed via PruneOptions): nested vendor directories,
+// unused packages, non-go files, and go test files.
+//
+// The three-way distinction is between "none", "true", and "false", represented
+// by uint8 values of 0, 1, and 2, respectively.
+//
+// This trinary distinction is necessary in order to record, with full fidelity,
+// a cascading tree of pruning values, as expressed in CascadingPruneOptions; a
+// simple boolean cannot delineate between "false" and "none".
+type PruneOptionSet struct {
+	NestedVendor   uint8
+	UnusedPackages uint8
+	NonGoFiles     uint8
+	GoTests        uint8
+}
+
+// CascadingPruneOptions is a set of rules for pruning a dependency tree.
+//
+// The DefaultOptions are the global default pruning rules, expressed as a
+// single PruneOptions bitfield. These global rules will cascade down to
+// individual project rules, unless superseded.
+type CascadingPruneOptions struct {
+	DefaultOptions    PruneOptions
+	PerProjectOptions map[ProjectRoot]PruneOptionSet
+}
+
+// ParsePruneOptions extracts PruneOptions from a string using the standard
+// encoding.
+func ParsePruneOptions(input string) (PruneOptions, error) {
+	var po PruneOptions
+	for _, char := range input {
+		switch char {
+		case 'T':
+			po |= PruneGoTestFiles
+		case 'U':
+			po |= PruneUnusedPackages
+		case 'N':
+			po |= PruneNonGoFiles
+		case 'V':
+			po |= PruneNestedVendorDirs
+		default:
+			return 0, errors.Errorf("unknown pruning code %q", char)
+		}
+	}
+
+	return po, nil
+}
+
+func (po PruneOptions) String() string {
+	var buf bytes.Buffer
+
+	if po&PruneNonGoFiles != 0 {
+		fmt.Fprintf(&buf, "N")
+	}
+	if po&PruneUnusedPackages != 0 {
+		fmt.Fprintf(&buf, "U")
+	}
+	if po&PruneGoTestFiles != 0 {
+		fmt.Fprintf(&buf, "T")
+	}
+	if po&PruneNestedVendorDirs != 0 {
+		fmt.Fprintf(&buf, "V")
+	}
+
+	return buf.String()
+}
+
+// PruneOptionsFor returns the PruneOptions bits for the given project,
+// indicating which pruning rules should be applied to the project's code.
+//
+// It computes the cascade from default to project-specific options (if any) on
+// the fly.
+func (o CascadingPruneOptions) PruneOptionsFor(pr ProjectRoot) PruneOptions {
+	po, has := o.PerProjectOptions[pr]
+	if !has {
+		return o.DefaultOptions
+	}
+
+	ops := o.DefaultOptions
+	if po.NestedVendor != 0 {
+		if po.NestedVendor == 1 {
+			ops |= PruneNestedVendorDirs
+		} else {
+			ops &^= PruneNestedVendorDirs
+		}
+	}
+
+	if po.UnusedPackages != 0 {
+		if po.UnusedPackages == 1 {
+			ops |= PruneUnusedPackages
+		} else {
+			ops &^= PruneUnusedPackages
+		}
+	}
+
+	if po.NonGoFiles != 0 {
+		if po.NonGoFiles == 1 {
+			ops |= PruneNonGoFiles
+		} else {
+			ops &^= PruneNonGoFiles
+		}
+	}
+
+	if po.GoTests != 0 {
+		if po.GoTests == 1 {
+			ops |= PruneGoTestFiles
+		} else {
+			ops &^= PruneGoTestFiles
+		}
+	}
+
+	return ops
+}
+
+func defaultCascadingPruneOptions() CascadingPruneOptions {
+	return CascadingPruneOptions{
+		DefaultOptions:    PruneNestedVendorDirs,
+		PerProjectOptions: map[ProjectRoot]PruneOptionSet{},
+	}
+}
+
+var (
+	// licenseFilePrefixes is a list of name prefixes for license files.
+	licenseFilePrefixes = []string{
+		"license",
+		"licence",
+		"copying",
+		"unlicense",
+		"copyright",
+		"copyleft",
+	}
+	// legalFileSubstrings contains substrings that are likey part of a legal
+	// declaration file.
+	legalFileSubstrings = []string{
+		"authors",
+		"contributors",
+		"legal",
+		"notice",
+		"disclaimer",
+		"patent",
+		"third-party",
+		"thirdparty",
+	}
+)
+
+// PruneProject remove excess files according to the options passed, from
+// the lp directory in baseDir.
+func PruneProject(baseDir string, lp LockedProject, options PruneOptions) error {
+	fsState, err := deriveFilesystemState(baseDir)
+
+	if err != nil {
+		return errors.Wrap(err, "could not derive filesystem state")
+	}
+
+	if (options & PruneNestedVendorDirs) != 0 {
+		if err := pruneVendorDirs(fsState); err != nil {
+			return errors.Wrapf(err, "failed to prune nested vendor directories")
+		}
+	}
+
+	if (options & PruneUnusedPackages) != 0 {
+		if _, err := pruneUnusedPackages(lp, fsState); err != nil {
+			return errors.Wrap(err, "failed to prune unused packages")
+		}
+	}
+
+	if (options & PruneNonGoFiles) != 0 {
+		if err := pruneNonGoFiles(fsState); err != nil {
+			return errors.Wrap(err, "failed to prune non-Go files")
+		}
+	}
+
+	if (options & PruneGoTestFiles) != 0 {
+		if err := pruneGoTestFiles(fsState); err != nil {
+			return errors.Wrap(err, "failed to prune Go test files")
+		}
+	}
+
+	if err := deleteEmptyDirs(fsState); err != nil {
+		return errors.Wrap(err, "could not delete empty dirs")
+	}
+
+	return nil
+}
+
+// pruneVendorDirs deletes all nested vendor directories within baseDir.
+func pruneVendorDirs(fsState filesystemState) error {
+	for _, dir := range fsState.dirs {
+		if filepath.Base(dir) == "vendor" {
+			err := os.RemoveAll(filepath.Join(fsState.root, dir))
+			if err != nil && !os.IsNotExist(err) {
+				return err
+			}
+		}
+	}
+
+	for _, link := range fsState.links {
+		if filepath.Base(link.path) == "vendor" {
+			err := os.Remove(filepath.Join(fsState.root, link.path))
+			if err != nil && !os.IsNotExist(err) {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// pruneUnusedPackages deletes unimported packages found in fsState.
+// Determining whether packages are imported or not is based on the passed LockedProject.
+func pruneUnusedPackages(lp LockedProject, fsState filesystemState) (map[string]interface{}, error) {
+	unusedPackages := calculateUnusedPackages(lp, fsState)
+	toDelete := collectUnusedPackagesFiles(fsState, unusedPackages)
+
+	for _, path := range toDelete {
+		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+			return nil, err
+		}
+	}
+
+	return unusedPackages, nil
+}
+
+// calculateUnusedPackages generates a list of unused packages in lp.
+func calculateUnusedPackages(lp LockedProject, fsState filesystemState) map[string]interface{} {
+	unused := make(map[string]interface{})
+	imported := make(map[string]interface{})
+
+	for _, pkg := range lp.Packages() {
+		imported[pkg] = nil
+	}
+
+	// Add the root package if it's not imported.
+	if _, ok := imported["."]; !ok {
+		unused["."] = nil
+	}
+
+	for _, dirPath := range fsState.dirs {
+		pkg := filepath.ToSlash(dirPath)
+
+		if _, ok := imported[pkg]; !ok {
+			unused[pkg] = nil
+		}
+	}
+
+	return unused
+}
+
+// collectUnusedPackagesFiles returns a slice of all files in the unused
+// packages based on fsState.
+func collectUnusedPackagesFiles(fsState filesystemState, unusedPackages map[string]interface{}) []string {
+	// TODO(ibrasho): is this useful?
+	files := make([]string, 0, len(unusedPackages))
+
+	for _, path := range fsState.files {
+		// Keep preserved files.
+		if isPreservedFile(filepath.Base(path)) {
+			continue
+		}
+
+		pkg := filepath.ToSlash(filepath.Dir(path))
+
+		if _, ok := unusedPackages[pkg]; ok {
+			files = append(files, filepath.Join(fsState.root, path))
+		}
+	}
+
+	return files
+}
+
+func isSourceFile(path string) bool {
+	ext := fileExt(path)
+
+	// Refer to: https://github.com/golang/go/blob/release-branch.go1.9/src/go/build/build.go#L750
+	switch ext {
+	case ".go":
+		return true
+	case ".c":
+		return true
+	case ".cc", ".cpp", ".cxx":
+		return true
+	case ".m":
+		return true
+	case ".h", ".hh", ".hpp", ".hxx":
+		return true
+	case ".f", ".F", ".for", ".f90":
+		return true
+	case ".s":
+		return true
+	case ".S":
+		return true
+	case ".swig":
+		return true
+	case ".swigcxx":
+		return true
+	case ".syso":
+		return true
+	}
+	return false
+}
+
+// pruneNonGoFiles delete all non-Go files existing in fsState.
+//
+// Files matching licenseFilePrefixes and legalFileSubstrings are not pruned.
+func pruneNonGoFiles(fsState filesystemState) error {
+	toDelete := make([]string, 0, len(fsState.files)/4)
+
+	for _, path := range fsState.files {
+		if isSourceFile(path) {
+			continue
+		}
+
+		// Ignore preserved files.
+		if isPreservedFile(filepath.Base(path)) {
+			continue
+		}
+
+		toDelete = append(toDelete, filepath.Join(fsState.root, path))
+	}
+
+	for _, path := range toDelete {
+		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// isPreservedFile checks if the file name indicates that the file should be
+// preserved based on licenseFilePrefixes or legalFileSubstrings.
+// This applies only to non-source files.
+func isPreservedFile(name string) bool {
+	if isSourceFile(name) {
+		return false
+	}
+
+	name = strings.ToLower(name)
+
+	for _, prefix := range licenseFilePrefixes {
+		if strings.HasPrefix(name, prefix) {
+			return true
+		}
+	}
+
+	for _, substring := range legalFileSubstrings {
+		if strings.Contains(name, substring) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// pruneGoTestFiles deletes all Go test files (*_test.go) in fsState.
+func pruneGoTestFiles(fsState filesystemState) error {
+	toDelete := make([]string, 0, len(fsState.files)/2)
+
+	for _, path := range fsState.files {
+		if strings.HasSuffix(path, "_test.go") {
+			toDelete = append(toDelete, filepath.Join(fsState.root, path))
+		}
+	}
+
+	for _, path := range toDelete {
+
+... [file ini memiliki total 436 baris, hanya menampilkan 400 baris pertama] ...
+
+

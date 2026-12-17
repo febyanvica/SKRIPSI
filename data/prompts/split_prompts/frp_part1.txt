@@ -1,0 +1,770 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: frp
+- Ekosistem: Go
+
+STRUKTUR FOLDER:
+├── .circleci
+│   └── config.yml
+├── assets
+│   └── assets.go
+├── client
+│   ├── configmgmt
+│   │   └── types.go
+│   ├── event
+│   │   └── event.go
+│   ├── health
+│   │   ├── health.go
+│   │   └── health_test.go
+│   ├── http
+│   │   ├── model
+│   │   ├── controller.go
+│   │   └── controller_test.go
+│   ├── proxy
+│   │   ├── general_tcp.go
+│   │   ├── plugin_reload_test.go
+│   │   ├── proxy.go
+│   │   ├── proxy_manager.go
+│   │   ├── proxy_test.go
+│   │   ├── proxy_wrapper.go
+│   │   ├── proxy_wrapper_test.go
+│   │   ├── sudp.go
+│   │   ├── udp.go
+│   │   ├── udp_test.go
+│   │   ├── xtcp.go
+│   │   └── xtcp_test.go
+│   ├── visitor
+│   │   ├── stcp.go
+│   │   ├── sudp.go
+│   │   ├── visitor.go
+│   │   ├── visitor_manager.go
+│   │   └── xtcp.go
+│   ├── api_router.go
+│   ├── config_manager.go
+│   ├── config_manager_certificate_test.go
+│   ├── config_manager_test.go
+│   ├── connector.go
+│   ├── control.go
+│   ├── control_session.go
+│   ├── control_session_test.go
+│   ├── control_udp_test.go
+│   ├── metrics_server_test.go
+│   ├── service.go
+│   ├── service_lifecycle_test.go
+│   ├── service_reload_test.go
+│   ├── service_shutdown_test.go
+│   └── service_test.go
+├── cmd
+│   ├── frpc
+│   │   ├── sub
+│   │   └── main.go
+│   └── frps
+│       ├── main.go
+│       ├── root.go
+│       └── verify.go
+├── conf
+│   ├── legacy
+│   │   ├── frpc_legacy_full.ini
+│   │   └── frps_legacy_full.ini
+│   ├── frpc.toml
+│   ├── frpc_full_example.toml
+│   ├── frps.toml
+│   └── frps_full_example.toml
+├── dockerfiles
+│   ├── Dockerfile-for-frpc
+│   └── Dockerfile-for-frps
+├── hack
+│   ├── download.sh
+│   ├── run-e2e-compatibility.sh
+│   └── run-e2e.sh
+├── pkg
+│   ├── auth
+│   │   ├── legacy
+│   │   ├── auth.go
+│   │   ├── oidc.go
+│   │   ├── oidc_test.go
+│   │   ├── pass.go
+│   │   └── token.go
+│   ├── config
+│   │   ├── legacy
+│   │   ├── source
+│   │   ├── types
+│   │   ├── v1
+│   │   ├── flags.go
+│   │   ├── load.go
+│   │   ├── load_test.go
+│   │   └── template.go
+│   ├── errors
+│   │   └── errors.go
+│   ├── metrics
+│   │   ├── aggregate
+│   │   ├── mem
+│   │   ├── prometheus
+│   │   ├── text
+│   │   └── metrics.go
+│   ├── msg
+│   │   ├── conn_test.go
+│   │   ├── ctl.go
+│   │   ├── handler.go
+│   │   ├── handler_shutdown_test.go
+│   │   ├── handler_write_error_test.go
+│   │   ├── handler_yamux_test.go
+│   │   ├── msg.go
+│   │   ├── msg_test.go
+│   │   ├── udp_benchmark_test.go
+│   │   ├── udp_binary.go
+│   │   ├── udp_binary_test.go
+│   │   ├── wire_v2.go
+│   │   └── wire_v2_test.go
+│   ├── naming
+│   │   ├── names.go
+│   │   └── names_test.go
+│   ├── nathole
+│   │   ├── analysis.go
+│   │   ├── analysis_test.go
+│   │   ├── classify.go
+│   │   ├── controller.go
+│   │   ├── discovery.go
+│   │   ├── discovery_test.go
+│   │   ├── nathole.go
+│   │   └── utils.go
+│   ├── plugin
+│   │   ├── client
+│   │   ├── server
+│   │   └── visitor
+│   ├── policy
+│   │   ├── featuregate
+│   │   └── security
+│   ├── proto
+│   │   ├── udp
+│   │   └── wire
+│   ├── sdk
+│   │   └── client
+│   ├── ssh
+│   │   ├── gateway.go
+│   │   ├── server.go
+│   │   ├── server_test.go
+│   │   └── terminal.go
+│   ├── transport
+│   │   ├── message.go
+│   │   ├── tls.go
+│   │   └── tls_test.go
+│   ├── util
+│   │   ├── http
+│   │   ├── jsonx
+│   │   ├── limit
+│   │   ├── log
+│   │   ├── metric
+│   │   ├── net
+│   │   ├── system
+│   │   ├── tcpmux
+│   │   ├── util
+│   │   ├── validation
+│   │   ├── version
+│   │   ├── vhost
+│   │   ├── wait
+│   │   └── xlog
+│   ├── virtual
+│   │   └── client.go
+│   └── vnet
+│       ├── controller.go
+│       ├── controller_test.go
+│       ├── message.go
+│       ├── tun.go
+│       ├── tun_darwin.go
+│       ├── tun_linux.go
+│       └── tun_unsupported.go
+├── server
+│   ├── controller
+│   │   └── resource.go
+│   ├── group
+│   │   ├── base.go
+│   │   ├── base_test.go
+│   │   ├── group.go
+│   │   ├── http.go
+│   │   ├── https.go
+│   │   ├── listener.go
+│   │   ├── listener_test.go
+│   │   ├── registry.go
+│   │   ├── registry_test.go
+│   │   ├── tcp.go
+│   │   └── tcpmux.go
+│   ├── http
+│   │   ├── model
+│   │   ├── controller.go
+│   │   ├── controller_test.go
+│   │   ├── controller_v2.go
+│   │   ├── controller_v2_proxy_spec_test.go
+│   │   └── controller_v2_test.go
+│   ├── metrics
+│   │   └── metrics.go
+│   ├── ports
+│   │   ├── ports.go
+│   │   └── ports_test.go
+│   ├── proxy
+│   │   ├── http.go
+│   │   ├── https.go
+│   │   ├── proxy.go
+│   │   ├── proxy_test.go
+│   │   ├── stcp.go
+│   │   ├── sudp.go
+│   │   ├── sudp_benchmark_test.go
+│   │   ├── sudp_test.go
+│   │   ├── tcp.go
+│   │   ├── tcpmux.go
+│   │   ├── udp.go
+│   │   ├── xtcp.go
+│   │   └── xtcp_test.go
+│   ├── registry
+│   │   ├── registry.go
+│   │   └── registry_test.go
+│   ├── visitor
+│   │   ├── visitor.go
+│   │   └── visitor_test.go
+│   ├── api_router.go
+│   ├── control.go
+│   ├── control_session_test.go
+│   ├── control_test.go
+│   ├── metrics_server_test.go
+│   ├── service.go
+│   ├── service_lifecycle_test.go
+│   └── service_test.go
+├── web
+│   ├── frpc
+│   │   ├── public
+│   │   ├── src
+│   │   ├── auto-imports.d.ts
+│   │   ├── components.d.ts
+│   │   ├── embed.go
+│   │   ├── embed_stub.go
+│   │   ├── eslint.config.js
+│   │   ├── index.html
+│   │   ├── Makefile
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.node.json
+│   │   └── vite.config.mts
+│   ├── frps
+│   │   ├── public
+│   │   ├── src
+│   │   ├── auto-imports.d.ts
+│   │   ├── components.d.ts
+│   │   ├── embed.go
+│   │   ├── embed_stub.go
+│   │   ├── eslint.config.js
+│   │   ├── index.html
+│   │   ├── Makefile
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.node.json
+│   │   └── vite.config.mts
+│   ├── shared
+│   │   ├── components
+│   │   ├── css
+│   │   └── package.json
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vitest.config.mts
+├── AGENTS.md
+├── CLAUDE.md
+├── go.mod
+├── go.sum
+├── LICENSE
+├── Makefile
+├── Makefile.cross-compiles
+├── package.sh
+└── Release.md
+
+METADATA PAKET (jika ada):
+
+### go.mod
+```
+module github.com/fatedier/frp
+
+go 1.26.0
+
+require (
+	github.com/armon/go-socks5 v0.0.0-20160902184237-e75332964ef5
+	github.com/coreos/go-oidc/v3 v3.21.0
+	github.com/fatedier/golib v0.8.2
+	github.com/fatedier/yamux v0.3.0
+	github.com/google/uuid v1.6.0
+	github.com/gorilla/mux v1.8.1
+	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
+	github.com/onsi/ginkgo/v2 v2.34.0
+	github.com/onsi/gomega v1.44.0
+	github.com/pelletier/go-toml/v2 v2.4.3
+	github.com/pires/go-proxyproto v0.15.0
+	github.com/prometheus/client_golang v1.25.0
+	github.com/prometheus/client_model v0.6.3
+	github.com/prometheus/common v0.72.0
+	github.com/quic-go/quic-go v0.65.0
+	github.com/rodaine/table v1.4.1
+	github.com/samber/lo v1.53.0
+	github.com/songgao/water v0.0.0-20200317203138-2b4b6d7c09d8
+	github.com/spf13/cobra v1.10.2
+	github.com/spf13/pflag v1.0.10
+	github.com/stretchr/testify v1.12.1
+	github.com/tidwall/gjson v1.20.0
+	github.com/vishvananda/netlink v1.3.1
+	github.com/xtaci/kcp-go/v5 v5.6.73
+	golang.org/x/crypto v0.58.0
+	golang.org/x/net v0.62.0
+	golang.org/x/oauth2 v0.37.0
+	golang.org/x/sync v0.24.0
+	golang.org/x/sys v0.50.0
+	golang.org/x/time v0.16.0
+	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee
+	gopkg.in/ini.v1 v1.67.3
+	k8s.io/apimachinery v0.37.2
+	k8s.io/client-go v0.37.2
+	k8s.io/utils v0.0.0-20261023123148-ca04ba58ecab
+)
+
+require (
+	github.com/Azure/go-ntlmssp v0.1.1 // indirect
+	github.com/Masterminds/semver/v3 v3.4.0 // indirect
+	github.com/beorn7/perks v1.0.1 // indirect
+	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.4 // indirect
+	github.com/go-logr/logr v1.4.3 // indirect
+	github.com/go-task/slim-sprig/v3 v3.0.0 // indirect
+	github.com/golang/snappy v0.0.4 // indirect
+	github.com/google/go-cmp v0.7.0 // indirect
+	github.com/google/pprof v0.0.0-20260402051712-545e8a4df936 // indirect
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/klauspost/cpuid/v2 v2.2.6 // indirect
+	github.com/klauspost/reedsolomon v1.12.0 // indirect
+	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
+	github.com/pkg/errors v0.9.1 // indirect
+	github.com/prometheus/procfs v0.22.0 // indirect
+	github.com/tidwall/match v1.1.1 // indirect
+	github.com/tidwall/pretty v1.2.1 // indirect
+	github.com/tjfoc/gmsm v1.4.1 // indirect
+	github.com/vishvananda/netns v0.0.5 // indirect
+	go.yaml.in/yaml/v2 v2.4.4 // indirect
+	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	golang.org/x/mod v0.41.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/tools v0.51.0 // indirect
+	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
+	google.golang.org/protobuf v1.36.12 // indirect
+	sigs.k8s.io/json v0.0.0-20250730193827-2d320260d730 // indirect
+	sigs.k8s.io/yaml v1.6.0 // indirect
+)
+
+```
+
+
+KODE SUMBER:
+
+--- File: go.mod ---
+module github.com/fatedier/frp
+
+go 1.26.0
+
+require (
+	github.com/armon/go-socks5 v0.0.0-20160902184237-e75332964ef5
+	github.com/coreos/go-oidc/v3 v3.21.0
+	github.com/fatedier/golib v0.8.2
+	github.com/fatedier/yamux v0.3.0
+	github.com/google/uuid v1.6.0
+	github.com/gorilla/mux v1.8.1
+	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
+	github.com/onsi/ginkgo/v2 v2.34.0
+	github.com/onsi/gomega v1.44.0
+	github.com/pelletier/go-toml/v2 v2.4.3
+	github.com/pires/go-proxyproto v0.15.0
+	github.com/prometheus/client_golang v1.25.0
+	github.com/prometheus/client_model v0.6.3
+	github.com/prometheus/common v0.72.0
+	github.com/quic-go/quic-go v0.65.0
+	github.com/rodaine/table v1.4.1
+	github.com/samber/lo v1.53.0
+	github.com/songgao/water v0.0.0-20200317203138-2b4b6d7c09d8
+	github.com/spf13/cobra v1.10.2
+	github.com/spf13/pflag v1.0.10
+	github.com/stretchr/testify v1.12.1
+	github.com/tidwall/gjson v1.20.0
+	github.com/vishvananda/netlink v1.3.1
+	github.com/xtaci/kcp-go/v5 v5.6.73
+	golang.org/x/crypto v0.58.0
+	golang.org/x/net v0.62.0
+	golang.org/x/oauth2 v0.37.0
+	golang.org/x/sync v0.24.0
+	golang.org/x/sys v0.50.0
+	golang.org/x/time v0.16.0
+	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee
+	gopkg.in/ini.v1 v1.67.3
+	k8s.io/apimachinery v0.37.2
+	k8s.io/client-go v0.37.2
+	k8s.io/utils v0.0.0-20261023123148-ca04ba58ecab
+)
+
+require (
+	github.com/Azure/go-ntlmssp v0.1.1 // indirect
+	github.com/Masterminds/semver/v3 v3.4.0 // indirect
+	github.com/beorn7/perks v1.0.1 // indirect
+	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.4 // indirect
+	github.com/go-logr/logr v1.4.3 // indirect
+	github.com/go-task/slim-sprig/v3 v3.0.0 // indirect
+	github.com/golang/snappy v0.0.4 // indirect
+	github.com/google/go-cmp v0.7.0 // indirect
+	github.com/google/pprof v0.0.0-20260402051712-545e8a4df936 // indirect
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/klauspost/cpuid/v2 v2.2.6 // indirect
+	github.com/klauspost/reedsolomon v1.12.0 // indirect
+	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
+	github.com/pkg/errors v0.9.1 // indirect
+	github.com/prometheus/procfs v0.22.0 // indirect
+	github.com/tidwall/match v1.1.1 // indirect
+	github.com/tidwall/pretty v1.2.1 // indirect
+	github.com/tjfoc/gmsm v1.4.1 // indirect
+	github.com/vishvananda/netns v0.0.5 // indirect
+	go.yaml.in/yaml/v2 v2.4.4 // indirect
+	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	golang.org/x/mod v0.41.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/tools v0.51.0 // indirect
+	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
+	google.golang.org/protobuf v1.36.12 // indirect
+	sigs.k8s.io/json v0.0.0-20250730193827-2d320260d730 // indirect
+	sigs.k8s.io/yaml v1.6.0 // indirect
+)
+
+
+
+--- File: cmd/frpc/main.go ---
+// Copyright 2016 fatedier, fatedier@gmail.com
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package main
+
+import (
+	"github.com/fatedier/frp/cmd/frpc/sub"
+	"github.com/fatedier/frp/pkg/util/system"
+	_ "github.com/fatedier/frp/web/frpc"
+)
+
+func main() {
+	system.EnableCompatibilityMode()
+	sub.Execute()
+}
+
+
+
+--- File: cmd/frps/main.go ---
+// Copyright 2018 fatedier, fatedier@gmail.com
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package main
+
+import (
+	_ "github.com/fatedier/frp/pkg/metrics"
+	"github.com/fatedier/frp/pkg/util/system"
+	_ "github.com/fatedier/frp/web/frps"
+)
+
+func main() {
+	system.EnableCompatibilityMode()
+	Execute()
+}
+
+
+
+--- File: web/package.json ---
+{
+  "name": "frp-web",
+  "private": true,
+  "workspaces": ["shared", "frpc", "frps"],
+  "scripts": {
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "2.4.11",
+    "jsdom": "29.1.1",
+    "vitest": "4.1.10",
+    "vue": "^3.5.40"
+  }
+}
+
+
+
+--- File: web/frpc/package.json ---
+{
+  "name": "frpc-dashboard",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "run-p type-check build-only",
+    "preview": "vite preview",
+    "build-only": "vite build",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint ."
+  },
+  "dependencies": {
+    "element-plus": "^2.14.3",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.40",
+    "vue-router": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "@vitejs/plugin-vue": "^6.0.3",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.7.0",
+    "@vue/tsconfig": "^0.8.1",
+    "@vueuse/core": "^14.3.0",
+    "eslint": "^10.8.0",
+    "eslint-plugin-vue": "^10.10.0",
+    "npm-run-all": "^4.1.5",
+    "prettier": "^3.9.6",
+    "sass": "^1.102.0",
+    "terser": "^5.49.0",
+    "typescript": "^5.9.3",
+    "unplugin-auto-import": "^21.0.0",
+    "unplugin-element-plus": "^0.11.2",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "^7.3.0",
+    "vite-svg-loader": "^5.1.0",
+    "vue-tsc": "^3.3.8"
+  }
+}
+
+
+
+--- File: web/frps/package.json ---
+{
+  "name": "frps-dashboard",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "run-p type-check build-only",
+    "preview": "vite preview",
+    "build-only": "vite build",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint ."
+  },
+  "dependencies": {
+    "element-plus": "^2.14.3",
+    "vue": "^3.5.40",
+    "vue-router": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "@vitejs/plugin-vue": "^6.0.3",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.7.0",
+    "@vue/tsconfig": "^0.8.1",
+    "@vueuse/core": "^14.3.0",
+    "eslint": "^10.8.0",
+    "eslint-plugin-vue": "^10.10.0",
+    "npm-run-all": "^4.1.5",
+    "prettier": "^3.9.6",
+    "sass": "^1.102.0",
+    "terser": "^5.49.0",
+    "typescript": "^5.9.3",
+    "unplugin-auto-import": "^21.0.0",
+    "unplugin-element-plus": "^0.11.2",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "^7.3.0",
+    "vite-svg-loader": "^5.1.0",
+    "vue-tsc": "^3.3.8"
+  }
+}
+
+
+
+--- File: web/shared/package.json ---
+{
+  "name": "frp-shared",
+  "private": true
+}
+
+
+
+--- File: web/frpc/src/types/index.ts ---
+export * from './constants'
+export * from './proxy-status'
+export * from './proxy-store'
+export * from './proxy-form'
+export * from './proxy-converters'
+
+
+
+--- File: web/frpc/src/router/index.ts ---
+import { createRouter, createWebHashHistory } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import ClientConfigure from '../views/ClientConfigure.vue'
+import ProxyDetail from '../views/ProxyDetail.vue'
+import ProxyEdit from '../views/ProxyEdit.vue'
+import ProxyList from '../views/ProxyList.vue'
+import VisitorDetail from '../views/VisitorDetail.vue'
+import VisitorEdit from '../views/VisitorEdit.vue'
+import VisitorList from '../views/VisitorList.vue'
+import { useProxyStore } from '../stores/proxy'
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes: [
+    {
+      path: '/',
+      redirect: '/proxies',
+    },
+    {
+      path: '/proxies',
+      name: 'ProxyList',
+      component: ProxyList,
+    },
+    {
+      path: '/proxies/detail/:name',
+      name: 'ProxyDetail',
+      component: ProxyDetail,
+    },
+    {
+      path: '/proxies/create',
+      name: 'ProxyCreate',
+      component: ProxyEdit,
+      meta: { requiresStore: true },
+    },
+    {
+      path: '/proxies/:name/edit',
+      name: 'ProxyEdit',
+      component: ProxyEdit,
+      meta: { requiresStore: true },
+    },
+    {
+      path: '/visitors',
+      name: 'VisitorList',
+      component: VisitorList,
+    },
+    {
+      path: '/visitors/detail/:name',
+      name: 'VisitorDetail',
+      component: VisitorDetail,
+    },
+    {
+      path: '/visitors/create',
+      name: 'VisitorCreate',
+      component: VisitorEdit,
+      meta: { requiresStore: true },
+    },
+    {
+      path: '/visitors/:name/edit',
+      name: 'VisitorEdit',
+      component: VisitorEdit,
+      meta: { requiresStore: true },
+    },
+    {
+      path: '/config',
+      name: 'ClientConfigure',
+      component: ClientConfigure,
+    },
+  ],
+})
+
+router.beforeEach(async (to) => {
+  if (!to.matched.some((record) => record.meta.requiresStore)) {
+    return true
+  }
+
+  const proxyStore = useProxyStore()
+  const enabled = await proxyStore.checkStoreEnabled()
+  if (enabled) {
+    return true
+  }
+
+  ElMessage.warning(
+    'Store is disabled. Enable Store in frpc config to create or edit store entries.',
+  )
+  return { name: 'ProxyList' }
+})
+
+export default router
+
+
+
+--- File: web/frps/src/router/index.ts ---
+import { createRouter, createWebHashHistory } from 'vue-router'
+import ServerOverview from '../views/ServerOverview.vue'
+import Clients from '../views/Clients.vue'
+import ClientDetail from '../views/ClientDetail.vue'
+import Proxies from '../views/Proxies.vue'
+import ProxyDetail from '../views/ProxyDetail.vue'
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  scrollBehavior() {
+    return { top: 0 }
+  },
+  routes: [
+    {
+      path: '/',
+      name: 'ServerOverview',
+      component: ServerOverview,
+    },
+    {
+      path: '/clients',
+      name: 'Clients',
+      component: Clients,
+    },
+    {
+      path: '/clients/:key',
+      name: 'ClientDetail',
+      component: ClientDetail,
+    },
+    {
+      path: '/proxies/:type?',
+      name: 'Proxies',
+      component: Proxies,
+    },
+    {
+      path: '/proxy/:name',
+      name: 'ProxyDetail',
+      component: ProxyDetail,
+    },
+  ],
+})
+
+export default router
+
+
+

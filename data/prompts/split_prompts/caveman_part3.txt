@@ -1,0 +1,849 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: mcp/cmd/caveman-mcp/main.go ---
+// Command caveman-mcp is the Caveman MCP server over stdio. An MCP host (Claude
+// Code, Cursor, …) spawns it and speaks JSON-RPC on stdin/stdout; the three
+// caveman_* tools wrap the Caveman Engine. Logs go to stderr only — stdout
+// is the protocol channel.
+//
+// By default it opens the SHARED file recovery store (CAVEMAN_CCR_DB, else
+// ~/.caveman/ccr.db) — the same store the Caveman gateway writes — so a
+// caveman_retrieve here resolves handles the proxy disclosed (this is what lets a
+// wrapped agent recover proxy-elided detail on streaming requests). Set
+// CAVEMAN_MCP_EPHEMERAL=1 for a fresh in-memory store that touches no disk.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"sort"
+
+	"github.com/JuliusBrussee/caveman/engine"
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+	"github.com/JuliusBrussee/caveman/mcp"
+	"github.com/JuliusBrussee/caveman/mcp/codemode"
+)
+
+var version = "dev"
+
+func main() {
+	if len(os.Args) > 1 && os.Args[1] == "codemode" {
+		os.Exit(runCodemode(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "tools" {
+		os.Exit(runCompanionTools(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
+	}
+	if handled, code := handleArgs(os.Args[1:], os.Stdout, os.Stderr); handled {
+		os.Exit(code)
+	}
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		os.Exit(1)
+	}
+	defer store.Close()
+
+	eng := engine.New(store, nil)
+	srv := mcp.NewServerVersion("caveman", version, mcp.EngineTools(eng, logger), logger)
+	if err := srv.Serve(os.Stdin, os.Stdout); err != nil {
+		logger.Error("serve", "err", err)
+		os.Exit(1)
+	}
+}
+
+func runCodemode(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("codemode", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	configPath := fs.String("config", "", "Path to JSON MCP server config file (mcpServers)")
+	workspace := fs.String("workspace", "", "Workspace root directory (defaults to cwd)")
+	discover := fs.Bool("discover", false, "Auto-discover MCP servers from user-home agent configs (Claude, Codex, Gemini, Qwen, OpenCode, Cursor, OpenClaw, Hermes)")
+	trustWorkspace := fs.Bool("trust-workspace", false, "Also auto-discover workspace-local .mcp.json/.gemini/.qwen configs during --discover (opt-in for trusted repos)")
+	noBuiltins := fs.Bool("no-builtins", false, "Disable built-in repo/pr/browse structured upstreams")
+	noJS := fs.Bool("no-js", false, "Disable embedded QuickJS sandbox (use pure-Go pipeline steps only)")
+	allowWritesInExecute := fs.Bool("allow-writes-in-execute", false, "Allow mutating tools inside codemode_execute (default: read-only execute + separate codemode_mutate)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	ws := *workspace
+	if ws == "" {
+		ws, _ = os.Getwd()
+	}
+
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		return 1
+	}
+	defer store.Close()
+
+	eng := engine.New(store, nil)
+	gw := codemode.NewGateway(store, eng, logger)
+	defer gw.Close()
+	if *noJS {
+		gw.SetJSRunnerEnabled(false)
+	}
+	if *allowWritesInExecute {
+		gw.SetAllowWritesInExecute(true)
+	}
+
+	ctx := context.Background()
+	if !*noBuiltins {
+		for _, up := range []codemode.Upstream{
+			codemode.NewRepoUpstream(ws, store, eng),
+			codemode.NewPRUpstream(ws, store, eng, nil),
+			codemode.NewBrowseUpstream(eng, logger, nil),
+		} {
+			if err := gw.AddUpstream(ctx, up); err != nil {
+				logger.Warn("register builtin upstream failed", "upstream", up.Name(), "err", err)
+			}
+		}
+	}
+
+	servers := map[string]codemode.ServerConfig{}
+	if *discover || *configPath == "" {
+		home, _ := os.UserHomeDir()
+		discoverWS := ""
+		if *trustWorkspace {
+			discoverWS = ws
+		}
+		for k, v := range codemode.DiscoverUserMCPConfigs(discoverWS, home) {
+			servers[k] = v
+		}
+	}
+	if *configPath != "" {
+		loaded, err := codemode.LoadConfigFile(*configPath)
+		if err != nil {
+			logger.Error("load codemode config", "path", *configPath, "err", err)
+			return 1
+		}
+		for k, v := range loaded {
+			servers[k] = v
+		}
+	}
+
+	names := make([]string, 0, len(servers))
+	for name := range servers {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		up, err := codemode.StartUpstream(ctx, name, servers[name], logger)
+		if err != nil {
+			logger.Warn("downstream mcp server skipped", "server", name, "err", err)
+			continue
+		}
+		if err := gw.AddUpstream(ctx, up); err != nil {
+			logger.Warn("index downstream mcp server failed", "server", name, "err", err)
+			if closer, ok := up.(io.Closer); ok {
+				_ = closer.Close()
+			}
+		}
+	}
+
+	srv := mcp.NewServerVersion("caveman-codemode", version, gw.Tools(), logger)
+	if err := srv.Serve(stdin, stdout); err != nil {
+		logger.Error("serve codemode", "err", err)
+		return 1
+	}
+	return 0
+}
+
+// runCompanionTools serves Caveman's bounded structured tools (repo, pr,
+// optional lazy browse, and caveman_retrieve) directly as flat MCP tools
+// without wrapping external MCP servers — designed to plug straight into
+// harnesses with native codemodes (Claude Code, Codex CLI, OpenCode).
+func runCompanionTools(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("tools", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	workspace := fs.String("workspace", "", "Workspace root directory (defaults to cwd)")
+	noBrowse := fs.Bool("no-browse", false, "Disable lazy browser_snapshot/browser_act/browser_eval tools")
+	noRetrieve := fs.Bool("no-retrieve", false, "Omit caveman_retrieve (use when caveman wrap already registers caveman MCP)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	ws := *workspace
+	if ws == "" {
+		ws, _ = os.Getwd()
+	}
+
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		return 1
+	}
+	defer store.Close()
+
+	eng := engine.New(store, nil)
+	tools, cleanup := codemode.CompanionToolsWithOptions(ws, store, eng, logger, codemode.CompanionOptions{
+		IncludeBrowse:   !*noBrowse,
+		IncludeRetrieve: !*noRetrieve,
+	})
+	defer func() { _ = cleanup() }()
+
+	srv := mcp.NewServerVersion("caveman-tools", version, tools, logger)
+	if err := srv.Serve(stdin, stdout); err != nil {
+		logger.Error("serve companion tools", "err", err)
+		return 1
+	}
+	return 0
+}
+
+func handleArgs(args []string, stdout, stderr io.Writer) (bool, int) {
+	if len(args) == 0 {
+		return false, 0
+	}
+	if len(args) == 2 && args[0] == "version" && args[1] == "--json" {
+		err := json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.mcp.version.v1",
+			"capabilities": []string{"mcp_recovery", "build_stamped_version", "recovery_verification", "codemode"},
+		})
+		if err != nil {
+			return true, 1
+		}
+		return true, 0
+	}
+	_, _ = io.WriteString(stderr, "usage: caveman-mcp [version --json]\n")
+	return true, 2
+}
+
+// openRecoveryStore opens the shared file CCR store the proxy uses, so handles are
+// resolvable across processes. CAVEMAN_MCP_EPHEMERAL=1 forces an in-memory store
+// (no disk). The path mirrors the proxy: CAVEMAN_CCR_DB, else ~/.caveman/ccr.db.
+func openRecoveryStore() (*ccr.Store, error) {
+	if os.Getenv("CAVEMAN_MCP_EPHEMERAL") == "1" {
+		return ccr.OpenMemory()
+	}
+	path := os.Getenv("CAVEMAN_CCR_DB")
+	if path == "" {
+		home := os.Getenv("CAVEMAN_HOME")
+		if home == "" {
+			h, err := os.UserHomeDir()
+			if err != nil {
+				return ccr.OpenMemory()
+			}
+			home = filepath.Join(h, ".caveman")
+		}
+		if err := os.MkdirAll(home, 0o700); err != nil {
+			return nil, fmt.Errorf("create recovery directory %q: %w", home, err)
+		}
+		path = filepath.Join(home, "ccr.db")
+	}
+	return ccr.Open(path)
+}
+
+
+
+--- File: src/plugins/opencode/server.js ---
+// caveman — opencode 2.x entry point.
+//
+// opencode 2 dropped the 1.x plugin API: it loads this directory's
+// `server.js` and wants a default export `{ id, setup(ctx) }`. opencode 1.x
+// never loads this file: the opencode.json entry names this directory, which
+// 1.x imports through package.json `main` (plugin.js).
+//
+// No second implementation: this adapts plugin.js's 1.x hooks to the 2.x API
+// (https://opencode.ai/v2/docs/build/plugins/migrate-v1):
+//   event                               → ctx.event.subscribe()
+//   chat.message                        → ctx.session.hook('prompt')
+//   experimental.chat.system.transform  → ctx.session.hook('context')
+
+import { CavemanPlugin } from './plugin.js';
+
+// One active setup per location. opencode 2 can find this directory twice:
+// the `plugin` entry in opencode.json (1.x needs it) and the auto-discovery of
+// plugins/. opencode 2.0.29 activates one copy (it drops a duplicate plugin
+// id), but nothing here relied on that. A second active setup would register
+// a second event subscriber, prompt hook and context hook: two banners per
+// request, and every /caveman applied twice. The registry is process-wide
+// (globalThis + Symbol.for) because a second copy can be a second module
+// instance. The key is the location, because one opencode 2 service can run
+// this plugin for several projects at once.
+//
+// A later setup for the same location is a no-op until the first one is
+// disposed. opencode 2.0.29 closes the old plugin scope before it loads the
+// new one on a reload, so a reload still activates the new copy.
+const ACTIVE = Symbol.for('caveman.opencode.setup');
+const active = globalThis[ACTIVE] instanceof Set ? globalThis[ACTIVE] : (globalThis[ACTIVE] = new Set());
+
+function locationKey(ctx) {
+  const location = ctx && ctx.location;
+  if (!location || typeof location.directory !== 'string') return '';
+  return location.directory + '\0' + (location.workspaceID || '');
+}
+
+export default {
+  id: 'caveman',
+  async setup(ctx) {
+    const key = locationKey(ctx);
+    if (active.has(key)) return () => {};
+    active.add(key);
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      active.delete(key);
+    };
+
+    let hooks;
+    try {
+      hooks = await CavemanPlugin(ctx);
+    } catch (error) {
+      release();
+      throw error;
+    }
+
+    // Subagent sessions: their prompts are written by the model, so they must
+    // not switch the user's mode.
+    const children = new Set();
+    const controller = new AbortController();
+    (async () => {
+      for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
+        if (event?.type === 'session.created' && event.data?.parentID) children.add(event.data.sessionID);
+        await hooks.event({ event });
+      }
+    })().catch(() => {});
+
+    // The prompt text is mutable; plugin.js rewrites it for /caveman status.
+    try {
+      await ctx.session.hook('prompt', async (event) => {
+        if (!event.prompt || typeof event.prompt.text !== 'string') return;
+        if (children.has(event.sessionID)) return;
+        const part = { type: 'text', text: event.prompt.text };
+        await hooks['chat.message']({}, { parts: [part] });
+        event.prompt.text = part.text;
+      });
+
+      await ctx.session.hook('context', async (event) => {
+        const system = [];
+        await hooks['experimental.chat.system.transform']({}, { system });
+        for (const text of system) event.system.push({ type: 'text', text });
+      });
+    } catch (error) {
+      // A failed setup must not leave the location marked as active.
+      controller.abort();
+      release();
+      throw error;
+    }
+
+    return () => {
+      controller.abort();
+      release();
+    };
+  },
+};
+
+
+
+--- File: engine/cmd/caveman-wasm/main.go ---
+//go:build js && wasm
+
+// Command caveman-wasm is the engine compiled for the browser. It registers
+// JS-callable globals — cavemanCompress, cavemanDetect, cavemanRetrieve — backed
+// by the same compressors as the native engine, with an in-memory CCR store.
+// Build it with `GOOS=js GOARCH=wasm go build ./engine/cmd/caveman-wasm`. Token
+// figures are local estimates.
+package main
+
+import (
+	"syscall/js"
+
+	"github.com/JuliusBrussee/caveman/engine"
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+)
+
+func main() {
+	store, err := ccr.OpenMemory()
+	if err != nil {
+		panic(err) // an in-memory store cannot fail to open; if it does, fail loudly
+	}
+	eng := engine.New(store, nil)
+
+	js.Global().Set("cavemanCompress", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) < 1 || args[0].Type() != js.TypeString {
+			return passThrough("")
+		}
+		return compress(eng, args[0].String())
+	}))
+
+	js.Global().Set("cavemanDetect", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) < 1 || args[0].Type() != js.TypeString {
+			return engine.TypeText
+		}
+		return eng.Detect([]byte(args[0].String()))
+	}))
+
+	js.Global().Set("cavemanRetrieve", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) < 1 || args[0].Type() != js.TypeString {
+			return map[string]any{"ok": false, "error": "cave_invalid_arguments"}
+		}
+		original, err := eng.Retrieve(args[0].String())
+		if err != nil {
+			return map[string]any{"ok": false, "error": "cave_unknown_handle"}
+		}
+		return map[string]any{"ok": true, "original": string(original)}
+	}))
+
+	// Signal readiness to the host page if it provided a callback, then block so
+	// the registered functions stay callable for the page's lifetime.
+	if ready := js.Global().Get("cavemanReady"); ready.Type() == js.TypeFunction {
+		ready.Invoke()
+	}
+	select {}
+}
+
+// compress runs the engine and returns a plain JS object. It is fail-closed: on
+// any engine error it returns the original unchanged with ratio 0 — never throws.
+func compress(eng *engine.Engine, input string) any {
+	res, err := eng.Compress([]byte(input), engine.Options{Mode: engine.ModeCompress})
+	if err != nil {
+		return passThrough(input)
+	}
+	var handle any
+	if res.RecoveryHandle != "" {
+		handle = res.RecoveryHandle
+	}
+	return map[string]any{
+		"output":            string(res.Output),
+		"ratio":             res.Ratio,
+		"tokens_before":     res.TokensBefore,
+		"tokens_after":      res.TokensAfter,
+		"token_count_basis": res.TokenCountBasis,
+		"basis":             res.Basis,
+		"content_type":      res.ContentType,
+		"recovery_handle":   handle,
+	}
+}
+
+func passThrough(input string) any {
+	return map[string]any{
+		"output":            input,
+		"ratio":             0.0,
+		"tokens_before":     0,
+		"tokens_after":      0,
+		"token_count_basis": "unavailable",
+		"basis":             engine.BasisInferred,
+		"content_type":      engine.TypeText,
+		"recovery_handle":   nil,
+	}
+}
+
+
+
+--- File: proxy/cmd/caveman-proxy/main.go ---
+// Command caveman-proxy is the standalone byte-safe proxy binary. `caveman start`
+// launches it; it loads caveman.yaml, opens the local ~/.caveman/ spend store,
+// and serves the byte-safe lifecycle on 127.0.0.1:8787 with zero cloud
+// dependencies. Every savings figure it records is `inferred`.
+//
+// Subcommands:
+//
+//	caveman-proxy          serve the proxy (default)
+//	caveman-proxy serve    serve the proxy
+//	caveman-proxy stats    print local spend summary JSON; --recent N prints newest rows
+//	caveman-proxy trial    analyze/report/export local trial data
+//	caveman-proxy usage    import/link/refresh/unlink local usage data
+//	caveman-proxy learn    scan/report/apply/applied/simulate the local setup profiler
+//	                       scan [--repo substring] --retro [--behavior-budget-ms N] [--retro-budget-ms N]
+//	                       bounds both passes and adds the retrospective
+//	                       "would-have-saved" block for the scanned window
+package main
+
+import (
+	"cmp"
+	"context"
+	"crypto/subtle"
+	"crypto/tls"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"maps"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+	"github.com/JuliusBrussee/caveman/mem"
+	"github.com/JuliusBrussee/caveman/proxy/internal/cloudlink"
+	"github.com/JuliusBrussee/caveman/proxy/internal/config"
+	"github.com/JuliusBrussee/caveman/proxy/internal/identity"
+	"github.com/JuliusBrussee/caveman/proxy/internal/nativehook"
+	"github.com/JuliusBrussee/caveman/proxy/internal/nativeruntime"
+	"github.com/JuliusBrussee/caveman/proxy/internal/runstate"
+	"github.com/JuliusBrussee/caveman/proxy/internal/securehome"
+	"github.com/JuliusBrussee/caveman/proxy/internal/sessionusage"
+	"github.com/JuliusBrussee/caveman/proxy/internal/standalone"
+	"github.com/JuliusBrussee/caveman/proxy/internal/store"
+	"github.com/JuliusBrussee/caveman/shared/platform/env"
+	"github.com/JuliusBrussee/caveman/shared/platform/redact"
+	"gopkg.in/yaml.v3"
+)
+
+var version = "dev"
+
+func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr}))
+	cmd := "serve"
+	if len(os.Args) > 1 {
+		cmd = os.Args[1]
+	}
+	switch cmd {
+	case "stats":
+		runStats(logger, os.Args[2:])
+	case "agent-evidence":
+		runAgentEvidence(logger, os.Args[2:])
+	case "trial":
+		runTrial(logger, os.Args[2:])
+	case "usage":
+		runUsage(logger, os.Args[2:])
+	case "learn":
+		// learn prints its result document on stdout; a failure has to reach
+		// stderr, which is the only stream the CLI surfaces when the child exits
+		// non-zero.
+		runLearn(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr})), os.Args[2:])
+	case "status":
+		// status prints one JSON document on stdout, which the CLI parses whole.
+		// Its diagnostics go to stderr so a config error cannot interleave a
+		// second JSON object into that document.
+		runStatus(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr})), os.Args[2:])
+	case "version":
+		runVersion(os.Args[2:])
+	case "recovery-store":
+		// Prints one JSON document on stdout for the CLI; diagnostics go to
+		// stderr.
+		runRecoveryStore(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr})), os.Args[2:])
+	case "native-why":
+		runNativeWhy(logger, os.Args[2:])
+	case "native-hook":
+		runNativeHookBridge(os.Args[2:])
+	case "provider-login":
+		runProviderLogin(os.Args[2:])
+	case "serve":
+		runServe(logger)
+	default:
+		logger.Error("unknown caveman-proxy subcommand", "command", cmd)
+		os.Exit(2)
+	}
+}
+
+const nativeHookMaxPayloadBytes = 2 * 1024 * 1024
+
+func runNativeHookBridge(args []string) {
+	if len(args) == 0 {
+		return
+	}
+	agent := args[0]
+	adapter := argFlag(args[1:], "--adapter", "")
+	node := argFlag(args[1:], "--node", "")
+	home := env.String("CAVEMAN_HOME", "")
+	if home == "" {
+		userHome, err := os.UserHomeDir()
+		if err != nil {
+			return
+		}
+		home = filepath.Join(userHome, ".caveman")
+	}
+	raw, err := readNativeHookPayload(os.Stdin)
+	if err != nil || len(raw) > nativeHookMaxPayloadBytes {
+		return
+	}
+	_ = nativehook.Run(context.Background(), home, agent, adapter, node, raw, os.Stdout, os.Stderr)
+}
+
+func readNativeHookPayload(r io.Reader) ([]byte, error) {
+	raw := make([]byte, 0, 4096)
+	buf := make([]byte, 16*1024)
+	for {
+		n, err := r.Read(buf)
+		if n > 0 {
+			if len(raw)+n > nativeHookMaxPayloadBytes {
+				return nil, fmt.Errorf("native hook payload too large")
+			}
+			raw = append(raw, buf[:n]...)
+			if json.Valid(raw) {
+				return raw, nil
+			}
+		}
+		if err != nil {
+			if err == io.EOF {
+				return raw, nil
+			}
+			return nil, err
+		}
+	}
+}
+
+func runNativeWhy(logger *slog.Logger, args []string) {
+	decisionID := argFlag(args, "--decision", "")
+	if decisionID == "" && len(args) == 1 && !strings.HasPrefix(args[0], "-") {
+		decisionID = args[0]
+	}
+	if decisionID == "" {
+		fmt.Fprintln(os.Stderr, "usage: caveman-proxy native-why --decision <dec_id>")
+		os.Exit(2)
+	}
+	home := mustHome(logger)
+	recovery, err := ccr.Open(ccrPath(home))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "cannot open local Decision Ledger")
+		os.Exit(1)
+	}
+	defer recovery.Close()
+	explanation, err := nativeruntime.ExplainDecision(recovery, decisionID)
+	if errors.Is(err, ccr.ErrNotFound) {
+		fmt.Fprintf(os.Stderr, "decision %s not found\n", decisionID)
+		os.Exit(1)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	printJSON(explanation)
+}
+
+func runAgentEvidence(logger *slog.Logger, args []string) {
+	home := mustHome(logger)
+	sessionID := argFlag(args, "--session", "")
+	buildSHA256 := argFlag(args, "--build", "")
+	planSHA256 := argFlag(args, "--plan", "")
+	spend, err := store.Open(dbPath(home), logger)
+	if err != nil {
+		logger.Error("cannot open local spend store", "error", err)
+		os.Exit(1)
+	}
+	defer spend.Close()
+	evidence, err := spend.AgentEvidenceForBuild(sessionID, buildSHA256, planSHA256)
+	if err != nil {
+		logger.Error("cannot read agent evidence", "error", err)
+		os.Exit(2)
+	}
+	printJSON(map[string]any{
+		"schema":       "caveman.agent.evidence.v1",
+		"basis":        "inferred",
+		"verified_usd": 0,
+		"requests":     evidence,
+	})
+}
+
+func runServe(logger *slog.Logger) {
+	home := mustHome(logger)
+	// The wrap CLI spawns this process detached with stdio ignored, so without
+	// a file every warning the proxy emits (upstream failures, copy errors) is
+	// lost and field reports like #897 arrive with no proxy-side evidence.
+	if f := openProxyLog(filepath.Join(home, "proxy.log"), proxyLogMaxBytes); f != nil {
+		defer f.Close()
+		logger = slog.New(slog.NewJSONHandler(io.MultiWriter(os.Stdout, f), &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr}))
+	}
+	cfg, err := config.Load(env.String("CAVEMAN_CONFIG", filepath.Join(home, "caveman.yaml")))
+	if err != nil {
+		logger.Error("cannot load caveman.yaml", "error", err)
+		os.Exit(1)
+	}
+	for _, skipped := range cfg.SkippedCABundles {
+		logger.Warn("CA bundle env var names an unusable file; skipped", "env", skipped.Env, "error", skipped.Error)
+	}
+	spend, err := store.Open(dbPath(home), logger)
+	if err != nil {
+		logger.Error("cannot open local spend store", "error", err)
+		os.Exit(1)
+	}
+	defer spend.Close()
+	recovery, sessionMarkerKey := initializeNativePersistence(home, ccrPath(home), &cfg, logger)
+	if recovery != nil {
+		defer recovery.Close()
+	}
+
+	// One CCR store backs both exact S4 recovery and typed native-agent session
+	// objects. Record mode still never writes recovery originals: it only permits
+	// metadata-safe native runtime state when an installed host pack sends events.
+	opts := standalone.Options{SessionMarkerKey: sessionMarkerKey, Logger: logger}
+	// Identity and TLS the operator configured never degrade to something
+	// weaker: an unreadable token map, OIDC setting or certificate stops startup.
+	ids, err := standalone.NewIdentity(cfg, logger)
+	if err != nil {
+		logger.Error("cannot load middleware identity", "error", err)
+		os.Exit(1)
+	}
+	var serverTLS *identity.ServerTLS
+	if cfg.TLS.CertFile != "" {
+		if serverTLS, err = identity.NewServerTLS(cfg.TLS.CertFile, cfg.TLS.KeyFile, cfg.TLS.ClientCAFile); err != nil {
+			logger.Error("cannot load TLS listener configuration", "error", err)
+			os.Exit(1)
+		}
+		ids.UseServerTLS(serverTLS) // client certificates re-verify per request
+	}
+	var middlewareStore store.MiddlewareStore = spend
+	if databaseURL := cfg.Middleware.DatabaseURL; databaseURL != "" {
+		shared, err := store.OpenPostgresMiddleware(context.Background(), databaseURL)
+		if err != nil {
+			logger.Error("cannot open the middleware Postgres store", "error", err)
+			os.Exit(1)
+		}
+		defer shared.Close()
+		middlewareStore = shared
+	}
+	framework, err := standalone.NewMiddleware(cfg, middlewareStore, recovery, version, logger, ids)
+	switch {
+	case err != nil && cfg.Middleware.Configured():
+		// A middleware the operator configured (a shared store, keys, identity,
+		// limits) that cannot start exits (and restarts) rather than serving
+		// 503s behind a ready probe. Errors carry no secrets; key errors never
+		// echo the key.
+		logger.Error("framework middleware unavailable", "code", "runtime_initialization", "error", err)
+		os.Exit(1)
+	case err != nil:
+		// The default local middleware: inference keeps working, and readiness
+		// reports the middleware "degraded" (see gateway.Server.ready).
+		logger.Warn("framework middleware unavailable", "code", "runtime_initialization", "error", err)
+		opts.Middleware = middlewareDown{err}
+	default:
+		opts.Middleware = framework
+	}
+	switch {
+	case (cfg.Mode == "compress" || cfg.Mode == "pixel") && recovery != nil:
+		// With the logger: a recovery store that cannot be written stops
+		// compression, and that must not be silent (#1149).
+		opts.Compressor = standalone.NewEngineCompressorWithTrimLevel(recovery, logger, cfg.TrimLevel)
+		// The spend store doubles as the durable replacement cache that keeps a
+		// compressed message byte-identical on every later turn of a conversation.
+		opts.PrefixCache = spend
+	case cfg.ObserveEstimate && cfg.Mode == "record":
+		opts.Compressor = standalone.NewEstimateCompressorWithTrimLevel(cfg.TrimLevel)
+		opts.ObserveEstimate = true
+	}
+	var nativeRuntime *nativeruntime.Runtime
+	var flushRows func() // set once the server exists, before anything serves
+	if recovery != nil {
+		usage := usageAfterFlush{flush: func() { flushRows() }, spend: spend}
+		nativeRuntime = nativeruntime.NewWithReceiptsAndUsage(recovery, filepath.Join(home, "receipts"), usage)
+		// A request the runtime closes unanswered fails open at the host; say so
+		// here, or a runtime that answers nothing looks healthy (#1279).
+		nativeRuntime.Logger = logger
+		opts.SessionFallback = func(now time.Time, provider, model string) (string, string) {
+			return nativeRuntime.UniqueRecentSession(now, 5*time.Second, provider, model)
+		}
+	}
+
+	// Routing asks and runtime/v1 events, only while the CLI is signed in with
+	// the routing module on; every Cloud failure keeps the asked model.
+	link := cloudlink.New(home, logger)
+	link.Start() // the keychain read starts now, not on the first request
+	opts.Cloud = link
+	if nativeRuntime != nil {
+		// A session or prompt starting warms the route path before its model request.
+		nativeRuntime.OnTurnStart = link.Prime
+	}
+	// Rows are finished and written off the request path; server.Close below
+	// writes the last of them before the deferred spend.Close.
+	opts.AsyncRecord = true
+	opts.CacheWarm = cacheWarmSwitch(home, os.Getenv("CAVEMAN_CACHE_WARM"))
+	opts.CacheWarmState = filepath.Join(home, "cache-warm-gaps.json")
+	server := standalone.New(cfg, spend, opts)
+	flushRows = server.Flush
+
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if framework != nil {
+		// Expiry sweeps and batched retrieve renewals, off the request path.
+		go framework.Run(ctx)
+	}
+	reloaders := map[string]identity.Reloader{}
+	if cfg.Middleware.TokenMapFile != "" {
+		reloaders["token_map"] = ids
+	}
+	if serverTLS != nil {
+		reloaders["tls"] = serverTLS
+	}
+	if len(reloaders) > 0 {
+		// Rotated tokens and renewed certificates apply without a restart: on
+		// file change (Kubernetes Secret updates included) or SIGHUP.
+		go identity.Watch(ctx, logger, 10*time.Second, reloaders)
+	}
+	if nativeRuntime != nil {
+		go func() {
+			if err := nativeruntime.Serve(ctx, home, nativeRuntime); err != nil && ctx.Err() == nil {
+				logger.Warn("native runtime unavailable; hooks remain fail-open", "error", err)
+			}
+		}()
+	}
+	// A base URL can outlive the wrapper or any observed hook session. Never
+	// retire its listener on an idle clock, even when an old install exports
+	// CAVEMAN_NATIVE_IDLE_TIMEOUT. Only an explicit stop or process failure ends it.
+
+	handler := server.Handler()
+	if nativeRuntime != nil {
+		// Keep accepting heartbeats from older CLIs. Listener lifetime no longer
+		// depends on these beacons or on native session tracking.
+		handler = withKeepalive(handler, nativeRuntime.Keepalive)
+	}
+	srv := &http.Server{
+		Addr:              cfg.Listen,
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+		MaxHeaderBytes:    1 << 20,
+	}
+	listener, err := net.Listen("tcp", cfg.Listen)
+	if err != nil {
+		logger.Error("cannot bind proxy listener", "addr", cfg.Listen, "error", err)
+		os.Exit(1)
+	}
+	if serverTLS != nil {
+		listener = tls.NewListener(listener, serverTLS.Config())
+	}
+	state, err := runstate.New(cfg.Listen, cfg.Mode, env.String("CAVEMAN_PROXY_OWNER", "start"), version)
+	if err != nil {
+		_ = listener.Close()
+		logger.Error("cannot create proxy run state", "error", err)
+		os.Exit(1)
+	}
+	// Publish active gate inputs so a later wrap can prove a reused proxy matches
+	// its requested recovery contract before making a compression claim.
+	state.RecoveryViaMCP = env.String("CAVEMAN_RECOVERY", "") == "mcp"
+	state.CompatUpstreams = compatUpstreams(cfg)
+	state.ProviderUpstreams = standalone.ProviderUpstreams(cfg)
+	state.CompatForwardHeaders = make(map[string][]string)
+	for name, mount := range cfg.CompatUpstreams() {
+		state.CompatForwardHeaders[name] = append([]string(nil), mount.ForwardHeaders...)
+	}
+	srv.Handler = withRunState(handler, state, loopbackListen(cfg.Listen), cancel)
+	if err := runstate.Write(home, state); err != nil {
+		_ = listener.Close()
+		logger.Error("cannot write proxy run state", "error", err)
+		os.Exit(1)
+	}
+	// Whether inbound requests are gated is the difference between a loopback
+	// dev proxy and one reachable from a VPC. Log the fact, never the token.
+	var mechanisms []string
+	for mechanism, on := range map[string]bool{"token": cfg.AuthToken != "", "token_map": cfg.Middleware.TokenMapFile != "",
+		"oidc": cfg.Middleware.OIDC.Issuer != "", "mtls": cfg.TLS.ClientCAFile != ""} {
+		if on {
+			mechanisms = append(mechanisms, mechanism)
+		}
+
+... [file ini memiliki total 1365 baris, hanya menampilkan 400 baris pertama] ...
+
+

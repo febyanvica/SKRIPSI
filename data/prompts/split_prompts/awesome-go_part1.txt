@@ -1,0 +1,1214 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: awesome-go
+- Ekosistem: Go
+
+STRUKTUR FOLDER:
+├── pkg
+│   ├── markdown
+│   │   ├── convert.go
+│   │   └── convert_test.go
+│   └── slug
+│       ├── generator.go
+│       └── generator_test.go
+├── tmpl
+│   ├── assets
+│   │   ├── favicon
+│   │   ├── fonts
+│   │   ├── sponsors
+│   │   ├── awesome-go.css
+│   │   └── normalize.css
+│   ├── category-index.tmpl.html
+│   ├── index.tmpl.html
+│   ├── project.tmpl.html
+│   ├── robots.txt
+│   └── sitemap.tmpl.xml
+├── AGENTS.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── COVERAGE.md
+├── go.mod
+├── go.sum
+├── LICENSE
+├── main.go
+├── main_test.go
+├── MAINTAINERS
+├── maturity_test.go
+├── netlify.toml
+├── SECURITY.md
+└── stale_repositories_test.go
+
+METADATA PAKET (jika ada):
+
+### go.mod
+```
+module github.com/avelino/awesome-go
+
+go 1.26.0
+
+toolchain go1.27.4
+
+require (
+	github.com/PuerkitoBio/goquery v1.13.0
+	github.com/avelino/slugify v0.0.0-20180501145920-855f152bd774
+	github.com/microcosm-cc/bluemonday v1.0.27
+	github.com/otiai10/copy v1.14.1
+	github.com/yuin/goldmark v1.8.7
+	golang.org/x/oauth2 v0.37.0
+)
+
+require (
+	github.com/andybalholm/cascadia v1.3.4 // indirect
+	github.com/aymerick/douceur v0.2.0 // indirect
+	github.com/gorilla/css v1.0.1 // indirect
+	github.com/otiai10/mint v1.6.3 // indirect
+	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+)
+
+```
+
+
+KODE SUMBER:
+
+--- File: go.mod ---
+module github.com/avelino/awesome-go
+
+go 1.26.0
+
+toolchain go1.27.4
+
+require (
+	github.com/PuerkitoBio/goquery v1.13.0
+	github.com/avelino/slugify v0.0.0-20180501145920-855f152bd774
+	github.com/microcosm-cc/bluemonday v1.0.27
+	github.com/otiai10/copy v1.14.1
+	github.com/yuin/goldmark v1.8.7
+	golang.org/x/oauth2 v0.37.0
+)
+
+require (
+	github.com/andybalholm/cascadia v1.3.4 // indirect
+	github.com/aymerick/douceur v0.2.0 // indirect
+	github.com/gorilla/css v1.0.1 // indirect
+	github.com/otiai10/mint v1.6.3 // indirect
+	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+)
+
+
+
+--- File: main.go ---
+// Package main contains code for generate static site.
+package main
+
+import (
+	"bytes"
+	"embed"
+	"encoding/json"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"html/template"
+	"io"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	texttemplate "text/template"
+	"time"
+
+	"github.com/avelino/awesome-go/pkg/markdown"
+	cp "github.com/otiai10/copy"
+
+	"github.com/PuerkitoBio/goquery"
+	"github.com/avelino/awesome-go/pkg/slug"
+)
+
+// Link contains info about awesome url
+type Link struct {
+	Title       string
+	URL         string
+	Description string
+	ProjectSlug string // non-empty if project page exists → internal link
+}
+
+// Category describe link category
+type Category struct {
+	Title       string
+	Slug        string
+	Description string
+	Links       []Link
+}
+
+// RepoMeta holds metadata fetched from GitHub/GitLab API
+type RepoMeta struct {
+	Stars      int      `json:"stars"`
+	Forks      int      `json:"forks"`
+	License    string   `json:"license"`
+	Language   string   `json:"language"`
+	Topics     []string `json:"topics"`
+	LastPush   string   `json:"last_push"`
+	OpenIssues int      `json:"open_issues"`
+	Archived   bool     `json:"archived"`
+	FetchedAt  string   `json:"fetched_at"`
+}
+
+// Project represents an individual project page
+type Project struct {
+	Title         string
+	URL           string
+	Description   string
+	Slug          string
+	Host          string // "github" or "gitlab"
+	Owner         string
+	Repo          string
+	Meta          *RepoMeta
+	CategoryTitle string
+	CategorySlug  string
+	Related       []Link
+}
+
+// SitemapData holds data for sitemap generation
+type SitemapData struct {
+	Categories map[string]Category
+	Projects   []*Project
+}
+
+// Source files
+const readmePath = "README.md"
+
+// This files should be copied 'as is' to outDir directory
+var staticFiles = []string{
+	"tmpl/assets",
+	"tmpl/robots.txt",
+}
+
+// Templates
+//go:embed tmpl/*.tmpl.html tmpl/*.tmpl.xml
+var tplFs embed.FS
+
+// HTML pages are parsed with html/template so values taken from README.md are
+// escaped for the context (text, attribute, URL, script) they are written to.
+var tpl = template.Must(template.ParseFS(tplFs, "tmpl/*.tmpl.html"))
+
+// The sitemap is kept out of the html/template set: html/template reads the XML
+// declaration as a bogus HTML comment and would not emit it as is, which makes
+// the file invalid XML. The `xml` func escapes every interpolated value.
+var sitemapTpl = texttemplate.Must(
+	texttemplate.New("sitemap.tmpl.xml").Funcs(texttemplate.FuncMap{
+		"now": func() string { return time.Now().Format("2006-01-02") },
+		"xml": escapeXML,
+	}).ParseFS(tplFs, "tmpl/sitemap.tmpl.xml"),
+)
+
+// escapeXML escapes s for use as XML character data.
+func escapeXML(s string) (string, error) {
+	var buf strings.Builder
+	if err := xml.EscapeText(&buf, []byte(s)); err != nil {
+		return "", err
+	}
+
+	return buf.String(), nil
+}
+
+// Output files
+const outDir = "out/" // NOTE: trailing slash is required
+
+var outIndexFile = filepath.Join(outDir, "index.html")
+var outSitemapFile = filepath.Join(outDir, "sitemap.xml")
+
+func main() {
+	if err := buildStaticSite(); err != nil {
+		panic(err)
+	}
+}
+
+func buildStaticSite() error {
+	if err := dropCreateDir(outDir); err != nil {
+		return fmt.Errorf("drop-create out dir: %w", err)
+	}
+
+	if err := renderIndex(readmePath, outIndexFile); err != nil {
+		return fmt.Errorf("convert markdown to html: %w", err)
+	}
+
+	input, err := os.ReadFile(outIndexFile)
+	if err != nil {
+		return fmt.Errorf("read converted html: %w", err)
+	}
+
+	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(input))
+	if err != nil {
+		return fmt.Errorf("create goquery instance: %w", err)
+	}
+
+	categories, err := extractCategories(doc)
+	if err != nil {
+		return fmt.Errorf("extract categories: %w", err)
+	}
+
+	projects := buildProjects(categories)
+	if err := fetchProjectMeta(projects); err != nil {
+		return fmt.Errorf("fetch project metadata: %w", err)
+	}
+
+	if err := renderCategories(categories); err != nil {
+		return fmt.Errorf("render categories: %w", err)
+	}
+
+	if err := renderProjects(projects); err != nil {
+		return fmt.Errorf("render projects: %w", err)
+	}
+
+	if err := rewriteLinksInIndex(doc, categories); err != nil {
+		return fmt.Errorf("rewrite links in index: %w", err)
+	}
+
+	if err := renderSitemap(categories, projects); err != nil {
+		return fmt.Errorf("render sitemap: %w", err)
+	}
+
+	for _, srcFilename := range staticFiles {
+		dstFilename := filepath.Join(outDir, filepath.Base(srcFilename))
+		fmt.Printf("Copy static file: %s -> %s\n", srcFilename, dstFilename)
+		if err := cp.Copy(srcFilename, dstFilename); err != nil {
+			return fmt.Errorf("copy static file `%s` to `%s`: %w", srcFilename, dstFilename, err)
+		}
+	}
+
+	return nil
+}
+
+// dropCreateDir drop and create output directory
+func dropCreateDir(dir string) error {
+	if err := os.RemoveAll(dir); err != nil {
+		return fmt.Errorf("remove dir: %w", err)
+	}
+
+	if err := mkdirAll(dir); err != nil {
+		return fmt.Errorf("create dir: %w", err)
+	}
+
+	return nil
+}
+
+func mkdirAll(path string) error {
+	_, err := os.Stat(path)
+	// directory is exists
+	if err == nil {
+		return nil
+	}
+
+	// unexpected error
+	if !os.IsNotExist(err) {
+		return fmt.Errorf("unexpected result of dir stat: %w", err)
+	}
+
+	// directory is not exists
+	if err := os.MkdirAll(path, 0755); err != nil {
+		return fmt.Errorf("midirAll: %w", err)
+	}
+
+	return nil
+}
+
+func renderCategories(categories map[string]Category) error {
+	for _, category := range categories {
+		categoryDir := filepath.Join(outDir, category.Slug)
+		if err := mkdirAll(categoryDir); err != nil {
+			return fmt.Errorf("create category dir `%s`: %w", categoryDir, err)
+		}
+
+		// FIXME: embed templates
+		categoryIndexFilename := filepath.Join(categoryDir, "index.html")
+		fmt.Printf("Write category Index file: %s\n", categoryIndexFilename)
+
+		html, err := renderCategory(category)
+		if err != nil {
+			return fmt.Errorf("render category `%s`: %w", categoryDir, err)
+		}
+
+		if err := os.WriteFile(categoryIndexFilename, []byte(html), 0644); err != nil {
+			return fmt.Errorf("write category file `%s`: %w", categoryDir, err)
+		}
+	}
+
+	return nil
+}
+
+// renderCategory renders the category page and normalizes it through goquery.
+func renderCategory(category Category) (string, error) {
+	buf := bytes.NewBuffer(nil)
+	if err := tpl.Lookup("category-index.tmpl.html").Execute(buf, category); err != nil {
+		return "", err
+	}
+
+	// Sanitize HTML. This is not necessary, but allows to have content
+	// of all html files in same style.
+	doc, err := goquery.NewDocumentFromReader(buf)
+	if err != nil {
+		return "", fmt.Errorf("create goquery instance: %w", err)
+	}
+
+	html, err := doc.Html()
+	if err != nil {
+		return "", fmt.Errorf("render goquery html: %w", err)
+	}
+
+	return html, nil
+}
+
+func renderSitemap(categories map[string]Category, projects []*Project) error {
+	f, err := os.Create(outSitemapFile)
+	if err != nil {
+		return fmt.Errorf("create sitemap file `%s`: %w", outSitemapFile, err)
+	}
+
+	fmt.Printf("Render Sitemap to: %s\n", outSitemapFile)
+
+	renderErr := writeSitemap(f, categories, projects)
+	closeErr := f.Close()
+	if renderErr != nil {
+		return fmt.Errorf("render sitemap: %w", renderErr)
+	}
+	if closeErr != nil {
+		return fmt.Errorf("close sitemap file `%s`: %w", outSitemapFile, closeErr)
+	}
+
+	return nil
+}
+
+// writeSitemap renders the sitemap template to w.
+func writeSitemap(w io.Writer, categories map[string]Category, projects []*Project) error {
+	data := SitemapData{
+		Categories: categories,
+		Projects:   projects,
+	}
+
+	return sitemapTpl.Execute(w, data)
+}
+
+func extractCategories(doc *goquery.Document) (map[string]Category, error) {
+	categories := make(map[string]Category)
+	var rootErr error
+
+	contentsHeading := doc.Find("body #contents")
+	// Support both direct <ul> sibling and <ul> wrapped in <details>
+	contentsList := contentsHeading.NextFiltered("ul")
+	if contentsList.Length() == 0 {
+		contentsList = contentsHeading.NextFiltered("details").Find("ul").First()
+	}
+
+	contentsList.
+		Find("ul").
+		EachWithBreak(func(_ int, selUl *goquery.Selection) bool {
+			if rootErr != nil {
+				return false
+			}
+
+			selUl.
+				Find("li a").
+				EachWithBreak(func(_ int, s *goquery.Selection) bool {
+					selector, exists := s.Attr("href")
+					if !exists {
+						return true
+					}
+
+					category, err := extractCategory(doc, selector)
+					if err != nil {
+						// Skip entries without links (e.g. #contents, #awesome-go)
+						return true
+					}
+
+					categories[selector] = *category
+
+					return true
+				})
+
+			return true
+		})
+
+	if rootErr != nil {
+		return nil, fmt.Errorf("extract categories: %w", rootErr)
+	}
+
+	return categories, nil
+}
+
+func extractCategory(doc *goquery.Document, selector string) (*Category, error) {
+	var category Category
+	var err error
+
+	doc.Find(selector).EachWithBreak(func(_ int, selCatHeader *goquery.Selection) bool {
+		selDescr := selCatHeader.NextFiltered("p")
+		// FIXME: bug. this would select links from all neighboring
+		// sub-categories until the next category. To prevent this we should
+		// find only first ul
+		ul := selCatHeader.NextFilteredUntil("ul", "h2")
+
+		var links []Link
+		ul.Find("li").Each(func(_ int, selLi *goquery.Selection) {
+			selLink := selLi.Find("a")
+			url, _ := selLink.Attr("href")
+			link := Link{
+				Title: selLink.Text(),
+				// FIXME(kazhuravlev): Title contains only title but
+				// 	description contains Title + description
+				Description: selLi.Text(),
+				URL:         url,
+			}
+			links = append(links, link)
+		})
+
+		// FIXME: In this case we would have an empty category in main index.html with link to 404 page.
+		if len(links) == 0 {
+			err = errors.New("category does not contain links")
+			return false
+		}
+
+		category = Category{
+			Slug:        slug.Generate(selCatHeader.Text()),
+			Title:       selCatHeader.Text(),
+			Description: selDescr.Text(),
+			Links:       links,
+		}
+
+		return true
+	})
+
+	if err != nil {
+		return nil, fmt.Errorf("build a category: %w", err)
+	}
+
+	return &category, nil
+}
+
+func rewriteLinksInIndex(doc *goquery.Document, categories map[string]Category) error {
+	var iterErr error
+	doc.
+		Find("body #content ul li ul li a").
+		EachWithBreak(func(_ int, s *goquery.Selection) bool {
+			href, hrefExists := s.Attr("href")
+			if !hrefExists {
+				// FIXME: looks like is an error. Tag `a` in our case always
+				//   	  should have `href` attr.
+				return true
+			}
+
+			// do not replace links if no page has been created for it
+
+... [file ini memiliki total 809 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: go.sum ---
+github.com/PuerkitoBio/goquery v1.13.0 h1:mqHbjD7Jmnul4DTR24LKTjo1uUmHUh072kteGV+xpFM=
+github.com/PuerkitoBio/goquery v1.13.0/go.mod h1:Hip5mdBL8K2wEGKJdr27sRaNwIdDajmCwB/ExUPwW+g=
+github.com/andybalholm/cascadia v1.3.4 h1:vM2lgh0Vru9Vwyfm4cQqWP2HHMW0u0+2PAW7Q38Qufg=
+github.com/andybalholm/cascadia v1.3.4/go.mod h1:BLRmbRjpEtNKieZOCCvYj4RqN+KRA41GBe/5O+G93kM=
+github.com/avelino/slugify v0.0.0-20180501145920-855f152bd774 h1:HrMVYtly2IVqg9EBooHsakQ256ueojP7QuG32K71X/U=
+github.com/avelino/slugify v0.0.0-20180501145920-855f152bd774/go.mod h1:5wi5YYOpfuAKwL5XLFYopbgIl/v7NZxaJpa/4X6yFKE=
+github.com/aymerick/douceur v0.2.0 h1:Mv+mAeH1Q+n9Fr+oyamOlAkUNPWPlA8PPGR0QAaYuPk=
+github.com/aymerick/douceur v0.2.0/go.mod h1:wlT5vV2O3h55X9m7iVYN0TBM0NH/MmbLnd30/FjWUq4=
+github.com/gorilla/css v1.0.1 h1:ntNaBIghp6JmvWnxbZKANoLyuXTPZ4cAMlo6RyhlbO8=
+github.com/gorilla/css v1.0.1/go.mod h1:BvnYkspnSzMmwRK+b8/xgNPLiIuNZr6vbZBTPQ2A3b0=
+github.com/microcosm-cc/bluemonday v1.0.27 h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwXFM08ygZfk=
+github.com/microcosm-cc/bluemonday v1.0.27/go.mod h1:jFi9vgW+H7c3V0lb6nR74Ib/DIB5OBs92Dimizgw2cA=
+github.com/otiai10/copy v1.14.1 h1:5/7E6qsUMBaH5AnQ0sSLzzTg1oTECmcCmT6lvF45Na8=
+github.com/otiai10/copy v1.14.1/go.mod h1:oQwrEDDOci3IM8dJF0d8+jnbfPDllW6vUjNc3DoZm9I=
+github.com/otiai10/mint v1.6.3 h1:87qsV/aw1F5as1eH1zS/yqHY85ANKVMgkDrf9rcxbQs=
+github.com/otiai10/mint v1.6.3/go.mod h1:MJm72SBthJjz8qhefc4z1PYEieWmy8Bku7CjcAqyUSM=
+github.com/yuin/goldmark v1.8.7 h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=
+github.com/yuin/goldmark v1.8.7/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=
+golang.org/x/net v0.62.0 h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
+golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
+golang.org/x/oauth2 v0.37.0 h1:JUlcxA8oAtauLfiH8FX2/FkAWHAdi0QtGCGc+hofE98=
+golang.org/x/oauth2 v0.37.0/go.mod h1:IxwZNxUULJmpBFf9K/9NTMSIfZZuvuTy1gGxhigP/58=
+golang.org/x/sync v0.24.0 h1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=
+golang.org/x/sync v0.24.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
+golang.org/x/sys v0.49.0 h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=
+golang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
+golang.org/x/text v0.43.0 h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=
+golang.org/x/text v0.43.0/go.mod h1:hbSIYA/amXcRXTFSZqh8tWHEoqRvvbKPJ2uz/KU+a+s=
+
+
+
+--- File: LICENSE ---
+The MIT License (MIT)
+
+Copyright (c) 2014 Thiago Avelino
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+--- File: AGENTS.md ---
+# awesome-go · LLM Contribution Guide
+
+This document summarizes the project context and the conventions that language models must follow when helping on this repository.
+
+## Project Snapshot
+
+- Purpose: maintain the curated `README.md` list of Go resources and generate the static site via `go run .`.
+- Primary language: Go 1.26 (`go 1.26.0` in `go.mod`, toolchain `go1.27.4`). Supporting JavaScript exists only for the GitHub Action in `.github/scripts`.
+- Key entry points:
+  - `main.go`: reads `README.md`, builds category pages, and writes artifacts to `out/` using templates in `tmpl/`.
+  - `pkg/markdown` and `pkg/slug`: helper packages used by the generator.
+  - `.github/workflows/`: CI pipelines for PR quality validation, stale checks, site deployment, and Go tests.
+
+## When Modifying the Awesome List
+
+- Read and respect `CONTRIBUTING.md` (alphabetical order, one item per PR, descriptions end with a period, etc.).
+- Keep categories with at least three entries and verify surrounding entries still meet quality standards.
+- Avoid promotional copy; descriptions must stay concise and neutral.
+- Do not drop existing content unless removal is requested and justified.
+
+## Coding Guidelines
+
+- Go:
+  - Use standard formatting (`gofmt`) and idiomatic Go style.
+  - Favor small, testable functions; keep exported APIs documented with Go-style comments.
+  - Maintain ≥80% coverage for non-data packages and ≥90% for data packages when adding new testable code.
+- JavaScript (GitHub Action script):
+  - Keep Node 20 compatibility.
+  - Uphold strict mode and existing patterns (async helpers, early returns, descriptive errors).
+- Generated site output is not committed; do not add files under `out/`.
+
+## Testing & Validation
+
+- Preferred commands before submitting Go changes:
+  - `go test ./...`
+  - `go test -run ^TestStaleRepository$` (mirrors the scheduled workflow focus).
+- For list-only modifications, run linting/formatting on touched files if tools are configured locally.
+- The `PR Quality Checks` workflow will run `.github/scripts/check-quality.js`; ensure referenced links in PR bodies are reachable.
+
+## CI Overview
+
+- `tests.yaml`: runs `go test main_test.go main.go` on pushes/PRs. The job uses the `golang:1.27.4` container.
+- `pr-quality-check.yaml`: validates PR metadata (forge link, pkg.go.dev, coverage). `.github/scripts/detect-pr-type` reads the README.md diff and only runs the checks when the PR adds a new link; removal-only and formatting-only changes skip them. The detect and quality jobs use the `golang:1.27.4` container.
+- `run-check.yaml`: scheduled stale repository audit via `go test -run ^TestStaleRepository$`. The job uses the `golang:1.27.4` container.
+- `site-deploy.yaml`: builds and deploys the static site to Netlify on `main` pushes. The job uses the `golang:1.27.4` container.
+- Third-party actions are pinned to a full commit SHA. `.github/dependabot.yml` opens grouped weekly pull requests for `github-actions` and `gomod`.
+
+## Documentation & Housekeeping
+
+- Update this `AGENTS.md` whenever repository conventions change.
+- Keep documentation in English; follow American English spelling for code and comments.
+- Remove unused files/modules when confirmed obsolete.
+- Align rendered documentation (`README.md`, `COVERAGE.md`, etc.) with any behavior changes made to `main.go` or helper packages.
+
+
+
+--- File: COVERAGE.md ---
+# Code Coverage
+
+While we recommend using one of the free websites available for monitoring code coverage during your continuous integration process, below is an example of how you can incorporate code coverage during the continuous integration process provided by GitHub actions and generate a code coverage report without one of those services.
+
+This `yaml` file will run tests on multiple system configurations, but will produce a code coverage report on only one of those. It will then create a code coverage badge and add it to the README file.
+
+This file should be put in the `.github/workflows` directory of your repo:
+
+```yaml
+name: Go  # The name of the workflow that will appear on Github
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        go: [1.16, 1.17]
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Set up Go
+      uses: actions/setup-go@v2
+      with:
+        go-version: ${{ matrix.go }}
+
+    - name: Build
+      run: go install
+
+    - name: Test
+      run: |
+        go test -v -cover ./... -coverprofile coverage.out -coverpkg ./...
+        go tool cover -func coverage.out -o coverage.out  # Replaces coverage.out with the analysis of coverage.out
+
+    - name: Go Coverage Badge
+      uses: tj-actions/coverage-badge-go@v1
+      if: ${{ runner.os == 'Linux' && matrix.go == '1.17' }} # Runs this on only one of the ci builds.
+      with:
+        green: 80
+        filename: coverage.out
+
+    - uses: stefanzweifel/git-auto-commit-action@v4
+      id: auto-commit-action
+      with:
+        commit_message: Apply Code Coverage Badge
+        skip_fetch: true
+        skip_checkout: true
+        file_pattern: ./README.md
+
+    - name: Push Changes
+      if: steps.auto-commit-action.outputs.changes_detected == 'true'
+      uses: ad-m/github-push-action@master
+      with:
+        github_token: ${{ github.token }}
+        branch: ${{ github.ref }}
+
+```
+
+
+
+--- File: MAINTAINERS ---
+Avelino <avelinorun@gmail.com> (@avelino)
+Dmitri Shuralyov <dmitri@shuralyov.com> (@dmitshur)
+Bo-Yi Wu <appleboy.tw@gmail.com> (@appleboy)
+Cássio Botaro <cassiobotaro@gmail.com> (@cassiobotaro)
+Ceriath <ceriath@ceriath.net> (@ceriath)
+Andy Pan <i@andypan.me> (@panjf2000)
+Phani Rithvij <phanirithvij2000@gmail.com> (@phanirithvij)
+Yassine Benaid <yassinebenaide3@gmail.com> (@yassinebenaid)
+
+Emeritus / past maintainers, thank you:
+Duke <emersonalmeidax@gmail.com> (@dukex)
+Dobrosław Żybort <matrixik@gmail.com> (@matrixik)
+Dean Karn <Dean.Karn@gmail.com> (@joeybloggs)
+Kirill Danshin <kirill@danshin.pro> (@kirillDanshin)
+Felipe Oliveira <felipeweb.programador@gmail.com> (@felipeweb)
+Jessica Temporal <jessicatemporal@gmail.com> (@jtemporal)
+
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+## Scope
+
+This policy covers the awesome-go repository itself: the static site generator, the CI/CD workflows, and the rest of the tooling and configuration in this repo.
+
+awesome-go is a list of links to third-party projects. If you find a vulnerability in a listed library or tool, report it to that project's maintainers, not here. If a listed project is malicious or compromised (for example, the repository was taken over), please report it privately using the steps below so we can remove the link.
+
+## Supported Versions
+
+This is a community-maintained open source project provided as-is. There are no versioned releases. Only the current `main` branch and the site published from it are covered.
+
+## Reporting a Vulnerability
+
+Please do not open a public issue or pull request for security problems.
+
+Report it privately through GitHub instead:
+
+1. Go to the [Security tab](https://github.com/avelino/awesome-go/security) of this repository.
+2. Click "Report a vulnerability", or go straight to <https://github.com/avelino/awesome-go/security/advisories/new>.
+3. Fill in the form.
+
+Only the maintainers can see the report. Please include:
+
+- a description of the problem and where it is (file, workflow, or URL)
+- steps to reproduce, if you have them
+- the impact you expect
+- a suggested fix, if you have one
+
+We'll reply in the advisory as soon as we can. The maintainers do this in their free time, so please give us a reasonable window to fix the problem before you disclose it publicly.
+
+## Past Incidents
+
+Fixed security issues are published as [security advisories](https://github.com/avelino/awesome-go/security/advisories) once they're resolved.
+
+
+
+--- File: main_test.go ---
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"encoding/xml"
+	"errors"
+	"github.com/avelino/awesome-go/pkg/markdown"
+	"io"
+	"os"
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/PuerkitoBio/goquery"
+)
+
+var (
+	reContainsLink        = regexp.MustCompile(`\* \[.*\]\(.*\)`)
+	reOnlyLink            = regexp.MustCompile(`\* \[.*\]\([^()]*\)$`)
+	reLinkWithDescription = regexp.MustCompile(`\* \[.*\]\(.*\) - \S.*[\.\!]`)
+)
+
+func requireNoErr(t *testing.T, err error, msg string) {
+	// FIXME: replace to github.com/stretchr/testify
+	t.Helper()
+
+	if msg == "" {
+		msg = "unknown error"
+	}
+
+	if err != nil {
+		t.Fatalf("Received unexpected error [%s]: %+v", msg, err)
+	}
+}
+
+func goqueryFromReadme(t *testing.T) *goquery.Document {
+	t.Helper()
+
+	input, err := os.ReadFile(readmePath)
+	requireNoErr(t, err, "readme file should be exists")
+
+	html, err := markdown.ToHTML(input)
+	requireNoErr(t, err, "markdown should be rendered to html")
+
+	buf := strings.NewReader(string(html))
+	doc, err := goquery.NewDocumentFromReader(buf)
+	requireNoErr(t, err, "html must be valid for goquery")
+
+	return doc
+}
+
+func TestAlpha(t *testing.T) {
+	doc := goqueryFromReadme(t)
+	doc.Find("body > ul").Each(func(i int, s *goquery.Selection) {
+		if i != 0 {
+			// skip content menu
+			// TODO: the sub items (with 3 hash marks `###`) are staying in
+			// the main list, not respecting the hierarchy and making it
+			// impossible to test the alphabetical order
+			testList(t, s)
+		}
+	})
+}
+
+func TestDuplicatedLinks(t *testing.T) {
+	doc := goqueryFromReadme(t)
+	links := make(map[string]bool, 0)
+	doc.Find("body li > a:first-child").Each(func(_ int, s *goquery.Selection) {
+		t.Run(s.Text(), func(t *testing.T) {
+			href, ok := s.Attr("href")
+			if !ok {
+				t.Error("expected to have href")
+			}
+			if links[href] {
+				t.Fatalf("duplicated link '%s'", href)
+			}
+			links[href] = true
+		})
+	})
+}
+
+// Test if an entry has description, it must be separated from link with ` - `
+func TestSeparator(t *testing.T) {
+	var matched, containsLink, noDescription bool
+	input, err := os.ReadFile(readmePath)
+	requireNoErr(t, err, "readme should be exists")
+
+	lines := strings.Split(string(input), "\n")
+	for _, line := range lines {
+		line = strings.Trim(line, " ")
+		containsLink = reContainsLink.MatchString(line)
+		if containsLink {
+			noDescription = reOnlyLink.MatchString(line)
+			if noDescription {
+				continue
+			}
+			matched = reLinkWithDescription.MatchString(line)
+			if !matched {
+				t.Errorf("expected entry to be in form of `* [link] - description.`, got '%s'", line)
+			}
+		}
+	}
+}
+
+func TestRenderIndex(t *testing.T) {
+	requireNoErr(t, mkdirAll(outDir), "output dir should exists")
+
+	err := renderIndex(readmePath, outIndexFile)
+	requireNoErr(t, err, "html should be rendered")
+}
+
+func testList(t *testing.T, list *goquery.Selection) {
+	list.Find("ul").Each(func(_ int, items *goquery.Selection) {
+		testList(t, items)
+		items.RemoveFiltered("ul")
+	})
+	t.Run(list.Prev().Text(), func(t *testing.T) {
+		checkAlphabeticOrder(t, list)
+	})
+}
+
+func checkAlphabeticOrder(t *testing.T, s *goquery.Selection) {
+	items := s.Find("li > a:first-child").Map(func(_ int, li *goquery.Selection) string {
+		return strings.ToLower(li.Text())
+	})
+	sorted := make([]string, len(items))
+	copy(sorted, items)
+	sort.Strings(sorted)
+	for k, item := range items {
+		if item != sorted[k] {
+			t.Errorf("expected '%s' but actual is '%s'", sorted[k], item)
+		}
+	}
+	if t.Failed() {
+		t.Logf("expected order is:\n%s", strings.Join(sorted, "\n"))
+	}
+}
+
+const (
+	hostileTitle       = `Evil <script>alert(1)</script> "quoted" & co`
+	hostileDescription = `Evil <script>alert(2)</script> "quoted" & 'single' <b>bold</b> - does things.`
+	hostileURL         = `javascript:alert(document.cookie)`
+)
+
+func hostileCategory() Category {
+	return Category{
+		Title:       hostileTitle,
+		Slug:        "evil-category",
+		Description: hostileDescription,
+		Links: []Link{
+			{Title: hostileTitle, URL: hostileURL, Description: hostileDescription},
+			{Title: "ok", URL: "https://example.com/x", Description: "ok - fine.", ProjectSlug: "ok-x-github"},
+		},
+	}
+}
+
+func hostileProject() *Project {
+	return &Project{
+		Title:         hostileTitle,
+		URL:           hostileURL,
+		Description:   hostileDescription,
+		Slug:          "evil-project",
+		Host:          "github",
+		Owner:         "evil",
+		Repo:          "project",
+		CategoryTitle: hostileTitle,
+		CategorySlug:  "evil-category",
+		Related: []Link{
+			{Title: hostileTitle, URL: hostileURL, Description: hostileDescription},
+		},
+	}
+}
+
+func renderedProject(t *testing.T, p *Project) string {
+	t.Helper()
+
+	var buf bytes.Buffer
+	requireNoErr(t, renderProject(&buf, p), "project should be rendered")
+
+	return buf.String()
+}
+
+func renderedCategory(t *testing.T, c Category) string {
+	t.Helper()
+
+	html, err := renderCategory(c)
+	requireNoErr(t, err, "category should be rendered")
+
+	return html
+}
+
+func docFromString(t *testing.T, html string) *goquery.Document {
+	t.Helper()
+
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(html))
+	requireNoErr(t, err, "html must be valid for goquery")
+
+	return doc
+}
+
+// assertNoLiveMarkup fails if hostile README values became executable markup.
+func assertNoLiveMarkup(t *testing.T, html string) {
+	t.Helper()
+
+	doc := docFromString(t, html)
+
+	if strings.Contains(html, "<script>alert") {
+		t.Errorf("rendered page contains a raw injected <script> tag")
+	}
+
+	// Only the JSON-LD block, the gtag loader and the gtag inline snippet are expected.
+	if n := doc.Find("script").Length(); n != 3 {
+		t.Errorf("expected exactly 3 script elements, got %d", n)
+	}
+	doc.Find("script").Each(func(_ int, s *goquery.Selection) {
+		if typ, _ := s.Attr("type"); typ == "application/ld+json" {
+			// Inert data, but it must not be able to close the script element.
+			if strings.Contains(s.Text(), "<") {
+				t.Errorf("raw < inside JSON-LD block: %q", s.Text())
+			}
+			return
+		}
+		if strings.Contains(s.Text(), "alert(") {
+			t.Errorf("injected code reached a script element: %q", s.Text())
+		}
+	})
+
+	doc.Find("[href]").Each(func(_ int, s *goquery.Selection) {
+		href, _ := s.Attr("href")
+		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(href)), "javascript:") {
+			t.Errorf("live javascript: URL in href %q", href)
+		}
+	})
+
+	if doc.Find("b").Length() != 0 {
+		t.Errorf("injected <b> element was not escaped")
+	}
+}
+
+func TestProjectPageEscapesReadmeValues(t *testing.T) {
+	assertNoLiveMarkup(t, renderedProject(t, hostileProject()))
+}
+
+func TestCategoryPageEscapesReadmeValues(t *testing.T) {
+	assertNoLiveMarkup(t, renderedCategory(t, hostileCategory()))
+}
+
+func ldJSON(t *testing.T, html string) map[string]any {
+	t.Helper()
+
+	sel := docFromString(t, html).Find(`script[type="application/ld+json"]`)
+	if sel.Length() != 1 {
+		t.Fatalf("expected one JSON-LD block, got %d", sel.Length())
+	}
+
+	var data map[string]any
+	if err := json.Unmarshal([]byte(sel.Text()), &data); err != nil {
+		t.Fatalf("JSON-LD is not valid JSON: %v\n%s", err, sel.Text())
+	}
+
+	return data
+}
+
+func breadcrumbNames(t *testing.T, data map[string]any) []string {
+	t.Helper()
+
+	crumb, _ := data["breadcrumb"].(map[string]any)
+	items, _ := crumb["itemListElement"].([]any)
+
+	var names []string
+	for _, it := range items {
+		m, _ := it.(map[string]any)
+		name, _ := m["name"].(string)
+		names = append(names, name)
+	}
+
+	return names
+}
+
+func assertEqual(t *testing.T, what, got, want string) {
+	t.Helper()
+
+	if got != want {
+		t.Errorf("%s: got %q, want %q", what, got, want)
+	}
+}
+
+func TestProjectJSONLDRoundTrips(t *testing.T) {
+	p := hostileProject()
+	p.URL = `https://example.com/a?x=1&y="2"`
+	data := ldJSON(t, renderedProject(t, p))
+
+	assertEqual(t, "name", data["name"].(string), hostileTitle)
+	assertEqual(t, "description", data["description"].(string), hostileDescription)
+	assertEqual(t, "codeRepository", data["codeRepository"].(string), p.URL)
+
+	names := breadcrumbNames(t, data)
+	if len(names) != 3 {
+		t.Fatalf("expected 3 breadcrumb items, got %v", names)
+	}
+	assertEqual(t, "breadcrumb category", names[1], hostileTitle)
+	assertEqual(t, "breadcrumb project", names[2], hostileTitle)
+}
+
+func TestProjectJSONLDWithMetaIsValid(t *testing.T) {
+	p := hostileProject()
+	p.Meta = &RepoMeta{Stars: 42}
+	data := ldJSON(t, renderedProject(t, p))
+
+	rating, _ := data["aggregateRating"].(map[string]any)
+	if rating["ratingCount"] != float64(42) {
+		t.Errorf("ratingCount: got %v, want 42", rating["ratingCount"])
+	}
+}
+
+func TestCategoryJSONLDRoundTrips(t *testing.T) {
+	data := ldJSON(t, renderedCategory(t, hostileCategory()))
+
+	assertEqual(t, "name", data["name"].(string), hostileTitle+" - Awesome Go")
+	assertEqual(t, "description", data["description"].(string), hostileDescription)
+
+	names := breadcrumbNames(t, data)
+	if len(names) != 2 {
+		t.Fatalf("expected 2 breadcrumb items, got %v", names)
+	}
+	assertEqual(t, "breadcrumb category", names[1], hostileTitle)
+}
+
+func TestSitemapIsWellFormedXML(t *testing.T) {
+	categories := map[string]Category{
+		"c": {Title: "C", Slug: `cat&<evil>"'`},
+	}
+	projects := []*Project{
+		{Slug: `proj&<evil>"'`, CategorySlug: `cat&<evil>"'`},
+	}
+
+	var buf bytes.Buffer
+	requireNoErr(t, writeSitemap(&buf, categories, projects), "sitemap should be rendered")
+	out := buf.String()
+
+	const decl = `<?xml version="1.0" encoding="UTF-8"?>`
+	if !strings.HasPrefix(out, decl) {
+		t.Fatalf("sitemap must start with %s, got %.80q", decl, out)
+	}
+
+	if strings.Contains(out, "<evil>") {
+		t.Errorf("unescaped markup in sitemap:\n%s", out)
+	}
+
+	var locs []string
+	dec := xml.NewDecoder(strings.NewReader(out))
+	for {
+		tok, err := dec.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		requireNoErr(t, err, "sitemap should be well-formed XML")
+
+		if se, ok := tok.(xml.StartElement); ok && se.Name.Local == "loc" {
+			var loc string
+			requireNoErr(t, dec.DecodeElement(&loc, &se), "loc should decode")
+			locs = append(locs, loc)
+		}
+	}
+
+	want := []string{
+		"https://awesome-go.com/",
+		`https://awesome-go.com/cat&<evil>"'/`,
+		`https://awesome-go.com/cat&<evil>"'/proj&<evil>"'/`,
+	}
+	want[1] = `https://awesome-go.com/cat&<evil>"'/`
+	want[2] = `https://awesome-go.com/cat&<evil>"'/proj&<evil>"'/`
+	if strings.Join(locs, "\n") != strings.Join(want, "\n") {
+		t.Errorf("loc values after decoding:\n got %q\nwant %q", locs, want)
+	}
+}
+
+func TestParseRepoURLKeepsGitLabNamespace(t *testing.T) {
+	tests := []struct {
+		url                           string
+		wantHost, wantOwner, wantRepo string
+	}{
+		{"https://github.com/foo/bar", "github", "foo", "bar"},
+		{"https://gitlab.com/foo/bar", "gitlab", "foo", "bar"},
+		{"https://gitlab.com/group/sub/bar", "gitlab", "group/sub", "bar"},
+		{"https://gitlab.com/group/sub/bar/-/tree/main", "gitlab", "group/sub", "bar"},
+	}
+	for _, tt := range tests {
+		host, owner, repo, ok := parseRepoURL(tt.url)
+		if !ok {
+			t.Errorf("parseRepoURL(%q) not ok", tt.url)
+			continue
+		}
+		if host != tt.wantHost || owner != tt.wantOwner || repo != tt.wantRepo {
+			t.Errorf("parseRepoURL(%q) = (%q, %q, %q), want (%q, %q, %q)",
+				tt.url, host, owner, repo, tt.wantHost, tt.wantOwner, tt.wantRepo)
+		}
+	}
+
+... [file ini memiliki total 421 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: netlify.toml ---
+# Settings in the [build] context are global and are applied to
+# all contexts unless otherwise overridden by more specific contexts.
+[build]
+# Directory to change to before starting a build.
+# This is where we will look for package.json/.nvmrc/etc.
+# If not set, defaults to the root directory.
+base = "./"
+
+# Directory that contains the deploy-ready HTML files and
+# assets generated by the build. This is relative to the base
+# directory if one has been set, or the root directory if
+# a base has not been set. This sample publishes the directory
+# located at the absolute path "root/project/build-output"
+
+publish = "out/"
+
+# Default build command.
+command = "echo 'default context'"
+
+[[plugins]]
+# Installs the Lighthouse Build Plugin for all deploy contexts
+package = "@netlify/plugin-lighthouse"
+
+# Production context: all deploys from the Production branch
+# set in your site’s Branches settings in the UI will inherit
+# these settings. You can define environment variables
+# here but we recommend using the Netlify UI for sensitive
+# values to keep them out of your source repository.
+[context.production]
+publish = "out/"
+
+# Redirects and headers are GLOBAL for all builds – they do not
+# get scoped to contexts no matter where you define them in the file.
+# For context-specific rules, use _headers or _redirects files,
+# which are PER-DEPLOY.
+
+[[redirects]]
+from = "/awesome-cloud-native"
+to = "/"
+status = 302
+force = true
+
+[[redirects]]
+from = "/awesome-go-fork"
+to = "/"
+status = 302
+force = true
+
+
+

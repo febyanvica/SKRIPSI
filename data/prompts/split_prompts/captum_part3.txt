@@ -1,0 +1,1010 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: captum/_utils/common.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+from enum import Enum
+from functools import reduce
+from inspect import signature
+from typing import (
+    Any,
+    Callable,
+    cast,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    overload,
+    Sequence,
+    Tuple,
+    Union,
+)
+
+import numpy as np
+import torch
+from captum._utils.typing import (
+    BaselineType,
+    TargetType,
+    TensorOrTupleOfTensorsGeneric,
+    TupleOrTensorOrBoolGeneric,
+)
+from torch import device, Tensor
+from torch.futures import Future
+from torch.nn import Module
+
+
+def parse_version(v: str) -> Tuple[int, ...]:
+    """
+    Parse version strings into tuples for comparison.
+
+    Versions should be in the form of "<major>.<minor>.<patch>", "<major>.<minor>",
+    or "<major>". The "dev", "post" and other letter portions of the given version will
+    be ignored.
+
+    Args:
+
+        v (str): A version string.
+
+    Returns:
+        version_tuple (tuple[int]): A tuple of integer values to use for version
+            comparison.
+    """
+    version_list = [n for n in v.split(".") if n.isdigit()]
+    assert version_list != []
+    return tuple(map(int, version_list))
+
+
+class ExpansionTypes(Enum):
+    repeat = 1
+    repeat_interleave = 2
+
+
+def safe_div(
+    numerator: Tensor,
+    denom: Union[Tensor, int, float],
+    default_denom: Union[Tensor, int, float] = 1.0,
+) -> Tensor:
+    """
+    A simple utility function to perform `numerator / denom`
+    if the statement is undefined => result will be `numerator / default_denorm`
+    """
+    if isinstance(denom, (int, float)):
+        return numerator / (denom if denom != 0 else default_denom)
+
+    # convert default_denom to tensor if it is float
+    if not torch.is_tensor(default_denom):
+        default_denom = torch.tensor(
+            default_denom, dtype=denom.dtype, device=denom.device
+        )
+
+    return numerator / torch.where(denom != 0, denom, default_denom)
+
+
+@overload
+def _is_tuple(inputs: Tuple[Tensor, ...]) -> Literal[True]: ...
+
+
+@overload
+def _is_tuple(inputs: Tensor) -> Literal[False]: ...
+
+
+@overload
+def _is_tuple(
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+) -> bool: ...
+
+
+def _is_tuple(inputs: Union[Tensor, Tuple[Tensor, ...]]) -> bool:
+    return isinstance(inputs, tuple)
+
+
+def _validate_target(num_samples: int, target: TargetType) -> None:
+    if isinstance(target, list) or (
+        isinstance(target, torch.Tensor) and torch.numel(target) > 1
+    ):
+        assert num_samples == len(target), (
+            "The number of samples provied in the"
+            "input {} does not match with the number of targets. {}".format(
+                num_samples, len(target)
+            )
+        )
+
+
+def _validate_input(
+    inputs: Tuple[Tensor, ...],
+    baselines: Tuple[Union[Tensor, int, float], ...],
+    draw_baseline_from_distrib: bool = False,
+) -> None:
+    assert len(inputs) == len(baselines), (
+        "Input and baseline must have the same "
+        "dimensions, baseline has {} features whereas input has {}.".format(
+            len(baselines), len(inputs)
+        )
+    )
+
+    for input, baseline in zip(inputs, baselines):
+        if draw_baseline_from_distrib:
+            assert (
+                isinstance(baseline, (int, float))
+                or input.shape[1:] == baseline.shape[1:]
+            ), (
+                "The samples in input and baseline batches must have"
+                " the same shape or the baseline corresponding to the"
+                " input tensor must be a scalar."
+                " Found baseline: {} and input: {} ".format(baseline, input)
+            )
+        else:
+            assert (
+                isinstance(baseline, (int, float))
+                or input.shape == baseline.shape
+                or baseline.shape[0] == 1
+            ), (
+                "Baseline can be provided as a tensor for just one input and"
+                " broadcasted to the batch or input and baseline must have the"
+                " same shape or the baseline corresponding to each input tensor"
+                " must be a scalar. Found baseline: {} and input: {}".format(
+                    baseline, input
+                )
+            )
+
+
+def _zeros(inputs: Tuple[Tensor, ...]) -> Tuple[int, ...]:
+    """
+    Takes a tuple of tensors as input and returns a tuple that has the same
+    length as `inputs` with each element as the integer 0.
+    """
+    return tuple(0 if input.dtype is not torch.bool else False for input in inputs)
+
+
+def _format_baseline(
+    baselines: BaselineType, inputs: Tuple[Tensor, ...]
+) -> Tuple[Union[Tensor, int, float], ...]:
+    """
+    Converts baselines to tuple format, returning zeros if None,
+    or wrapping single values in a tuple.
+    """
+    if baselines is None:
+        return _zeros(inputs)
+
+    if not isinstance(baselines, tuple):
+        baselines = (baselines,)
+
+    for baseline in baselines:
+        assert isinstance(
+            baseline, (torch.Tensor, int, float)
+        ), "baseline input argument must be either a torch.Tensor or a number \
+            however {} detected".format(
+            type(baseline)
+        )
+
+    return baselines
+
+
+def _is_mask_valid(mask: Tensor, inp: Tensor) -> bool:
+    """
+    Checks whether the mask is valid for the given input.
+    """
+    if mask.dim() > inp.dim():
+        return False
+
+    for mask_d, inp_d in zip(mask.shape[::-1], inp.shape[::-1]):
+        if mask_d != 1 and mask_d != inp_d:
+            return False
+
+    return True
+
+
+def _format_feature_mask(
+    feature_mask: Union[None, Tensor, Tuple[Tensor, ...]],
+    inputs: Tuple[Tensor, ...],
+    start_idx: int = 0,
+) -> Tuple[Tensor, ...]:
+    """
+    Converts feature mask to tuple format, auto-generating default mask
+    from start_idx if None.
+    """
+    if feature_mask is None:
+        formatted_mask = []
+        current_num_features = start_idx
+        for inp in inputs:
+            # the following can handle empty tensor where numel is 0
+            # empty tensor will be added to the feature mask
+            num_features = torch.numel(inp[0:1])
+
+            formatted_mask.append(
+                current_num_features
+                + torch.reshape(
+                    torch.arange(num_features, device=inp.device),
+                    inp[0:1].shape,
+                )
+            )
+            current_num_features += num_features
+        formatted_mask = tuple(formatted_mask)
+
+    else:
+        formatted_mask = _format_tensor_into_tuples(feature_mask)
+
+    return formatted_mask
+
+
+@overload
+def _format_tensor_into_tuples(inputs: None) -> None: ...
+
+
+@overload
+def _format_tensor_into_tuples(
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+) -> Tuple[Tensor, ...]: ...
+
+
+def _format_tensor_into_tuples(
+    inputs: Union[None, Tensor, Tuple[Tensor, ...]],
+) -> Union[None, Tuple[Tensor, ...]]:
+    """
+    Converts tensor inputs to tuple format, returning None unchanged if None.
+    """
+    if inputs is None:
+        return None
+    if not isinstance(inputs, tuple):
+        assert isinstance(inputs, torch.Tensor), (
+            "`inputs` must be a torch.Tensor or a tuple[torch.Tensor] "
+            f"but found: {type(inputs)}"
+        )
+        inputs = (inputs,)
+    return inputs
+
+
+def _format_inputs(inputs: Any, unpack_inputs: bool = True) -> Any:
+    """
+    Returns inputs unchanged if already tuple/list
+    and unpack_inputs=True, otherwise wraps in tuple.
+    """
+    return (
+        inputs
+        if (isinstance(inputs, tuple) or isinstance(inputs, list)) and unpack_inputs
+        else (inputs,)
+    )
+
+
+def _format_float_or_tensor_into_tuples(
+    inputs: Union[float, Tensor, Tuple[Union[float, Tensor], ...]],
+) -> Tuple[Union[float, Tensor], ...]:
+    """
+    Converts float or tensor inputs to tuple format, wrapping single values in a tuple.
+    """
+    if not isinstance(inputs, tuple):
+        assert isinstance(
+            inputs, (torch.Tensor, float)
+        ), "`inputs` must have type float or torch.Tensor but {} found: ".format(
+            type(inputs)
+        )
+        inputs = (inputs,)
+    return inputs
+
+
+@overload
+def _format_additional_forward_args(
+    additional_forward_args: Union[Tensor, Tuple[Any, ...]],
+) -> Tuple[Any, ...]: ...
+
+
+@overload
+def _format_additional_forward_args(
+    additional_forward_args: None,
+) -> None: ...
+
+
+@overload
+def _format_additional_forward_args(
+    additional_forward_args: Optional[object],
+) -> Optional[Tuple[Any, ...]]: ...
+
+
+def _format_additional_forward_args(
+    additional_forward_args: Optional[object],
+) -> Optional[Tuple[Any, ...]]:
+    """
+    Converts additional forward args to tuple format, returning None unchanged if None.
+    """
+    if additional_forward_args is not None and not isinstance(
+        additional_forward_args, tuple
+    ):
+        additional_forward_args = (additional_forward_args,)
+    return additional_forward_args
+
+
+def _expand_additional_forward_args(
+    # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
+    additional_forward_args: Union[None, Tuple],
+    n_steps: int,
+    expansion_type: ExpansionTypes = ExpansionTypes.repeat,
+    # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
+) -> Union[None, Tuple]:
+    def _expand_tensor_forward_arg(
+        additional_forward_arg: Tensor,
+        n_steps: int,
+        expansion_type: ExpansionTypes = ExpansionTypes.repeat,
+    ) -> Tensor:
+        if len(additional_forward_arg.size()) == 0:
+            return additional_forward_arg
+        if expansion_type == ExpansionTypes.repeat:
+            return torch.cat([additional_forward_arg] * n_steps, dim=0)
+        elif expansion_type == ExpansionTypes.repeat_interleave:
+            return additional_forward_arg.repeat_interleave(n_steps, dim=0)
+        else:
+            raise NotImplementedError(
+                "Currently only `repeat` and `repeat_interleave`"
+                " expansion_types are supported"
+            )
+
+    if additional_forward_args is None:
+        return None
+
+    return tuple(
+        (
+            _expand_tensor_forward_arg(additional_forward_arg, n_steps, expansion_type)
+            if isinstance(additional_forward_arg, torch.Tensor)
+            else additional_forward_arg
+        )
+        for additional_forward_arg in additional_forward_args
+    )
+
+
+def _expand_target(
+    target: TargetType,
+    n_steps: int,
+    expansion_type: ExpansionTypes = ExpansionTypes.repeat,
+) -> TargetType:
+    if isinstance(target, list):
+        if expansion_type == ExpansionTypes.repeat:
+            return target * n_steps
+        elif expansion_type == ExpansionTypes.repeat_interleave:
+            expanded_target = []
+            for i in target:
+                expanded_target.extend([i] * n_steps)
+            return cast(Union[List[Tuple[int, ...]], List[int]], expanded_target)
+        else:
+            raise NotImplementedError(
+                "Currently only `repeat` and `repeat_interleave`"
+                " expansion_types are supported"
+            )
+
+    elif isinstance(target, torch.Tensor) and torch.numel(target) > 1:
+        if expansion_type == ExpansionTypes.repeat:
+            return torch.cat([target] * n_steps, dim=0)
+        elif expansion_type == ExpansionTypes.repeat_interleave:
+            return target.repeat_interleave(n_steps, dim=0)
+        else:
+            raise NotImplementedError(
+                "Currently only `repeat` and `repeat_interleave`"
+                " expansion_types are supported"
+            )
+
+    return target
+
+
+def _expand_feature_mask(
+    feature_mask: Union[Tensor, Tuple[Tensor, ...]], n_samples: int
+) -> Tuple[Tensor, ...]:
+    is_feature_mask_tuple = _is_tuple(feature_mask)
+    feature_mask = _format_tensor_into_tuples(feature_mask)
+    feature_mask_new = tuple(
+        (
+            feature_mask_elem.repeat_interleave(n_samples, dim=0)
+            if feature_mask_elem.size(0) > 1
+            else feature_mask_elem
+        )
+        for feature_mask_elem in feature_mask
+
+... [file ini memiliki total 991 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: captum/_utils/typing.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+from collections import UserDict
+from typing import (
+    Any,
+    List,
+    Literal,
+    Optional,
+    overload,
+    Protocol,
+    Tuple,
+    TYPE_CHECKING,
+    TypeVar,
+    Union,
+)
+
+from torch import Tensor
+from torch.nn import Module
+
+TensorOrTupleOfTensorsGeneric = TypeVar(
+    "TensorOrTupleOfTensorsGeneric", Tensor, Tuple[Tensor, ...]
+)
+TupleOrTensorOrBoolGeneric = TypeVar(
+    "TupleOrTensorOrBoolGeneric", Tuple[Tensor, ...], Tensor, bool
+)
+PassThroughOutputType = TypeVar("PassThroughOutputType")
+ModuleOrModuleList = TypeVar("ModuleOrModuleList", Module, List[Module])
+# Layer argument of the layer attribution classes that accept one layer or a
+# list of layers. `None` means the layer is set later, as `TCAV` does. Their
+# constructors also accept `Tensor | Module`, the type `Module.__getattr__`
+# gives submodules reached through containers.
+LayerOrLayers = TypeVar("LayerOrLayers", Module, list[Module], None)
+TargetType = Union[None, int, Tuple[int, ...], Tensor, List[Tuple[int, ...]], List[int]]
+BaselineTupleType = Union[None, Tuple[Union[Tensor, int, float], ...]]
+BaselineType = Union[None, Tensor, int, float, BaselineTupleType]
+
+# Output of a layer attribution: a tensor, a tuple of tensors, or a list of
+# those for several layers, depending on what the layers return at runtime.
+# Type checkers cannot know which, so callers get `Tensor` completion without
+# having to narrow.
+LayerAttributionOutput = Tensor | Any
+
+TensorLikeList1D = List[float]
+TensorLikeList2D = List[TensorLikeList1D]
+TensorLikeList3D = List[TensorLikeList2D]
+TensorLikeList4D = List[TensorLikeList3D]
+TensorLikeList5D = List[TensorLikeList4D]
+TensorLikeList = Union[
+    TensorLikeList1D,
+    TensorLikeList2D,
+    TensorLikeList3D,
+    TensorLikeList4D,
+    TensorLikeList5D,
+]
+
+if TYPE_CHECKING:
+    SliceIntType = slice[int, int, int]
+else:
+    try:
+        # Subscripted slice syntax is not supported in previous Python versions,
+        # falling back to slice type.
+        SliceIntType = slice[int, int, int]
+    except TypeError:
+        SliceIntType = slice
+
+BatchEncodingType = UserDict[Union[int, str], object]
+
+
+class TokenizerLike(Protocol):
+    """A protocol for tokenizer-like objects that can be used with Captum
+    LLM attribution methods."""
+
+    @overload
+    def encode(
+        self, text: str, add_special_tokens: bool = ..., return_tensors: None = ...
+    ) -> List[int]: ...
+
+    @overload
+    def encode(
+        self,
+        text: str,
+        add_special_tokens: bool = ...,
+        return_tensors: Literal["pt"] = ...,
+    ) -> Tensor: ...
+
+    def encode(
+        self,
+        text: str,
+        add_special_tokens: bool = True,
+        return_tensors: Optional[str] = None,
+    ) -> Union[List[int], Tensor]: ...
+
+    def decode(self, token_ids: Tensor) -> str: ...
+
+    @overload
+    def convert_ids_to_tokens(self, token_ids: List[int]) -> List[str]: ...
+    @overload
+    def convert_ids_to_tokens(self, token_ids: int) -> str: ...
+
+    def convert_ids_to_tokens(
+        self, token_ids: Union[List[int], int]
+    ) -> Union[List[str], str]: ...
+
+    @overload
+    def convert_tokens_to_ids(self, tokens: str) -> int: ...
+    @overload
+    def convert_tokens_to_ids(self, tokens: List[str]) -> List[int]: ...
+
+    def convert_tokens_to_ids(
+        self, tokens: Union[List[str], str]
+    ) -> Union[List[int], int]: ...
+
+    def __call__(
+        self,
+        text: Optional[Union[str, List[str], List[List[str]]]] = None,
+        add_special_tokens: bool = True,
+        return_offsets_mapping: bool = False,
+    ) -> BatchEncodingType: ...
+
+
+
+--- File: captum/attr/__init__.py ---
+#!/usr/bin/env python3
+
+# pyre-strict
+from captum.attr._core.dataloader_attr import DataLoaderAttribution
+from captum.attr._core.deep_lift import DeepLift, DeepLiftShap
+from captum.attr._core.feature_ablation import FeatureAblation
+from captum.attr._core.feature_permutation import FeaturePermutation
+from captum.attr._core.gradient_shap import GradientShap
+from captum.attr._core.guided_backprop_deconvnet import Deconvolution, GuidedBackprop
+from captum.attr._core.guided_grad_cam import GuidedGradCam
+from captum.attr._core.input_x_gradient import InputXGradient
+from captum.attr._core.integrated_gradients import IntegratedGradients
+from captum.attr._core.kernel_shap import (
+    BaselineKernelShap,
+    KernelShap,
+    RandomBaselineKernelShap,
+)
+from captum.attr._core.layer.grad_cam import LayerGradCam
+from captum.attr._core.layer.internal_influence import InternalInfluence
+from captum.attr._core.layer.layer_activation import LayerActivation
+from captum.attr._core.layer.layer_conductance import LayerConductance
+from captum.attr._core.layer.layer_deep_lift import LayerDeepLift, LayerDeepLiftShap
+from captum.attr._core.layer.layer_feature_ablation import LayerFeatureAblation
+from captum.attr._core.layer.layer_feature_permutation import LayerFeaturePermutation
+from captum.attr._core.layer.layer_gradient_shap import LayerGradientShap
+from captum.attr._core.layer.layer_gradient_x_activation import LayerGradientXActivation
+from captum.attr._core.layer.layer_integrated_gradients import LayerIntegratedGradients
+from captum.attr._core.layer.layer_lrp import LayerLRP
+from captum.attr._core.lime import Lime, LimeBase
+from captum.attr._core.llm_attr import (
+    LLMAttribution,
+    LLMAttributionResult,
+    LLMGradientAttribution,
+    RemoteLLMAttribution,
+)
+from captum.attr._core.lrp import LRP
+from captum.attr._core.neuron.neuron_conductance import NeuronConductance
+from captum.attr._core.neuron.neuron_deep_lift import NeuronDeepLift, NeuronDeepLiftShap
+from captum.attr._core.neuron.neuron_feature_ablation import NeuronFeatureAblation
+from captum.attr._core.neuron.neuron_gradient import NeuronGradient
+from captum.attr._core.neuron.neuron_gradient_shap import NeuronGradientShap
+from captum.attr._core.neuron.neuron_guided_backprop_deconvnet import (
+    NeuronDeconvolution,
+    NeuronGuidedBackprop,
+)
+from captum.attr._core.neuron.neuron_integrated_gradients import (
+    NeuronIntegratedGradients,
+)
+from captum.attr._core.noise_tunnel import NoiseTunnel
+from captum.attr._core.occlusion import Occlusion
+from captum.attr._core.remote_provider import RemoteLLMProvider, VLLMProvider
+from captum.attr._core.saliency import Saliency
+from captum.attr._core.shapley_value import ShapleyValues, ShapleyValueSampling
+from captum.attr._models.base import (
+    configure_interpretable_embedding_layer,
+    InterpretableEmbeddingBase,
+    remove_interpretable_embedding_layer,
+    TokenReferenceBase,
+)
+from captum.attr._utils import visualization
+from captum.attr._utils.attribution import (
+    Attribution,
+    GradientAttribution,
+    LayerAttribution,
+    NeuronAttribution,
+    PerturbationAttribution,
+)
+from captum.attr._utils.baselines import ProductBaselines
+from captum.attr._utils.class_summarizer import ClassSummarizer
+from captum.attr._utils.interpretable_input import (
+    ImageMaskInput,
+    InterpretableInput,
+    TextSegmentInput,
+    TextTemplateInput,
+    TextTokenInput,
+)
+from captum.attr._utils.stat import (
+    CommonStats,
+    Count,
+    Max,
+    Mean,
+    Min,
+    MSE,
+    StatValue,
+    StdDev,
+    Sum,
+    Var,
+)
+from captum.attr._utils.summarizer import Summarizer, SummarizerSingleTensor
+
+__all__ = [
+    "Attribution",
+    "GradientAttribution",
+    "PerturbationAttribution",
+    "NeuronAttribution",
+    "LayerAttribution",
+    "IntegratedGradients",
+    "DataLoaderAttribution",
+    "DeepLift",
+    "DeepLiftShap",
+    "InputXGradient",
+    "Saliency",
+    "GuidedBackprop",
+    "Deconvolution",
+    "GuidedGradCam",
+    "FeatureAblation",
+    "FeaturePermutation",
+    "Occlusion",
+    "ShapleyValueSampling",
+    "ShapleyValues",
+    "LimeBase",
+    "Lime",
+    "LRP",
+    "BaselineKernelShap",
+    "KernelShap",
+    "RandomBaselineKernelShap",
+    "LayerConductance",
+    "LayerGradientXActivation",
+    "LayerActivation",
+    "LayerFeaturePermutation",
+    "LayerFeatureAblation",
+    "LLMAttribution",
+    "LLMAttributionResult",
+    "LLMGradientAttribution",
+    "RemoteLLMAttribution",
+    "RemoteLLMProvider",
+    "VLLMProvider",
+    "InternalInfluence",
+    "InterpretableInput",
+    "LayerGradCam",
+    "LayerDeepLift",
+    "LayerDeepLiftShap",
+    "LayerGradientShap",
+    "LayerIntegratedGradients",
+    "LayerLRP",
+    "NeuronConductance",
+    "NeuronFeatureAblation",
+    "NeuronGradient",
+    "NeuronIntegratedGradients",
+    "NeuronDeepLift",
+    "NeuronDeepLiftShap",
+    "NeuronGradientShap",
+    "NeuronDeconvolution",
+    "NeuronGuidedBackprop",
+    "NoiseTunnel",
+    "ProductBaselines",
+    "GradientShap",
+    "ImageMaskInput",
+    "InterpretableEmbeddingBase",
+    "TextSegmentInput",
+    "TextTemplateInput",
+    "TextTokenInput",
+    "TokenReferenceBase",
+    "visualization",
+    "configure_interpretable_embedding_layer",
+    "remove_interpretable_embedding_layer",
+    "Summarizer",
+    "CommonStats",
+    "ClassSummarizer",
+    "Mean",
+    "StdDev",
+    "MSE",
+    "Var",
+    "Min",
+    "Max",
+    "Sum",
+    "Count",
+    "StatValue",
+    "SummarizerSingleTensor",
+]
+
+
+
+--- File: captum/log/__init__.pyi ---
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Typed interface of `captum.log` for type checkers. At runtime `captum.log`
+# resolves to `captum.log.dummy_log` in the open-source package.
+
+from collections.abc import Callable
+from types import TracebackType
+from typing import Any, TypeVar
+
+_F = TypeVar("_F", bound=Callable[..., Any])
+
+def log(*args: Any, **kwargs: Any) -> None: ...
+def log_usage(*log_args: Any, **log_kwargs: Any) -> Callable[[_F], _F]: ...
+def set_environment(env: None | list[str] | str) -> None: ...
+def disable_detailed_logging() -> None: ...
+def patch_methods(_: object, patch_log: bool = True) -> None: ...
+
+class TimedLog:
+    def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+    def __enter__(self) -> TimedLog: ...
+    def __exit__(
+        self,
+        exception_type: type[BaseException] | None,
+        exception_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool: ...
+
+__all__ = [
+    "log",
+    "log_usage",
+    "TimedLog",
+    "set_environment",
+    "disable_detailed_logging",
+    "patch_methods",
+]
+
+
+
+--- File: captum/log/dummy_log.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+from collections.abc import Callable
+from functools import wraps
+from inspect import iscoroutinefunction
+from types import TracebackType
+from typing import Any, List, Optional, Union
+
+
+def log(*args: Any, **kwargs: Any) -> None:
+    pass
+
+
+class TimedLog:
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        pass
+
+    def __enter__(self) -> "TimedLog":
+        return self
+
+    def __exit__(
+        self,
+        exception_type: Optional[BaseException],
+        exception_value: Optional[BaseException],
+        traceback: Optional[TracebackType],
+    ) -> bool:
+        return exception_value is not None
+
+
+def log_usage(*log_args: Any, **log_kwargs: Any) -> Callable[[Callable[..., Any]], Any]:
+
+    def _log_usage(func: Callable[..., Any]) -> Any:
+        if iscoroutinefunction(func):
+
+            @wraps(func)
+            async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
+                return await func(*args, **kwargs)
+
+            return async_wrapper
+        else:
+
+            @wraps(func)
+            def wrapper(*args: Any, **kwargs: Any) -> Any:
+                return func(*args, **kwargs)
+
+            return wrapper
+
+    return _log_usage
+
+
+def set_environment(env: Union[None, List[str], str]) -> None:
+    pass
+
+
+def disable_detailed_logging() -> None:
+    pass
+
+
+def patch_methods(_: object, patch_log: bool = True) -> None:
+    pass
+
+
+
+--- File: scripts/parse_sphinx.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+"""Build the Sphinx API docs and copy the rendered HTML into the
+Docusaurus static/ directory so it is served at /api/.
+
+Docusaurus serves anything under ``website/static/`` verbatim at the
+site root, so HTML at ``website/static/api/foo.html`` is reachable at
+``https://captum.ai/api/foo.html``. Under v1 the Sphinx HTML was
+wrapped in Docusaurus' ``<header>``/``<footer>`` via
+``wrapPagesHTML``. v3 has no such hook, so the Sphinx template
+``sphinx/source/_templates/layout.html`` renders a matching header and
+footer, and this script copies the Sphinx output as is.
+"""
+
+import argparse
+import os
+import shutil
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DEFAULT_INPUT_DIR = os.path.join(REPO_ROOT, "sphinx", "build", "html")
+DEFAULT_OUTPUT_DIR = os.path.join(REPO_ROOT, "website", "static", "api")
+
+
+def parse_sphinx(input_dir: str, output_dir: str) -> None:
+    """Mirror ``input_dir`` (Sphinx build output) into ``output_dir``.
+
+    We copy every file (HTML, CSS, JS, images, search index, etc.)
+    so that intra-Sphinx relative links keep working when served from
+    the Docusaurus static/api/ tree.
+    """
+    if not os.path.isdir(input_dir):
+        raise FileNotFoundError(
+            f"Sphinx build output not found: {input_dir!r}. "
+            "Run `make html` inside sphinx/ first."
+        )
+
+    if os.path.isdir(output_dir):
+        shutil.rmtree(output_dir)
+    shutil.copytree(input_dir, output_dir)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description=(
+            "Copy Sphinx-built API HTML into website/static/api/ so it is "
+            "served at /api/ by Docusaurus v3."
+        )
+    )
+    parser.add_argument(
+        "-i",
+        "--input_dir",
+        metavar="path",
+        default=DEFAULT_INPUT_DIR,
+        help="Sphinx HTML build directory (default: sphinx/build/html).",
+    )
+    parser.add_argument(
+        "-o",
+        "--output_dir",
+        metavar="path",
+        default=DEFAULT_OUTPUT_DIR,
+        help="Destination directory (default: website/static/api).",
+    )
+    args = parser.parse_args()
+    parse_sphinx(args.input_dir, args.output_dir)
+
+
+
+--- File: sphinx/source/index.rst ---
+:github_url: https://github.com/pytorch/captum
+
+Captum API Reference
+====================
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Contents:
+
+.. toctree::
+   :maxdepth: 2
+   :caption: API Reference
+
+   attribution
+   llm_attr
+   noise_tunnel
+   layer
+   neuron
+   metrics
+   robust
+   concept
+   influence
+   module
+   utilities
+   base_classes
+
+Indices and Tables
+==================
+
+* :ref:`genindex`
+* :ref:`search`
+
+
+
+--- File: sphinx/source/layer.rst ---
+Layer Attribution
+===========================
+
+Layer Conductance
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerConductance
+    :members:
+
+
+Layer Activation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerActivation
+    :members:
+
+Internal Influence
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.InternalInfluence
+    :members:
+
+Layer Gradient X Activation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerGradientXActivation
+    :members:
+
+GradCAM
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerGradCam
+    :members:
+
+Layer DeepLift
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerDeepLift
+    :members:
+
+Layer DeepLiftShap
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerDeepLiftShap
+    :members:
+
+Layer GradientShap
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerGradientShap
+    :members:
+
+Layer Integrated Gradients
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerIntegratedGradients
+    :members:
+
+Layer Feature Ablation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerFeatureAblation
+    :members:
+
+Layer Feature Permutation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerFeaturePermutation
+    :members:
+
+Layer LRP
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerLRP
+    :members:
+
+
+

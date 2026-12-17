@@ -1,0 +1,1642 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: scripts/prettier/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+'use strict';
+
+// Based on similar script in Jest
+// https://github.com/facebook/jest/blob/a7acc5ae519613647ff2c253dd21933d6f94b47f/scripts/prettier.js
+
+const chalk = require('chalk');
+const glob = require('glob');
+const prettier = require('prettier');
+const fs = require('fs');
+const path = require('path');
+const listChangedFiles = require('../shared/listChangedFiles');
+const prettierConfigPath = require.resolve('../../.prettierrc');
+
+const mode = process.argv[2] || 'check';
+const shouldWrite = mode === 'write' || mode === 'write-changed';
+const onlyChanged = mode === 'check-changed' || mode === 'write-changed';
+
+const changedFiles = onlyChanged ? listChangedFiles() : null;
+
+const prettierIgnoreFilePath = path.join(
+  __dirname,
+  '..',
+  '..',
+  '.prettierignore'
+);
+const prettierIgnore = fs.readFileSync(prettierIgnoreFilePath, {
+  encoding: 'utf8',
+});
+const ignoredPathsListedInPrettierIgnore = prettierIgnore
+  .toString()
+  .replace(/\r\n/g, '\n')
+  .split('\n')
+  .filter(line => !!line && !line.startsWith('#'));
+
+const ignoredPathsListedInPrettierIgnoreInGlobFormat =
+  ignoredPathsListedInPrettierIgnore.map(ignoredPath => {
+    const existsAndDirectory =
+      fs.existsSync(ignoredPath) && fs.lstatSync(ignoredPath).isDirectory();
+
+    if (existsAndDirectory) {
+      return path.join(ignoredPath, '/**');
+    }
+
+    return ignoredPath;
+  });
+
+const files = glob
+  .sync('**/*.{js,jsx,ts,tsx}', {
+    ignore: [
+      '**/*.d.ts',
+      '**/node_modules/**',
+      '**/cjs/**',
+      '**/dist/**',
+      '**/__snapshots__/**',
+      'packages/**/*.ts', // runtime prettier uses Flow parser
+      ...ignoredPathsListedInPrettierIgnoreInGlobFormat,
+    ],
+  })
+  .filter(f => !onlyChanged || changedFiles.has(f));
+
+if (!files.length) {
+  process.exit(0);
+}
+
+async function main() {
+  let didWarn = false;
+  let didError = false;
+
+  await Promise.all(
+    files.map(async file => {
+      const options = await prettier.resolveConfig(file, {
+        config: prettierConfigPath,
+      });
+      try {
+        const input = fs.readFileSync(file, 'utf8');
+        if (shouldWrite) {
+          const output = await prettier.format(input, options);
+          if (output !== input) {
+            fs.writeFileSync(file, output, 'utf8');
+          }
+        } else {
+          const isFormatted = await prettier.check(input, options);
+          if (!isFormatted) {
+            if (!didWarn) {
+              console.log(
+                '\n' +
+                  chalk.red(
+                    `  This project uses prettier to format all JavaScript code.\n`
+                  ) +
+                  chalk.dim(`    Please run `) +
+                  chalk.reset('yarn prettier-all') +
+                  chalk.dim(
+                    ` and add changes to files listed below to your commit:`
+                  ) +
+                  `\n\n`
+              );
+              didWarn = true;
+            }
+            console.log(file);
+          }
+        }
+      } catch (error) {
+        didError = true;
+        console.log('\n\n' + error.message);
+        console.log(file);
+      }
+    })
+  );
+  if (didWarn || didError) {
+    process.exit(1);
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exit(1);
+});
+
+
+
+--- File: packages/react-is/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+'use strict';
+
+export * from './src/ReactIs';
+
+
+
+--- File: scripts/bench/package.json ---
+{
+  "name": "react-benchmark",
+  "version": "0.0.1",
+  "main": "runner.js",
+  "scripts": {
+    "start": "node runner.js"
+  },
+  "dependencies": {
+    "chalk": "^2.1.0",
+    "chrome-launcher": "^0.10.5",
+    "cli-table": "^0.3.1",
+    "http-server": "^0.10.0",
+    "http2": "^3.3.6",
+    "lighthouse": "^3.2.1",
+    "mime": "^1.3.6",
+    "minimist": "^1.2.3",
+    "ncp": "^2.0.0",
+    "nodegit": "^0.18.3",
+    "rimraf": "^2.6.1",
+    "stats-analysis": "^2.0.0"
+  }
+}
+
+
+
+--- File: packages/react-art/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+export * from './src/ReactART';
+
+
+
+--- File: packages/react-dom/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+export {default as __DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE} from './src/ReactDOMSharedInternals';
+export {
+  browser,
+  createPortal,
+  flushSync,
+  prefetchDNS,
+  preconnect,
+  preload,
+  preloadModule,
+  preinit,
+  preinitModule,
+  requestFormReset,
+  unstable_batchedUpdates,
+  useFormState,
+  useFormStatus,
+  version,
+} from './src/shared/ReactDOM';
+
+
+
+--- File: packages/react/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/react.production.js');
+} else {
+  module.exports = require('./cjs/react.development.js');
+}
+
+
+
+--- File: packages/react/package.json ---
+{
+  "name": "react",
+  "description": "React is a JavaScript library for building user interfaces.",
+  "keywords": [
+    "react"
+  ],
+  "version": "19.3.0",
+  "homepage": "https://react.dev/",
+  "bugs": "https://github.com/react/react/issues",
+  "license": "MIT",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "cjs/",
+    "compiler-runtime.js",
+    "jsx-runtime.js",
+    "jsx-runtime.react-server.js",
+    "jsx-dev-runtime.js",
+    "jsx-dev-runtime.react-server.js",
+    "react.react-server.js"
+  ],
+  "main": "index.js",
+  "exports": {
+    ".": {
+      "react-server": "./react.react-server.js",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json",
+    "./jsx-runtime": {
+      "react-server": "./jsx-runtime.react-server.js",
+      "default": "./jsx-runtime.js"
+    },
+    "./jsx-dev-runtime": {
+      "react-server": "./jsx-dev-runtime.react-server.js",
+      "default": "./jsx-dev-runtime.js"
+    },
+    "./compiler-runtime": {
+      "react-server": "./compiler-runtime.js",
+      "default": "./compiler-runtime.js"
+    },
+    "./src/*": "./src/*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react"
+  },
+  "engines": {
+    "node": ">=0.10.0"
+  }
+}
+
+
+
+--- File: packages/scheduler/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+'use strict';
+
+export * from './src/forks/Scheduler';
+
+
+
+--- File: packages/jest-react/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+'use strict';
+
+export * from './src/JestReact';
+
+
+
+--- File: packages/react-dom/server.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+export * from './server.node';
+
+
+
+--- File: packages/shared/package.json ---
+{
+  "private": true,
+  "name": "shared",
+  "version": "0.0.0"
+}
+
+
+
+--- File: scripts/release/package.json ---
+{
+  "name": "react-release-script",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {},
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^2.1.0",
+    "child-process-promise": "^2.2.1",
+    "clear": "^0.1.0",
+    "cli-spinners": "^1.1.0",
+    "command-line-args": "^4.0.7",
+    "command-line-usage": "^4.0.1",
+    "diff": "^3.5.0",
+    "folder-hash": "^2.1.2",
+    "fs-extra": "^4.0.2",
+    "log-update": "^2.1.0",
+    "progress-estimator": "^0.2.1",
+    "prompt-promise": "^1.0.3",
+    "puppeteer": "1.13.0",
+    "pushstate-server": "^3.0.1",
+    "semver": "^5.4.1"
+  }
+}
+
+
+
+--- File: packages/react-cache/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+'use strict';
+
+export * from './src/ReactCacheOld';
+
+
+
+--- File: scripts/devtools/package.json ---
+{
+  "name": "react-devtools-release-script",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {},
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^2.1.0",
+    "fs-extra": "^4.0.2",
+    "inquirer": "^8.1.2",
+    "progress-estimator": "^0.2.1",
+    "prompt-promise": "^1.0.3",
+    "semver": "^5.7.2"
+  }
+}
+
+
+
+--- File: scripts/eslint-rules/index.js ---
+'use strict';
+
+module.exports = {
+  rules: {
+    'no-primitive-constructors': require('./no-primitive-constructors'),
+    'warning-args': require('./warning-args'),
+    'prod-error-codes': require('./prod-error-codes'),
+    'no-production-logging': require('./no-production-logging'),
+    'safe-string-coercion': require('./safe-string-coercion'),
+  },
+};
+
+
+
+--- File: packages/react-is/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/react-is.production.js');
+} else {
+  module.exports = require('./cjs/react-is.development.js');
+}
+
+
+
+--- File: packages/react-is/package.json ---
+{
+  "name": "react-is",
+  "version": "19.3.0",
+  "description": "Brand checking of React Elements.",
+  "main": "index.js",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react-is"
+  },
+  "keywords": [
+    "react"
+  ],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/react/react/issues"
+  },
+  "homepage": "https://react.dev/",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "cjs/"
+  ]
+}
+
+
+
+--- File: packages/react-markup/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+export * from './src/ReactMarkupClient';
+
+
+
+--- File: packages/react-server/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+import typeof * as FizzAPI from './src/ReactFizzServer';
+import typeof * as HostConfig from './src/ReactFizzConfig';
+
+export * from './src/ReactFizzServer';
+
+// At build time, this module is wrapped as a factory function ($$$reconciler).
+// Consumers pass a host config object and get back the Fizz server API.
+declare export default (hostConfig: HostConfig) => FizzAPI;
+
+
+
+--- File: packages/react-art/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/react-art.production.js');
+} else {
+  module.exports = require('./cjs/react-art.development.js');
+}
+
+
+
+--- File: packages/react-art/package.json ---
+{
+  "name": "react-art",
+  "description": "React ART is a JavaScript library for drawing vector graphics using React. It provides declarative and reactive bindings to the ART library. Using the same declarative API you can render the output to either Canvas, SVG or VML (IE8).",
+  "version": "19.3.0",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react-art"
+  },
+  "keywords": [
+    "react",
+    "art",
+    "svg",
+    "vml",
+    "canvas",
+    "jsx"
+  ],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/react/react/issues"
+  },
+  "homepage": "https://react.dev/",
+  "dependencies": {
+    "art": "^0.10.1",
+    "create-react-class": "^15.6.2",
+    "scheduler": "^0.28.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "cjs/",
+    "Circle.js",
+    "Rectangle.js",
+    "Wedge.js"
+  ]
+}
+
+
+
+--- File: packages/react-dom/npm/index.js ---
+'use strict';
+
+function checkDCE() {
+  /* global __REACT_DEVTOOLS_GLOBAL_HOOK__ */
+  if (
+    typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === 'undefined' ||
+    typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== 'function'
+  ) {
+    return;
+  }
+  if (process.env.NODE_ENV !== 'production') {
+    // This branch is unreachable because this function is only called
+    // in production, but the condition is true only in development.
+    // Therefore if the branch is still here, dead code elimination wasn't
+    // properly applied.
+    // Don't change the message. React DevTools relies on it. Also make sure
+    // this message doesn't occur elsewhere in this function, or it will cause
+    // a false positive.
+    throw new Error('^_^');
+  }
+  try {
+    // Verify that the code above has been dead code eliminated (DCE'd).
+    __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
+  } catch (err) {
+    // DevTools shouldn't crash React, no matter what.
+    // We should still report in case we break this code.
+    console.error(err);
+  }
+}
+
+if (process.env.NODE_ENV === 'production') {
+  // DCE check should happen before ReactDOM bundle executes so that
+  // DevTools can report bad minification during injection.
+  checkDCE();
+  module.exports = require('./cjs/react-dom.production.js');
+} else {
+  module.exports = require('./cjs/react-dom.development.js');
+}
+
+
+
+--- File: packages/react-dom/package.json ---
+{
+  "name": "react-dom",
+  "version": "19.3.0",
+  "description": "React package for working with the DOM.",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react-dom"
+  },
+  "keywords": [
+    "react"
+  ],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/react/react/issues"
+  },
+  "homepage": "https://react.dev/",
+  "dependencies": {
+    "scheduler": "^0.28.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "client.js",
+    "client.react-server.js",
+    "index.js",
+    "profiling.js",
+    "profiling.react-server.js",
+    "react-dom.react-server.js",
+    "server.browser.js",
+    "server.bun.js",
+    "server.edge.js",
+    "server.js",
+    "server.node.js",
+    "server.react-server.js",
+    "static.browser.js",
+    "static.edge.js",
+    "static.js",
+    "static.node.js",
+    "static.react-server.js",
+    "test-utils.js",
+    "unstable_testing.js",
+    "unstable_testing.react-server.js",
+    "unstable_server-external-runtime.js",
+    "cjs/"
+  ],
+  "exports": {
+    ".": {
+      "react-server": "./react-dom.react-server.js",
+      "default": "./index.js"
+    },
+    "./client": {
+      "react-server": "./client.react-server.js",
+      "default": "./client.js"
+    },
+    "./server": {
+      "react-server": "./server.react-server.js",
+      "workerd": "./server.edge.js",
+      "bun": "./server.bun.js",
+      "deno": "./server.node.js",
+      "worker": "./server.browser.js",
+      "node": "./server.node.js",
+      "edge-light": "./server.edge.js",
+      "browser": "./server.browser.js",
+      "default": "./server.node.js"
+    },
+    "./server.browser": {
+      "react-server": "./server.react-server.js",
+      "default": "./server.browser.js"
+    },
+    "./server.bun": {
+      "react-server": "./server.react-server.js",
+      "default": "./server.bun.js"
+    },
+    "./server.edge": {
+      "react-server": "./server.react-server.js",
+      "default": "./server.edge.js"
+    },
+    "./server.node": {
+      "react-server": "./server.react-server.js",
+      "default": "./server.node.js"
+    },
+    "./static": {
+      "react-server": "./static.react-server.js",
+      "workerd": "./static.edge.js",
+      "deno": "./static.browser.js",
+      "worker": "./static.browser.js",
+      "node": "./static.node.js",
+      "edge-light": "./static.edge.js",
+      "browser": "./static.browser.js",
+      "default": "./static.node.js"
+    },
+    "./static.browser": {
+      "react-server": "./static.react-server.js",
+      "default": "./static.browser.js"
+    },
+    "./static.edge": {
+      "react-server": "./static.react-server.js",
+      "default": "./static.edge.js"
+    },
+    "./static.node": {
+      "react-server": "./static.react-server.js",
+      "default": "./static.node.js"
+    },
+    "./profiling": {
+      "react-server": "./profiling.react-server.js",
+      "default": "./profiling.js"
+    },
+    "./test-utils": "./test-utils.js",
+    "./unstable_testing": {
+      "react-server": "./unstable_testing.react-server.js",
+      "default": "./unstable_testing.js"
+    },
+    "./unstable_server-external-runtime": "./unstable_server-external-runtime.js",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "browser": {
+    "./server.js": "./server.browser.js",
+    "./static.js": "./static.browser.js"
+  }
+}
+
+
+
+--- File: packages/scheduler/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/scheduler.production.js');
+} else {
+  module.exports = require('./cjs/scheduler.development.js');
+}
+
+
+
+--- File: packages/scheduler/package.json ---
+{
+  "name": "scheduler",
+  "version": "0.28.0",
+  "description": "Cooperative scheduler for the browser environment.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/scheduler"
+  },
+  "license": "MIT",
+  "keywords": [
+    "react"
+  ],
+  "bugs": {
+    "url": "https://github.com/react/react/issues"
+  },
+  "homepage": "https://react.dev/",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "index.native.js",
+    "unstable_mock.js",
+    "unstable_post_task.js",
+    "cjs/"
+  ]
+}
+
+
+
+--- File: packages/jest-react/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/jest-react.production.js');
+} else {
+  module.exports = require('./cjs/jest-react.development.js');
+}
+
+
+
+--- File: packages/jest-react/package.json ---
+{
+  "name": "jest-react",
+  "version": "0.17.0",
+  "description": "Jest matchers and utilities for testing React components.",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/jest-react"
+  },
+  "keywords": [
+    "react",
+    "jest",
+    "react-testing"
+  ],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/react/react/issues"
+  },
+  "homepage": "https://react.dev/",
+  "peerDependencies": {
+    "jest": "^23.0.1 || ^24.0.0 || ^25.1.0 || ^26.0.0 || ^27.0.0 || ^28.0.0 || ^29.0.0 || ^30.0.0",
+    "react": "^19.0.0",
+    "react-test-renderer": "^19.0.0"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "cjs/"
+  ]
+}
+
+
+
+--- File: packages/react-dom/npm/server.js ---
+'use strict';
+
+module.exports = require('./server.node');
+
+
+
+--- File: scripts/rollup/validate/index.js ---
+'use strict';
+
+/* eslint-disable no-for-of-loops/no-for-of-loops */
+
+const path = require('path');
+const {promisify} = require('util');
+const glob = promisify(require('glob'));
+const {ESLint} = require('eslint');
+
+// Lint the final build artifacts. Helps catch bugs in our build pipeline.
+
+function getFormat(filepath) {
+  if (filepath.includes('facebook')) {
+    if (filepath.includes('shims')) {
+      // We don't currently lint these shims. We rely on the downstream Facebook
+      // repo to transform them.
+      // TODO: Should we lint them?
+      return null;
+    }
+    if (filepath.includes('ESLintPluginReactHooks')) {
+      // The ESLint plugin bundles compiler code with modern syntax that
+      // doesn't need to conform to the ES5 www lint rules.
+      return null;
+    }
+    return 'fb';
+  }
+  if (filepath.includes('react-native')) {
+    if (filepath.includes('shims')) {
+      // We don't currently lint these shims. We rely on the downstream Facebook
+      // repo to transform them.
+      // TODO: Should we lint them?
+      return null;
+    }
+    return 'rn';
+  }
+  if (filepath.includes('cjs')) {
+    if (
+      filepath.includes('react-server-dom-webpack-plugin') ||
+      filepath.includes('react-server-dom-webpack-node-register') ||
+      filepath.includes('react-suspense-test-utils')
+    ) {
+      return 'cjs2015';
+    }
+    return 'cjs';
+  }
+  if (filepath.includes('esm')) {
+    return 'esm';
+  }
+  if (
+    filepath.includes('oss-experimental') ||
+    filepath.includes('oss-stable')
+  ) {
+    // If a file in one of the open source channels doesn't match an earlier,
+    // more specific rule, then assume it's CommonJS.
+    return 'cjs';
+  }
+  throw new Error('Could not find matching lint format for file: ' + filepath);
+}
+
+function getESLintInstance(format) {
+  return new ESLint({
+    useEslintrc: false,
+    overrideConfigFile: path.join(__dirname, `eslintrc.${format}.js`),
+    ignore: false,
+  });
+}
+
+async function lint(eslint, filepaths) {
+  const results = await eslint.lintFiles(filepaths);
+  if (
+    results.some(result => result.errorCount > 0 || result.warningCount > 0)
+  ) {
+    process.exitCode = 1;
+    console.log(`Lint failed`);
+    const formatter = await eslint.loadFormatter('stylish');
+    const resultText = formatter.format(results);
+    console.log(resultText);
+  }
+}
+
+async function lintEverything() {
+  console.log(`Linting build artifacts...`);
+
+  const allFilepaths = await glob('build/**/*.js');
+
+  const pathsByFormat = new Map();
+  for (const filepath of allFilepaths) {
+    const format = getFormat(filepath);
+    if (format !== null) {
+      const paths = pathsByFormat.get(format);
+      if (paths === undefined) {
+        pathsByFormat.set(format, [filepath]);
+      } else {
+        paths.push(filepath);
+      }
+    }
+  }
+
+  const promises = [];
+  for (const [format, filepaths] of pathsByFormat) {
+    const eslint = getESLintInstance(format);
+    promises.push(lint(eslint, filepaths));
+  }
+  await Promise.all(promises);
+}
+
+lintEverything().catch(error => {
+  process.exitCode = 1;
+  console.error(error);
+});
+
+
+
+--- File: packages/react-cache/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/react-cache.production.js');
+} else {
+  module.exports = require('./cjs/react-cache.development.js');
+}
+
+
+
+--- File: packages/react-cache/package.json ---
+{
+  "private": true,
+  "name": "react-cache",
+  "description": "A basic cache for React applications",
+  "version": "2.0.0-alpha.0",
+  "repository": {
+    "type" : "git",
+    "url" : "https://github.com/react/react.git",
+    "directory": "packages/react-cache"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "cjs/"
+  ],
+  "peerDependencies": {
+    "react": "^17.0.0"
+  }
+}
+
+
+
+--- File: scripts/eslint-rules/package.json ---
+{
+  "name": "eslint-plugin-react-internal",
+  "version": "0.0.0"
+}
+
+
+
+--- File: packages/react-client/package.json ---
+{
+  "name": "react-client",
+  "description": "React package for consuming streaming models.",
+  "version": "0.1.0",
+  "private": true,
+  "keywords": [
+    "react"
+  ],
+  "homepage": "https://react.dev/",
+  "bugs": "https://github.com/react/react/issues",
+  "license": "MIT",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "flight.js",
+    "cjs/"
+  ],
+  "repository": {
+    "type" : "git",
+    "url" : "https://github.com/react/react.git",
+    "directory": "packages/react-client"
+  },
+  "engines": {
+    "node": ">=0.10.0"
+  },
+  "peerDependencies": {
+    "react": "^17.0.0"
+  }
+}
+
+
+
+--- File: packages/react-markup/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/react-markup.production.js');
+} else {
+  module.exports = require('./cjs/react-markup.development.js');
+}
+
+
+
+--- File: packages/react-markup/package.json ---
+{
+  "name": "react-markup",
+  "version": "19.3.0",
+  "description": "React package generating embedded markup such as e-mails with support for Server Components.",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react-markup"
+  },
+  "keywords": [
+    "react"
+  ],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/react/react/issues"
+  },
+  "homepage": "https://react.dev/",
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "react-markup.react-server.js",
+    "cjs/"
+  ],
+  "exports": {
+    ".": {
+      "react-server": "./react-markup.react-server.js",
+      "default": "./index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  }
+}
+
+
+
+--- File: packages/react-reconciler/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+import typeof * as ReconcilerAPI from './src/ReactFiberReconciler';
+import typeof * as HostConfig from './src/ReactFiberConfig';
+
+export * from './src/ReactFiberReconciler';
+
+// At build time, this module is wrapped as a factory function ($$$reconciler).
+// Consumers pass a host config object and get back the reconciler API.
+declare export default (hostConfig: HostConfig) => ReconcilerAPI;
+
+
+
+--- File: packages/react-server/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/react-server.production.js');
+} else {
+  module.exports = require('./cjs/react-server.development.js');
+}
+
+
+
+--- File: packages/react-server/package.json ---
+{
+  "name": "react-server",
+  "description": "React package for creating custom streaming server renderers.",
+  "version": "0.1.0",
+  "private": true,
+  "keywords": [
+    "react"
+  ],
+  "homepage": "https://react.dev/",
+  "bugs": "https://github.com/react/react/issues",
+  "license": "MIT",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "flight.js",
+    "cjs/"
+  ],
+  "main": "index.js",
+  "repository": {
+    "type" : "git",
+    "url" : "https://github.com/react/react.git",
+    "directory": "packages/react-server"
+  },
+  "engines": {
+    "node": ">=0.10.0"
+  },
+  "peerDependencies": {
+    "react": "^17.0.0"
+  }
+}
+
+
+
+--- File: packages/use-subscription/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+'use strict';
+
+export * from './src/useSubscription';
+
+
+
+--- File: compiler/packages/snap/package.json ---
+{
+  "name": "snap",
+  "version": "0.0.1",
+  "public": false,
+  "description": "Snapshot testing CLI tool",
+  "main": "dist/main.js",
+  "license": "MIT",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "postinstall": "./scripts/link-react-compiler-runtime.sh && perl -p -i -e 's/react\\.element/react.transitional.element/' ../../node_modules/fbt/lib/FbtReactUtil.js && perl -p -i -e 's/didWarnAboutUsingAct = false;/didWarnAboutUsingAct = true;/' ../../node_modules/react-dom/cjs/react-dom-test-utils.development.js",
+    "build": "rimraf dist && concurrently -n snap,runtime \"tsc --build\" \"yarn --silent workspace react-compiler-runtime build\"",
+    "snap": "node dist/main.js",
+    "test": "yarn build && node --test dist/__tests__/*.js",
+    "prettier": "prettier --write 'src/**/*.ts'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/react/react.git",
+    "directory": "compiler/packages/snap"
+  },
+  "dependencies": {
+    "@babel/code-frame": "^7.22.5",
+    "@babel/generator": "^7.19.1",
+    "@babel/plugin-syntax-jsx": "^7.18.6",
+    "@babel/preset-flow": "^7.7.4",
+    "@babel/preset-typescript": "^7.26.0",
+    "@parcel/watcher": "^2.1.0",
+    "@testing-library/react": "^13.4.0",
+    "babel-plugin-idx": "^3.0.3",
+    "babel-plugin-syntax-hermes-parser": "^0.25.1",
+    "chalk": "4",
+    "fbt": "^1.0.2",
+    "glob": "^10.3.10",
+    "hermes-parser": "^0.32.0",
+    "jsdom": "^22.1.0",
+    "react": "0.0.0-experimental-4beb1fd8-20241118",
+    "react-dom": "0.0.0-experimental-4beb1fd8-20241118",
+    "readline": "^1.3.0",
+    "yargs": "^17.7.1",
+    "zod": "^3.25.0 || ^4.0.0",
+    "zod-validation-error": "^3.5.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.19.1",
+    "@babel/parser": "^7.20.15",
+    "@babel/plugin-transform-modules-commonjs": "^7.18.6",
+    "@babel/preset-react": "^7.18.6",
+    "@babel/traverse": "^7.19.1",
+    "@types/babel__code-frame": "^7.0.6",
+    "@types/fbt": "^1.0.4",
+    "@types/glob": "^8.1.0",
+    "@types/node": "^18.7.18",
+    "@typescript-eslint/eslint-plugin": "^7.4.0",
+    "@typescript-eslint/parser": "^7.4.0",
+    "object-assign": "^4.1.1"
+  },
+  "resolutions": {
+    "./**/@babel/parser": "7.7.4",
+    "./**/@babel/types": "7.7.4",
+    "@babel/generator": "7.2.0",
+    "@babel/preset-flow": "7.22.5"
+  }
+}
+
+
+
+--- File: packages/react-debug-tools/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+export * from './src/ReactDebugTools';
+
+
+
+--- File: packages/react-refresh/package.json ---
+{
+  "name": "react-refresh",
+  "description": "React is a JavaScript library for building user interfaces.",
+  "keywords": [
+    "react"
+  ],
+  "version": "0.19.0",
+  "homepage": "https://react.dev/",
+  "bugs": "https://github.com/react/react/issues",
+  "license": "MIT",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "babel.js",
+    "runtime.js",
+    "cjs/"
+  ],
+  "main": "runtime.js",
+  "exports": {
+    ".": "./runtime.js",
+    "./runtime": "./runtime.js",
+    "./babel": "./babel.js",
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react"
+  },
+  "engines": {
+    "node": ">=0.10.0"
+  },
+  "devDependencies": {
+    "react-16-8": "npm:react@16.8.0",
+    "react-dom-16-8": "npm:react-dom@16.8.0",
+    "scheduler-0-13": "npm:scheduler@0.13.0"
+  }
+}
+
+
+
+--- File: packages/react-devtools/package.json ---
+{
+  "name": "react-devtools",
+  "version": "8.0.0",
+  "description": "Use react-devtools outside of the browser",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react-devtools"
+  },
+  "bin": {
+    "react-devtools": "./bin.js"
+  },
+  "files": [
+    "bin.js",
+    "app.html",
+    "app.js",
+    "icons",
+    "preload.js"
+  ],
+  "scripts": {
+    "start": "node bin.js"
+  },
+  "dependencies": {
+    "cross-spawn": "^7.0.6",
+    "electron": "^39.8.10",
+    "internal-ip": "^6.2.0",
+    "minimist": "^1.2.8",
+    "react-devtools-core": "8.0.0",
+    "update-notifier": "^7.3.1"
+  }
+}
+
+
+
+--- File: compiler/apps/playground/package.json ---
+{
+  "name": "playground",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "cd ../.. && concurrently --kill-others -n compiler,runtime,playground \"yarn workspace babel-plugin-react-compiler run watch\" \"yarn workspace react-compiler-runtime run watch\" \"wait-on packages/babel-plugin-react-compiler/dist/index.js && cd apps/playground && NODE_ENV=development next dev\"",
+    "build:compiler": "cd ../.. && concurrently -n compiler,runtime \"yarn workspace babel-plugin-react-compiler run build --dts\" \"yarn workspace react-compiler-runtime run build\"",
+    "build": "yarn build:compiler && next build",
+    "postbuild": "node ./scripts/downloadFonts.js",
+    "preinstall": "cd ../.. && yarn install --frozen-lockfile",
+    "postinstall": "./scripts/link-compiler.sh",
+    "vercel-build": "yarn build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "playwright test --workers=4"
+  },
+  "dependencies": {
+    "@babel/core": "^7.18.9",
+    "@babel/generator": "^7.18.9",
+    "@babel/parser": "^7.18.9",
+    "@babel/plugin-syntax-typescript": "^7.18.9",
+    "@babel/plugin-transform-block-scoping": "^7.18.9",
+    "@babel/plugin-transform-modules-commonjs": "^7.18.9",
+    "@babel/preset-react": "^7.18.9",
+    "@babel/preset-typescript": "^7.26.0",
+    "@babel/traverse": "^7.18.9",
+    "@babel/types": "7.26.3",
+    "@heroicons/react": "^1.0.6",
+    "@monaco-editor/react": "^4.8.0-rc.2",
+    "@playwright/test": "^1.65.1",
+    "@use-gesture/react": "^10.2.22",
+    "hermes-eslint": "^0.25.0",
+    "hermes-parser": "^0.25.0",
+    "invariant": "^2.2.4",
+    "json5": "^2.2.3",
+    "lru-cache": "^11.2.2",
+    "lz-string": "^1.5.0",
+    "monaco-editor": "^0.52.0",
+    "next": "15.5.9",
+    "notistack": "^3.0.0-alpha.7",
+    "prettier": "^3.3.3",
+    "pretty-format": "^29.3.1",
+    "re-resizable": "^6.9.16",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "18.11.9",
+    "@types/react": "19.2",
+    "@types/react-dom": "19.2",
+    "autoprefixer": "^10.4.13",
+    "clsx": "^1.2.1",
+    "concurrently": "^7.4.0",
+    "eslint": "^8.28.0",
+    "eslint-config-next": "15.5.2",
+    "monaco-editor-webpack-plugin": "^7.1.0",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^3.2.4",
+    "wait-on": "^7.2.0"
+  },
+  "resolutions": {
+    "@types/react": "19.2",
+    "@types/react-dom": "19.2"
+  }
+}
+
+
+
+--- File: packages/internal-test-utils/index.js ---
+export * from './ReactInternalTestUtils';
+
+
+
+--- File: packages/react-noop-renderer/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+export * from './src/ReactNoop';
+
+
+
+--- File: packages/react-test-renderer/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+export * from './src/ReactTestRenderer';
+
+
+
+--- File: packages/react-noop-renderer/server.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+export * from './src/ReactNoopServer';
+
+
+
+--- File: packages/react-reconciler/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/react-reconciler.production.js');
+} else {
+  module.exports = require('./cjs/react-reconciler.development.js');
+}
+
+
+
+--- File: packages/react-reconciler/package.json ---
+{
+  "name": "react-reconciler",
+  "description": "React package for creating custom renderers.",
+  "version": "0.34.0",
+  "keywords": [
+    "react"
+  ],
+  "homepage": "https://react.dev/",
+  "bugs": "https://github.com/react/react/issues",
+  "license": "MIT",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "constants.js",
+    "index.js",
+    "reflection.js",
+    "cjs/"
+  ],
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react-reconciler"
+  },
+  "engines": {
+    "node": ">=0.10.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0"
+  },
+  "dependencies": {
+    "scheduler": "^0.28.0"
+  }
+}
+
+
+
+--- File: packages/react-server-dom-esm/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+throw new Error('Use react-server-dom-esm/client instead.');
+
+
+
+--- File: packages/use-subscription/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/use-subscription.production.js');
+} else {
+  module.exports = require('./cjs/use-subscription.development.js');
+}
+
+
+
+--- File: packages/use-subscription/package.json ---
+{
+  "name": "use-subscription",
+  "description": "Reusable hooks",
+  "version": "1.13.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/use-subscription"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "cjs/"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "rxjs": "^5.5.6"
+  },
+  "dependencies": {
+    "use-sync-external-store": "^1.5.0"
+  }
+}
+
+
+
+--- File: compiler/apps/playground/hooks/index.ts ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+export {default as useMountEffect} from './useMountEffect';
+
+
+
+--- File: packages/react-debug-tools/npm/index.js ---
+'use strict';
+
+if (process.env.NODE_ENV === 'production') {
+  module.exports = require('./cjs/react-debug-tools.production.js');
+} else {
+  module.exports = require('./cjs/react-debug-tools.development.js');
+}
+
+
+
+--- File: packages/react-debug-tools/package.json ---
+{
+  "private": true,
+  "name": "react-debug-tools",
+  "description": "React package for debugging React trees.",
+  "version": "0.16.0",
+  "keywords": [
+    "react"
+  ],
+  "homepage": "https://react.dev/",
+  "bugs": "https://github.com/react/react/issues",
+  "license": "MIT",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.js",
+    "cjs/"
+  ],
+  "main": "index.js",
+  "repository": {
+    "type" : "git",
+    "url" : "https://github.com/react/react.git",
+    "directory": "packages/react-debug-tools"
+  },
+  "engines": {
+    "node": ">=0.10.0"
+  },
+  "peerDependencies": {
+    "react": "^17.0.0"
+  },
+  "dependencies": {
+    "error-stack-parser": "^2.1.4"
+  }
+}
+
+
+
+--- File: packages/react-devtools-facade/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+export * from './src/DevToolsFacade';
+
+
+
+--- File: packages/react-server-dom-esm/server.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow
+ */
+
+throw new Error(
+  'The React Server cannot be used outside a react-server environment. ' +
+    'You must configure Node.js using the `--conditions react-server` flag.',
+);
+
+
+
+--- File: packages/react-dom-bindings/package.json ---
+{
+  "name": "react-dom-bindings",
+  "description": "React implementation details for react-dom.",
+  "version": "19.3.0",
+  "private": true,
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/react/react.git",
+    "directory": "packages/react-dom-bindings"
+  },
+  "keywords": [
+    "react"
+  ],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/react/react/issues"
+  },
+  "homepage": "https://react.dev/",
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}
+
+
+
+--- File: packages/internal-test-utils/package.json ---
+{
+  "private": true,
+  "name": "internal-test-utils",
+  "version": "0.0.0"
+}
+
+
+

@@ -1,0 +1,4377 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: warehouse
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── .well-known
+│   └── funding-manifest-urls
+├── dev
+│   ├── ast-grep
+│   │   ├── rule-tests
+│   │   ├── rules
+│   │   └── utils
+│   ├── compose
+│   │   └── opensearch
+│   ├── db
+│   │   ├── docker-entrypoint-initdb.d
+│   │   └── post-migrations.sql
+│   ├── rstuf
+│   │   ├── keys
+│   │   └── bootstrap.json
+│   ├── environment
+│   ├── example.sql.xz
+│   └── notdatadog.py
+├── pyramid_components
+│   ├── src
+│   │   └── pyramid_components
+│   ├── CHANGELOG.md
+│   ├── LICENSE
+│   └── pyproject.toml
+├── requirements
+│   ├── deploy.in
+│   ├── deploy.txt
+│   ├── dev.in
+│   ├── dev.txt
+│   ├── docs-blog.in
+│   ├── docs-blog.txt
+│   ├── docs-dev.in
+│   ├── docs-dev.txt
+│   ├── docs-user.in
+│   ├── docs-user.txt
+│   ├── ipython.txt
+│   ├── lint.in
+│   ├── lint.txt
+│   ├── main.in
+│   ├── main.txt
+│   ├── tests.in
+│   └── tests.txt
+├── warehouse
+│   ├── accounts
+│   │   ├── __init__.py
+│   │   ├── forms.py
+│   │   ├── interfaces.py
+│   │   ├── models.py
+│   │   ├── oauth.py
+│   │   ├── security_policy.py
+│   │   ├── services.py
+│   │   ├── tasks.py
+│   │   ├── utils.py
+│   │   └── views.py
+│   ├── admin
+│   │   ├── components
+│   │   ├── static
+│   │   ├── templates
+│   │   ├── views
+│   │   ├── __init__.py
+│   │   ├── bans.py
+│   │   ├── flags.py
+│   │   ├── forms.py
+│   │   ├── interfaces.py
+│   │   ├── routes.py
+│   │   ├── services.py
+│   │   └── user_export.py
+│   ├── api
+│   │   ├── __init__.py
+│   │   ├── billing.py
+│   │   ├── config.py
+│   │   ├── echo.py
+│   │   ├── integrity.py
+│   │   ├── openapi.yaml
+│   │   ├── problems.py
+│   │   └── simple.py
+│   ├── attestations
+│   │   ├── __init__.py
+│   │   ├── errors.py
+│   │   ├── interfaces.py
+│   │   ├── models.py
+│   │   └── services.py
+│   ├── authnz
+│   │   ├── __init__.py
+│   │   └── _permissions.py
+│   ├── banners
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   └── views.py
+│   ├── cache
+│   │   ├── origin
+│   │   ├── __init__.py
+│   │   ├── http.py
+│   │   ├── interfaces.py
+│   │   └── services.py
+│   ├── captcha
+│   │   ├── __init__.py
+│   │   ├── hcaptcha.py
+│   │   ├── interfaces.py
+│   │   └── recaptcha.py
+│   ├── classifiers
+│   │   ├── __init__.py
+│   │   └── models.py
+│   ├── cli
+│   │   ├── db
+│   │   ├── __init__.py
+│   │   ├── classifiers.py
+│   │   ├── observations.py
+│   │   ├── projects.py
+│   │   ├── search.py
+│   │   ├── shell.py
+│   │   ├── sponsors.py
+│   │   ├── storages.py
+│   │   ├── tuf.py
+│   │   └── vulnerabilities.py
+│   ├── email
+│   │   ├── ses
+│   │   ├── __init__.py
+│   │   ├── interfaces.py
+│   │   └── services.py
+│   ├── events
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   └── tags.py
+│   ├── forklift
+│   │   ├── __init__.py
+│   │   ├── action_routing.py
+│   │   ├── decorators.py
+│   │   ├── forms.py
+│   │   ├── legacy.py
+│   │   ├── metadata.py
+│   │   └── utils.py
+│   ├── helpdesk
+│   │   ├── __init__.py
+│   │   ├── interfaces.py
+│   │   └── services.py
+│   ├── i18n
+│   │   ├── __init__.py
+│   │   ├── extensions.py
+│   │   └── filters.py
+│   ├── integrations
+│   │   ├── secrets
+│   │   ├── vulnerabilities
+│   │   └── __init__.py
+│   ├── ip_addresses
+│   │   ├── __init__.py
+│   │   └── models.py
+│   ├── legacy
+│   │   ├── api
+│   │   ├── __init__.py
+│   │   └── action_routing.py
+│   ├── locale
+│   │   ├── am
+│   │   ├── ang
+│   │   ├── ar
+│   │   ├── be
+│   │   ├── bn
+│   │   ├── brx
+│   │   ├── ca
+│   │   ├── ckb
+│   │   ├── cs
+│   │   ├── da
+│   │   ├── de
+│   │   ├── el
+│   │   ├── enm
+│   │   ├── eo
+│   │   ├── es
+│   │   ├── et
+│   │   ├── fa
+│   │   ├── fi
+│   │   ├── fil
+│   │   ├── fr
+│   │   ├── fr_CA
+│   │   ├── frc
+│   │   ├── frm
+│   │   ├── fro
+│   │   ├── gl
+│   │   ├── he
+│   │   ├── hi
+│   │   ├── hu
+│   │   ├── hy
+│   │   ├── id
+│   │   ├── it
+│   │   ├── ja
+│   │   ├── jv
+│   │   ├── ka
+│   │   ├── kab
+│   │   ├── ko
+│   │   ├── lo
+│   │   ├── lzh
+│   │   ├── mk
+│   │   ├── ml
+│   │   ├── mni
+│   │   ├── mr
+│   │   ├── nb_NO
+│   │   ├── ne
+│   │   ├── nl
+│   │   ├── or
+│   │   ├── pl
+│   │   ├── pt
+│   │   ├── pt_BR
+│   │   ├── pt_PT
+│   │   ├── ro
+│   │   ├── rom
+│   │   ├── ru
+│   │   ├── sgn
+│   │   ├── si
+│   │   ├── sk
+│   │   ├── sl
+│   │   ├── sr
+│   │   ├── sv
+│   │   ├── ta
+│   │   ├── te
+│   │   ├── th
+│   │   ├── tr
+│   │   ├── tzm
+│   │   ├── ug
+│   │   ├── uk
+│   │   ├── ur_PK
+│   │   ├── uz_Latn
+│   │   ├── vi
+│   │   ├── wae
+│   │   ├── yi
+│   │   ├── yue
+│   │   ├── zgh
+│   │   ├── zh_Hans
+│   │   ├── zh_Hant
+│   │   ├── Makefile
+│   │   └── messages.pot
+│   ├── macaroons
+│   │   ├── caveats
+│   │   ├── __init__.py
+│   │   ├── errors.py
+│   │   ├── interfaces.py
+│   │   ├── models.py
+│   │   ├── security_policy.py
+│   │   └── services.py
+│   ├── manage
+│   │   ├── views
+│   │   ├── __init__.py
+│   │   ├── forms.py
+│   │   └── tasks.py
+│   ├── metrics
+│   │   ├── __init__.py
+│   │   ├── event_handlers.py
+│   │   ├── interfaces.py
+│   │   ├── services.py
+│   │   └── views.py
+│   ├── migrations
+│   │   ├── versions
+│   │   ├── env.py
+│   │   └── script.py.mako
+│   ├── observations
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   ├── tasks.py
+│   │   └── utils.py
+│   ├── oidc
+│   │   ├── forms
+│   │   ├── models
+│   │   ├── __init__.py
+│   │   ├── errors.py
+│   │   ├── interfaces.py
+│   │   ├── services.py
+│   │   ├── tasks.py
+│   │   ├── urls.py
+│   │   ├── utils.py
+│   │   └── views.py
+│   ├── organizations
+│   │   ├── __init__.py
+│   │   ├── checks.py
+│   │   ├── constants.py
+│   │   ├── interfaces.py
+│   │   ├── models.py
+│   │   ├── services.py
+│   │   ├── tasks.py
+│   │   └── views.py
+│   ├── packaging
+│   │   ├── __init__.py
+│   │   ├── forms.py
+│   │   ├── interfaces.py
+│   │   ├── metadata_verification.py
+│   │   ├── models.py
+│   │   ├── search.py
+│   │   ├── services.py
+│   │   ├── tasks.py
+│   │   ├── typosnyper.py
+│   │   ├── utils.py
+│   │   └── views.py
+│   ├── rate_limiting
+│   │   ├── __init__.py
+│   │   ├── headers.py
+│   │   └── interfaces.py
+│   ├── rss
+│   │   ├── __init__.py
+│   │   └── views.py
+│   ├── search
+│   │   ├── __init__.py
+│   │   ├── interfaces.py
+│   │   ├── queries.py
+│   │   ├── services.py
+│   │   ├── tasks.py
+│   │   └── utils.py
+│   ├── sitemap
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   └── views.py
+│   ├── sponsors
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   └── tasks.py
+│   ├── static
+│   │   ├── html
+│   │   ├── images
+│   │   ├── js
+│   │   └── sass
+│   ├── subscriptions
+│   │   ├── __init__.py
+│   │   ├── interfaces.py
+│   │   ├── models.py
+│   │   └── services.py
+│   ├── templates
+│   │   ├── accounts
+│   │   ├── api
+│   │   ├── email
+│   │   ├── includes
+│   │   ├── manage
+│   │   ├── organizations
+│   │   ├── packaging
+│   │   ├── pages
+│   │   ├── rss
+│   │   ├── search
+│   │   ├── sitemap
+│   │   ├── 403.html
+│   │   ├── 404.html
+│   │   ├── 410.html
+│   │   ├── 500.html
+│   │   ├── base.html
+│   │   ├── confirm-action.html
+│   │   ├── error-base-with-search.html
+│   │   ├── error-base.html
+│   │   ├── forklift.robots.txt
+│   │   ├── index.html
+│   │   ├── opensearch.xml
+│   │   ├── policy.html
+│   │   ├── re-auth.html
+│   │   ├── robots.txt
+│   │   └── upload.html
+│   ├── tuf
+│   │   └── __init__.py
+│   ├── utils
+│   │   ├── db
+│   │   ├── scanner_rules
+│   │   ├── __init__.py
+│   │   ├── attrs.py
+│   │   ├── compression.py
+│   │   ├── cors.py
+│   │   ├── crypto.py
+│   │   ├── enum.py
+│   │   ├── exceptions.py
+│   │   ├── gravatar.py
+│   │   ├── html.py
+│   │   ├── http.py
+│   │   ├── msgpack.py
+│   │   ├── organization.py
+│   │   ├── otp.py
+│   │   ├── paginate.py
+│   │   ├── project.py
+│   │   ├── release.py
+│   │   ├── row_counter.py
+│   │   ├── scanner.py
+│   │   ├── security_policy.py
+│   │   ├── sns.py
+│   │   ├── static.py
+│   │   ├── webauthn.py
+│   │   ├── wheel.py
+│   │   ├── wsgi.py
+│   │   └── zipfiles.py
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── aws.py
+│   ├── b2.py
+│   ├── celery.py
+│   ├── config.py
+│   ├── constants.py
+│   ├── csp.py
+│   ├── csrf.py
+│   ├── db.py
+│   ├── errors.py
+│   ├── filters.py
+│   ├── forms.py
+│   ├── gcloud.py
+│   ├── http.py
+│   ├── logging.py
+│   ├── predicates.py
+│   ├── redirects.py
+│   ├── referrer_policy.py
+│   ├── routes.py
+│   ├── sanity.py
+│   ├── sentry.py
+│   ├── sessions.py
+│   ├── static.py
+│   ├── tasks.py
+│   ├── views.py
+│   └── wsgi.py
+├── babel.cfg
+├── babel.config.js
+├── CONTRIBUTING.rst
+├── depot.json
+├── development.ini
+├── docker-compose.override.yaml-sample
+├── docker-compose.yml
+├── Dockerfile
+├── eslint.config.mjs
+├── gunicorn-prod.conf.py
+├── gunicorn-uploads.conf.py
+├── LICENSE
+├── Makefile
+├── package-lock.json
+├── package.json
+├── Procfile
+├── pyproject.toml
+├── requirements.txt
+├── sgconfig.yml
+├── sitecustomize.py
+├── webpack.config.js
+└── webpack.plugin.localize.js
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "repository": "pypa/warehouse",
+  "license": "Apache-2.0",
+  "private": true,
+  "scripts": {
+    "build": "webpack",
+    "watch": "webpack --watch",
+    "lint": "eslint 'warehouse/static/js/warehouse/**' 'warehouse/admin/static/js/**' 'tests/frontend/**' 'webpack.*.js'",
+    "lint:fix": "eslint 'warehouse/static/js/warehouse/**' 'warehouse/admin/static/js/**' 'tests/frontend/**' 'webpack.*.js' --fix",
+    "stylelint": "stylelint '**/*.scss' --cache --cache-location .cache/stylelint",
+    "stylelint:fix": "stylelint '**/*.scss' --cache --cache-location .cache/stylelint --fix",
+    "test": "jest --coverage"
+  },
+  "jest": {
+    "setupFilesAfterEnv": [
+      "./tests/frontend/setup.js"
+    ],
+    "testEnvironment": "jsdom",
+    "testRegex": ".*_test.js",
+    "moduleNameMapper": {
+      "^tabulator-tables$": "<rootDir>/node_modules/tabulator-tables/dist/js/tabulator_esm.js"
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(tabulator-tables|debounce)/)"
+    ],
+    "transform": {
+      "\\.m?[jt]sx?$": "babel-jest"
+    }
+  },
+  "dependencies": {
+    "@fontsource/ewert": "^5.2.8",
+    "@fontsource/source-code-pro": "^5.2.7",
+    "@fontsource/source-sans-3": "^5.2.9",
+    "@fortawesome/fontawesome-free": "^7.3.0",
+    "@hotwired/stimulus": "^3.2.1",
+    "@hotwired/stimulus-webpack-helpers": "^1.0.1",
+    "@zxcvbn-ts/core": "^4.2.0",
+    "@zxcvbn-ts/language-common": "^4.1.3",
+    "@zxcvbn-ts/language-en": "^4.1.1",
+    "admin-lte": "^3.2.0",
+    "date-fns": "^4.1.0",
+    "debounce": "^3.0.0",
+    "jquery": "^3.7.1",
+    "normalize.css": "^8.0.1",
+    "stimulus-autocomplete": "^3.1.0",
+    "tabulator-tables": "^6.7.1"
+  },
+  "overrides": {
+    "datatables.net": "^1.13.11",
+    "datatables.net-rowgroup-bs4": "<1.5.1",
+    "datatables.net-searchbuilder": "<1.8.1",
+    "datatables.net-searchpanes": "<2.3.2",
+    "sweetalert2": "11.4.8"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.2",
+    "@babel/preset-env": "^8.0.7",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^7.0.1",
+    "babel-jest": "^30.2.0",
+    "compression-webpack-plugin": "^12.0.0",
+    "copy-webpack-plugin": "^14.0.0",
+    "css-loader": "^7.1.2",
+    "css-minimizer-webpack-plugin": "^8.0.0",
+    "eslint": "^10.14.0",
+    "globals": "^17.14.0",
+    "gettext-parser": "^10.0.0",
+    "image-minimizer-webpack-plugin": "^5.0.0",
+    "jest": "^30.2.0",
+    "jest-environment-jsdom": "^30.2.0",
+    "jest-fetch-mock": "^4.2.0",
+    "mini-css-extract-plugin": "^2.7.2",
+    "postcss-loader": "^8.1.1",
+    "rtlcss": "^4.0.0",
+    "sass-embedded": "^1.108.2",
+    "sass-loader": "^17.1.0",
+    "sharp": "^0.35.5",
+    "stylelint": "^17.15.0",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "svgo": "^4.1.0",
+    "webpack": "^5.112.2",
+    "webpack-cli": "^7.3.1",
+    "webpack-livereload-plugin": "^3.0.2",
+    "webpack-manifest-plugin": "^6.0.1",
+    "webpack-remove-empty-scripts": "^1.0.3"
+  }
+}
+
+```
+
+
+### pyproject.toml
+```
+[tool.codespell]
+ignore-multiline-regex = "codespell:ignore-begin.*codespell:ignore-end"
+ignore-words-list = "deriver"
+skip = [
+  "*.po",
+  "./coverage/*",
+  "./dev/*",
+  "./docs/dev/_build/*",
+  "./docs/blog-site/*",
+  "./docs/dev-site/*",
+  "./docs/user-site/*",
+  "./htmlcov/*",
+  "./node_modules/**",
+  "./package-lock.json",
+  "./warehouse/admin/static/dist/*",
+  "./warehouse/static/dist/*",
+]
+
+[tool.coverage.run]
+branch = true
+# Empty unless COVERAGE_DYNAMIC_CONTEXT is set (bin/tests sets it for
+# COVERAGE_HTML=yes). Without dynamic contexts coverage can use the faster
+# sys.monitoring core on Python 3.14+; with them it falls back to ctrace.
+dynamic_context = "${COVERAGE_DYNAMIC_CONTEXT-}"
+source = ["warehouse", "tests", "pyramid_components/tests"]
+# Resolved by import location rather than by path. pyramid_components is installed
+# editable from `pyramid_components/src/`, and under CI the container's working
+# directory is the checkout while the import resolves to the image copy, so a plain
+# `source` entry measures none of it and still reports 100%.
+source_pkgs = ["pyramid_components"]
+omit = [
+  # We don't want to get coverage information for our migrations.
+  "warehouse/migrations/*",
+
+  # We don't want to actually cover our __main__.py file because it is hard
+  # to cover and it really just acts as a tiny shim to a function.
+  "warehouse/__main__.py",
+
+  # Again, tiny shim code that we don't actually need to test and trying to
+  # do so would just get in the way.
+  "warehouse/wsgi.py",
+
+  # And again, tiny shim code.
+  "warehouse/celery.py",
+]
+# We run multiple processes in parallel, so we need to make sure that we don't
+# write to the same file at the same time.
+parallel = true
+
+[tool.coverage.report]
+exclude_also = [
+  "class \\w+\\(Interface\\):",
+  "if (typing\\.)?TYPE_CHECKING:",
+  "if __name__ == .__main__.:",
+  "pytest.fail\\(",  # Use for test branches that should never be reached.
+  # Remove once resolved: https://github.com/nedbat/coveragepy/issues/1563
+  "case _:\\n\\s*pytest\\.fail\\(",
+]
+
+[tool.djlint]
+# https://www.djlint.com/docs/configuration/
+indent = 2
+profile = "jinja"
+use_gitignore = true
+# The Simple API templates have structures that are relied upon.
+extend_exclude = "warehouse/templates/api/simple/*"
+# TODO: Evaluate which `img` tags can get height/width attributes and remove H006.
+# H006: <img> tag should have `height` and `width` attributes.
+# TODO: Convert single quotes to double quotes and remove T002 from ignore.
+# T002: Double quotes should be used in tags. Ex {% extends "this.html" %}
+# TODO: Add endblock names everywhere and remove T003 from ignore.
+# T003: Endblock should have name. Ex: {% endblock body %}.
+# T028: Handled by warehouse config. See: https://github.com/pypi/warehouse/pull/14709
+ignore = "H006,T002,T003,T028"
+
+[tool.inline-snapshot]
+format-command = "ruff format --stdin-filename {filename}"
+
+[tool.mypy]  # tombi: lint.rules.schema-resolution.disabled = true
+python_version = "3.15"
+warn_unreachable = true
+warn_unused_configs = true
+warn_unused_ignores = true
+plugins = ["mypy_zope:plugin"]
+exclude = ["warehouse/locale/.*", "warehouse/migrations/versions.*"]
+cache_dir = ".cache/mypy"
+
+[[tool.mypy.overrides]]
+# These modules do not yet have types available.
+module = [
+  "bpython.*",  # https://github.com/bpython/bpython/issues/892
+  "b2sdk.*",  # https://github.com/Backblaze/b2-sdk-python/issues/148
+  "celery.app.backends.*",  # https://github.com/celery/celery/issues/7394
+  "celery.backends.redis.*",  # https://github.com/celery/celery/issues/7394
+  "cgi.*",  # legacy stdlib module for webob, installed via `legacy_cgi` package
+  "google.cloud.storage.*",  # https://github.com/googleapis/python-storage/issues/393
+  "forcediphttpsadapter.*",
+  "IPython.*",  # has types, but only installed in dev
+  "packaging_legacy.*",  # https://github.com/di/packaging_legacy/pull/5
+  "paginate.*",
+
+... [file ini memiliki total 262 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+### requirements.txt
+```
+# This is only used for dependabot
+-r requirements/main.txt
+-r requirements/deploy.txt
+-r requirements/docs-dev.txt
+-r requirements/docs-user.txt
+-r requirements/docs-blog.txt
+-r requirements/lint.txt
+-r requirements/tests.txt
+
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "repository": "pypa/warehouse",
+  "license": "Apache-2.0",
+  "private": true,
+  "scripts": {
+    "build": "webpack",
+    "watch": "webpack --watch",
+    "lint": "eslint 'warehouse/static/js/warehouse/**' 'warehouse/admin/static/js/**' 'tests/frontend/**' 'webpack.*.js'",
+    "lint:fix": "eslint 'warehouse/static/js/warehouse/**' 'warehouse/admin/static/js/**' 'tests/frontend/**' 'webpack.*.js' --fix",
+    "stylelint": "stylelint '**/*.scss' --cache --cache-location .cache/stylelint",
+    "stylelint:fix": "stylelint '**/*.scss' --cache --cache-location .cache/stylelint --fix",
+    "test": "jest --coverage"
+  },
+  "jest": {
+    "setupFilesAfterEnv": [
+      "./tests/frontend/setup.js"
+    ],
+    "testEnvironment": "jsdom",
+    "testRegex": ".*_test.js",
+    "moduleNameMapper": {
+      "^tabulator-tables$": "<rootDir>/node_modules/tabulator-tables/dist/js/tabulator_esm.js"
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(tabulator-tables|debounce)/)"
+    ],
+    "transform": {
+      "\\.m?[jt]sx?$": "babel-jest"
+    }
+  },
+  "dependencies": {
+    "@fontsource/ewert": "^5.2.8",
+    "@fontsource/source-code-pro": "^5.2.7",
+    "@fontsource/source-sans-3": "^5.2.9",
+    "@fortawesome/fontawesome-free": "^7.3.0",
+    "@hotwired/stimulus": "^3.2.1",
+    "@hotwired/stimulus-webpack-helpers": "^1.0.1",
+    "@zxcvbn-ts/core": "^4.2.0",
+    "@zxcvbn-ts/language-common": "^4.1.3",
+    "@zxcvbn-ts/language-en": "^4.1.1",
+    "admin-lte": "^3.2.0",
+    "date-fns": "^4.1.0",
+    "debounce": "^3.0.0",
+    "jquery": "^3.7.1",
+    "normalize.css": "^8.0.1",
+    "stimulus-autocomplete": "^3.1.0",
+    "tabulator-tables": "^6.7.1"
+  },
+  "overrides": {
+    "datatables.net": "^1.13.11",
+    "datatables.net-rowgroup-bs4": "<1.5.1",
+    "datatables.net-searchbuilder": "<1.8.1",
+    "datatables.net-searchpanes": "<2.3.2",
+    "sweetalert2": "11.4.8"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.2",
+    "@babel/preset-env": "^8.0.7",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^7.0.1",
+    "babel-jest": "^30.2.0",
+    "compression-webpack-plugin": "^12.0.0",
+    "copy-webpack-plugin": "^14.0.0",
+    "css-loader": "^7.1.2",
+    "css-minimizer-webpack-plugin": "^8.0.0",
+    "eslint": "^10.14.0",
+    "globals": "^17.14.0",
+    "gettext-parser": "^10.0.0",
+    "image-minimizer-webpack-plugin": "^5.0.0",
+    "jest": "^30.2.0",
+    "jest-environment-jsdom": "^30.2.0",
+    "jest-fetch-mock": "^4.2.0",
+    "mini-css-extract-plugin": "^2.7.2",
+    "postcss-loader": "^8.1.1",
+    "rtlcss": "^4.0.0",
+    "sass-embedded": "^1.108.2",
+    "sass-loader": "^17.1.0",
+    "sharp": "^0.35.5",
+    "stylelint": "^17.15.0",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "svgo": "^4.1.0",
+    "webpack": "^5.112.2",
+    "webpack-cli": "^7.3.1",
+    "webpack-livereload-plugin": "^3.0.2",
+    "webpack-manifest-plugin": "^6.0.1",
+    "webpack-remove-empty-scripts": "^1.0.3"
+  }
+}
+
+
+
+--- File: pyproject.toml ---
+[tool.codespell]
+ignore-multiline-regex = "codespell:ignore-begin.*codespell:ignore-end"
+ignore-words-list = "deriver"
+skip = [
+  "*.po",
+  "./coverage/*",
+  "./dev/*",
+  "./docs/dev/_build/*",
+  "./docs/blog-site/*",
+  "./docs/dev-site/*",
+  "./docs/user-site/*",
+  "./htmlcov/*",
+  "./node_modules/**",
+  "./package-lock.json",
+  "./warehouse/admin/static/dist/*",
+  "./warehouse/static/dist/*",
+]
+
+[tool.coverage.run]
+branch = true
+# Empty unless COVERAGE_DYNAMIC_CONTEXT is set (bin/tests sets it for
+# COVERAGE_HTML=yes). Without dynamic contexts coverage can use the faster
+# sys.monitoring core on Python 3.14+; with them it falls back to ctrace.
+dynamic_context = "${COVERAGE_DYNAMIC_CONTEXT-}"
+source = ["warehouse", "tests", "pyramid_components/tests"]
+# Resolved by import location rather than by path. pyramid_components is installed
+# editable from `pyramid_components/src/`, and under CI the container's working
+# directory is the checkout while the import resolves to the image copy, so a plain
+# `source` entry measures none of it and still reports 100%.
+source_pkgs = ["pyramid_components"]
+omit = [
+  # We don't want to get coverage information for our migrations.
+  "warehouse/migrations/*",
+
+  # We don't want to actually cover our __main__.py file because it is hard
+  # to cover and it really just acts as a tiny shim to a function.
+  "warehouse/__main__.py",
+
+  # Again, tiny shim code that we don't actually need to test and trying to
+  # do so would just get in the way.
+  "warehouse/wsgi.py",
+
+  # And again, tiny shim code.
+  "warehouse/celery.py",
+]
+# We run multiple processes in parallel, so we need to make sure that we don't
+# write to the same file at the same time.
+parallel = true
+
+[tool.coverage.report]
+exclude_also = [
+  "class \\w+\\(Interface\\):",
+  "if (typing\\.)?TYPE_CHECKING:",
+  "if __name__ == .__main__.:",
+  "pytest.fail\\(",  # Use for test branches that should never be reached.
+  # Remove once resolved: https://github.com/nedbat/coveragepy/issues/1563
+  "case _:\\n\\s*pytest\\.fail\\(",
+]
+
+[tool.djlint]
+# https://www.djlint.com/docs/configuration/
+indent = 2
+profile = "jinja"
+use_gitignore = true
+# The Simple API templates have structures that are relied upon.
+extend_exclude = "warehouse/templates/api/simple/*"
+# TODO: Evaluate which `img` tags can get height/width attributes and remove H006.
+# H006: <img> tag should have `height` and `width` attributes.
+# TODO: Convert single quotes to double quotes and remove T002 from ignore.
+# T002: Double quotes should be used in tags. Ex {% extends "this.html" %}
+# TODO: Add endblock names everywhere and remove T003 from ignore.
+# T003: Endblock should have name. Ex: {% endblock body %}.
+# T028: Handled by warehouse config. See: https://github.com/pypi/warehouse/pull/14709
+ignore = "H006,T002,T003,T028"
+
+[tool.inline-snapshot]
+format-command = "ruff format --stdin-filename {filename}"
+
+[tool.mypy]  # tombi: lint.rules.schema-resolution.disabled = true
+python_version = "3.15"
+warn_unreachable = true
+warn_unused_configs = true
+warn_unused_ignores = true
+plugins = ["mypy_zope:plugin"]
+exclude = ["warehouse/locale/.*", "warehouse/migrations/versions.*"]
+cache_dir = ".cache/mypy"
+
+[[tool.mypy.overrides]]
+# These modules do not yet have types available.
+module = [
+  "bpython.*",  # https://github.com/bpython/bpython/issues/892
+  "b2sdk.*",  # https://github.com/Backblaze/b2-sdk-python/issues/148
+  "celery.app.backends.*",  # https://github.com/celery/celery/issues/7394
+  "celery.backends.redis.*",  # https://github.com/celery/celery/issues/7394
+  "cgi.*",  # legacy stdlib module for webob, installed via `legacy_cgi` package
+  "google.cloud.storage.*",  # https://github.com/googleapis/python-storage/issues/393
+  "forcediphttpsadapter.*",
+  "IPython.*",  # has types, but only installed in dev
+  "packaging_legacy.*",  # https://github.com/di/packaging_legacy/pull/5
+  "paginate.*",
+  "paginate_sqlalchemy.*",
+  "premailer.*",
+  "pymacaroons.*",  # https://github.com/ecordell/pymacaroons/issues/41
+  "pyramid.*",  # https://github.com/Pylons/pyramid/issues/2638
+  "pyramid_jinja2.*",
+  "pyramid_mailer.*",
+  "pyramid_retry.*",
+  "pyramid_rpc.*",
+  "pyqrcode.*",
+  "rfc3986.*",  # https://github.com/python-hyper/rfc3986/issues/122
+  "transaction.*",
+  "venusian.*",
+  "whitenoise.*",  # https://github.com/evansd/whitenoise/pull/410
+  "zope.sqlalchemy.*",
+]
+ignore_missing_imports = true
+
+[tool.pip-tools.compile]
+# TODO: This can be removed once it becomes the default.
+# See: https://github.com/jazzband/pip-tools/issues/989
+allow-unsafe = true
+
+[tool.pytest]  # tombi: lint.rules.schema-resolution.disabled = true
+addopts = [
+  "--allow-hosts=localhost,::1,stripe,cache",
+  "--disable-socket",
+  "--durations=20",
+  "--numprocesses=auto",
+  # Disable ddtrace for tests
+  "-p no:ddtrace",
+  "-p no:ddtrace.pytest_bdd",
+  "-p no:ddtrace.pytest_benchmark",
+]
+cache_dir = ".cache/pytest"
+filterwarnings = [
+  "error",
+  "ignore::warehouse.utils.exceptions.DevelopmentModeWarning",
+
+  # https://github.com/pypi/warehouse/issues/15454#issuecomment-2599321232
+  "ignore:Accessing argon2.__version__ is deprecated.*:DeprecationWarning:passlib.handlers.argon2",
+  # https://github.com/zopefoundation/meta/issues/194
+  '''ignore:Deprecated call to `pkg_resources.declare_namespace\('(paste|repoze)'\).*:DeprecationWarning:pkg_resources''',
+  # https://github.com/Pylons/webob/issues/387
+  "ignore:The behavior of .*best_match.*:DeprecationWarning:webob.*",
+  # https://github.com/Pylons/webob/issues/473
+  # https://github.com/Pylons/webob/pull/475
+  'ignore:datetime\.datetime\.utcnow\(\) is deprecated.*:DeprecationWarning:webob.*',
+  # Noise reduction for warnings that are waiting for an upstream fix.
+  # https://github.com/Pylons/pyramid/issues/3731
+  "ignore:pkg_resources is deprecated as an API.*:UserWarning:pyramid.asset",
+]
+markers = [
+  "functional: Slower running tests which test the entire system is functioning.",
+  "unit: Quick running unit tests which test small units of functionality.",
+]
+strict = true
+# pyramid_components ships its own suite under its (src-layout) project dir; it is
+# collected here alongside warehouse's. Its tests are rootless (no __init__.py), so
+# they import as bare `test_*` modules and never collide with warehouse's `tests.*`
+# package namespace. The package itself resolves via PYTHONPATH (see Dockerfile).
+# See: https://docs.pytest.org/en/stable/reference/customize.html#pyproject-toml
+testpaths = ["pyramid_components/tests/", "tests/"]
+
+[tool.ruff]  # tombi: lint.rules.schema-resolution.disabled = true
+cache-dir = ".cache/ruff"
+target-version = "py315"
+
+[tool.ruff.lint]
+# enable ALL lints by default, then opt out of ones we don't want to use so that we
+# pick up new lints by default when we upgrade and if they fail, we can make a decision
+# about whether to ignore it or fix it.
+select = ["ALL"]
+ignore = [
+  "RUF012",  # this lint triggers in cases where it's impossible for us to fix it
+  "TC",  # the circular imports in our db models breaks this
+  "PIE807",  # turns `lambda: dict()` into just `dict`, which changes the signature
+  "FIX",  # we regularly leave TODO comments in the code, which this rejects
+  "TD",  # this wants TODO comments to have author and link, which we don't do
+  "ERA",  # this has a REALLY high false positive rate
+  "ANN",  # requires typing annotations, which has almost 15k errors for us
+  "S101",  # We use assert in the test suite, but more importantly for type narrowing
+  "FBT",  # rejects boolean params that change function behavior, requires api changes
+  "B019",  # we have some uses of this, we should probably fix them
+  "B904",  # rejects raise without from, requires manual review
+  "A",  # rejects shadowing builtins, which we do a bit and would need closer review
+  "SLF",  # rejects using _private items, would need careful review to add
+  "DTZ",  # prevents using naive datetimes, probably useful, but needs manual review
+  "TRY",  # would require reworking some of our exceptions to make this work
+  "EM",  # would require reworking some of our exceptions to make this work
+  "PLR0911",  # too many return statements; I'm suspect on the value of the "too many X" rules
+  "PLR0912",  # too many branches; I'm suspect on the value of the "too many X" rules
+  "PLR0913",  # too many arguments; I'm suspect on the value of the "too many X" rules
+  "PLR0917",  # too many positional arguments; same rationale as PLR0913 above
+  "PLR0915",  # too many statements; I'm suspect on the value of the "too many X" rules
+  "PLR2004",  # we use a lot of magic values, maybe we shouldn't but for now allow it
+  "PLW1641",  # we don't need every object to implement __hash__
+  "PTH",  # tries to enforce pathlib, but most of our paths are abstract urls/keys
+  "ARG",  # rejects unused arguments, but we have to have them in a lot of places
+  "C90",  # enforces mccabe complexity, adding would require refactoring
+  "D",  # requires doc strings, super high error rate for us and not much value
+  "COM812",  # incompatible with the formatter, no idea why this even exists
+  "COM819",  # redundant with the formatter, also no idea why this even exists
+  "CPY001",  # SPDX license headers are checked across languages by bin/licenses
+]
+
+[tool.ruff.lint.per-file-ignores]
+# N805: zope.interface definitions look like classes, but are not
+"interfaces.py" = ["N805"]
+
+# INP001: Our migrations are scripts not files that are part of a package
+"warehouse/migrations/**/*.py" = ["INP001"]
+
+# INP001: pyramid_components' tests are intentionally rootless (no __init__.py) so
+# their modules import as bare `test_*` and never collide with warehouse's `tests.*`
+# package namespace under pytest's prepend import mode.
+"pyramid_components/tests/**/*.py" = ["INP001"]
+
+# The warehouse cli can use print to give feedback to the user.
+# The warehouse cli also defers imports on purpose.
+"warehouse/cli/**/*.py" = ["T201", "PLC0415"]
+
+# INP001: These are just scripts as well.
+# T201: These scripts/helpers are fine to call print
+"bin/*.py" = ["INP001", "T201"]
+"dev/*.py" = ["INP001", "T201"]
+"docs/**/*.py" = ["INP001"]
+".github/codeql/custom-queries/python/**/*.py" = ["INP001"]
+
+# PT009: These files use a lot of custom assertion tools that trip up this detection.
+"tests/unit/email/test_init.py" = ["PT009"]
+"tests/unit/email/test_services.py" = ["PT009"]
+"tests/unit/test_views.py" = ["PT009"]
+
+"tests/**/*.py" = [
+  "TID252",  # pretty much all of our tests use relative imports
+  "S104",  # tests use 0.0.0.0 as a sentinel value sometimes
+  "S105",  # tests aren't used in production and can use hardcoded pws for tests
+  "S106",  # tests aren't used in production and can use hardcoded pws for tests
+  "S108",  # tests use hardcoded tmp paths that get stubbed out
+  "S303",  # strength of the hash functions used in tests doesn't matter
+  "S311",  # tests don't need cryptographically strong randomness
+  "S324",  # strength of the hash functions used in tests doesn't matter
+]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+lines-between-types = 1
+# Even though `cgi` isn't a stdlib module anymore, treat it as one for now
+extra-standard-library = ["cgi"]
+
+[tool.ruff.lint.pep8-naming]
+classmethod-decorators = [
+  # Allow SQLAlchemy's dynamic decorators, like `@field.expression`, to trigger class
+  # method treatment.
+  "declared_attr",
+  "expression",
+  "comparator",
+]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"urllib.parse.urlparse".msg = "Prefer `urllib3.util.parse_url` over `urllib.parse.urlparse`"
+"pretend".msg = "Use pytest-mock or real objects instead of `pretend`, see #18880"
+
+
+
+--- File: requirements.txt ---
+# This is only used for dependabot
+-r requirements/main.txt
+-r requirements/deploy.txt
+-r requirements/docs-dev.txt
+-r requirements/docs-user.txt
+-r requirements/docs-blog.txt
+-r requirements/lint.txt
+-r requirements/tests.txt
+
+
+
+--- File: docker-compose.yml ---
+volumes:
+  simple:
+  packages:
+  packages-archive:
+  sponsorlogos:
+  caches:
+  redis_data:
+  rstuf-metadata:
+  pgdata:
+  cachedata:
+  node_modules:
+  mailpit_data:
+
+services:
+  traefik:
+    image: traefik:v3.7
+    command:
+      - "--api.insecure=true"  # enables dashboard on 8080 with no routing rules
+      - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
+      - "--entrypoints.web.address=:80"  # web application, addressable at http://localhost/
+      - "--entrypoints.camo.address=:9000"  # camo image proxy, addressable at http://localhost:9000/
+      - "--entrypoints.files.address=:9001"  # file server, addressable at http://localhost:9001/
+      # TODO: Is this too noisy, duplicating the web logs?
+      # - "--accesslog=true"
+      # - "--accesslog.format=json"
+    ports:
+      - "${WEB_PORT:-80}:80"
+      - "${TRAEFIK_DASHBOARD_PORT:-8080}:8080"
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      web:
+        condition: service_started  # no healthcheck yet
+
+  db:
+    image: postgres:17.11
+    ports:
+      # 5432 may already in use by another PostgreSQL on host
+      - "5433:5432"
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust  # never do this in production!
+      POSTGRES_INITDB_ARGS: '--no-sync --set fsync=off --set full_page_writes=off'
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
+      interval: 1s
+      start_period: 10s
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./dev/db/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d:z
+      - ./dev/example.sql.xz:/example.sql.xz:z
+      - ./dev/db/post-migrations.sql:/post-migrations.sql:z
+      - ./bin/wait-for-db:/usr/local/bin/wait-for-db:z
+
+  stripe:
+    image: stripe/stripe-mock:v0.162.0
+    ports:
+      - "12111:12111"
+
+  cache:
+    image: redis:7.0
+    volumes:
+      - cachedata:/data
+
+  opensearch:
+    build:
+      context: ./dev/compose/opensearch
+    init: true
+    healthcheck:
+        test: ["CMD-SHELL", "curl -u admin:$$OPENSEARCH_INITIAL_ADMIN_PASSWORD --silent --fail http://localhost:9200/_cluster/health || exit 1"]
+        interval: 1s
+        start_period: 10s
+    environment:
+      - discovery.type=single-node
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=gqYeDIzbEwTTYmB7
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI=true
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  camo:
+    image: pypa/warehouse-camo:2.0.0
+    command: "/bin/go-camo --listen=0.0.0.0:9000 --header 'Access-Control-Allow-Origin: *'"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.camo.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.camo.entrypoints=camo"
+      - "traefik.http.services.camo.loadbalancer.server.port=9000"
+    environment:
+      GOCAMO_HMAC: "insecurecamokey"
+      GOCAMO_MAXSIZE: 10000
+      GOCAMO_MAXSIZEREDIRECT: "https://warehouse-camo.ingress.cmh1.psfhosted.org/d1e139dd79d95783a48690c79813071314e45a69/68747470733a2f2f73746f726167652e676f6f676c65617069732e636f6d2f707970692d6173736574732f696d6167652d746f6f2d6c617267652d31306d622e706e67"
+
+  base:
+    build:
+      context: .
+      args:
+        DEVEL: "yes"
+        IPYTHON: "no"
+    image: warehouse:docker-compose
+    environment:
+      # Runs as `nobody`, override the home directory
+      - XDG_CACHE_HOME=/opt/warehouse/src/.cache
+      - PIP_CACHE_DIR=/opt/warehouse/src/.cache/pip
+      - PIP_TOOLS_CACHE_DIR=/opt/warehouse/src/.cache/pip-tools
+    volumes: &base_volumes
+      # The :z option fixes permission issues with SELinux by setting a
+      # permissive security context.
+      - .:/opt/warehouse/src:z
+      - packages:/var/opt/warehouse/packages
+      - packages-archive:/var/opt/warehouse/packages-archive
+      - sponsorlogos:/var/opt/warehouse/sponsorlogos
+      - simple:/var/opt/warehouse/simple
+      - node_modules:/opt/warehouse/src/node_modules
+      - caches:/opt/warehouse/src/.cache
+
+  web:
+    image: warehouse:docker-compose
+    command: gunicorn --forwarder-headers= --reload --reload-extra-file=warehouse/api/openapi.yaml --threads 4 -b 0.0.0.0:8000 --access-logfile - --error-logfile - --logger-class warehouse.logging.GunicornLogger warehouse.wsgi:application
+    env_file: dev/environment
+    pull_policy: never
+    volumes: *base_volumes
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.web.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.web.priority=1"
+      - "traefik.http.routers.web.entrypoints=web"
+      - "traefik.http.services.web.loadbalancer.server.port=8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      opensearch:
+        condition: service_started
+      cache:
+        condition: service_started
+      stripe:
+        condition: service_started
+
+  tests:
+    image: warehouse:docker-compose
+    pull_policy: never
+    environment:
+      ENCODING: "C"
+    volumes: *base_volumes
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+      stripe:
+        condition: service_started
+
+  files:
+    image: warehouse:docker-compose
+    pull_policy: never
+    working_dir: /var/opt/warehouse
+    command: python -m http.server 9001
+    stop_signal: SIGINT
+    volumes:
+      - packages:/var/opt/warehouse/packages
+      - packages-archive:/var/opt/warehouse/packages-archive
+      - sponsorlogos:/var/opt/warehouse/sponsorlogos
+      - simple:/var/opt/warehouse/simple
+      - rstuf-metadata:/var/opt/warehouse/tuf-metadata
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.files.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.files.entrypoints=files"
+      - "traefik.http.services.files.loadbalancer.server.port=9001"
+
+  worker:
+    image: warehouse:docker-compose
+    pull_policy: never
+    command: hupper --shutdown-interval 10 --reload-interval 10 -m celery -A warehouse worker --concurrency=1 --beat --scheduler redbeat.RedBeatScheduler -l info
+    volumes:
+      - .:/opt/warehouse/src:z
+      - packages:/var/opt/warehouse/packages
+      - packages-archive:/var/opt/warehouse/packages-archive
+      - node_modules:/opt/warehouse/src/node_modules
+      - caches:/opt/warehouse/src/.cache
+    env_file: dev/environment
+    environment:
+      C_FORCE_ROOT: "1"
+      FILES_BACKEND: "warehouse.packaging.services.LocalFileStorage path=/var/opt/warehouse/packages/ url=http://files:9001/packages/{path}"
+      ARCHIVE_FILES_BACKEND: "warehouse.packaging.services.LocalArchiveFileStorage path=/var/opt/warehouse/packages-archive/ url=http://files:9001/packages-archive/{path}"
+      SIMPLE_BACKEND: "warehouse.packaging.services.LocalSimpleStorage path=/var/opt/warehouse/simple/ url=http://files:9001/simple/{path}"
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+
+  rstuf-api:
+    image: ghcr.io/repository-service-tuf/repository-service-tuf-api:v0.12.0b1
+    ports:
+      - 8001:80
+    stop_signal: SIGKILL
+    environment:
+      - RSTUF_BROKER_SERVER=redis://cache/1
+      - RSTUF_REDIS_SERVER=redis://cache
+      - RSTUF_REDIS_SERVER_DB_RESULT=1
+      - RSTUF_REDIS_SERVER_DB_REPO_SETTINGS=2
+    depends_on:
+      cache:
+        condition: service_started
+
+  rstuf-worker:
+    image: ghcr.io/repository-service-tuf/repository-service-tuf-worker:v0.14.0b1
+    volumes:
+      - rstuf-metadata:/var/opt/repository-service-tuf/storage
+      - ./dev/rstuf/keys/online:/keyvault
+    stop_signal: SIGKILL
+    environment:
+      - RSTUF_STORAGE_BACKEND=LocalStorage
+      - RSTUF_ONLINE_KEY_DIR=/keyvault
+      - RSTUF_LOCAL_STORAGE_BACKEND_PATH=/var/opt/repository-service-tuf/storage
+      - RSTUF_BROKER_SERVER=redis://cache/1
+      - RSTUF_REDIS_SERVER=redis://cache
+      - RSTUF_REDIS_SERVER_DB_RESULT=1
+      - RSTUF_REDIS_SERVER_DB_REPO_SETTINGS=2
+      - RSTUF_SQL_SERVER=postgresql://postgres@db:5432/rstuf
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+
+  static:
+    build:
+      context: .
+      target: static-deps
+    image: warehouse:docker-compose-static
+    ports:
+      - "35729:35729" # LiveReload
+    environment:
+      NODE_ENV: "development"
+    command: ["npm", "run", "watch"]
+    stop_signal: SIGKILL
+    volumes:
+      - .:/opt/warehouse/src:z
+      - node_modules:/opt/warehouse/src/node_modules
+      - caches:/opt/warehouse/src/.cache
+
+  mailpit:
+    image: axllent/mailpit:v1.30.4
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "1080:8025"
+      - "1025:1025"
+    volumes:
+      - mailpit_data:/data
+
+  notdatadog:
+    image: warehouse:docker-compose
+    pull_policy: never
+    command: python /opt/warehouse/dev/notdatadog.py 0.0.0.0:8125
+    stop_signal: SIGINT
+    environment:
+      METRICS_OUTPUT: "false"
+    ports:
+      - "8125:8125/udp"
+    volumes:
+      - ./dev/notdatadog.py:/opt/warehouse/dev/notdatadog.py
+
+  notgithub:
+    image: ewjoachim/notgithub-token-scanning
+    environment:
+      NOTGITHUB_DEFAULT_URL: "http://web:8000/_/github/disclose-token"
+    ports:
+      - "8964:8000"
+
+  dev-docs:
+    build:
+      context: .
+      target: docs
+    image: warehouse:docker-compose-docs
+    command: zensical serve -a 0.0.0.0:10002 -f docs/mkdocs-dev-docs.yml
+    stop_signal: SIGINT
+    volumes:
+      - ./bin:/opt/warehouse/src/bin:z
+      - ./docs/mkdocs-dev-docs.yml:/opt/warehouse/src/docs/mkdocs-dev-docs.yml:z
+      - ./docs:/opt/warehouse/src/docs:z
+    ports:
+      - "10002:10002"
+
+  user-docs:
+    image: warehouse:docker-compose-docs
+    pull_policy: never
+    command: zensical serve -a 0.0.0.0:10000 -f docs/mkdocs-user-docs.yml
+    stop_signal: SIGINT
+    volumes:
+      - ./bin:/opt/warehouse/src/bin:z
+      - ./docs/mkdocs-user-docs.yml:/opt/warehouse/src/docs/mkdocs-user-docs.yml:z
+      - ./docs:/opt/warehouse/src/docs:z
+    ports:
+      - "10000:10000"
+
+  blog:
+    image: warehouse:docker-compose-docs
+    pull_policy: never
+    command: zensical serve -a 0.0.0.0:10001 -f docs/mkdocs-blog.yml
+    stop_signal: SIGINT
+    environment:
+      # rss reads post dates with git from inside the docs mount
+      GIT_DISCOVERY_ACROSS_FILESYSTEM: "1"
+    volumes:
+      # we mount git because rss, thanks feed nerds
+      - ./.git:/opt/warehouse/src/.git:ro
+      - ./bin:/opt/warehouse/src/bin:z
+      - ./docs:/opt/warehouse/src/docs:z
+    ports:
+      - "10001:10001"
+
+
+
+--- File: pyramid_components/pyproject.toml ---
+[project]
+name = "pyramid-components"
+description = "Reusable HTML/CSS/JS components for Pyramid + Jinja2 applications"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["jinja2", "markupsafe"]
+# Single source of truth for the version is __version__ in the package itself.
+dynamic = ["version"]
+
+[project.optional-dependencies]
+# Runtime feature extra: the framework itself needs only jinja2/markupsafe, but
+# the Pyramid integration (config.includeme) expects these in the host app.
+pyramid = ["pyramid", "pyramid_jinja2"]
+
+[dependency-groups]
+# Dev/test tooling (PEP 735), not published as an installable extra. The suite
+# only needs pytest; jinja2 and markupsafe already arrive as runtime deps.
+test = ["pytest"]
+
+[build-system]
+# >=77 for PEP 639: the `license` SPDX string and `license-files` above are
+# rejected by the pyproject validator in earlier versions.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]  # tombi: lint.rules.schema-resolution.disabled = true
+where = ["src"]
+
+[tool.setuptools.dynamic]
+# Read statically (AST literal), so no import of the package happens at build time.
+version = { attr = "pyramid_components.__version__" }
+
+[tool.setuptools.package-data]
+# Ship the PEP 561 marker so consumers (and mypy) type-check against this package.
+pyramid_components = ["py.typed"]
+
+# NOTE: Inside warehouse this package is installed editable from its src/ layout
+# (`pip install -e ./pyramid_components` in the Dockerfile), so `import
+# pyramid_components` resolves like any installed dependency and dev bind-mounts
+# still live-reload. The config above keeps it publishable as-is once extracted.
+# The package's tests live alongside src/ (in ./tests) and are not packaged.
+
+
+
+--- File: warehouse/static/js/warehouse/index.js ---
+/* SPDX-License-Identifier: Apache-2.0 */
+
+// Import stimulus
+import { Application } from "@hotwired/stimulus";
+import { definitionsFromContext } from "@hotwired/stimulus-webpack-helpers";
+import { Autocomplete } from "stimulus-autocomplete";
+
+// Import our utility functions
+import HTMLInclude from "warehouse/utils/html-include";
+import * as formUtils from "warehouse/utils/forms";
+import PositionWarning from "warehouse/utils/position-warning";
+import Statuspage from "warehouse/utils/statuspage";
+import timeAgo from "warehouse/utils/timeago";
+import searchFilterToggle from "warehouse/utils/search-filter-toggle";
+import BindModalKeys from "warehouse/utils/bind-modal-keys";
+import BindFilterKeys from "warehouse/utils/bind-filter-keys";
+import {GuardWebAuthn, AuthenticateWebAuthn, ProvisionWebAuthn} from "warehouse/utils/webauthn";
+
+// Show unsupported browser warning if necessary
+if (navigator.appVersion.includes("MSIE 10")) {
+  if (document.getElementById("unsupported-browser") === null) {
+    let warning_div = document.createElement("div");
+    warning_div.innerHTML = "<div id='unsupported-browser' class='notification-bar notification-bar--warning' role='status'><span class='notification-bar__icon'><i class='fa fa-exclamation-triangle' aria-hidden='true'></i><span class='sr-only'>Warning:</span></span><span class='notification-bar__message'>You are using an unsupported browser, please upgrade to a newer version.</span></div>";
+
+    document.getElementById("sticky-notifications").appendChild(warning_div);
+  }
+}
+
+// Human-readable timestamps for project histories
+timeAgo();
+
+// toggle search panel behavior
+if (document.querySelector(".-js-add-filter")) searchFilterToggle();
+
+// Kick off the client side HTML includes.
+HTMLInclude();
+
+// Handle the JS based automatic form submission.
+formUtils.submitTriggers();
+formUtils.registerFormValidation();
+
+Statuspage();
+
+// Close modals when escape button is pressed
+document.addEventListener("keydown", event => {
+  // Only handle the escape key press when a modal is open
+  if (document.querySelector(".modal:target") && event.keyCode === 27) {
+    for (let element of document.querySelectorAll(".modal")) {
+      application
+        .getControllerForElementAndIdentifier(element, "confirm")
+        .cancel();
+    }
+  }
+});
+
+// Position sticky bar
+setTimeout(PositionWarning, 200);
+
+let resizeTimer;
+const onResize = () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(PositionWarning, 200);
+};
+window.addEventListener("resize", onResize, false);
+
+let bindDropdowns = function () {
+  // Bind click handlers to dropdowns for keyboard users
+  let dropdowns = document.querySelectorAll(".dropdown");
+  for (let dropdown of dropdowns) {
+    let trigger = dropdown.querySelector(".dropdown__trigger");
+    let content = dropdown.querySelector(".dropdown__content");
+
+    let openDropdown = function () {
+      content.classList.add("display-block");
+      content.removeAttribute("aria-hidden");
+      trigger.setAttribute("aria-expanded", "true");
+    };
+
+    let closeDropdown = function () {
+      content.classList.remove("display-block");
+      content.setAttribute("aria-hidden", "true");
+      trigger.setAttribute("aria-expanded", "false");
+    };
+
+    if (!trigger.dataset.dropdownBound) {
+      // If the user has clicked the trigger (either with a mouse or by
+      // pressing space/enter on the keyboard) show the content
+      trigger.addEventListener("click", function () {
+        if (content.classList.contains("display-block")) {
+          closeDropdown();
+        } else {
+          openDropdown();
+        }
+      });
+
+      // Close the dropdown when a user moves away with their mouse or keyboard
+      let closeInactiveDropdown = function (event) {
+        if (dropdown.contains(event.relatedTarget)) {
+          return;
+        }
+        closeDropdown();
+      };
+
+      dropdown.addEventListener("focusout", closeInactiveDropdown, false);
+      dropdown.addEventListener("mouseout", closeInactiveDropdown, false);
+
+      // Close the dropdown if the user presses the escape key
+      document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+          closeDropdown();
+        }
+      });
+
+      // Set the 'data-dropdownBound' attribute so we don't bind multiple
+      // handlers to the same trigger after the client-side-includes load
+      trigger.dataset.dropdownBound = true;
+    }
+  }
+};
+
+// Bind the dropdowns when the page is ready
+bindDropdowns();
+
+// Get modal keypress event listeners ready
+BindModalKeys();
+
+// Get filter pane keypress event listeners ready
+BindFilterKeys();
+
+// Get WebAuthn compatibility checks ready
+GuardWebAuthn();
+
+// Get WebAuthn provisioning ready
+ProvisionWebAuthn();
+
+// Get WebAuthn authentication ready
+AuthenticateWebAuthn();
+
+const tokenSelect = document.getElementById("token_scope");
+
+if (tokenSelect !== null) {
+  tokenSelect.addEventListener("change", () => {
+    const tokenScopeWarning = document.getElementById("api-token-scope-warning");
+    if (tokenScopeWarning === null) {
+      return;
+    }
+
+    const tokenScope = tokenSelect.options[tokenSelect.selectedIndex].value;
+    tokenScopeWarning.hidden = (tokenScope !== "scope:user");
+  });
+}
+
+// Bind again when client-side includes have been loaded (for the logged-in
+// user dropdown)
+document.addEventListener("CSILoaded", bindDropdowns);
+document.addEventListener("CSILoaded", PositionWarning);
+
+const application = Application.start();
+const context = require.context("./controllers", true, /\.js$/);
+application.load(definitionsFromContext(context));
+application.register("autocomplete", Autocomplete);
+
+
+
+--- File: LICENSE ---
+                              Apache License
+                        Version 2.0, January 2004
+                     https://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1. Definitions.
+
+   "License" shall mean the terms and conditions for use, reproduction,
+   and distribution as defined by Sections 1 through 9 of this document.
+
+   "Licensor" shall mean the copyright owner or entity authorized by
+   the copyright owner that is granting the License.
+
+   "Legal Entity" shall mean the union of the acting entity and all
+   other entities that control, are controlled by, or are under common
+   control with that entity. For the purposes of this definition,
+   "control" means (i) the power, direct or indirect, to cause the
+   direction or management of such entity, whether by contract or
+   otherwise, or (ii) ownership of fifty percent (50%) or more of the
+   outstanding shares, or (iii) beneficial ownership of such entity.
+
+   "You" (or "Your") shall mean an individual or Legal Entity
+   exercising permissions granted by this License.
+
+   "Source" form shall mean the preferred form for making modifications,
+   including but not limited to software source code, documentation
+   source, and configuration files.
+
+   "Object" form shall mean any form resulting from mechanical
+   transformation or translation of a Source form, including but
+   not limited to compiled object code, generated documentation,
+   and conversions to other media types.
+
+   "Work" shall mean the work of authorship, whether in Source or
+   Object form, made available under the License, as indicated by a
+   copyright notice that is included in or attached to the work
+   (an example is provided in the Appendix below).
+
+   "Derivative Works" shall mean any work, whether in Source or Object
+   form, that is based on (or derived from) the Work and for which the
+   editorial revisions, annotations, elaborations, or other modifications
+   represent, as a whole, an original work of authorship. For the purposes
+   of this License, Derivative Works shall not include works that remain
+   separable from, or merely link (or bind by name) to the interfaces of,
+   the Work and Derivative Works thereof.
+
+   "Contribution" shall mean any work of authorship, including
+   the original version of the Work and any modifications or additions
+   to that Work or Derivative Works thereof, that is intentionally
+   submitted to Licensor for inclusion in the Work by the copyright owner
+   or by an individual or Legal Entity authorized to submit on behalf of
+   the copyright owner. For the purposes of this definition, "submitted"
+   means any form of electronic, verbal, or written communication sent
+   to the Licensor or its representatives, including but not limited to
+   communication on electronic mailing lists, source code control systems,
+   and issue tracking systems that are managed by, or on behalf of, the
+   Licensor for the purpose of discussing and improving the Work, but
+   excluding communication that is conspicuously marked or otherwise
+   designated in writing by the copyright owner as "Not a Contribution."
+
+   "Contributor" shall mean Licensor and any individual or Legal Entity
+   on behalf of whom a Contribution has been received by Licensor and
+   subsequently incorporated within the Work.
+
+2. Grant of Copyright License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   copyright license to reproduce, prepare Derivative Works of,
+   publicly display, publicly perform, sublicense, and distribute the
+   Work and such Derivative Works in Source or Object form.
+
+3. Grant of Patent License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   (except as stated in this section) patent license to make, have made,
+   use, offer to sell, sell, import, and otherwise transfer the Work,
+   where such license applies only to those patent claims licensable
+   by such Contributor that are necessarily infringed by their
+   Contribution(s) alone or by combination of their Contribution(s)
+   with the Work to which such Contribution(s) was submitted. If You
+   institute patent litigation against any entity (including a
+   cross-claim or counterclaim in a lawsuit) alleging that the Work
+   or a Contribution incorporated within the Work constitutes direct
+   or contributory patent infringement, then any patent licenses
+   granted to You under this License for that Work shall terminate
+   as of the date such litigation is filed.
+
+4. Redistribution. You may reproduce and distribute copies of the
+   Work or Derivative Works thereof in any medium, with or without
+   modifications, and in Source or Object form, provided that You
+   meet the following conditions:
+
+   (a) You must give any other recipients of the Work or
+       Derivative Works a copy of this License; and
+
+   (b) You must cause any modified files to carry prominent notices
+       stating that You changed the files; and
+
+   (c) You must retain, in the Source form of any Derivative Works
+       that You distribute, all copyright, patent, trademark, and
+       attribution notices from the Source form of the Work,
+       excluding those notices that do not pertain to any part of
+       the Derivative Works; and
+
+   (d) If the Work includes a "NOTICE" text file as part of its
+       distribution, then any Derivative Works that You distribute must
+       include a readable copy of the attribution notices contained
+       within such NOTICE file, excluding those notices that do not
+       pertain to any part of the Derivative Works, in at least one
+       of the following places: within a NOTICE text file distributed
+       as part of the Derivative Works; within the Source form or
+       documentation, if provided along with the Derivative Works; or,
+       within a display generated by the Derivative Works, if and
+       wherever such third-party notices normally appear. The contents
+       of the NOTICE file are for informational purposes only and
+       do not modify the License. You may add Your own attribution
+       notices within Derivative Works that You distribute, alongside
+       or as an addendum to the NOTICE text from the Work, provided
+       that such additional attribution notices cannot be construed
+       as modifying the License.
+
+   You may add Your own copyright statement to Your modifications and
+   may provide additional or different license terms and conditions
+   for use, reproduction, or distribution of Your modifications, or
+   for any such Derivative Works as a whole, provided Your use,
+   reproduction, and distribution of the Work otherwise complies with
+   the conditions stated in this License.
+
+5. Submission of Contributions. Unless You explicitly state otherwise,
+   any Contribution intentionally submitted for inclusion in the Work
+   by You to the Licensor shall be under the terms and conditions of
+   this License, without any additional terms or conditions.
+   Notwithstanding the above, nothing herein shall supersede or modify
+   the terms of any separate license agreement you may have executed
+   with Licensor regarding such Contributions.
+
+6. Trademarks. This License does not grant permission to use the trade
+   names, trademarks, service marks, or product names of the Licensor,
+   except as required for reasonable and customary use in describing the
+   origin of the Work and reproducing the content of the NOTICE file.
+
+7. Disclaimer of Warranty. Unless required by applicable law or
+   agreed to in writing, Licensor provides the Work (and each
+   Contributor provides its Contributions) on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+   implied, including, without limitation, any warranties or conditions
+   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+   PARTICULAR PURPOSE. You are solely responsible for determining the
+   appropriateness of using or redistributing the Work and assume any
+   risks associated with Your exercise of permissions under this License.
+
+8. Limitation of Liability. In no event and under no legal theory,
+   whether in tort (including negligence), contract, or otherwise,
+   unless required by applicable law (such as deliberate and grossly
+   negligent acts) or agreed to in writing, shall any Contributor be
+   liable to You for damages, including any direct, indirect, special,
+   incidental, or consequential damages of any character arising as a
+   result of this License or out of the use or inability to use the
+   Work (including but not limited to damages for loss of goodwill,
+   work stoppage, computer failure or malfunction, or any and all
+   other commercial damages or losses), even if such Contributor
+   has been advised of the possibility of such damages.
+
+9. Accepting Warranty or Additional Liability. While redistributing
+   the Work or Derivative Works thereof, You may choose to offer,
+   and charge a fee for, acceptance of support, warranty, indemnity,
+   or other liability obligations and/or rights consistent with this
+   License. However, in accepting such obligations, You may act only
+   on Your own behalf and on Your sole responsibility, not on behalf
+   of any other Contributor, and only if You agree to indemnify,
+   defend, and hold each Contributor harmless for any liability
+   incurred by, or claims asserted against, such Contributor by reason
+   of your accepting any such warranty or additional liability.
+
+
+
+--- File: Makefile ---
+DB := example
+IPYTHON := no
+
+# set environment variable WAREHOUSE_IPYTHON_SHELL=1 if IPython
+# needed in development environment
+ifeq ($(WAREHOUSE_IPYTHON_SHELL), 1)
+    IPYTHON = yes
+endif
+
+# Optimization: if the user explicitly passes tests via `T`, disable coverage
+# unless COVERAGE is set, and disable xdist (since the overhead of spawning
+# workers is typically higher than running a small handful of specific tests).
+# Only disable xdist when the user doesn't set any explicit `TESTARGS` to avoid
+# confusion.
+ifneq ($(T),)
+		COVERAGE ?= no
+		ifeq ($(TESTARGS),)
+				TESTARGS = -n 0
+		endif
+endif
+COVERAGE ?= yes
+
+# Set COVERAGE_HTML=yes to write an HTML report to htmlcov/ with per-test
+# contexts. Recording contexts forces the slower ctrace core instead of
+# sys.monitoring.
+COVERAGE_HTML ?= no
+
+.DEFAULT_GOAL := help
+
+.PHONY: help
+help: ## Show available commands
+	@awk 'BEGIN {FS = ":.*##"; printf "Warehouse development commands\n\nUsage:\n  make \033[36m<target>\033[0m\n"} \
+		/^[a-zA-Z0-9_.-]+:.*##/ {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2} \
+		/^##@/ {printf "\n\033[1m%s\033[0m\n", substr($$0, 5)}' $(MAKEFILE_LIST)
+
+.state/docker-build-base: Dockerfile package.json package-lock.json requirements/main.txt requirements/deploy.txt requirements/lint.txt requirements/tests.txt requirements/dev.txt
+	# Build our base container for this project.
+	docker compose build --build-arg IPYTHON=$(IPYTHON) --force-rm base
+
+	# Mark the state so we don't rebuild this needlessly.
+	mkdir -p .state
+	touch .state/docker-build-base
+
+.state/docker-build-static: Dockerfile package.json package-lock.json babel.config.js
+	# Build our static container for this project.
+	docker compose build --force-rm static
+
+	# Mark the state so we don't rebuild this needlessly.
+	mkdir -p .state
+	touch .state/docker-build-static
+
+.state/docker-build-docs: Dockerfile requirements/docs-dev.txt requirements/docs-blog.txt requirements/docs-user.txt
+	# Build the worker container for this project
+	docker compose build --build-arg  USER_ID=$(shell id -u)  --build-arg GROUP_ID=$(shell id -g) --force-rm dev-docs
+
+	# Mark the state so we don't rebuild this needlessly.
+	mkdir -p .state
+	touch .state/docker-build-docs
+
+.state/docker-build: .state/docker-build-base .state/docker-build-static .state/docker-build-docs
+	# Build the worker container for this project
+	docker compose build --force-rm worker
+
+	# Mark the state so we don't rebuild this needlessly.
+	mkdir -p .state
+	touch .state/docker-build
+
+##@ Build & Serve
+
+build: ## Build all development containers
+	@$(MAKE) .state/docker-build
+
+	docker system prune -f --filter "label=com.docker.compose.project=warehouse"
+
+serve: .state/docker-build ## Start Warehouse and its dependencies
+	$(MAKE) .state/db-populated
+	$(MAKE) .state/search-indexed
+	docker compose up --remove-orphans
+
+debug: .state/docker-build-base ## Start the web service in debug mode
+	docker compose run --rm --service-ports web
+
+shell: .state/docker-build-base ## Open a Warehouse Python shell
+	docker compose run --rm web python -m warehouse shell
+
+totp: .state/docker-build-base ## Generate a dev TOTP code
+	@docker compose run --rm base bin/devtotp
+
+##@ Testing & Quality
+
+tests: .state/docker-build-base ## Run Python tests; use T=path/to/test.py
+	docker compose run --rm --env COVERAGE=$(COVERAGE) --env COVERAGE_HTML=$(COVERAGE_HTML) tests bin/tests --postgresql-host db $(T) $(TESTARGS)
+
+static_lint: .state/docker-build-static ## Run static asset linters
+	docker compose run --rm static bin/static_lint
+
+static_tests: .state/docker-build-static ## Run static asset tests
+	docker compose run --rm static bin/static_tests $(T) $(TESTARGS)
+
+static_pipeline: .state/docker-build-static ## Build the static asset pipeline
+	docker compose run --rm static bin/static_pipeline $(T) $(TESTARGS)
+
+reformat: .state/docker-build-base ## Reformat source files
+	docker compose run --rm base bin/reformat
+
+lint: .state/docker-build-base .state/docker-build-static ## Run Python and static linters
+	docker compose run --rm base bin/lint
+	docker compose run --rm static bin/static_lint
+
+##@ Documentation
+
+dev-docs: .state/docker-build-docs ## Build developer documentation
+	docker compose run --rm dev-docs bin/dev-docs
+
+dev-docs-serve: .state/docker-build-docs ## Serve developer documentation
+	docker compose up dev-docs
+
+user-docs: .state/docker-build-docs ## Build user documentation
+	docker compose run --rm user-docs bin/user-docs
+
+user-docs-serve: .state/docker-build-docs ## Serve user documentation
+	docker compose up user-docs
+
+blog: .state/docker-build-docs ## Build the blog
+	docker compose run --rm blog zensical build -f docs/mkdocs-blog.yml
+
+blog-serve: .state/docker-build-docs ## Serve the blog
+	docker compose up blog
+
+##@ Dependencies & Maintenance
+
+licenses: .state/docker-build-base ## Check dependency licenses
+	docker compose run --rm base bin/licenses
+
+deps: .state/docker-build-base ## Check for outdated dependencies
+	docker compose run --rm base bin/deps
+
+deps_upgrade_all: .state/docker-build-base ## Upgrade all dependencies
+	docker compose run --rm base bin/deps-upgrade -a
+
+deps_upgrade_project: .state/docker-build-base ## Upgrade dependencies for one project; use P=name
+	docker compose run --rm base bin/deps-upgrade -p $(P)
+
+translations: .state/docker-build-base ## Extract translatable strings to .state/messages.pot
+	docker compose run --rm base bin/translations
+
+patch: .state/docker-build-base ## Apply local patches
+	docker compose run --rm base bin/patch
+
+requirements/%.txt: requirements/%.in
+	docker compose run --rm base pip-compile --generate-hashes --output-file=$@ $<
+
+##@ Database
+
+resetdb: .state/docker-build-base ## Reset and repopulate the database
+	docker compose pause web worker
+	docker compose up -d db
+	docker compose exec --user postgres db /docker-entrypoint-initdb.d/init-dbs.sh
+	rm -f .state/db-populated .state/db-migrated
+	$(MAKE) initdb
+	docker compose unpause web worker
+
+.state/search-indexed: .state/db-populated
+	$(MAKE) reindex
+	mkdir -p .state && touch .state/search-indexed
+
+.state/db-populated: .state/db-migrated
+	docker compose run --rm web python -m warehouse sponsors populate-db
+	docker compose run --rm web python -m warehouse classifiers sync
+	docker compose exec --user postgres db psql -U postgres warehouse -f /post-migrations.sql
+	mkdir -p .state && touch .state/db-populated
+
+.state/db-migrated: .state/docker-build-base
+	docker compose up -d db
+	docker compose exec db /usr/local/bin/wait-for-db
+	$(MAKE) runmigrations
+	mkdir -p .state && touch .state/db-migrated
+
+initdb: .state/docker-build-base .state/db-populated ## Initialize and populate the database
+	$(MAKE) reindex
+
+inittuf: .state/db-migrated ## Bootstrap the TUF repository
+	docker compose up -d rstuf-api
+	docker compose up -d rstuf-worker
+	docker compose run --rm web python -m warehouse tuf bootstrap dev/rstuf/bootstrap.json --api-server http://rstuf-api
+
+runmigrations: .state/docker-build-base ## Run database migrations
+	docker compose run --rm web python -m warehouse db upgrade head
+
+checkdb: .state/docker-build-base ## Check database consistency
+	docker compose run --rm web bin/db-check
+
+reindex: .state/docker-build-base ## Rebuild the search index
+	docker compose run --rm web python -m warehouse search reindex
+
+dbshell: .state/docker-build-base ## Open a PostgreSQL shell
+	docker compose run --rm web psql -h db -d warehouse -U postgres
+
+##@ Cleanup
+
+clean: ## Remove generated project files
+	rm -rf dev/*.sql
+	rm -rf docs/blog-site/ docs/dev-site/ docs/user-site/ docs/.cache/
+	rm -rf warehouse/static/dist/ warehouse/admin/static/dist/
+
+purge: stop clean ## Remove generated files, containers, and volumes
+	rm -rf .state .coverage* .cache
+	docker compose down -v --remove-orphans
+	docker compose rm --force
+
+stop: ## Stop development containers
+	docker compose stop
+
+# ============================================================================
+# CodeQL static analysis (runs on host, not in Docker)
+# ============================================================================
+# First-time run:
+#   make codeql                       # install packs, build DB, analyze everything
+#
+# Other useful targets:
+#   make codeql-analyze-python        # analyze one language against existing DB
+#   make codeql-db                    # (re)build just the database
+#   make codeql-rebuild               # force DB rebuild (packs/CLI sentinels kept)
+#   make codeql-test                  # run custom query unit tests
+#   make codeql-clean                 # remove DB, results, and sentinels
+#
+# The DB is automatically rebuilt when any tracked source file under
+# warehouse/ changes (detected at make-invocation time via `find`).
+#
+# Override CODEQL_LANGS to scope to a subset (requires codeql-clean first if
+# the existing DB was built with a different set):
+#   make codeql CODEQL_LANGS=python
+#
+# Artifacts land under dev/codeql/ (gitignored):
+#   dev/codeql/db/        database cluster
+#   dev/codeql/results/   <language>.sarif per analyzed language
+
+CODEQL_LANGS ?= python javascript
+
+_codeql_db        := dev/codeql/db
+_codeql_results   := dev/codeql/results
+
+_codeql_pack_python      = .github/codeql/custom-queries/python
+_codeql_custom_python    = .github/codeql/custom-queries/python/warehouse-suite.qls
+_codeql_sources          := $(shell git ls-files 'warehouse/*.py' 'warehouse/*.js' ':!warehouse/migrations/*' 2>/dev/null)
+
+.state/codeql-cli:
+	@command -v codeql >/dev/null 2>&1 || { \
+		echo "error: 'codeql' not found on PATH."; \
+		echo "       macOS:   brew install --cask codeql"; \
+		echo "       other:   https://github.com/github/codeql-cli-binaries/releases"; \
+		exit 1; \
+	}
+	@mkdir -p .state && touch .state/codeql-cli
+
+.state/codeql-packs: .state/codeql-cli
+	codeql pack install $(_codeql_pack_python)
+	@mkdir -p .state && touch .state/codeql-packs
+
+.state/codeql-db: .state/codeql-packs .github/codeql/codeql-config.yml $(_codeql_sources)
+	rm -rf $(_codeql_db)
+	@mkdir -p $(dir $(_codeql_db))
+	codeql database create $(_codeql_db) --db-cluster --threads=0 \
+		$(addprefix --language=,$(CODEQL_LANGS)) \
+		--codescanning-config=.github/codeql/codeql-config.yml
+	@mkdir -p .state && touch .state/codeql-db
+
+##@ CodeQL
+
+codeql-db: .state/codeql-db ## Build the CodeQL database
+
+codeql-rebuild: ## Force a CodeQL database rebuild
+	rm -rf $(_codeql_db) .state/codeql-db
+	$(MAKE) codeql-db
+
+codeql-analyze-%: .state/codeql-db
+	@mkdir -p $(_codeql_results)
+	codeql database analyze $(_codeql_db)/$* --threads=0 \
+		--format=sarif-latest \
+		--output=$(_codeql_results)/$*.sarif \
+		$(_codeql_custom_$*)
+
+codeql-analyze: $(addprefix codeql-analyze-,$(CODEQL_LANGS)) ## Analyze the existing CodeQL database
+
+codeql: codeql-analyze ## Build the CodeQL database and run analysis
+
+codeql-test: .state/codeql-packs ## Run custom CodeQL query tests
+	codeql test run $(_codeql_pack_python)/tests
+
+codeql-clean: ## Remove CodeQL-generated files
+	rm -rf dev/codeql .state/codeql-db .state/codeql-packs .state/codeql-cli
+
+.PHONY: help build serve resetdb initdb shell dbshell tests dev-docs user-docs deps deps_upgrade_all deps_upgrade_project clean purge debug stop compile-pot runmigrations checkdb codeql codeql-db codeql-rebuild codeql-analyze codeql-test codeql-clean patch
+
+
+
+--- File: Procfile ---
+release: bin/release
+web: ddtrace-run python -m gunicorn.app.wsgiapp -c gunicorn-prod.conf.py warehouse.wsgi:application
+web-api: ddtrace-run python -m gunicorn.app.wsgiapp -c gunicorn-prod.conf.py warehouse.wsgi:application
+web-uploads: ddtrace-run python -m gunicorn.app.wsgiapp -c gunicorn-uploads.conf.py warehouse.wsgi:application
+worker: celery -A warehouse worker --concurrency=${CELERY_CONCURRENCY:-1} -Q default -l info --max-tasks-per-child 1024
+worker-beat: celery -A warehouse beat -S redbeat.RedBeatScheduler -l info
+worker-traced: env DD_SERVICE=warehouse-worker ddtrace-run celery -A warehouse worker --concurrency=${CELERY_CONCURRENCY:-1} -Q default -l info --max-tasks-per-child 32
+
+
+
+--- File: babel.cfg ---
+[python: **.py]
+[jinja2: **.html]
+encoding = utf-8
+extensions=warehouse.utils.html:ClientSideIncludeExtension,warehouse.i18n.extensions.TrimmedTranslatableTagsExtension,pyramid_components.jinja2:ComponentExtension
+silent=False
+[javascript: **.js]
+encoding=utf-8
+silent=False
+
+
+
+--- File: Dockerfile ---
+# syntax=docker/dockerfile:1
+
+# First things first, we build an image which is where we're going to compile
+# our static assets with. We use this stage in development.
+FROM node:26.13.1-trixie AS static-deps
+
+# Set our working directory to our src directory
+WORKDIR /opt/warehouse/src/
+
+# However, we do want to trigger a reinstall of our node.js dependencies anytime
+# our package.json changes, so we'll ensure that we're copying that into our
+# static container prior to actually installing the npm dependencies.
+COPY package.json package-lock.json babel.config.js /opt/warehouse/src/
+
+# Installing npm dependencies is done as a distinct step and *prior* to copying
+# over our static files so that, you guessed it, we don't invalidate the cache
+# of installed dependencies just because files have been modified.
+RUN --mount=type=cache,target=/root/.npm,sharing=locked \
+    npm ci
+
+
+
+
+# This is our actual build stage, where we'll compile our static assets.
+FROM static-deps AS static
+
+# Actually copy over our static files, we only copy over the static files to
+# save a small amount of space in our image and because we don't need them. We
+# copy `webpack.config.js` last even though it's least likely to change, because
+# it's very small so copying it needlessly isn't a big deal but it will save a
+# small amount of copying when only `webpack.config.js` is modified.
+COPY warehouse/static/ /opt/warehouse/src/warehouse/static/
+COPY warehouse/admin/static/ /opt/warehouse/src/warehouse/admin/static/
+COPY warehouse/locale/ /opt/warehouse/src/warehouse/locale/
+COPY webpack.config.js /opt/warehouse/src/
+COPY webpack.plugin.localize.js /opt/warehouse/src/
+
+RUN NODE_ENV=production npm run build
+
+
+
+
+# Create a base image that contains some helpers and settings for our python
+# stages to inherit from.
+FROM python:3.15.2-slim-trixie AS base
+
+# Copy our helpers over into the base image
+COPY bin/docker/* /usr/local/bin/
+
+# By default, Docker has special steps to avoid keeping APT caches in the layers, which
+# is good, but in our case, we're going to mount a special cache volume (kept between
+# builds), so we WANT the cache to persist.
+RUN set -eux; \
+    rm -f /etc/apt/apt.conf.d/docker-clean \
+    && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
+
+# Pre-compile the stdlib bytecode to save time collectively on container boot!
+RUN python -m compileall /usr/local/lib -j 0
+
+# Set our working directory to our src directory
+WORKDIR /opt/warehouse/src/
+
+# Setup our $PATH so that it contains what will be our normal bin directory.
+ENV PATH="/opt/warehouse/bin:${PATH}"
+
+
+
+
+# We'll build a light-weight layer along the way with just docs stuff
+FROM base AS docs
+
+# Install System level build requirements, this is done before everything else
+# because these are rarely ever going to change.
+# Usages:
+#  - build-essential: make
+#  - git: zensical rss plugin uses this for created/updated
+RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=apt-lib,target=/var/lib/apt,sharing=locked \
+        apt-install \
+            build-essential \
+            git
+
+# We create an /opt directory with a virtual environment in it to store our
+# application in, we'll use --upgrade-deps to make sure we have the latest
+# version of pip.
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+        create-venv /opt/warehouse
+
+# Install the Python level Warehouse requirements, this is done after copying
+# the requirements but prior to copying Warehouse itself into the container so
+# that code changes don't require triggering an entire install of all of
+# Warehouse's dependencies.
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+    --mount=type=bind,src=requirements/,dst=/opt/warehouse/src/requirements/ \
+    pip-install \
+        -r requirements/docs-dev.txt \
+        -r requirements/docs-user.txt \
+        -r requirements/docs-blog.txt
+
+# We'll make the docs container run as a non-root user, ensure that the built
+# documentation belongs to the same user on the host machine.
+ARG USER_ID
+ARG GROUP_ID
+RUN groupadd -o -g $GROUP_ID -r docs
+RUN useradd -o -m -u $USER_ID -g $GROUP_ID docs
+RUN chown docs /opt/warehouse/src
+USER docs
+
+
+
+
+# Now we're going to build our actual application image
+FROM base
+
+# Setup some basic environment variables that are ~never going to change.
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/opt/warehouse/src/
+
+# We create an /opt directory with a virtual environment in it to store our
+# application in
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+        create-venv /opt/warehouse
+
+# Define whether we're building a production or a development image. This will
+# generally be used to control whether or not we install our development and
+# test dependencies.
+ARG DEVEL=no
+
+# Install System level Warehouse requirements, this is done before everything
+# else because these are rarely ever going to change.
+# Usages:
+#  - build-essential: make
+#  - postgresql-client: make initdb and friends
+#  - oathtool: make totp
+RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=apt-lib,target=/var/lib/apt,sharing=locked \
+    set -x \
+    && if [ "$DEVEL" = "yes" ]; then \
+        apt-install \
+           build-essential \
+           postgresql-client \
+           oathtool \
+           fd-find \
+        # Debian renames the `fd` binary to `fdfind`, so we'll rename it back to `fd`.
+        && ln -s $(which fdfind) /usr/local/bin/fd; \
+    fi
+
+# Define whether we're building a CI image. This will include all the docs stuff
+# as well for the matrix!
+ARG CI=no
+
+# Install the Python level Warehouse requirements, this is done after copying
+# the requirements but prior to copying Warehouse itself into the container so
+# that code changes don't require triggering an entire install of all of
+# Warehouse's dependencies.
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+    --mount=type=bind,src=requirements/,dst=/opt/warehouse/src/requirements/ \
+    pip-install \
+        -r requirements/deploy.txt \
+        -r requirements/main.txt \
+        $(if [ "$DEVEL" = "yes" ]; then echo '-r requirements/dev.txt -r requirements/tests.txt -r requirements/lint.txt'; fi) \
+        $(if [ "$CI" = "yes" ]; then echo '-r requirements/docs-dev.txt -r requirements/docs-user.txt -r requirements/docs-blog.txt'; fi )
+
+# To enable Ipython in the development environment set to yes (for using ipython
+# as the warehouse shell interpreter,
+# i.e. 'docker compose run --rm web python -m warehouse shell --type=ipython')
+ARG IPYTHON=no
+
+# Install the IPython dependencies, which has to be done as it's own step because
+# we don't have pinned hashes for IPython.
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+    --mount=type=bind,src=requirements/,dst=/opt/warehouse/src/requirements/ \
+    if [ "$DEVEL" = "yes" ] && [ "$IPYTHON" = "yes" ]; then \
+      pip-install -r requirements/ipython.txt; \
+    fi
+
+# Pre-compile our dependencies bytecode to save time collectively on container boot!
+RUN python -m compileall /opt/warehouse/lib/ -j 0
+
+# Install the in-repo pyramid_components package (a src/ layout sibling of warehouse).
+# Copied and installed on its own, ahead of the warehouse source copy below, so that
+# editing warehouse doesn't re-run a setuptools build on every image build.
+# Editable + --no-deps so its deps come from warehouse's pinned requirements and dev
+# bind-mounts still live-reload; --no-build-isolation uses the venv's setuptools.
+COPY pyramid_components/ /opt/warehouse/src/pyramid_components/
+RUN --mount=type=cache,id=pkg,target=/root/.cache \
+        pip --disable-pip-version-check install \
+            --no-deps --no-build-isolation -e ./pyramid_components
+
+# Copy our compiled static files. These should overlay cleanly on top of the
+# virtual environment and even when that gets invalidated, copything these is
+# super fast.
+COPY --from=static /opt/warehouse/src/warehouse/static/dist/ /opt/warehouse/src/warehouse/static/dist/
+COPY --from=static /opt/warehouse/src/warehouse/admin/static/dist/ /opt/warehouse/src/warehouse/admin/static/dist/
+
+# Copy warehouse into the container, this is done last so that changes to
+# Warehouse itself require the least amount of layers being invalidated from
+# the cache. This is most important in development, but it also useful for
+# deploying new code changes.
+#
+# NOTE: We copy bin/release on it's own so that we can still exclude the rest
+#       of the bin/ directory when we copy over everything else.
+COPY bin/release /opt/warehouse/src/bin/release
+COPY --exclude=requirements \
+     --exclude=bin \
+     --exclude=docs \
+     --exclude=babel.config.js \
+     --exclude=eslint.config.mjs \
+     --exclude=package-lock.json \
+     --exclude=package.json \
+     --exclude=webpack.config.js \
+     --exclude=webpack.plugin.localize.js \
+     --exclude=pyramid_components \
+        . /opt/warehouse/src/
+
+
+# Pre-compile our module's bytecode to save time collectively on container boot!
+# NOTE: We only do this when we're not building a dev build, because a dev build
+#       will likely have a checkout mounted over warehouse anyways, so these
+#       *.pyc files won't be used in that case.
+RUN if [ "$DEVEL" != "yes" ]; then \
+        python -m compileall warehouse/ pyramid_components/src/ -j 0; \
+    fi
+
+# Pre-cache TLD list
+# NOTE: We only do this when we're not building a dev build, because a dev build
+#       doesn't need to keep an updated tldextract database an can fall back to
+#       snapshot included in tldextract.
+RUN if [ "$DEVEL" != "yes" ]; then tldextract --update; fi
+
+
+
+--- File: depot.json ---
+{"id":"rltf7cln5v"}
+
+
+
+--- File: sgconfig.yml ---
+ruleDirs:
+  - dev/ast-grep/rules
+testConfigs:
+  - testDir: dev/ast-grep/rule-tests
+utilDirs:
+  - dev/ast-grep/utils
+
+
+
+--- File: babel.config.js ---
+/* SPDX-License-Identifier: Apache-2.0 */
+
+module.exports = {
+  presets: [['@babel/preset-env', {targets: {node: 'current'}}]],
+};
+
+
+
+--- File: dev/environment ---
+ENCODING=C.UTF-8
+PATH=/opt/warehouse/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+WAREHOUSE_ENV=development
+WAREHOUSE_TOKEN=insecuretoken
+WAREHOUSE_IP_SALT="insecure himalayan pink salt"
+
+USERDOCS_DOMAIN="http://localhost:10000"
+
+TERMS_NOTIFICATION_BATCH_SIZE=0
+
+AWS_ACCESS_KEY_ID=foo
+AWS_SECRET_ACCESS_KEY=foo
+
+DATABASE_URL=postgresql+psycopg://postgres@db/warehouse
+
+OPENSEARCH_URL=http://opensearch:9200/development
+
+REDIS_URL=redis://cache:6379
+
+SESSION_SECRET="an insecure development secret"
+
+# Use stripe-mock local billing service for development.
+# Use Stripe billing service with test keys for development.
+# See Stripe Dashboard for keys. https://dashboard.stripe.com/apikeys
+# See Stripe Docs for more information. https://stripe.com/docs/keys
+BILLING_BACKEND=warehouse.subscriptions.services.MockStripeBillingService api_base=http://stripe:12111 api_version=2020-08-27 domain=localhost
+# BILLING_BACKEND=warehouse.subscriptions.services.StripeBillingService api_version=2020-08-27 publishable_key=pk_test_123 secret_key=sk_test_123 webhook_key=whsec_123 domain=localhost
+
+CAMO_URL={request.scheme}://localhost:9000/
+CAMO_KEY=insecurecamokey
+
+# Example of a Live Reload URL for remote development
+# LIVERELOAD_URL=http://some-remote-hostname:35729
+
+HIBP_API_KEY="something-not-real"
+
+DOCS_URL="https://pythonhosted.org/{project}/"
+
+FILES_BACKEND=warehouse.packaging.services.LocalFileStorage path=/var/opt/warehouse/packages/ url=http://localhost:9001/packages/{path}
+ARCHIVE_FILES_BACKEND=warehouse.packaging.services.LocalArchiveFileStorage path=/var/opt/warehouse/packages-archive/ url=http://localhost:9001/packages-archive/{path}
+SIMPLE_BACKEND=warehouse.packaging.services.LocalSimpleStorage path=/var/opt/warehouse/simple/ url=http://localhost:9001/simple/{path}
+DOCS_BACKEND=warehouse.packaging.services.LocalDocsStorage path=/var/opt/warehouse/docs/
+SPONSORLOGOS_BACKEND=warehouse.admin.services.LocalSponsorLogoStorage path=/var/opt/warehouse/sponsorlogos/
+ORIGIN_CACHE=warehouse.cache.origin.fastly.NullFastlyCache api_key=some_api_key service_id=some_service_id
+MAIL_BACKEND=warehouse.email.services.ConsoleAndSMTPEmailSender host=mailpit port=1025 ssl=false sender=noreply@pypi.org
+
+BREACHED_EMAILS=warehouse.accounts.NullEmailBreachedService
+BREACHED_PASSWORDS=warehouse.accounts.NullPasswordBreachedService
+
+OIDC_BACKEND=warehouse.oidc.services.NullOIDCPublisherService
+INTEGRITY_BACKEND=warehouse.attestations.services.NullIntegrityService
+
+# Use NullGitHubOAuthClient for local development (no GitHub App needed)
+GITHUB_OAUTH_BACKEND=warehouse.accounts.oauth.NullGitHubOAuthClient
+# For real GitHub App integration, uncomment and configure:
+# GITHUB_OAUTH_BACKEND=warehouse.accounts.oauth.GitHubAppClient client_id=Iv2.your_client_id client_secret=your_client_secret
+
+# Use NullGitLabOAuthClient for local development (no GitLab OAuth needed)
+GITLAB_OAUTH_BACKEND=warehouse.accounts.oauth.NullGitLabOAuthClient
+# For real GitLab OAuth integration, uncomment and configure:
+# GITLAB_OAUTH_BACKEND=warehouse.accounts.oauth.GitLabOAuthClient client_id=your_app_id client_secret=your_app_secret
+
+METRICS_BACKEND=warehouse.metrics.DataDogMetrics host=notdatadog
+
+STATUSPAGE_URL=https://2p66nmmycsj3.statuspage.io
+
+ORGANIZATION_SERVICE_AGREEMENT_SURVEY_URL=https://www.surveymonkey.com/r/H53HHSS
+
+TOKEN_PASSWORD_SECRET="an insecure password reset secret key"
+TOKEN_EMAIL_SECRET="an insecure email verification secret key"
+TOKEN_TWO_FACTOR_SECRET="an insecure two-factor auth secret key"
+TOKEN_REMEMBER_DEVICE_SECRET="an insecure remember device auth secret key"
+TOKEN_CONFIRM_LOGIN_SECRET="an insecure confirm login auth secret key"
+
+WAREHOUSE_LEGACY_DOMAIN=pypi.python.org
+
+GITHUB_TOKEN_SCANNING_META_API_URL="http://notgithub:8000/meta/public_keys/token_scanning"
+TWOFACTORREQUIREMENT_ENABLED=true
+TWOFACTORMANDATE_AVAILABLE=true
+TWOFACTORMANDATE_ENABLED=true
+OIDC_AUDIENCE=pypi
+
+# Default to the reCAPTCHA testing keys from https://developers.google.com/recaptcha/docs/faq
+RECAPTCHA_SITE_KEY=6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI
+RECAPTCHA_SECRET_KEY=6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe
+
+# Testing hCaptcha keys from https://docs.hcaptcha.com/#integration-testing-test-keys
+HCAPTCHA_SITE_KEY=10000000-ffff-ffff-ffff-000000000001
+HCAPTCHA_SECRET_KEY=0x0000000000000000000000000000000000000000
+# Test Key Set: Enterprise Account (Safe End User)
+# HCAPTCHA_SITE_KEY=20000000-ffff-ffff-ffff-000000000002
+# Test Key Set: Enterprise Account (Bot Detected)
+# HCAPTCHA_SITE_KEY=30000000-ffff-ffff-ffff-000000000003
+
+# Example of Captcha backend configuration
+CAPTCHA_BACKEND=warehouse.captcha.hcaptcha.Service
+
+# Example of HelpScout configuration
+# HELPSCOUT_WAREHOUSE_APP_ID="an insecure helpscout app id"
+# HELPSCOUT_WAREHOUSE_APP_SECRET="an insecure helpscout app secret"
+# HELPSCOUT_WAREHOUSE_MAILBOX_ID=123456789
+HELPDESK_BACKEND="warehouse.helpdesk.services.ConsoleHelpDeskService"
+
+# HELPDESK_NOTIFICATION_SERVICE_URL="https://..."
+HELPDESK_NOTIFICATION_BACKEND="warehouse.helpdesk.services.ConsoleAdminNotificationService"
+
+# Example of Domain Status configuration (Fastly Domain Research API)
+# DOMAIN_STATUS_BACKEND="warehouse.accounts.services.FastlyDomainStatusService api_key=your_fastly_api_key"
+
+# Example of Domain Status configuration (legacy Domainr API)
+# DOMAIN_STATUS_BACKEND="warehouse.accounts.services.DomainrDomainStatusService client_id=some_client_id"
+
+# Email reputation checks default to the null service, which reports nothing.
+# Example of email reputation configuration (UserCheck API)
+# EMAIL_REPUTATION_BACKEND="warehouse.accounts.services.UserCheckEmailReputationService api_key=your_usercheck_api_key"
+
+
+
+--- File: development.ini ---
+[app:main]
+use = call:warehouse.wsgi:paste_app_factory
+
+
+
+--- File: warehouse/b2.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import b2sdk.v2
+
+
+def b2_api_factory(context, request):
+    b2_api = b2sdk.v2.B2Api(b2sdk.v2.InMemoryAccountInfo())
+    b2_api.authorize_account(
+        "production",
+        request.registry.settings["b2.application_key_id"],
+        request.registry.settings["b2.application_key"],
+    )
+    return b2_api
+
+
+def includeme(config):
+    config.register_service_factory(b2_api_factory, name="b2.api")
+
+
+
+--- File: warehouse/db.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import enum
+import functools
+
+from uuid import UUID
+
+import alembic.config
+import psycopg.types.json
+import pyramid_retry
+import sqlalchemy
+import structlog
+import venusian
+import zope.sqlalchemy  # pyright: ignore[reportMissingImports]
+
+from pyramid.renderers import JSON
+from sqlalchemy import event, func, inspect
+from sqlalchemy.exc import DBAPIError, OperationalError
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
+from warehouse.metrics import IMetricsService
+from warehouse.utils.attrs import make_repr
+
+__all__ = ["Model", "ModelBase", "includeme", "metadata"]
+
+
+logger = structlog.get_logger(__name__)
+
+
+DEFAULT_ISOLATION = "READ COMMITTED"
+
+
+# On the surface this might seem wrong, because retrying a request whose data violates
+# the constraints of the database doesn't seem like a useful endeavor. However what
+# happens if you have two requests that are trying to insert a row, and that row
+# contains a unique, user provided value, you can get into a race condition where both
+# requests check the database, see nothing with that value exists, then both attempt to
+# insert it. One of the requests will succeed, the other will fail with an
+# IntegrityError. Retrying the request that failed will then have it see the object
+# created by the other request, and will have it do the appropriate action in that case.
+#
+# The most common way to run into this, is when submitting a form in the browser, if the
+# user clicks twice in rapid succession, the browser will send two almost identical
+# requests at basically the same time.
+#
+# One possible issue that this raises, is that it will slow down "legitimate"
+# IntegrityError because they'll have to fail multiple times before they ultimately
+# fail. We consider this an acceptable trade off, because deterministic IntegrityError
+# should be caught with proper validation prior to submitting records to the database
+# anyways.
+#
+# The marker goes on psycopg's IntegrityError rather than SQLAlchemy's, because
+# unwrap_dbapi_exceptions below re-raises the driver exception.
+pyramid_retry.mark_error_retryable(psycopg.IntegrityError)
+
+
+# A generic wrapper exception that we'll raise when the database isn't available, we
+# use this so we can catch it later and turn it into a generic 5xx error.
+class DatabaseNotAvailableError(Exception): ...
+
+
+# The Global metadata object.
+metadata = sqlalchemy.MetaData()
+
+
+class ModelBase(DeclarativeBase):
+    """Base class for models using declarative syntax."""
+
+    metadata = metadata
+
+    type_annotation_map = {
+        # All of our enums prefer the `.value` for database persistence
+        # instead of `.name`, which is the default.
+        enum.Enum: sqlalchemy.Enum(
+            enum.Enum, values_callable=lambda x: [e.value for e in x]
+        ),
+    }
+
+    def __repr__(self):
+        inst = inspect(self)
+        self.__repr__ = make_repr(
+            *[c_attr.key for c_attr in inst.mapper.column_attrs], _self=self
+        )
+        return self.__repr__()
+
+
+class Model(ModelBase):
+    __abstract__ = True
+
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True,
+        server_default=func.gen_random_uuid(),
+    )
+
+
+# Create our session class here, this will stay stateless as we'll bind the
+# engine to each new state we create instead of binding it to the session
+# class.
+Session = sessionmaker()
+
+
+def listens_for(target, identifier, *args, **kwargs):
+    def deco(wrapped):
+        def callback(scanner, _name, wrapped):
+            wrapped = functools.partial(wrapped, scanner.config)
+            event.listen(target, identifier, wrapped, *args, **kwargs)
+
+        venusian.attach(wrapped, callback, category="warehouse")
+
+        return wrapped
+
+    return deco
+
+
+def _configure_alembic(config):
+    alembic_cfg = alembic.config.Config()
+    alembic_cfg.set_main_option("script_location", "warehouse:migrations")
+    alembic_cfg.set_main_option("url", config.registry.settings["database.url"])
+    alembic_cfg.set_section_option(
+        "post_write_hooks", "hooks", "ruff_check, ruff_format"
+    )
+    alembic_cfg.set_section_option("post_write_hooks", "ruff_check.type", "exec")
+    alembic_cfg.set_section_option("post_write_hooks", "ruff_check.executable", "ruff")
+    alembic_cfg.set_section_option(
+        "post_write_hooks", "ruff_check.options", "check --fix REVISION_SCRIPT_FILENAME"
+    )
+    alembic_cfg.set_section_option("post_write_hooks", "ruff_format.type", "exec")
+    alembic_cfg.set_section_option("post_write_hooks", "ruff_format.executable", "ruff")
+    alembic_cfg.set_section_option(
+        "post_write_hooks", "ruff_format.options", "format REVISION_SCRIPT_FILENAME"
+    )
+    return alembic_cfg
+
+
+def _create_session(request):
+    metrics = request.find_service(IMetricsService, context=None)
+    metrics.increment("warehouse.db.session.start")
+
+    # Create our connection, most likely pulling it from the pool of
+    # connections
+    try:
+        connection = request.registry["sqlalchemy.engine"].connect()
+    except OperationalError:
+        # When we tried to connection to PostgreSQL, our database was not available for
+        # some reason. We're going to log it here and then raise our error. Most likely
+        # this is a transient error that will go away.
+        logger.warning("Got an error connecting to PostgreSQL", exc_info=True)
+        metrics.increment("warehouse.db.session.error", tags=["error_in:connecting"])
+        raise DatabaseNotAvailableError
+
+    # Now, create a session from our connection
+    session = Session(bind=connection)
+
+    # Register only this particular session with zope.sqlalchemy
+    zope.sqlalchemy.register(session, transaction_manager=request.tm)
+
+    # Setup a callback that will ensure that everything is cleaned up at the
+    # end of our connection.
+    @request.add_finished_callback
+    def cleanup(request):
+        metrics.increment("warehouse.db.session.finished")
+        session.close()
+        connection.close()
+
+    # Check if we're in read-only mode. This _cannot_ use the request.flags
+    # request method, as that would lead to a circular call as AdminFlag objects
+    # must be queried from the DB
+    from warehouse.admin.flags import AdminFlag, AdminFlagValue  # noqa: PLC0415
+
+    flag = session.get(AdminFlag, AdminFlagValue.READ_ONLY.value)
+    if flag and flag.enabled:
+        request.tm.doom()
+
+    # Return our session now that it's created and registered
+    return session
+
+
+@event.listens_for(sqlalchemy.engine.Engine, "handle_error")
+def unwrap_dbapi_exceptions(context):
+    """
+    Listens for SQLAlchemy errors and raises the original
+    DBAPI (e.g., psycopg) exception instead.
+
+    Downstream code depends on receiving the raw driver exception, e.g.
+    warehouse.admin.views.helpers.execute_bounded catches psycopg's
+    QueryCanceled directly.
+    """
+    if (
+        isinstance(context.sqlalchemy_exception, DBAPIError)
+        and context.original_exception
+    ):
+        raise context.original_exception from context.sqlalchemy_exception
+
+
+def includeme(config):
+    # Add a directive to get an alembic configuration.
+    config.add_directive("alembic_config", _configure_alembic)
+
+    # Create our SQLAlchemy Engine.
+    config.registry["sqlalchemy.engine"] = sqlalchemy.create_engine(
+        config.registry.settings["database.url"],
+        isolation_level=DEFAULT_ISOLATION,
+        pool_size=35,
+        max_overflow=65,
+        pool_timeout=20,
+    )
+
+    # Possibly override how to fetch new db sessions from config.settings
+    #  Useful in test fixtures
+    db_session_factory = config.registry.settings.get(
+        "warehouse.db_create_session", _create_session
+    )
+    config.add_request_method(db_session_factory, name="db", reify=True)
+
+    # Set a custom JSON serializer for psycopg
+    renderer = JSON()
+    renderer_factory = renderer(None)
+
+    def serialize_as_json(obj):
+        return renderer_factory(obj, {})
+
+    psycopg.types.json.set_json_dumps(serialize_as_json)
+
+
+
+--- File: CONTRIBUTING.rst ---
+Contributing to Warehouse
+=========================
+
+As an open source project, Warehouse welcomes contributions of many forms.
+
+Examples of contributions include:
+
+* Code patches.
+* Documentation improvements.
+* Bug reports.
+* Patch reviews.
+
+Extensive contribution guidelines are available in the repository at
+``docs/dev/index.md`` or
+`online <https://dev.pypi.org/development/>`_.
+
+
+
+--- File: sitecustomize.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+# Site customization shim to enable multiprocess coverage collection in tests.
+# See: https://coverage.readthedocs.io/en/latest/subprocess.html
+
+try:
+    import coverage
+
+    coverage.process_startup()
+except ImportError:
+    pass
+
+
+
+--- File: warehouse/aws.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import boto3.session
+
+
+def aws_session_factory(context, request):
+    kwargs = {}
+
+    # If we've been given a specific region, then connect to that.
+    if request.registry.settings.get("aws.region") is not None:
+        kwargs["region_name"] = request.registry.settings["aws.region"]
+
+    return boto3.session.Session(
+        aws_access_key_id=request.registry.settings["aws.key_id"],
+        aws_secret_access_key=request.registry.settings["aws.secret_key"],
+        **kwargs,
+    )
+
+
+def includeme(config):
+    config.register_service_factory(aws_session_factory, name="aws.session")
+
+
+
+--- File: warehouse/csp.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import collections
+import copy
+
+from urllib3.util import parse_url
+
+from warehouse.config import Environment
+
+SELF = "'self'"
+NONE = "'none'"
+
+
+def _serialize(policy):
+    return "; ".join(
+        [
+            " ".join([k] + [v2 for v2 in v if v2 is not None])
+            for k, v in sorted(policy.items())
+        ]
+    )
+
+
+def content_security_policy_tween_factory(handler, registry):
+    def content_security_policy_tween(request):
+        resp = handler(request)
+
+        try:
+            policy = request.find_service(name="csp")
+        except LookupError:
+            policy = collections.defaultdict(list)
+
+        # Replace CSP headers on /simple/ pages.
+        if request.path.startswith("/simple/"):
+            policy = collections.defaultdict(list)
+            policy["sandbox"] = ["allow-top-navigation"]
+            policy["default-src"] = [NONE]
+
+        # Specific enables for Admin UI
+        if request.path.startswith("/admin/"):
+            policy["frame-src"] = ["https://inspector.pypi.io"]
+            # Admin UI/Bootstrap 4 uses inline SVGs for icons
+            policy["img-src"].extend(["data:"])
+            # Link checking
+            policy["connect-src"].extend([request.registry.settings["camo.url"]])
+            # Chart.js v2.9.4 inline style for canvas sizing
+            policy["style-src"].extend(
+                ["'sha256-kwpt3lQZ21rs4cld7/uEm9qI5yAbjYzx+9FGm/XmwNU='"]
+            )
+
+        # We don't want to apply our Content Security Policy to the debug
+        # toolbar, that's not part of our application and it doesn't work with
+        # our restrictive CSP.
+        # We also want to exclude `/api/explorer` from the CSP, as it uses
+        # `unsafe-eval` and `unsafe-inline` for the Swagger UI.
+        policy = _serialize(policy).format(request=request)
+        if (
+            not request.path.startswith("/_debug_toolbar/")
+            and not request.path.startswith("/api/explorer")
+        ) and policy:
+            resp.headers["Content-Security-Policy"] = policy
+
+        return resp
+
+    return content_security_policy_tween
+
+
+class CSPPolicy(collections.defaultdict):
+    def __init__(self, policy=None):
+        super().__init__(list, policy or {})
+
+    def merge(self, policy):
+        for key, attrs in policy.items():
+            self[key].extend(attrs)
+
+            # The keyword 'none' must be the only source expression in the
+            # directive value, otherwise it is ignored. If there's more than
+            # one directive set, attempt to remove 'none' if it is present
+            if NONE in self[key] and len(self[key]) > 1:
+                self[key].remove(NONE)
+
+
+def csp_factory(_, request):
+    try:
+        return CSPPolicy(copy.deepcopy(request.registry.settings["csp"]))
+    except KeyError:
+        return CSPPolicy({})
+
+
+def _connect_src_settings(config) -> list:
+    settings = [
+        SELF,
+        "https://api.github.com/repos/",
+        "https://api.github.com/search/issues",
+        "https://gitlab.com/api/",
+        "https://analytics.python.org",
+        "*.ethicalads.io",
+        "https://api.pwnedpasswords.com",
+        # Scoped deeply to prevent other scripts calling other CDN resources
+        "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/sre/mathmaps/",
+    ]
+
+    settings.extend(
+        [item for item in [config.registry.settings.get("statuspage.url")] if item]
+    )
+
+    if config.registry.settings.get("warehouse.env") == Environment.development:
+        livereload_url = config.registry.settings.get("livereload.url")
+        parsed_url = parse_url(livereload_url)
+
+        # Incoming scheme could be http or https.
+        scheme_replacement = "wss" if parsed_url.scheme == "https" else "ws"
+
+        replaced = parsed_url._replace(scheme=scheme_replacement)
+
+        settings.extend(
+            [
+                f"{replaced.url}/livereload",
+            ]
+        )
+
+    return settings
+
+
+def _script_src_settings(config) -> list:
+    settings = [
+        SELF,
+        "https://analytics.python.org",
+        "*.ethicalads.io",
+        # Hash for v1.4.0 of ethicalads.min.js
+        "'sha256-U3hKDidudIaxBDEzwGJApJgPEf2mWk6cfMWghrAa6i0='",
+        "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/",
+        # Hash for v3.2.2 of MathJax tex-svg.js
+        "'sha256-1CldwzdEg2k1wTmf7s5RWVd7NMXI/7nxxjJM2C4DqII='",
+    ]
+
+    if config.registry.settings.get("warehouse.env") == Environment.development:
+        settings.extend(
+            [
+                f"{config.registry.settings['livereload.url']}/livereload.js",
+            ]
+        )
+
+    return settings
+
+
+def includeme(config):
+    config.register_service_factory(csp_factory, name="csp")
+    # Enable a Content Security Policy
+    config.add_settings(
+        {
+            "csp": {
+                "base-uri": [SELF],
+                "connect-src": _connect_src_settings(config),
+                "default-src": [NONE],
+                "font-src": [SELF],
+                "form-action": [
+                    SELF,
+                    "https://checkout.stripe.com",
+                    "https://billing.stripe.com",
+                ],
+                "frame-ancestors": [NONE],
+                "frame-src": [NONE],
+                "img-src": [
+                    SELF,
+                    config.registry.settings["camo.url"],
+                    "*.ethicalads.io",
+                    "ethicalads.blob.core.windows.net",
+                ],
+                "script-src": _script_src_settings(config),
+                "style-src": [
+                    SELF,
+                    "*.ethicalads.io",
+                    # Hashes for inline styles generated by v1.4.0 of ethicalads.min.js
+                    "'sha256-2YHqZokjiizkHi1Zt+6ar0XJ0OeEy/egBnlm+MDMtrM='",
+                    "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='",
+                    # Hashes for inline styles generated by v3.2.2 of MathJax tex-svg.js
+                    "'sha256-JLEjeN9e5dGsz5475WyRaoA4eQOdNPxDIeUhclnJDCE='",
+                    "'sha256-mQyxHEuwZJqpxCw3SLmc4YOySNKXunyu2Oiz1r3/wAE='",
+                    "'sha256-OCf+kv5Asiwp++8PIevKBYSgnNLNUZvxAp4a7wMLuKA='",
+                    "'sha256-h5LOiLhk6wiJrGsG5ItM0KimwzWQH/yAcmoJDJL//bY='",
+                ],
+            }
+        }
+    )
+    config.add_tween("warehouse.csp.content_security_policy_tween_factory")
+
+
+
+--- File: dev/notdatadog.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import asyncio
+import os
+import sys
+
+import asyncudp
+
+
+async def main(host, port, output):
+    sock = await asyncudp.create_socket(local_addr=(host, port))
+    print(f"Listening on udp {host}:{port}. Displaying metrics: {output}")
+
+    while True:
+        data, _ = await sock.recvfrom()
+        if output:
+            message = data.decode().strip()
+            print(message)
+
+
+if __name__ == "__main__":
+    try:
+        host, port = sys.argv[1].split(":")
+        port = int(port)
+    except ValueError, IndexError:
+        print("Usage: python3 notdatadog.py <host>:<port>")
+        sys.exit(1)
+    output = os.environ.get("METRICS_OUTPUT", "").lower() == "true"
+    asyncio.run(main(host, port, output))
+
+
+
+--- File: eslint.config.mjs ---
+import js from "@eslint/js";
+import stylistic from "@stylistic/eslint-plugin";
+import globals from "globals";
+
+export default [
+  {
+    ignores: ["warehouse/static/js/vendor/**"],
+  },
+  js.configs.recommended,
+  {
+    plugins: {
+      "@stylistic": stylistic,
+    },
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: {
+        ...globals.browser,
+        ...globals.es2015,
+        // AMD globals (replaces env.amd)
+        define: "readonly",
+        require: "readonly",
+        // jQuery globals (replaces env.jquery)
+        $: "readonly",
+        jQuery: "readonly",
+      },
+    },
+    rules: {
+      "@stylistic/comma-dangle": ["error", "always-multiline"],
+      "@stylistic/indent": ["error", 2],
+      "@stylistic/linebreak-style": ["error", "unix"],
+      "@stylistic/quotes": ["error", "double"],
+      "@stylistic/semi": ["error", "always"],
+      "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    },
+  },
+];
+
+
+
+--- File: package-lock.json ---
+{
+  "name": "src",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "license": "Apache-2.0",
+      "dependencies": {
+        "@fontsource/ewert": "^5.2.8",
+        "@fontsource/source-code-pro": "^5.2.7",
+        "@fontsource/source-sans-3": "^5.2.9",
+        "@fortawesome/fontawesome-free": "^7.3.0",
+        "@hotwired/stimulus": "^3.2.1",
+        "@hotwired/stimulus-webpack-helpers": "^1.0.1",
+        "@zxcvbn-ts/core": "^4.2.0",
+        "@zxcvbn-ts/language-common": "^4.1.3",
+        "@zxcvbn-ts/language-en": "^4.1.1",
+        "admin-lte": "^3.2.0",
+        "date-fns": "^4.1.0",
+        "debounce": "^3.0.0",
+        "jquery": "^3.7.1",
+        "normalize.css": "^8.0.1",
+        "stimulus-autocomplete": "^3.1.0",
+        "tabulator-tables": "^6.7.1"
+      },
+      "devDependencies": {
+        "@babel/core": "^8.1.2",
+        "@babel/preset-env": "^8.0.7",
+        "@eslint/js": "^10.0.1",
+        "@stylistic/eslint-plugin": "^5.10.0",
+        "@testing-library/dom": "^10.4.1",
+        "@testing-library/jest-dom": "^7.0.1",
+        "babel-jest": "^30.2.0",
+        "compression-webpack-plugin": "^12.0.0",
+        "copy-webpack-plugin": "^14.0.0",
+        "css-loader": "^7.1.2",
+        "css-minimizer-webpack-plugin": "^8.0.0",
+        "eslint": "^10.14.0",
+        "gettext-parser": "^10.0.0",
+        "globals": "^17.14.0",
+        "image-minimizer-webpack-plugin": "^5.0.0",
+        "jest": "^30.2.0",
+        "jest-environment-jsdom": "^30.2.0",
+        "jest-fetch-mock": "^4.2.0",
+        "mini-css-extract-plugin": "^2.7.2",
+        "postcss-loader": "^8.1.1",
+        "rtlcss": "^4.0.0",
+        "sass-embedded": "^1.108.2",
+        "sass-loader": "^17.1.0",
+        "sharp": "^0.35.5",
+        "stylelint": "^17.15.0",
+        "stylelint-config-standard-scss": "^17.0.0",
+        "svgo": "^4.1.0",
+        "webpack": "^5.112.2",
+        "webpack-cli": "^7.3.1",
+        "webpack-livereload-plugin": "^3.0.2",
+        "webpack-manifest-plugin": "^6.0.1",
+        "webpack-remove-empty-scripts": "^1.0.3"
+      }
+    },
+    "node_modules/@adobe/css-tools": {
+      "version": "4.5.0",
+      "resolved": "https://registry.npmjs.org/@adobe/css-tools/-/css-tools-4.5.0.tgz",
+      "integrity": "sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/@asamuzakjp/css-color": {
+      "version": "3.2.0",
+      "resolved": "https://registry.npmjs.org/@asamuzakjp/css-color/-/css-color-3.2.0.tgz",
+      "integrity": "sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@csstools/css-calc": "^2.1.3",
+        "@csstools/css-color-parser": "^3.0.9",
+        "@csstools/css-parser-algorithms": "^3.0.4",
+        "@csstools/css-tokenizer": "^3.0.3",
+        "lru-cache": "^10.4.3"
+      }
+    },
+    "node_modules/@asamuzakjp/css-color/node_modules/lru-cache": {
+      "version": "10.4.3",
+      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-10.4.3.tgz",
+      "integrity": "sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==",
+      "dev": true,
+      "license": "ISC"
+    },
+    "node_modules/@babel/code-frame": {
+      "version": "7.29.7",
+      "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz",
+      "integrity": "sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/helper-validator-identifier": "^7.29.7",
+        "js-tokens": "^4.0.0",
+        "picocolors": "^1.1.1"
+      },
+      "engines": {
+        "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@babel/compat-data": {
+      "version": "7.29.7",
+      "resolved": "https://registry.npmjs.org/@babel/compat-data/-/compat-data-7.29.7.tgz",
+      "integrity": "sha512-locTkQyKvwIEgBzVrn8693ebc97F2U8ZHjbXwDXJ5Fn2TCpNwTlKcaKLkdHop5c/icOFE7qt7Q9JC5hnKNa6Gg==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@babel/core": {
+      "version": "8.1.2",
+      "resolved": "https://registry.npmjs.org/@babel/core/-/core-8.1.2.tgz",
+      "integrity": "sha512-xqDajHAAOjklW5UtWzFd9vSmlQ16+emgGi0HsyDQFGRQWZ/GjuwCoYGC3PnHxspmOR+HJBzDIOkMxNq/VvC98w==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/code-frame": "^8.0.6",
+        "@babel/generator": "^8.1.2",
+        "@babel/helper-compilation-targets": "^8.0.7",
+        "@babel/helpers": "^8.1.2",
+        "@babel/parser": "^8.1.2",
+        "@babel/template": "^8.1.2",
+        "@babel/traverse": "^8.1.2",
+        "@babel/types": "^8.1.2",
+        "@types/gensync": "^1.0.5",
+        "convert-source-map": "^2.0.0",
+        "empathic": "^2.0.1",
+        "gensync": "^1.0.0-beta.2",
+        "import-meta-resolve": "^4.2.0",
+        "json5": "^2.2.3",
+        "obug": "^3.0.0",
+        "verkit": "^0.5.0"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      },
+      "funding": {
+        "type": "opencollective",
+        "url": "https://opencollective.com/babel"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/code-frame": {
+      "version": "8.0.6",
+      "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-8.0.6.tgz",
+      "integrity": "sha512-uMHhvmDmwFiLuiozaoRYTZHqMFuu3fem/X9JY78lohAuLoh8LSGGC8JqUzo2cVuBsBxkjMZNk56CE7ock8Xxkw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/helper-validator-identifier": "^8.0.6",
+        "js-tokens": "^10.0.0"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/compat-data": {
+      "version": "8.0.5",
+      "resolved": "https://registry.npmjs.org/@babel/compat-data/-/compat-data-8.0.5.tgz",
+      "integrity": "sha512-YLsYoQMvL8l8WrGpN3Zj7O1wK5LEBN+cQtux7BcuHyxIXve724XG+zuJ1n3U1cUweRtTzQOA4IHbuQw3N34SZw==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/generator": {
+      "version": "8.1.2",
+      "resolved": "https://registry.npmjs.org/@babel/generator/-/generator-8.1.2.tgz",
+      "integrity": "sha512-tAjURz1NaCZGtdG3hB6gjaIeTVo4XFD4TnbqIEneADVJ1Jpt2NxhPBAjbhius8ulUG5b/P2b56ec1ClJZa2aBQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/parser": "^8.1.2",
+        "@babel/types": "^8.1.2",
+        "@jridgewell/gen-mapping": "0.4.0-beta.0",
+        "@jridgewell/trace-mapping": "^0.3.31",
+        "@types/jsesc": "^2.5.0",
+        "jsesc": "^3.0.2"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/helper-compilation-targets": {
+      "version": "8.0.7",
+      "resolved": "https://registry.npmjs.org/@babel/helper-compilation-targets/-/helper-compilation-targets-8.0.7.tgz",
+      "integrity": "sha512-ilAZCdOOlOVA7dQbaFNw2f/59p6GW33NxTopc3DvEE3efp3ZXTrGX/yZScaKw8/vd9bq31Ag0EcXiLw32bAgJg==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/compat-data": "^8.0.5",
+        "@babel/helper-validator-option": "^8.0.0",
+        "browserslist": "^4.24.0",
+        "flru": "1.0.2",
+        "verkit": "^0.5.0"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/helper-globals": {
+      "version": "8.0.6",
+      "resolved": "https://registry.npmjs.org/@babel/helper-globals/-/helper-globals-8.0.6.tgz",
+      "integrity": "sha512-OdnA/N52LhzFpeUuVz5YGuSWjc7TPHiFmVYZbPlSgExocO2GwbxVpSni9MVs5wwW+wZ4kPuwBEBN9pIPDYz1mA==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/helper-string-parser": {
+      "version": "8.1.2",
+      "resolved": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-8.1.2.tgz",
+      "integrity": "sha512-TRz5Z0MgfIfWqwEIq/pCpUpEXQxUt2Ig2ZbxG3SdmhSbHMAFFYGOix0kI4JLV371/TA+qWnQ4xWHPWjojkyRFA==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/helper-validator-identifier": {
+      "version": "8.0.6",
+      "resolved": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-8.0.6.tgz",
+      "integrity": "sha512-HYx0YmuchRxRSpnjvcNffnPS8DCauKNmnumIuHG3jnQAVewRA7kfJGwF13ayEpSZs7s4R/oBH4eppuXcAQd5JQ==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/helper-validator-option": {
+      "version": "8.0.0",
+      "resolved": "https://registry.npmjs.org/@babel/helper-validator-option/-/helper-validator-option-8.0.0.tgz",
+      "integrity": "sha512-U4Dybxh4WESWHt5XhBeExi4DrY0/DNK1aHpQbsrQXCUbFHuMweT0TpLEWKvaraV2Y6fS+ZXunsZ8zIuZIgvF2Q==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/parser": {
+      "version": "8.1.2",
+      "resolved": "https://registry.npmjs.org/@babel/parser/-/parser-8.1.2.tgz",
+      "integrity": "sha512-ZDKU7vaX0VORd2BhaO+3FKr/30TKjbUy3SMZcydiPngnAb+MesgUoh5SJcE5EwEyBj14M5J6fK56GuBqvYmOpw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/types": "^8.1.2"
+      },
+      "bin": {
+        "parser": "bin/babel-parser.js"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/template": {
+      "version": "8.1.2",
+      "resolved": "https://registry.npmjs.org/@babel/template/-/template-8.1.2.tgz",
+      "integrity": "sha512-9B3FA5HZWK7rTJ7nU2F03qAc/t80O/WB5YQ7NKYdvmMwpq7EUyN04APNQWpkqwSqWtOsuwR0jMSRYLFoAd1m9A==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/code-frame": "^8.0.6",
+        "@babel/parser": "^8.1.2",
+        "@babel/types": "^8.1.2"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/traverse": {
+      "version": "8.1.2",
+      "resolved": "https://registry.npmjs.org/@babel/traverse/-/traverse-8.1.2.tgz",
+      "integrity": "sha512-J8OoydypQO6HGgRYiiHPMj0iBfz2XpSm5hkmd0+OEHWgQFzYL8TEvYq2y4Gu8vxRCa7g06BilFZ0Imiye5jzzg==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/code-frame": "^8.0.6",
+        "@babel/generator": "^8.1.2",
+        "@babel/helper-globals": "^8.0.6",
+        "@babel/parser": "^8.1.2",
+        "@babel/template": "^8.1.2",
+        "@babel/types": "^8.1.2",
+        "obug": "^3.0.0"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@babel/types": {
+      "version": "8.1.2",
+      "resolved": "https://registry.npmjs.org/@babel/types/-/types-8.1.2.tgz",
+      "integrity": "sha512-uXt6qt2f5G61jZwNIzK1RKu7l5Xjt1VXtPPOGuVveha9fxbx0QM94U1kM4pFZKTRLjWK+X8vmwjwbIemJjiQTA==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/helper-string-parser": "^8.1.2",
+        "@babel/helper-validator-identifier": "^8.0.6"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/core/node_modules/@jridgewell/gen-mapping": {
+      "version": "0.4.0-beta.0",
+      "resolved": "https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.4.0-beta.0.tgz",
+      "integrity": "sha512-JdGNkbE4GlNPYQhM0L95fBQr7ctLZJ276QXQLTad4t1oSdnnCI3fDq9DW3BqYAWv8Wc3+HS+4Gsii1oPMCfz1w==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@jridgewell/sourcemap-codec": "^1.6.0-beta.0",
+        "@jridgewell/trace-mapping": "^0.3.24"
+      }
+    },
+    "node_modules/@babel/core/node_modules/js-tokens": {
+      "version": "10.0.0",
+      "resolved": "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.0.tgz",
+      "integrity": "sha512-lM/UBzQmfJRo9ABXbPWemivdCW8V2G8FHaHdypQaIy523snUjog0W71ayWXTjiR+ixeMyVHN2XcpnTd/liPg/Q==",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/@babel/generator": {
+      "version": "7.29.13",
+      "resolved": "https://registry.npmjs.org/@babel/generator/-/generator-7.29.13.tgz",
+      "integrity": "sha512-T5FRo+RzVHvGjWOuF1Ljc44b+NXAOazodHkGUHp4I3zCkQ4/sNVJm56h1S278LMR0bY5xBhztGziSbli8zObIw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/parser": "^7.29.13",
+        "@babel/types": "^7.29.11",
+        "@jridgewell/gen-mapping": "^0.3.12",
+        "@jridgewell/trace-mapping": "^0.3.28",
+        "jsesc": "^3.0.2"
+      },
+      "engines": {
+        "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@babel/helper-annotate-as-pure": {
+      "version": "8.0.0",
+      "resolved": "https://registry.npmjs.org/@babel/helper-annotate-as-pure/-/helper-annotate-as-pure-8.0.0.tgz",
+      "integrity": "sha512-NSpMkMsvvZqzThJ0p1B02cbtA2ObEyfBvq950bmNkyxsxvcxwhvvCB036rKhlEnuBBo30bOrk13u3FzlKSoRrw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/types": "^8.0.0"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/helper-annotate-as-pure/node_modules/@babel/helper-string-parser": {
+      "version": "8.0.8",
+      "resolved": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-8.0.8.tgz",
+      "integrity": "sha512-fVM+gSuKbdv9cpmyRNh5EvsDHUZCdxQH3FdnFKSkNYHpbsn95bbrxm+ES3MVeQjcqwi2O5ur/DjLfmTQaO60ng==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/helper-annotate-as-pure/node_modules/@babel/helper-validator-identifier": {
+      "version": "8.0.6",
+      "resolved": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-8.0.6.tgz",
+      "integrity": "sha512-HYx0YmuchRxRSpnjvcNffnPS8DCauKNmnumIuHG3jnQAVewRA7kfJGwF13ayEpSZs7s4R/oBH4eppuXcAQd5JQ==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/helper-annotate-as-pure/node_modules/@babel/types": {
+      "version": "8.1.0",
+      "resolved": "https://registry.npmjs.org/@babel/types/-/types-8.1.0.tgz",
+      "integrity": "sha512-8V8aSTDx012YPmDQF30vrokyxVFdRAU2YBS2VzrnfLAGkP8floVnjckwgFcD0Jrvf6GWMSRdCrYVsk3tyMwZRg==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/helper-string-parser": "^8.0.8",
+        "@babel/helper-validator-identifier": "^8.0.6"
+      },
+      "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+      }
+    },
+    "node_modules/@babel/helper-compilation-targets": {
+      "version": "7.29.13",
+      "resolved": "https://registry.npmjs.org/@babel/helper-compilation-targets/-/helper-compilation-targets-7.29.13.tgz",
+      "integrity": "sha512-8WxJ4/Vmes3ghacj8VOJy3NW8eyHiFY/4thU/LSBuBE470+igjR/j1ZTNn8fV5VdNrLx6iXUwig526UdOvfP0w==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/compat-data": "^7.29.7",
+        "@babel/helper-validator-option": "^7.29.7",
+        "browserslist": "^4.24.0",
+
+... [file ini memiliki total 17754 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: warehouse/csrf.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+from pyramid.httpexceptions import HTTPMethodNotAllowed
+from pyramid.viewderivers import INGRESS, csrf_view
+
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+def require_method_view(view, info):
+    require_methods = info.options.get("require_methods", SAFE_METHODS)
+    explicit = bool(info.options.get("require_methods"))
+
+    # Support @view_config(require_methods=False) to disable this view deriver.
+    if not require_methods:
+        return view
+
+    def wrapped(context, request):
+        # If the current request is using an unallowed method then we'll reject
+        # it *UNLESS* it is an exception view, then we'll allow it again
+        # *UNLESS* the exception view set an explicit require_methods itself.
+        if request.method not in require_methods and (
+            getattr(request, "exception", None) is None or explicit
+        ):
+            raise HTTPMethodNotAllowed(
+                headers={"Allow": ", ".join(sorted(require_methods))}
+            )
+
+        return view(context, request)
+
+    return wrapped
+
+
+require_method_view.options = {"require_methods"}  # type: ignore[attr-defined]
+
+
+def includeme(config):
+    # Turn on all of our CSRF checks by default.
+    config.set_default_csrf_options(require_csrf=True)
+
+    # We want to shuffle things around so that the csrf_view comes over the
+    # secured_view because we do not want to access the ambient authority
+    # provided by the session cookie without first checking to ensure that this
+    # is not a cross-site request.
+    config.add_view_deriver(csrf_view, under=INGRESS, over="secured_view")
+
+    # We also want to add a view deriver that will ensure that only allowed
+    # methods get called on particular views. This needs to happen prior to
+    # the CSRF checks happening to prevent the CSRF checks from firing on
+    # views that don't expect them to.
+    config.add_view_deriver(require_method_view, under=INGRESS, over="csrf_view")
+
+
+
+--- File: warehouse/http.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+import threading
+
+import requests
+
+from requests.adapters import HTTPAdapter
+
+
+class ThreadLocalSessionFactory:
+    def __init__(self, config=None):
+        self.config = config
+        self._local = threading.local()
+
+    def __call__(self, request):
+        try:
+            session = self._local.session
+            request.log.debug("reusing existing session")
+            return session
+        except AttributeError:
+            request.log.debug("creating new session")
+
+            adapter = HTTPAdapter(max_retries=1)
+
+            session = requests.Session()
+            session.mount("http://", adapter)
+            session.mount("https://", adapter)
+
+            if self.config is not None:
+                for attr, val in self.config.items():
+                    assert hasattr(session, attr)
+                    setattr(session, attr, val)
+
+            self._local.session = session
+            return session
+
+
+def includeme(config):
+    config.add_request_method(
+        ThreadLocalSessionFactory(config.registry.settings.get("http")),
+        name="http",
+        reify=True,
+    )
+
+
+
+--- File: warehouse/wsgi.py ---
+# SPDX-License-Identifier: Apache-2.0
+
+from warehouse.config import configure
+
+application = configure().make_wsgi_app()
+
+
+def paste_app_factory(global_config, **settings):
+    """PasteDeploy entry point for Pyramid p-scripts (ptweens, proutes, etc.).
+
+    Pyramid's p-scripts require a PasteDeploy-compatible .ini file that
+    references a paste.app_factory callable. Since Warehouse configures
+    itself entirely through environment variables and the configure()
+    function (rather than a .ini file), this thin wrapper bridges the two
+    by accepting PasteDeploy's (global_config, **settings) signature and
+    delegating to configure().
+
+    See development.ini in the repository root and the Pyramid
+    p-scripts documentation:
+    https://docs.pylonsproject.org/projects/pyramid/en/latest/pscripts/
+    """
+    return configure(settings).make_wsgi_app()
+
+
+
+--- File: webpack.config.js ---
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* global module, process, __dirname */
+
+// This is the main configuration file for webpack.
+// See: https://webpack.js.org/configuration/
+
+const path = require("path");
+const zlib = require("zlib");
+const rtlcss = require("rtlcss");
+const CompressionPlugin = require("compression-webpack-plugin");
+const CopyPlugin = require("copy-webpack-plugin");
+const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
+const ImageMinimizerPlugin = require("image-minimizer-webpack-plugin");
+const LiveReloadPlugin = require("webpack-livereload-plugin");
+const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const ProvidePlugin = require("webpack").ProvidePlugin;
+const RemoveEmptyScriptsPlugin = require("webpack-remove-empty-scripts");
+const {WebpackManifestPlugin} = require("webpack-manifest-plugin");
+const {WebpackLocalisationPlugin, allLocaleData} = require("./webpack.plugin.localize.js");
+
+const isDev = process.env.NODE_ENV === "development";
+
+/* Shared Plugins */
+
+const sharedCompressionPlugins = [
+  new CompressionPlugin({
+    filename: "[path][base].gz",
+    algorithm: "gzip",
+    compressionOptions: {level: 9, memLevel: 9},
+    // Only compress files that will actually be smaller when compressed.
+    minRatio: 1,
+  }),
+  /* TODO: Add plugins to compress brotli for text/font files vs the generic
+           Use BROTLI_MODE_TEXT/BROTLI_MODE_FONT and add a `test` qualifier. */
+  new CompressionPlugin({
+    filename: "[path][base].br",
+    algorithm: "brotliCompress",
+    compressionOptions: {
+      params: {
+        [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
+      },
+    },
+    // Only compress files that will actually be smaller when compressed.
+    minRatio: 1,
+  }),
+];
+
+const sharedCSSPlugins = [
+  new MiniCssExtractPlugin({
+    // Places CSS into a subdirectory
+    filename: "css/[name].[contenthash].css",
+  }),
+  new RemoveEmptyScriptsPlugin(),
+];
+
+
+// Refs: https://github.com/shellscape/webpack-manifest-plugin/issues/229#issuecomment-737617994
+const sharedWebpackManifestPublicPath = "";
+const sharedWebpackManifestData = {};
+const sharedWebpackManifestMap =
+  // Replace each entry with a prefix of a subdirectory.
+  // NOTE: This could be removed if we update the HTML to use the non-prefixed
+  //       paths.
+  (file) => {
+    // if the filename matches .js or .js.map, add js/ prefix if not already present
+    if (file.name.match(/\.js(\.map)?$/)) {
+      if (!file.name.startsWith("js/")) {
+        file.name = `js/${file.name}`;
+      }
+    }
+    // if the filename matches .css or .css.map, add a prefix of css/
+    if (file.name.match(/\.css(\.map)?$/)) {
+      file.name = `css/${file.name}`;
+    }
+    return file;
+  };
+
+/* End Shared Plugins */
+
+const sharedPerformance = {
+  assetFilter: (assetFilename) =>
+    // Exclude zxcvbn dictionary chunks — inherently large and loaded async
+    !assetFilename.startsWith("zxcvbn") &&
+    // Exclude source maps and pre-compressed files — not loaded as page assets
+    !/\.(map|gz|br)$/.test(assetFilename),
+};
+
+const sharedResolve = {
+  alias: {
+    // Use an alias to make inline non-relative `@import` statements.
+    warehouse: path.resolve(__dirname, "warehouse/static/js/warehouse"),
+  },
+};
+
+
+module.exports = [
+  {
+    name: "warehouse",
+    experiments: {
+      // allow us to manage RTL CSS as a separate file
+      layers: true,
+    },
+    plugins: [
+      new CopyPlugin({
+        patterns: [
+          {
+            // Most images are not referenced in JS/CSS, copy them manually.
+            from: path.resolve(__dirname, "warehouse/static/images/*"),
+            to: "images/[name].[contenthash][ext]",
+          },
+          {
+            // Copy utilities for Plausible analytics
+            from: path.resolve(__dirname, "warehouse/static/js/vendor/plausible-*.js"),
+            to: "js/utils/[name].[contenthash][ext]",
+          },
+          {
+            // Copy utility for configuring MathJax
+            from: path.resolve(__dirname, "warehouse/static/js/vendor/mathjax-config.js"),
+            to: "js/utils/[name].[contenthash][ext]",
+          },
+        ],
+      }),
+      ...sharedCompressionPlugins,
+      ...sharedCSSPlugins,
+      new WebpackManifestPlugin({
+        removeKeyHash: /([a-f0-9]{8}\.?)/gi,
+        publicPath: sharedWebpackManifestPublicPath,
+        seed: sharedWebpackManifestData,
+        map: sharedWebpackManifestMap,
+      }),
+      ...isDev ? [
+        // Watch HTML templates so LiveReload triggers on template changes.
+        {
+          apply(compiler) {
+            const glob = require("glob");
+            compiler.hooks.afterCompile.tap("WatchTemplatesPlugin", (compilation) => {
+              for (const pattern of [
+                "warehouse/templates/**/*.html",
+                "warehouse/admin/templates/**/*.html",
+                "warehouse/admin/components/**/*.html",
+              ]) {
+                for (const file of glob.sync(pattern)) {
+                  compilation.fileDependencies.add(path.resolve(__dirname, file));
+                }
+              }
+            });
+          },
+        },
+        new LiveReloadPlugin(),
+      ] : [],
+    ],
+    resolve: sharedResolve,
+    entry: {
+      // Webpack will create a bundle for each entry point.
+
+      /* JavaScript */
+      warehouse: {
+        import: "./warehouse/static/js/warehouse/index.js",
+        // override the filename from `index` to `warehouse`
+        filename: "js/warehouse.[contenthash].js",
+      },
+
+      /* CSS */
+      noscript: "./warehouse/static/sass/noscript.scss",
+
+      // Default CSS
+      "warehouse-ltr": "./warehouse/static/sass/warehouse.scss",
+      // NOTE: Duplicate RTL CSS target. There's no clean way to generate both
+      //       without duplicating the entry point right now.
+      "warehouse-rtl": {
+        import: "./warehouse/static/sass/warehouse.scss",
+        layer: "rtl",
+      },
+
+      /* Vendor Stuff */
+      fontawesome: "./warehouse/static/sass/vendor/fontawesome.scss",
+
+      /* Self-hosted fonts via Fontsource */
+      fonts: "./warehouse/static/js/vendor/fonts.js",
+      "fonts-ewert": "./warehouse/static/js/vendor/fonts-ewert.js",
+    },
+    // The default source map. Slowest, but best production-build optimizations.
+    // See: https://webpack.js.org/configuration/devtool
+    devtool: "source-map",
+    output: {
+      // remove old files
+      clean: true,
+      // Matches current behavior. Defaults to 20. 16 in the future.
+      hashDigestLength: 8,
+      // Global filename template for all assets. Other assets MUST override.
+      filename: "[name].[contenthash].js",
+      // Global output path for all assets.
+      path: path.resolve(__dirname, "warehouse/static/dist"),
+    },
+    module: {
+      rules: [
+        {
+          // Handle SASS/SCSS/CSS files
+          test: /\.(sa|sc|c)ss$/,
+          // NOTE: Order is important here, as the first match wins
+          oneOf: [
+            {
+              // For the `rtl` file, needs postcss processing
+              layer: "rtl",
+              issuerLayer: "rtl",
+              use: [
+                MiniCssExtractPlugin.loader,
+                "css-loader",
+                {
+                  loader: "postcss-loader",
+                  options: {
+                    postcssOptions: {
+                      plugins: [rtlcss()],
+                    },
+                  },
+                },
+                {
+                  loader: "sass-loader",
+                  options: {
+                    sassOptions: {
+                      loadPaths: [path.resolve(__dirname, "node_modules")],
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              // All other CSS files
+              use: [
+                // Extracts CSS into separate files
+                MiniCssExtractPlugin.loader,
+                // Translates CSS into CommonJS
+                "css-loader",
+                // Translate SCSS to CSS
+                {
+                  loader: "sass-loader",
+                  options: {
+                    sassOptions: {
+                      loadPaths: [path.resolve(__dirname, "node_modules")],
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          // Handle image files
+          test: /\.(png|svg|jpg|jpeg|gif)$/i,
+          // disables data URL inline encoding images into CSS,
+          // since it violates our CSP settings.
+          type: "asset/resource",
+          generator: {
+            filename: "images/[name].[contenthash][ext]",
+          },
+        },
+        {
+          // Handle font files
+          test: /\.(woff|woff2|eot|ttf|otf)$/i,
+          type: "asset/resource",
+          generator: {
+            filename: "webfonts/[name].[contenthash][ext]",
+          },
+        },
+      ],
+    },
+    performance: sharedPerformance,
+    optimization: {
+      minimizer: [
+        // default minimizer is Terser for JS. Extend here vs overriding.
+        "...",
+        // Minimize CSS
+        new CssMinimizerPlugin({
+          minimizerOptions: {
+            preset: [
+              "default",
+              {
+                discardComments: {removeAll: true},
+              },
+            ],
+          },
+        }),
+        // Minimize Images when `mode` is `production`
+        new ImageMinimizerPlugin({
+          test: /\.(png|jpg|jpeg|gif)$/i,
+          minimizer: {
+            implementation: ImageMinimizerPlugin.sharpMinify,
+          },
+          generator: [
+            {
+              // Apply generator for copied assets
+              type: "asset",
+              implementation: ImageMinimizerPlugin.sharpGenerate,
+              options: {
+                encodeOptions: {
+                  webp: {
+                    quality: 90,
+                  },
+                },
+              },
+            },
+          ],
+        }),
+        new ImageMinimizerPlugin({
+          test: /\.(svg)$/i,
+          minimizer: {
+            implementation: ImageMinimizerPlugin.svgoMinify,
+            options: {
+              encodeOptions: {
+                // Pass over SVGs multiple times to ensure all optimizations are applied. False by default
+                multipass: true,
+                plugins: [
+                  // set of built-in plugins enabled by default
+                  // see: https://github.com/svg/svgo#default-preset
+                  "preset-default",
+                ],
+              },
+            },
+          },
+        }),
+      ],
+    },
+  },
+  {
+    name: "admin",
+    plugins: [
+      ...sharedCompressionPlugins,
+      ...sharedCSSPlugins,
+      new WebpackManifestPlugin({
+        removeKeyHash: /([a-f0-9]{8}\.?)/gi,
+        publicPath: sharedWebpackManifestPublicPath,
+        map: sharedWebpackManifestMap,
+      }),
+      // admin site dependencies use jQuery
+      new ProvidePlugin({
+        $: "jquery",
+        jQuery: "jquery",
+      }),
+      ...isDev ? [new LiveReloadPlugin()] : [],
+    ],
+    resolve: sharedResolve,
+    entry: {
+      admin: {
+        import: "./warehouse/admin/static/js/warehouse.js",
+        filename: "js/admin.[contenthash].js",
+      },
+      all: {
+        import: "./warehouse/admin/static/css/admin.css",
+      },
+    },
+    devtool: "source-map",
+    output: {
+      clean: true,
+      hashDigestLength: 8,
+      filename: "[name].[contenthash].js",
+      path: path.resolve(__dirname, "warehouse/admin/static/dist"),
+    },
+    module: {
+      rules: [
+        {
+          test: /\.css$/,
+          use: [
+            MiniCssExtractPlugin.loader,
+            "css-loader",
+          ],
+        },
+        {
+          // Handle image files
+          test: /\.(png|svg|jpg|jpeg|gif)$/i,
+          // disables data URL inline encoding images into CSS,
+          // since it violates our CSP settings.
+          type: "asset/resource",
+          generator: {
+            filename: "images/[name].[contenthash][ext]",
+          },
+        },
+        {
+          test: /\.(woff|woff2|eot|ttf|otf)$/i,
+          type: "asset/resource",
+          generator: {
+            filename: "fonts/[name].[contenthash][ext]",
+          },
+        },
+      ],
+    },
+  },
+  // for each language locale, generate config for warehouse
+  ...allLocaleData.map(function (localeData) {
+    const name = `warehouse.${localeData[""].language}`;
+    return {
+      name: name,
+      plugins: [
+        new WebpackLocalisationPlugin(localeData),
+        ...sharedCompressionPlugins,
+        new WebpackManifestPlugin({
+          removeKeyHash: /([a-f0-9]{8}\.?)/gi,
+          publicPath: sharedWebpackManifestPublicPath,
+          seed: sharedWebpackManifestData,
+          map: sharedWebpackManifestMap,
+
+... [file ini memiliki total 432 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: dev/example.sql.xz ---
+7zXZ  ִF !   X崊] & FTWx$oaEFjTQhmcjIG~ z^(*M3K},(zgmӇV,%"Y!἗0S_})$\a9- [M?ǝ^Jj利&1^d(|n]EBh`DĎ7*{OMiy6$/|_r*lj#4J^Jr55%+UJW	#杞4t=էǦvQ]n哸u3MiNa$,F6<&!E2î4rr\gc\.0n+U:Zt[%o
+P$,cۿ[f$Hb`<Jf(MLg	Kr Ob1_+##
+z>Z؏rb'fӉKBFtXInDF>,8Yf^֯_yDMÆ&?(Ow'ιFZG}u8<wdn}@AkR\@3EY]LSTb!oYpRWyN@-rŮb;JN7d8e(@C+Il7'0kpsѨ؊P
+ے鯯
+?pM)!K0JRH͎_ŴFt'jWU6gȯ@e@.X-bZ+KDTĘR+e!)£c6"KUL#s9تˤYf]2O`{0[I m{H)=/]4Bp(V>>OgB[2y@$\&NTZ0`!6Tךt,+䝾8/fS%_N᱂^'g,ʒp8Pz rv~2)L^Ӟ@[?*S;WDiR"
+%1erґG:t*vx
+;SZ/7|<|xD!D켄9O?Lx/ֈɓ5gpjInF
+F\s.+}Nl}WNX&%)PD	J],V,f&R>r-KݙwAܴfTM"6kP0[f%x|К
+^bʆ1Uz'`}B}Hgz8'vj_:ڄX-,p{'16m3;(1z<a)4/}++'Dg*ckD{_U yNGfEk#4ѣpgOAL^dF04er
+rC&l5T,:Tk8"DAS$5
+dF);ۄ+#Y;@I]/!sh3"I93"H ~dH?/r3 *l5&klgQwDԔ10gS.PQF҃K0٘"ߋT[bۭ۪M=po,`jglq[cm:\@q>JkC1lߢ-X4o~)9H<ՉmK\u ^R$X1MK-yQK:><6);0@`h&v뢨zs^Rϴ3pQ+ RTO)vdփ!2C6XMBb?͝JddIئd
+ߠdEm9?-;ʮ3XL{Z3:ɾ&mdAlɟ^{HJJ>Gl3+F14dJQ8 8nZ,8#6tKK~^hJeZnG'xKP^fh[iOqAl쾛r!$fD|~vO>yZ(捭ƌ;+ȧZ^{!6+-fo-4#V_v+5>?;p8Y==4ns7~[>Mg4uqKYR@r9㍾cί@r1su<$7CiU"V_0pY%DpJ}n*W< P_gDDf%c'LaC]!9M)	#f-BLEïq45ۛ=PB)+[+ 3~Qfb	Cۙ\0k"鈴
+6O)Eq
+l{ΰBFwnad:sM]K@AZ0a@`7rf^)gw}62^erǪrX9iBZ{jvto~*H5g
+zT|3j[fΞ>/&	1*;7NHP@
+lW
+zR3k{ѵeYH{NZEƮ&M}0ǃWS 	݇K
+oxFۜ
+4SkWCd.3΢.M3GZ`HΖ 6@NzgP"
+~usY[d͉iV?LcKHFuHxvqEXU
+|hm}@fCPʈ_ϺTL6^&}OncX@X){v$'M@]pT1&L`뷟$";NxLt7
+ܗzYzJ?.;/=莣<ZT,Q
+gx=	H5	sM`g-$rJf!sEpbly
+	K̐|,_G:#o}Csh)	$
+vNeK!W3 h	oC#f]%x^ ECkFar
+;uU.Bò
+/w|Wy}kdjnJ
+CbIT+%TE듨gh3KIWgz\PIWecml!*B.R`H #;F5NI&cռd[=:&U0p%8N~(@*TA+}D-_ptg
+l727J2۹4BJH,MPMu|-2*?ά N=~	Z_:luw,@iPGe0bNl<QdRYH*U%5y+N0رItFb	O|N.uN '~wXP H[+9-"X&YN-1sf6xBDWe \\nPAѭIB[S]Va)TR#3+Ne)$T
++⑇.s|݉)x)LVOUY&*Mׄ0
+w,X޺/#s4wa`[gq;lOHPVK2u\7wFӁ?W9KUȜQ g$@ݨ ]SI8F:	P^RU
+-~	=QiMf>=vqP?.*.,_cwIy
+>2d 1dQ&*q@|-Z'xDE
+SG)Na-wT<.M+ƣ$Z:'Gcأ`[<؝bG@fJ!A Zȇp
+]<)bʏ it<i9jE,e8u)Ǎ+Qf:Q<|k~
+.p4VfdtrX	EF+lDg_)Hi1t3hl΄olE2ǐ8ɌeF;rY*3N0 ۯ
+g1DD%M4#({7-LUG-uSDCV=y9&R=gVPG+
+/%S`O7bdd'y'߲Jrw{8㪲 Gbati}61
+<= e &ecl.:Z^-WȐ=l$snzr>H'%/xovP;|ohAx|s[+\Ԉfxۣ\DJf8e@L?CJRԍ2#y#+We7BU;}PsI0̡Ed_*"R	6]#`귨.~,6/};<Չ`:U`b^Ǭ$:g_S s_
+^Z/ŮM(}h^w]g፼rk#sS?eDA	F_?p>:][nV qIqY|,XV@׭MGlw1gpo`iWw|Q(@rc`Q
+p21`5m1W^Ⓔ e7^
+$jwLVgnYcǛ|ETuAV6]V
++OxD$4o*m ;쫘vwF1%[FR+3
+ykٟR4OhFE/9'+q,Yuۊݞ\qq.فFO)"8ؑ4kNdf+0M׺VWzFgAKIP9z[x;?n!DiD~lקT?owa)L|PO 0Y
+#M`I=y.'.(h5e̩:kÚEZ5+iC-Рm#qAǪ쫋G3C^GZr9Teh)[CF(o`#f!jXyygxMr	#OWO37Is3%-@~侓0D+A9c'g\7o_p(:]Pr)N@B/j%aWYe>Ŕ2\(TH*vle5kΓ3#U }y@*觡&Kq8g
+|(4iz4m3
+uﱡ%wFBpLI<cZÑSVXwjd.檮z?\ڝZhkUX
+{hxKɀDXfo}B //;A*eyTj8%UPrֻHU^\2ă+qmzPd&qM*+Zkb;v$1
+l_8,&S[R-|jEpjiyMeudDq$.
+g4]jj[m
+7$~;|?&?%M:fYlq3/<""rK^UEn/ԣ|'o#h7=6& `]-/rиDyycp
+&դ9l4i*PP@$7!
+msfԬ<񱗉^0`W $0
+z<;2Ѿ/݇8v9:/:<d!ڙ%xA#öuHH
+p߳D`H ֒&TֿܛxÚijQPגI\4/}5Wf;<zZP@?,Xzަ^9QYXgRG= z5EcֿTlA%}2uQZI3lH#m{|@71SLlO9egseͬ4V+*	F͛Q6k6hDqū`Ebiq}Ϸ<\}1q[	ƒ4bˇp1H|460iec <Y'&r*Ɋ3]UрQ
+V*˭e*<5T45'D,+jy_;7g)kæ;Bxጹ@sTu7>S25Q0:.]A	3dޡފf]T1O5R&w|ro\j (XR媡!}YZd
+$?|vk$زA>l&/On}*}1	
+diamqS<gCax,^l|TMm"KwV= JĤ};[=/g/#N_2E&: ZFڞKؽqޅt(wbBxĬOfY@eq06GdmfxRop>$Pίi"eysZCʦQGM%Q.ܲ@Tn8 8n@'9D+j!O:(w\B	*-?b,?6ɷw_	V9zƍ*HGk
+Fh~EC~b*mw2f\+ډkt,o}cXz4h^!UnEY֔D.P^XhiӻY7DDtYj/A5x?pj]N^4R0n4g}3QW
+VrAbCY`rA l؛~w:Ār~ՓxZ7x=TPac~#%&gNXq$QZ5U="ɫ#@ߟkS:>Dҗ G:?NnK0HT
+DS>w=mĿ`kLj@wt0Ύ!b)(~-
+z4uщlRҟ|m֎]bw_X>aЊH́
+zWx9<@VHToEf'mJcX,0v%DUȎ%@U{]֏~ӧZ<gkkH[#8{_lw_k+̟8i.\WVH3CaR^^:
+xmz>fK/Nᕌ8dA{ 0!&e"@(W[gBAtuŉD|@A~>׏E$ȵek+sl!D"ˍە
+1$$d!Dqfs/rjl%?\Ґ`ђh	fVT2?qa@5<NT
+qS(IscR˄^aԢƭ#_+N!P5L7Qp+AIՌeQ245ĕ.[/w5U:{Z)`wYтnȵ?@x>w5Af{+#zФ)Vi%*|jz!Պt\JAm!A#
+V	Kr6lDg79ɔ >0xP2MꙦI.d$K6Pm'&a[Aj0b[>LλnlEtuԻ1	%!씹z6cg'WNd{7v	j^{nhv%ݧ)$%>j9
+5PWЕ$J:6IW,Ɋ^Ҥ-':W=ߘnie`=aeR%	Jh%QZ8Zc%kbfI-;VCg@-@-rx?GYT.iſ,76|{=HsC)*oh"}6qf `nʟJҋ!ufَq)U$"wE@!MS,H>ՈEFRQIP2'=컅FM>t!j8ʕxk<-+>z*3KIiJf	k;ko*or4<M3J!zReg;E(-^|
+c
+[8oU	tX27Vxbq\L5[aȊ3ǕS/v}}{qWm{=Y5N΅kRN1ڐNx^Ք,a2`BXhԦ?-b9$1QlBosKVqK$K9WxS1/6C,~'x{&htzHeLSÐ)u5wȇvu:'Bz}ZPAQh`Gləf1(TB|mbgG=E(ޖg&=?QmU>gQU=`gSs(9fhUa]q=@MXXxti\/5ausfJ	5&Ӷ 0Gޠ;lg0W럯ZpN/NbV>Mmr76Ce-$PEtB_<2W7灷 8<"PI12GmoW opZD*-p'gPFсI	Dqwo/;&X1:ԊKť4_r#olpkc)}1դ3='+&W>ǧDvUZ(~8(5%=C|(p+[>r ʐM#-P̼`<¯sdRސ$Bۙtΰj=y`u&b,~8E!6W.!Mhm+dځ|'Q6M_3iOHk"xXnWy6y</'UaW_NZf	.Hɞ@4$z<e8sX5`NZfu|e_5߱ϟL&:U܌,{3!v8.tvBUP.g½=,px̪9;3U}*$n3u6S@i'`랞A
+/:[K}QEՓH{xOñ/ZR"k\"4](_=r0C6|gTPo.{
++W\d&#h(*lѓ)T]iĨQ_4v=/a&4EQ(L-9#B
+^۝_N!] 7Ku}m)Y34?/rVYA#JXBɄdB<'dзxN]Grs027*Js	neӂEn1W?&ĦtX5bngLde2D63 X6+2w>e43v&Yyhm0+Sy:vEk[TY"o%æT
+~ћLB]=NGbcʀM:{/_nd?nUHpTwZdH(帥1.S6b؟0r׾l}ipIKǧɟH/n2>פUuue.A9ڣ`nVm~=x/Eo↢=8o"
+z(6gy~HN/" Zo9S`G/[z_E{T_ Yض(oo*A!gU6Gѩ=m"&aϯajEL
+<.W؟V:<9Μ:dD*|8i"[lDgm
+L*:XUk{h^ãq!62??5EL G$Bҗ,'rYMp ˿%k4OL%Rp3. %V쵺q.]UPN.SUp|F}D+MKh ],>yEgdZI y9_5pbu
+TqǅV`yϽ	T{#G4_h&݌i,ӊg]^\}hvw_Z0aCzMQ,&!'xC<]G+C@twYzFhe(-
+If]ɠxA-gI~P/q*YDf	
+;Jh=ZF ]'~6(,5adҽOD3t?TqZ@"!h!%6fЉ~k
+d٫"49	ڢ@T
+\'(1'!w,s*ϱ\NFgdJ=u-M6X%%~Iϋyh&6+;1oqwnqt +(:Qw3x(b&qZQrH.+QkrV8'#ߏI:{j)|q+_bF>V(q/%;qtr+W(Zb29`g	le[0PǆaCL'̩H~
+f#!x)8]\OE6R#e~MvXyqo$|ːglHN06JkrX$4gRb,֩} VmkLN{1wBp/)l#r1oG&=$i+Ww
+	h某YQ$2H 0dhxF^!}de0\J7c
+Ip O'tL]Mf<21/,o}2}1@52hoL¿`xl!G`;pV94N"䞿H,F
+ޯL)?-ZDCw`96yfoh|Q3ZT:\RaKge`;.;|[E%M<
+`hd,!@?.JGf#v0Z^@Zj
+L̯g`^Ђ!U/t-qHHF~^=n!,ImeC1^CWb5V! #	ƒp3ҚŢ{:\NVҔK/wn9bܤ	x:>_g!JU?}΃RX:E;hjRk9)$ڃxVǝtz
+zhL!c9
+vb̌Ÿ&9w3ʄB'ЈvPy9-ڝ+|*,rgf	۳5LũIX8j,hUJ-#W7L K#W9pl^LP݆	
+ RQȆ@5%65(퍣NYM߸~%:R=qۍ Ht]U͸RkFCWnAGTd7Lfmȇ0
+k]K<k
+㷬=?_X;IAH+8MV$Q6f[;g6FNѹn~!UN?fRv(}nI`^$Y!:=5
+tzW$=qG;-V&I:4+,l!M[=9|J!8DcHé}Tp\$?9rK6%gj	ZjVnQO36	ƌc1	0qnfԱy&`U?TQП6!j%,`0hثBtуsn[}O+2 AqIːvNa\jHÓm헗l*JB~䌹tƅѬƖ3Yohm2]e֞,uqQq'!ݙ|Ugwt6vظu
+*EUeq96!8{-n^}ub=Աԥ,G?>.G 2㛫84ڗHdyACY,ȵЊw̌QI\sƾ"= ]&lC?ҋұ7]x&qk gD@)	_g=|%㚳!_cOL~@\\GCbqO^J'Te(*ʋ|8_@=iDzե~\^Е>'xY%Yvhu㧄9)5Xq
+z0
+`W3d
+ڄ?;ZL.E&뽏\JoYQVܪ{`8.<![(`_o
+um݉De%R|
+ 693no̦8 b-Ga`! ۾9$5#vW1ȭM	bf
+G:KBA} ۽_ܻ5O1jS)APT`e2}&UR,-/_*Rr6(OK3BN3p]0´򐏥smؾ~y6hS?	0'䇺ha|7lm 	i( ,&J,2bXѤ7{MX|7V&ɱtE<UV[M>'ݴɂ >uM]N~#HrRc%ǉQ:'i7BָtCh !P-<z+ZI*էF5w!J(|}NZ6+y 5~Ï
+ڕ3vOpF	LX&
+!}+ZY`pU]"~ʰ
+&:(YFAu̔9ѯ3-ֻ(p$2nuԉ8
+7ƾ_YZp ISLD^_yښc{!l)yǅFןsc% Ь%]v9[>fI+Pcٕӱ/٪a~ްёR?MѱKKJwc<'g^pz)s=	V /p;aP 
+vׅ۩nղN=}Zh7֠v|V>OPffP$SﭐAݝ۹)S?f{J"|Sco8ass7xPdNEAw	0+hPI[БX$21
+2\΃~dMDF<*ۿMߋ`j~LNXݸ5/zn[Ez)oFOYKxSw,~zoz&w\
+^X/EǎxG<BuriS8XxڳAm>DzZ	34JL#Òj-Ց8c-lO?1e8MM`~M3}ɵ=|uOA
+j+
+GLKlAȳ7,-CWy-~ي]!JL5#ɷUɊcudVtw"ip;!x1oaBW ǎx%\\Ӆh$e
+wF7;f02YHI
+rm_~xBPn6 y4;쭳R\KOOa$5`(`+lzȖ*o?0^ݔ)˒/\N?$4u9=\~1y(Чm\XZ)3J	|ѨTʡ@kt
+`$nbær NGneє?%%2נbۭ=YyX[sF<;FFO#Nӽ~v)x)
+8?_0F`oW*;cm%L>69>`<xQ:92Z lpC?DeH/مϟi'Is5G79verdy#,gg;soKԠ?0> +'tzX !fQ`H!Ӟc	b0[`Vn8aDtυ!= Uƅ}&"Tȅ=≲&G>;HjK%ف^Աo n>nj=}銗r?	pc
+PߩFycJKfv8Zb:Յ# #`9TWSSoE3$(T#~D"3[Mvn·4 \
+\4ko	 P(\g3^	d3^`S 	!NQnz,U2,lKB"\4Yw
+εӱ&B>YMavykپcZm9*
+|.Go` b~$*YzИƧo64Nm6=eOd\e-*n!dim'r@q7b^s঴FGVTq>'*1fʠOʂIgĂ+}^ky2$Zr]Ϊw3zyB~	:aJ4e{䘂oT>xv)Sfs5( %yS'FӯGQb&a-xk4qƷD5Eo=#A#w*|x:
++ׅ߆pO2qfAG|~<MxRyyBBjz) ,pt5c";I-rP.
+_P>i7΋X~WgUUPxcdU uj0쪁68tLͧP
+~	nNb}
+]\[AnH_g1e9䗪5EgNEͬTH͕>#j~u\,7Wj+ojj60t^?4OZ_|/|Otjn,,RU B?CFkTC6=h-8&?[(y
+`)(7n1;	w.~XOGƠNMTΣ@ri'ǝ!)VԕryUo_b/ P>lAS}mԵ ϋ&{g> w^hALޓ9֋>2<V*Ӎ\@qG2ڃ]hcRO*rBS9p)=E.RFXn.<P)K4Ef5KJԳNMp#E=!b.
+j5j='EI] vH#sݎ`F!;OȦ!,CG3Z~a>\=o8c"RͿ?q]fgՙGe٢e(s%C떸8ZOY)9K3#˞iJXvx27
+9bCPkWoy2$hE-F*ЌAM(~WXR^CN^ɎE"CO`RJc~c2ybIecQql[q}:_u%8؎Z0RSrH՚GZ)Ep`	Å*bkE;n([yz]3Ƞ #_.3H *&_9:-257|	vO T2PfX=[m%$$_+1Ҫ(jGB6^ޠ4QN2#w,a?nj,xewɑFY'j?QF~p XL;/Jt{tpvV"v+m
+لcHj3!tʖ<j;r 
+U!(/:sj3
+!~BV1gP+7ֹ:n*e7~k0}"[@#E։:[jߠ
+^~}Vy'G><3JF@T	@.>N#<ǀ`LV-z1mf19E_ULr5g%5Y|1 
+!`¿ڹJY\wɵ
+Fs &>TA`A$&mEm霆ȑEmd
+xTU
+?%Iʒ>)M!xVӝz'kOz{	srp2c8A\RI	FSG+sʢ^uu3gcqDV`EkB+DzmcWкw3y6^YIyܨ>v*dk1 {Ao^}?߈B{Aܑ
+w\3΂ǨM	3J_=lI{d"ĶIULdtGUΎxiM]Gύ)Cb&RǇM~껭w<|eDnܟ JxE~N	CCY[AF
+mVdZe}U2S#m>
+T>5bWάLMޤpS	74\)5Wc긕p@Zs]۟~I?&t%y7J F"8ob_w;ˏ<\/
+0WH1A;5,J@&*ڭaE- 578ge#x`oL`8S$JGs%*y)ȇD#VѪ.}te>>t1V'F7(2aD}@?']6.*eVВӥhFȑ.;W8mauIRw7'
+#NkoLTrmZSN3旄Y.~s9r <]I~@+#Q'Rr
+++wRca 0ɯZ+KӢo|J7?`w$dEy}~ͳwBE[+73j=3(b};:+ޔMί$ԡ<*..RLC4	-\>5H$eݶ>YSB];"I)p׉PK$
+r2Dqɖ
+n%ZqFj+E!>}#0¤z|62>eڡNKqR@ C{	h׫W",n8ǾV-Ɩ~ ?4s[~.:oNjS?
+Ui~鰢TSr7POT0p3X>5]7H
+LĐx
+E4%Ebԯ֭؄Uؑ*,2e)SmH;po/qT oC&U-E9<~g'K"}vMSw!׎D}Wy
+]VN8i碾8##6c%Z>dMPlMzKQ uEQ
+&I'=>d;4|g\Z3=YI[SX;1"^"*)
+ىzwV>IIIۍdR;ۨH+/_g&^Q-%KF3SK jSx;̭9~eтl8B65?9>
+.g4&LͫDJuF0gbalfLwSjdbkꜘ ~Aq~P|j]tҸĖ5yc69b	SH%1X#Ul
+VP
+Ld&qV,|A*r&ŅBKLW4iXKiG_<^N7*|_➶TaTdȇGL"g[7ʸXSPgAĨZއLMȭ<0ɿ9?f&:l8^RGWIrC\>!!TKTi\6?Ȫ4=*-&._aoߥ*S	&ȊdW<զPeEd
+JL|7˧=-}u4h@yH)(
++hX$\cՆO!=erV26'J]:`(ݸ	?4]!D2
+	$~nLgO%BhTEH`nܴƨqzX]A^tN&*PcDP'rviwS<H՘mFR$eZ:*݈+TR?[>L{['Zvw)Xi.9;
+=23rm?bi#Yd{QLWpH)b_)5)I.Wmu=f]O=uKp$k`Zw1Qmx˼:(tô>W5-/WzXyOpt@بSD
+PbkUh]{G'ȴ)-7%n8LWU^Gm0]鵪T*ʕ₿[zU	MIvH;x2˲eGxH_ҧDY>XIM>ԈW}]@
+OH I4%_GÌ/e2swho ۆompD:9XbVyފ8UTy"J_yǥ۪vعf
+A"p-2܀	
+[r_3.T:Ӣh2S>#rC+\eX]{꒖h$Veyzhoej60?fc?`etS$k
+P,X :WmEDhh
+aY.,7
+Mށ.C	l'ݷI4PR/֮U9.O)\(n}Dۓpx'R1@jzYZ}wLFL{'n9t -b״0ǒ%&8ET$2β@8Ymq3?
+8~Pf'q:?x~qi/Dv&tLۮ,אDU_`ۈnWLyh謲})#vKwL$seT+aªi$x%x>Ȕ3ւR tq֌v
+2I(0>
+ ;TWD8P)`Ϸ0UXaXJfhl:)dZM~1W 7<gHo2^#\\cTW=jxٛ-eptwB"K7)J:ϴվ,10ZYHM|[<}5UU2)"kI_x[#~$hB C|\.B
+FhZ(2}zYSߞ "m5F/J[[;ʣpo8rgBc+f>k0Mrh,%G\[*Д13bBY
+zֹ&TEN4b)-g4 *1p6}աVΐK [[KSFHfgW4kFZ8ԕDŐ[Pp'"+zMfN]z)64_B L3(Ś!3A\*9+m}Z>"(Lo*i18rh]f1t:!)碽y|j$c ì%u79	*JF`KEY̭iɐhnK<19,;oq\
+&y!ʛ
+w(a,\s`Yc x9EN9^} K ?
+z,N%!t'!kܶlVWTJ0JZd/iheqxe 8w>dybG55?1?  }.V)8)i@ze'D L6A\1ϠeIgGlm&$lt"a*p<G鞡g-D'ܸKMg2_$HG!ZIB{@&
+KL{q7G+5+}l%bq\hm#wxg.r&
+_T9R+)])_A3q.B炽sollw%)j{\n1
+Y4DFbiT$g-aVq|-\H3J|ʗڋ7ws ] ~2~9(<nY+&ƫ%ۚNQ@&II;E';'j_ař,wTG)X[-)M)XEZw33$_$50b8!fm.|&s-;ޛԩ锅Fd՞t)pa	|۔:od^)/a1QeNxEa}pa&eyG~sGnj=lJĖf
+KKOwC 
+bwrUXkӳ_Il30?6y`EͥUQD2N@G*G<O@,C@+`m 碑73Z&eVnq@/#Yf"&+b]='Y?sv}\CJT
+3f^$/C e9cS2"i]۫CRb$Eg~
+jz>ee.D^&Yx̔ljHD΢WlK(Y26.9Xk"1ިe˔*?p/EsArS3Md-3Q\6`2lAT.;|)KQ$hLEG`mxl1U<iB7"-_aqj\8j0kF9<9U:-~x֕,7J}SO	/B׈(J]"γj2L0Gz,N@,sO׻lVӫ]jUz>c٫stl`vcPdY7p1kuW
+{Q!͇TD] G'(LMPzB^ճ>I?&^\WLM{;1)""	/c	qä{/ƨ@{Z?'p,|U+9콬Win
+ƌvͭ]4F?ΐ# T6?}&6(IO7BBQW"I^"dzrxp>N|y}8F+J.LtVPKer]2AENI
+B^z|2	XOQ5Vg,|B~Eg㫻1OM-a$"d0^9PZmFRÂx61eu
+6D֞aOj?78{)5qe3Y̠2VD#F=ea{30t_ׂJ^w%`pCm@N1Cf|BJ_-h(ZgusH+^϶kQLASqxH\oH|֭LR8Mv|cYPmenI!|t$2{ƵnvpgY՚_x֞Ir/(ktȒATۣOϚKXdl3mA,Z6 ^v:Bv<zJ
+ߐ3O?ή^y֊8qE7IeK G-9ք Օ >
+c?^hLܠIK] JvͧI;%=L
+h'I#'F=q0".JfoYƦm9OH]haKN PT;^gԦ#xL9 o5<Ǡ3=]?ꀤk(H_ѷB,tiG9
+bϔP2|5<8~R&C@JKa\LS^1 Vul<WݚR3LLu'XXHhAtϜ;E֑ln|_jsmó'hc)Dfe6VZ@bA7䘤%F;SGE3l
+9-\=<nYCzיMs؀0ڕ7%3_`~d|h1Kt4
+n(_UEZAeIL|miṈyH2J`G[)mY=k	T8;R=w`F?a3'ViQ#>TR7XI)?"|BrgJP\-P++KcK8V!Ι$@dȒ#ITS1[HtC,cH:.zUm	x⏕ž1pH.PGZQ<u ^YD@-#VAu遡11/a$gF\gFq7m=.S,NsW}R~S; D$
+ZO$N"*7G"oǘiB\أkmT>wrLWbhS::T#W!B[h9efo-l_0{QTs)P1X8sI%ׅ3Y
+dkt!^AŚ=/w ?c˚ٝ(;d}듁{EX73:5V;Umh8WדkKտj@4
+UYGa`8< [2_@zAN$aD\prT{:wuRdu	9XR!J@>Ax
+Usds
+))v $y+R7`@:#]x3jR^*k=c7/w-B f2LEy>x	ЫQ%6ҫk(J6fF<dVH49l=֙v}vR>-ɾF
+P+M5z
+b'0GebeJ?M=q
+Č\	bٓ@:o2å)copD'q<(!M[Č-N aqMqUw.yL?4Ԝ9
+{fJo/
+R|!y:0¶lgI	7kdNpNo
++ndu| )[w_%NFk6e
+zCD+T:聙fOĳ~,b|VR}Ɖj?Cl``Ԩ?T/jJ&UkK`K-lCWkuu~\CRiozpaeal$T{αj]'-+b`A5uaf}L<=O5T/.bl>ĜqC;E35.$WAŋW$2MrBhdt8傣.[WP/61m\כݵ[c&%c$&:Μei劫GNIIfgc*+zs$0FP]O=,nSCw<>JC!5:-_<5*rRZ}4-ہ,ˣjJk	mMc-%=!3y"˜UEKyX e+o_Y&8x^Ήlڇi nΗ;Ì{.#`qFUz
+@')ڄGy9HSU{
+ LhŖ97a3aaeN sfS֘1cf&@P{pJNoA8C;EkUctI3';-
+C`ۘX!}3qvd{OWawQOe̢>*J1(ǲ3d=oU4&nnFBcN3E[a(ƅ.	M$+<9d<cee̇[݆
+gpy(]GꇜWO`@E"ᾜqBR>*D\OQĘWׂhF Rk9! `-/T[~#9X"ah=Լ\RU_
+(A~yL6`9wdA/3/7׎Z5%@&O>WdM8eu=CҊ&(P2K
+!Ż1/osSdsVGӈԥf[.D[l[y8n8.;[9{CP6A%gvݴll)7rD~y9P[9*fB:]=k'5Ou	=Y+Aߢ)R*AXM<	pE1>f>%V	/Q1"jH4ri8]<'
+'zf a?{2J$K<2Nya{5Y
+h@{R,M^jOyfZ{T[j|&i3{a
+<OT_Ciu8>0"`5-#^P|6$ޏוC-M}MLdM<A%osXcD@UF)xY:Lu.qY+r×]Tlh<"!/AkCfT# PMˊ)#I6޴gKmυ!_db?6ߟan[Kɧsn
+?'?C1p`,K a_Ll4Z鬊k:dzu
+%Hz=YP￩d8'O}лhLl0SATWiCa;VG+#@?CiR%UqPb	]
+8;\y۵%yO"*(˩pi0쨞	E$׾g("e+ICc^Ih9`+ {	CۚwP
+lHH[~)/Wdd*?k{[QJdma&"2TUynΙY߯Öxb~|K)JdLYhZ%H;=\WJQk)!%BwQedG]wSbRPrw>tS"^p:BiLxkw_!zs/$[Xga ( fD\18xnyJ@52-RioqP_	̠mkW&Ǯ5I YE
+4{ j~Et .NPd !""'_0u߲dEA0'/Aj&\Y7=7n7
+Apܺǂ 
+G<t6cm$9gܬ&&^BRqthP	Ot*@mKU̇2_,hK:	QpdThA^3L21,wrmEt\9*exz޴)s_;R?;JNLDʁfy7E/H2\U5&L*'FȜXs3tlV86o$!8Dk3p4|d
+K¬K ׃Yc$/e*}(hZD{.@6~Ԥ
+KTLG]eSH'ć(YhD[w n?wk:4EM(j)Z߫9 ge4\ĂolS[G~nZy+kłk3,qP?NVV5~Qfzkiƽ\DYV#cMjߴTyq|Rj.:揓W!p1ose}r-bӞOܢoK
+69z f)YjGW"i)u~D,cJ&]q	)qn[ИQIJEth)AM9b\	ha08y%"|`Ů˛ #ȓq V4?ħ-GӇ~ڕ;m<8ҡ3Pi9|\:SDizuvmywelqUfJou< ODbZ5<?0ZXªw־Խ%k@f+ݺ#`4)\e&AE1LIgxZο޸wG`P*;q;q/hZ>+}I=
+`=Y$~ṆJč,d&P^Jj!2EF]<H	fC0Y98H'^Lނ\ҫWU:WqY(\/EXDhb$ju#Nvo
+v1
+'rDOL3W&IAr8%]GO'\X寷AK&Gڋ
+Y-9tX{Ke|S2{ݠ¡F]
+LUE773nLAG"_]+@1x\T:P^ҵZ2|HbM]q97DZ ַ=FQ?q댏8y´C=`YG;nՅ	dO3,mY9;#'PrJ]gh~ $rGc~}U2qjƗBV\}&jVT˵-vLq$#H"]JHRq˜	0h48t#,!˫G\u䘫sGl3iyEo  ?`3x q Q! 
+#bH	+7	؛˘nAK=pYةe$ȞfCyra n2>%m݉Ѥ;+TLJ*6揥g?!-{I)
+L	~sK:V-RkiV9Sm\X"@Gd~ޣr_ƜU!|J,x|LLs1{pWipҜg:sMm4L;-gޅ  (IQ~6VNl
+]S)z..]`"knH8ު6X0d̜n2aP`<>3bi@ڠFG09bA,43㟊`]܇uxD3S~aX Ew0X<yv{yK+w= V&	U0j&RjQGKTZ3Ծj^l${.ԹWh̤P6Urb᪋%F9,Q;swdHO&^jp(HȣInd$3,ܐQp4*
+XRlKfiܹNs<f}B6	X6Du2s)u\<6`ҫT{F3:yڔ`s&+ZHfN\R Y+=a9Zs1Ow>XtYM;fr؀'h&,Woޜ`qARe/0&7)kqR^89J:9^QO`\&Mc,5%{i~~{r{6FWT'9(N=zb4#djI9w"ƶ5:턠#,Ad)	亝fZO='`/"d;ې̆]
+krS#9hNVgpBܵ:_@Ş	@O LGKT5ґfo'(3
+~HY	yPo{J
+)˱"W&*A}[{ib=卖PQEDO/Wk)^XEe	(A1&ӠEoq˃$Q@ijD8we<4<K`$xyV3GYng;9FgW^P<m!zF1RBj	d.}DTG[
+7j[+'Jw@&Ua8Dg[]9j?h#DmQ1
+F˪by`$5Q(jrWR	n]?gk
+y9rsPiwch>5,Y +=N4	{3|A}-5٥L/6ZA(p90Yv#-5ѵ+,8h}l.!{ḅ	 &)
+{Rj]?<HdfHm]甆]rǹt`Q. qYxkqkv~Ӣ ,BҾ2?z_U:uAw~hOal
+љySM!\ɍ!HzoV,&黰B35-ΣmDPP㻼wv
+gXUE>,4e3_hBc7Nf! kE~<=TZv2tvil.SrZv*UT:I*җDLx>z:UzThKOn%&i/ϒq!+V5V-O')CS"MEWF]u=粒xa0B=[!Ӝ"GZ]j}4n9W/BH։#YCnsA (e)`*xQo4
+l-cvjaۓlV/2Ƃ
+$6଱5>)VY*1wwuϴO6IyKg &y;HCQ7U53ݬ5hYqOF%-'BV*dZt>wb>L39rkaijSMk"+]0Zw2L+[Ca@=y]0Y
+|vANj%Ak@7:l!^}lcFt6C݀$aPL0>2}YO wTvsd|*("|		gnց
+f~/k6JÉuAvj	' TSG9po0jn@1^5(cOԆo>a}Z;D,T)0/nB!NVL9ofJwT:1mf'~<:O\*H0Y!q5CLEPt!,#Dn2[HmqY}4
+EVۋk2W%N$t	Xi+M2ssf,M\Px:Co7"ruғ 7X#@L%fi֤I\}WAktTG4_5[M{å4IlAX@k(9)}	.[pwUf0nUO\0)wI.bQ8CmG. )Y9eƈB03۔\#UZOs i~	+Zf<6d}8Be©6*iJ|x>X:]~ EL_J:+^fX:3YUXl03b
+!IU"os-~,V?!|Sݎ
+;)Ep^4iҡpgTH*s.a'\kO`84H+QVs.)XsV~b$5*A&ȟVOvg^:w兗X1]I]}\6c c)J^y9Fis@$RHHx8-בP)O?ŷn<x~ۇyrz؍Eˈ~:Tc?v'A\e .AӅÚ7k%dcR斊r3vxxx~1Y%gA92{?Tؼ[c!qv0Ny9"Tĸz!3!8և7zc!%KD
+}z'o_ \BA>=%RV 2K)D_MH0.z5u
+RuA@I#ˆ.-JnKe1Am[H3B(|G!/MV+LYE|$r7l/kұD`S(pкw'~lg@N,<R4W5"D:V
+?:VSAsZ
+G@o6S̜#>{$rk6-E%F&'&w1&to6'
+k˘ĭ?I~j^iDS㖋saX>V7WkLPwųRۣ6Pa>ԁ;Ui!JO²s}h?Lb-O]j5#\2%%KY+CP"e#7obKn\dĬUo8-sQ9C"??`l6kа
+JbR**z')BHyDՙ%%H6Qa+Zb{٦lnY&/X:z߲7okcTGqfڲJvZ3{Sp@8-qe"jǕ1ch)i)0R,pщt׏M,']o?2QҼvv`s{xާMYg:G
+H[{*(H/_̀
+*{YL=9Sth`m FU,cK%D)}1 Qa6=F؅?modwrOfPmWS%pu5|j%ݪγ[?< !U"EޕtH&=GI3dՐcx}}\(K=+
+O?a-)DI)RI"+h1Ky Wn(MCIRG@T+A5eufȝpSeլ$ebGՕ^g,auI"Z`5#M.CxV2- XKнMVqƉ9B;e1MYsbզz cc	^0dNvṅH ӟE@GS!\ZA?^ԑ\U/X45{c{_6$9 J'lyDP
+]HQ{'.taN'pa	<mS%ͨoC?L#u)|h{hd57LD^|c:G}[*,#zaF<sx讚8+[s#oBi 
+|})pդ"gnpfEBA<wU)J;ft@̪4uAs)? l4
+ƕt!iy$KmhzìhR-ICXM1rv[UV	~N=Vo=%0L	;<}s]-+9vkYn	pfdB*VlWKlaZ@c(3q,!eQ5th>Jjzs‖9S4'mx)^$CUWb7%TRm<
+;&Z$[m5GeX
++XjPvS{?)FwБ!V?}X?rx:	YCj{߶Px0P^E2hgc}2lOfoJH_H>QBg	aou/<oFT	g"/|i\,'<B3"D=0hFԻ|	qtAw.R|&9{;"!N:.+!nWSØr:7_N@1J[ݟ°hYXR<Bli(*!Ya=Kfq̙ ܂&pRjz27>7fY6D>=2{Ls OXӚB_<8,\ Y'5ǹm&)6(SXk(x#Sx=k"@26Qurn#3o68 !qv(ؠIWqpePR	4	#
+;^#O
+sJQ=w[BOA1+ȰMPguъs܏Cnu(8d;lH,7YтD,WH<<XF}/_݈8t{^>@_%eg7Ńꋪ,ng4/K8@Cg#8ͼTkPcybcSk[Aƨ(*UyK
+Laa$\vˮk(=T?M򑉻WMQ%/ֆ漹E0ӭc.U+PL'zZҮIp
+[8,sǩ)3>c<-򂤿l-Fν Ǻ1!ߣESv2<Py)DmCLq	+꭭dq'sC;u|<r:N1:C5$/*fL`t+Dhru#N/dj,sɯaVb38Gm-f>ܤ$!_҈8;'H`qfcUbO
+*Ih[>ScE_&
+Q|)iq!TG-A91=h!Y:Z%tDX?@簩K#dvķg4վ5?N4nJ@Z~7e7m/ʿcE2ݬYH~p?lVujzweV}^Ƚ<?i`~-A~kSs;wxʼsRONIpheMm	dC}.{QSd	~~1<Yy{CV&%Πz-7򥛲iYaf%$>-$?:G+MeOn1WO[8;@'A UþoC霣zSԧ6
+rzOޔ8!%nqp͌
+<`ȭL/_K"Nlm)g-CF!*+xrN`=.<Ů :70+gCצh@L.32rʝ7C>}o]^66 Dȩ	(%(*2za= u/AՈxcp};$E iШg_}i9¯sΣ.Z/-=Wvl՘ԛmOWVRPh+2+n9MA(垑P%2!SN"X.
+~X*@`:P[roeU_ס*dbcWBDDyE!4Dr8g$$>Tōj<x!ܓ-t욲$4h?+G'\Pzw*;I+M9hYkKIQT,a	;{93u76L]sXJ
+q˥~aHϭ׆>U{N3d;^P~  HMݯקb+oD4"
+wb*wBPzVJ x&s^X8m;;RZLM1;(12QS2<dȾK>vo<`^`R*K
+50k^H'r[ﺁ9q&/ Lqi3!$an?{|d}
+WqSR
+d.^ʆ?otֽ/	1'\~XL yCY|'gx.5	:̥W)Jn춬}tE;: q7γ(sZ11>]6+	eL6ye6qLpe%IuT79vBvK<
+s!2xmx5KPv#`5^=ݿnQzj8
+B!PZT^4'㻛*#o*MkZeT4v%E/
+t+E
+f)L@aDo~Tu>hJ&G~:VPV}i	̒n7U:	p	；+4"G;ڻyMtٸdAc,?J鳗#
+/7nڑܠfL~grlwF
+?;.Pu.E;Pz
+ZVz
+\_Ԋ\BTR8>V]=a|.$0a`1mɧ
+1jqc&ؘ߱?QI43YƐTڗW=\5uR{G
+iނ>)Lt$0]6+Gp 53`lV|8uC};1C"x(NY|x. +}hrB2HAяuDlK}'Hǟw2x;HNLͬ9T
+
+bbpGecQ@dՇ'`&\-wEvXC5e
+񱼮*a!E0LRElZh1<HuQ
+ֈtQYam>=rkKX~+%Z\v%Zs=;e6x[\6kRʆ^h$`'U{Ftd({nk^սN/.Pd";d <'{/	g*]yd4DfTjh"-v$ ӺI
+\ ^/'(tzlpIJ}ES-Cr0IY>W68\Wj7yEC$S2gh<	Տ(,nwf
+SΟm3xfFTpQʠx;SL:$Oco~[d_#,}IšH
+0۾<deؕ>,sl>ϻp
+q=~qjAEpEeiM<ښPW۩ Dx{pqw'V#A00[w&͓DdL9=/FO)ϨcN͊t۵^RM9W%p:ȋOa
+KZq,?¡^}?KJS"xqNZU6`pEtB9ft<XRKZ=߯g5@D.Jy]L:kҨ\&t5Y̙%xrt`)}/f7=t\*3H pn$~uM(,1N/AבuT61;?$ݫ9䤤K@l~T? =_X%~'kAuTX%lI.kAuEO\Ab1ӔZ2Z&t"nXnw45!QW^gIۿ3[Nw>Ô 4V,H7:yj|h.
+;9!*%S/L<o> wExCèIXg\fXݻDOZ)4Ԏ̜vnKNP6ܘ;:+v"Q_4^'~eT2<"MCAkg<o'lCX!AwZA	d9"hB\e'OIv^Mqz&^+ksɺV	˜M}ul>=3gLDLdOgz I(c!Nz!PZo?O3Q,FgcΒpw$Vh%EK'7얤AF?=)%MbC8֍ӿ $u.oD\}=_(u˂&){&ݯ3J$TKKuٲ.l Ɵ[_1	':Y61ZVE}oH[uiF^tJ0ͤ	!#5'	=D>YK]slh$WrQw¢DvޒLLTPf~JPv;یdm9aL߲qruuU7x0%ds_ѵD<ua2hVyFއ`/K
+X<H_:,\`<H_.3R)lkܵ5+tU~EbKB/L\#؎GFK#_IG|-qIR :ǳ*P[EK>	߱b3FRpKb>8MA<+bR3ƟQf^ WmXI!NvE>#s8Yd!G|(bu?fg5'@m)#ceK A|amHP:M]x;'_[#(̻ "{>09D~^)<dLT`rPJOQqR8Zײ2uizI[9`v!J{,q{x[Sm(=CZ1kU.6>cJGGX"gU$Li!уR
+/вӢ41KUΌ[<A_;MMGNmӕ`tBUNM	C.1_}ՐI)=9g^Z XmNEAevlpd>DO	$1Hfc
+faop%~	xsEረiaB	8f̼%&_&`O|uסOgꢙdl+4g
+nơr=AFN'©Gp,VO+
+yqʝ+PUO0x
+>[FwФ\v^l R(&zקwFh C:Y|*虺
+
+4x8'RZ*LHR@:Mr#:hՔI<0J!҃{T%rP%ؽ#f&@f`f8_?:{z-O̢Ye*&<$|K{Q}G)w׸hH* $~E4_s|).vGxDWM.d
+鏷{s[aᥖ"moC^48Xx5;2m7"A#VзϾ	[8$9>7Yk5aa]pWi*, `:~b)֒BпQqG{DI^[<fO-9	(CA<drg/OocLn4t)Zey]IusEVknhF\%PqΔZ*;o&e2?]7yJDch˗Q}|ͲW{`Um_:<,_/h!ߛDIa䃤({AQy9kux۞+uA΃94ġwg~=qދʜUɳ}MPdlbk#5_כ8..PG)7\
+'WjF
+x=(?̍*Pm{虳]D&xfGu4͎IO3P/K*䪯Zld(R'ɗ΢$ݒ/$3	 Q	X*mehĀy*@!=r|6!{CdNH~N9恺Hjx:>rKQ,<+G(>L/ցܓX8D,A^ '-@ig
+%v_rJ}]ۆaݷ#wQ}vo4°-fg=oxDpJ7`Qۗۤyk<̇Hui	4;eX7痔wWhZ@:M6W$	]q88|,Ds0>2+]d2g5>1iLşr:'3sZ䲬(A.^x,a f
+$
+ӵԚeCyǗ*83ǃ
+1kY
+. K\DS8d/'^*1Y":6Xbfof"hd$ysn{"ҧ%Q\!Ԁ/ʳ%O!.2X%*o~eEkoUu`e|FlXKY&7H"jߓ.n͍g)&LQhDN># wT
+֒}Ǿf'6G ks
+gnRX8/~"ˣOrJ]8ڿr4,,5"pr=3w2>%pcs|PF'*6WXc$ri\?4˶c]Cӵks,A%(,2]
+O=hod6G:PysϨ*cCX`yY$odX4ɋG(d
+k{bng{82Qv` 1e4j;V1*??}jbU5IС[lB!ǹЈ=n@V9
+	3
+RyȬ'GJمT	r7
+t~_,s|t+xcZb̬]^1[h;ф1;}G۾_W
+)0i3NoFQoGeFIgtw}.#>,n9(%EvG17gX[Skr`4x-D"jlew2ݛzTԇido h$3c8luv'[r8c4hkMä3sp;
+Q J(GUaЇ{;Ozkz~)Ip{2w{T`EV
+fPQ[ܭrQ=IyDB>yxlP4A:/Jn:OHb%q
+g|^	)U8=A0BV3T\\ƕ YO[#}Rz&TfLݙI2)@h'Vdd2߶1xz- \Oq <r3V'
+﫠CFn
+4u 
+5#~fhhl{qHeJoJt?"L}C6'_Z<G:92cziNwgM[)r-׫'qTb~
+H54EOWX)k9&_hL;E@~]́_ucZP6N2;f6!fw뚺e	-]gmʩǕV@-JTF ?{zat`frVV!U|fNX:m
+I#ڕptݎKZ=6`OL2tv^t66-,sf
+ _
+H%y_M!Vܪĸ7ԁ|	t(  ;,Gqtm&J7BJ9pɽ 7fXqgkC*Wr'LMOmpS'X> ' ٠:@M@XR]Y(2[$pTK0_Yd		<.f>sCC 4`T%0v)hوr$]^$~%XXWyQj
+|94/+e&.0.Z>ɗ#w6TƔOʷ`I&HF lEZ`$Ta.&3K'8L::6u9\޷ߖ];Ŋc~(M$bMDt`5-{-y?wws7P#bOciB2..gnnj.R6ݺ8Zu۽|r3,l=-/gu}#kaɌR9^WؘUQ+Ԉor?⌀"JFE@e+>ouPu>GC%Hbsx7Y>۟*-D9
+?-^Gsf7{6iG˶`S&R4k
+?s/XI!g/b}D;MVO9`o[蓰y䁀R0y+ĦFEE"hAg¹8aU( o$(΀/}&-/.8Vy.i_T)Le4^0sݹ
+`^zOwhD׆x8+Hwf&vyxѕ	A5*ML ћ
+A{j	Wl7]*=GNřKr̀{ktIFӞU]4Q 	Y<>Pg-]L:U%krwޯ-{,`Zi쩆0{4d|];cƼ}c-[LPW'8[TM>W81&_eWQy5ZDWmԊ'ݰE35/kɿr?Ov4}ZF.5eӿw6x>r495Vֈy4HBC+Xu?TC:5NGC@{(y*!yE4L1qx>1M-H=OͻZGc֓,@L)PLY`3oCXIb)KhxB6M',R4N-Jp&H Buۭ(Db>{$t:
+ǾABe&<z&X\_QxԖü5$7S*ࡼ\q'_f؝_۽YQ3 )r;2|d7`!hfX	-"9{,3k!\ecrt0L]	Y_3A>fZv L>s>1v\Xta?m{ eϻ3ߏV7]䧙־.GJ4P$ɋ|hvL)OUeɸac#B_dB6zWݩQxI:_;֊z}`+gȿ#a_Ts~4'ΰBit{v<14~*˲Ŷ.H*5QZ鷫[c-;vL?hv1PR	[5tԬ^<+GI?DwkAi}+ee)5!bځ]	iؘB5ke<*XC`JoRKCȰ=XcGڍے	̼{4.u0
+;|jl02Om-mI5'}ozvR/˧)5
+ƐhqwACwfqS>KЧ4|?G?|#=Ŕ~~ER4',&epn'`/!2MJSu`Ki"𙠬j ]k2jh2ҟ΀iU2ι"krK{IT3}Zw>+	2hf@]	2!zst0̰O#^'@cf3T?
+ҤӰ:4fqwBm,6b~E`HVo3QD73/$hhS<3acBp*1}u`
+eL(f3ko<
+^!ͯGh
+Yz.[ZkI[&Ι˟=<xvAYftXk\ez";90Zg.eOD,$%~vL8AWWg!À1B;@}sTa̲}
+|	cw<WtJlu)R{wY
+3 /ꞹwF/)Gi #l<d5_q{m:RN]]U\ʌ}uwjtrfU*(<be >2ՠ7*(ntA뷜I;/QbO|.,FL1_V`Mon!_`F<tMg*SP~/Ig3	EI~@Eo}͵|?mtIx?[?+!oU2{@q+Nh#nW]L0K|98*/b -F6MsV^-NBksfK:{n}Y!$TXA2=w]'=%=5S^aXr5GG<KU-WAoel"
+^yi=a(uR4XBK(Tor 
+ MfT~b,!rf
+)J8l{zt*8[`^_#KQ3vDdfɗ.$1mOKsߖ۰U_ow98Y"GN͸ݝ0_Mv<F Q 08=FDNuAb\"D,u_XrP[9>Jf 6rxO9fzw2;\uw#'jѣ0AdR\5{-N%ic=-l)-fJTl]{"E)lnf7n7y aT#oFSL|eoJz*P[ zDI9"I˜ keĘAKjy4lT&49܀(IgR	Z~|;9Z@x1m$θf	5Ҫ<`*F_"{HŽEſ\<鑎H*.E#|HBC8Pj}E)g+4C1R۞>Ͽ` 2iA?3=[؋cS,1rqNrEnѨ}v不r>/A=Vgl*oqBˇ`_DQFI%)<ˁ("kۄ(bO	![p|8pq
+Enz}=͕]*~,~=7u@7T~ŋ@OBsȐiDS$3LFVG$cdǃ2
+e.,eI)IMw1%qI,8d1QB4g,{(m@]>!~g*.aՠRq#[50[O	 (OShBPT1-qq}t$2w.
+^Dտݹ ںËP#י?}ݠV
+R6Ba-KwN>{@Q$3tOO2Yڟt_>WewIzg%"2}
+,}cKW9B3`PDڤ&ao"F
+b]	 3T vHR|u֫vkJ,C4ǎpoV(Ib7ubZW3oNI*Dͼ["k|2ij7	'۸'l*X*T-zM锿 n]T_=	=RfGY`7|.$
+~w-l=7'/j=ɡ,Mq>t2" Z(?Rϻ =0kNՍp"7QSk|b[ZĦVvzd̆k.os|ጧc{.:GǼAehtk7ňNM:$k]_CBB+/Hi&t2	篶!eB4$2cDfu8AIHsW<}X9*@L pΩ/tPUR&`/ĳkTAÐ$8$~pjwRm}%53LșM9B${)A`IA	UUr"Y{My@#Vje3-l\q蟁*Pp8W$hV}X(s
+&^jxkq"DZh48ZOD( I)k6n")	0Ņv˔+a=h-0a>
+	'|Hf&P-T3j˕Ht!sz;d`jeQ\n
+y)nx 3*=뱟|MEʺS7*y 6/0QEBݦ@<:qEC~i5A[p3Om
+uj7HE.:);?ᛔ1M[˿c!~J؄
+P?~/";VXkt "l{
+⬐:Ouby؞/kI]Y|G屙Ґ-Q&oJ5%7y$${^z
+*Gso?mk%C	_5z$J>W@s9M9OH%5iZ[l6L%?۴WwO6%Wk\6޸1;o>g{)YU߃:i mhJuB-ˋwO0[F+	Ѽ]\sk3ɂpC<\}%|T@m\7昮i-Տm5ci'e\81T,[uЉ'b)LmX#D`w'wEYi{ ?R	[,|pJgQ٦Ue	aoxn9䂝goR3n3n>|ؤ!πM-;ՂVh,ѭ!!\03ڂޤOjc7d
+nz!?U<|I+zpKMV>KIE
+bo9(3ci#V)z	u
+_']u"?$~`140U:ʽ+O/Zu$8N];/fURhi >(6Ay~r̖JUk1{
+II:xiO/cf"k+=v>c0nNHB-M$ϒ6/	-}~-ZpW]-d|6ehl|@Czeٚ9ٛ1X)MGQԔ"oYq](
+Ah6NFUEF$D3u_4XuVAvƇr{FBvu-Ibϋ_IwzH=c+Z)34셁<7cױݒ0ѐ5MW^^{FSuX\}[
+gMJt{0nrx/mnӍ<?epFQi6RK;5Pkj$v9{33r"J+
+)FmC=Y`$,S4fժBz}7	
+k%P`#^j
+o}d*w	t]vSۀ9m~(1`p&
+x=LvC%/݆|DJ>C~VӈP-.4|rØ1ja3-:s_2/fN@ĳxDØY:҈g~EF豓Ѝ&ec_{Z*0m
+ x'`31;xu/u|\ycNoJ?%_<.6u#oWzsZu[yixti3Cw-A]8?N-l^$x'0	= >Gk]n|Baj+X
+i\AK,JmN||u Fd)-(~[A.N|qAx
+Ob녍;NSAG?D
+"t]M.XŌR9\P$2\K;`׹ǚwwI+eڗ~ n~xYAYS>p#1yvK&fQSѫϙB\S<}yjҹǉ1t'ZPͲ0M}ptJ@""eo/AXJEs-t}|kʈLkcZMkHED
+<5Z-ptkRbs\F|
+ӽIy"C~(nxY<8|?	%0N?`63)?E%q{+/>YXnP<^s=Dab@2N;l}Ta*Ǚ n_ N7
+:+ͻ^B=WI8тcWM_xjiy!1GvFi|!
+/"3w)_QЎ̪4Ck4K.ee9
+J6xÒT.:^bXKw"Gu.}&d>|VPW,3q81	bO%ff,qe11-ow
+m[ٌ]<}'ugE.cu/Ej4x,/CF;)H;$<ДQY>jSvh4ܹJ!y[N3e2ᶥRN)P-hE ġ ,c1^:]
+d/w,;
+Yxl_NCХaK
+L?Q9bƞ-iRKK&HEx537CxIw1MsmZukK޺fXRCY k6ki:?_Uv\6YA:=(=TwR&n׊@UkXڵB/oC~g`UDI<c]'lEQ$_
+=.#oWI?ܤ,44Xm3Kr]Lv^yJpoP@W2yAqd"q!o@gE3odVĔi޿%=kgus8Un#QB
+xg tՖnj)JF*~j'	@gƟ@xYp?:DuG=6u9K/FR.EO.bZcF40rJϏMx5k6qpD_؏`146V溩7A=ڈߏN+5䶁77ݦrd8tbkPXoVucz~&Q\^N5Y>2p2SԪ.`}7֜^;rj{6y{A4EiNa*(JqǱ,7\uu
+cwO,;b,jVga0WU\@N^Dr3	t?)Ur7~RllՉd8HgFfCle
+ e:򹰨t337J\V yr@XkʵbXFWv&dd&GC:#Exx/<%c/k	9o`hlD།"<\j\_d|._%R4&UUifst_@,▪t*P khi7.cT4G"0oAoG5[H+ ~l:gӣc?/A!/vvfA۸MaLb[;r*@)a*/m_#	\@B7p+zmd@0~-:v' 󏹷CN唲6i1X7^lK*E\;^x`@),Tv
+Պ<' M܍cX7)ϊX3
+xW(yym9gHEm.0~k,F$1Dz=70'|:`Ms`J()Vz;Q@6,E:18mP<ΖF^G']/klqiJeChH|!u2nuϨ@L!!_+uny\K&AA3Itژ	@­
+ސ˜/"2,a>5L%Ms)Dc7)K.Fց. 8g1>SvY x [^&PjSa{9>MWd뜈baB,Ds1,rԉ隢  vOUl!'(cl$OXN;[3MgZKGuIg .7 xϝ-^JGX=q6$J\coD5M gfLu
+'WF83Jތ<j)??u3P[̏rGUA;8fo<b?RqAדt
+D}jǵWǏdlcziq=RqL5=FZ 3J\duU!:nw֎f}goLX
+>HSjC]մ#94_j>(wn`:5E3_\]ƨ	(2tctb\,$#CRH281M22?;5YG:(%M:{#>Kmj<K]XGN`W~䱸zŶ1>Y4ɇW0㰾a.:U,F3GZĥN{St8ڡ;CHȪ:\f00Skğc֯ۤEĒ@U0H.,c_'(Mt7.|zh;;ЙF	f
+Ȫ[#V&wp=үV-se%[+ctT{ˤqz1rn!ŏFyH ԯ]CKJ Mؠމ@R
+\\/Qp2Fɱ*9
+hv2C#b#|NqdnYw*w".E*Ͳ0wcV[@1#ͽQV,խ rq
+]eŉx6$\0%| 	Q`ɧFqѡoEس";/iOX.HH
+S>lXDD\?p+bBEbfK M?o}xZ$_B1WTq}7xɷO8E!rek?niC,Oښht6G%!ז&Fa+HIA|jX&?ݣ{$vp(Az)4Hb8iοp@j?/>KRJ:?j|H] .nZ@:Q jcڜ]A?QeXth\fw+~m+x-d+IkЗGG7U1^3+lWl'r!1GB))`U2SA6vm^JJ3Չ;H>K*kٜYq(={а#}lolnUt`$`oDWɜ[
+]s_lGإf%.<ɮ܅.EZpʫ{=v\=7DCo8HxMv6I )pAFxW<;wp$>O6g۰|dpGad)>,'. @`3>h8{c>744db8rtO?ADTCBNˎIT	K sjHTz/:F'L/_ zc?"&(Z݈Gzx}0g)u
+(0؂!2DktIGBv_+ʾD566jZR4lD
+UB醿%S6=hK`;uD@ZمZ#WI-+Pk'{0@jiy6c:5
+',wsIr ק18↨bzH#4 aA%ZUHAj3?usI1;RLJ+.ɚ`'>鼄.z4t`Mƾ/4?7rJK7qPbZdf_=W?6EǑx*3JT:Ȉ j%+A'Y`}٬AOj
+q  I2ހpކKMyvپR
+WQvѤoC K<j&&MOdגK1nI2,oĻ]<:~=vB~k҇KpkXYvPm3&"R[aYYqH@o!bD'F+*YJ'߮\&l&D}KVq䷓\;E	V~bWJa|Z|~5#Xjej)r_]^s!";cazֿg4y"?ܷ_\5e3Z0'lZȧIg
+פzy>+ۖA/qy4aNV߁OՃh4{
+
+... [file ini memiliki total 548691 baris, hanya menampilkan 400 baris pertama] ...
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

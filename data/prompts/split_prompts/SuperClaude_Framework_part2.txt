@@ -1,0 +1,1149 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: CLAUDE.md ---
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 🐍 Python Environment Rules
+
+**CRITICAL**: This project uses **UV** for all Python operations. Never use `python -m`, `pip install`, or `python script.py` directly.
+
+### Required Commands
+
+```bash
+# All Python operations must use UV
+uv run pytest                    # Run tests
+uv run pytest tests/pm_agent/   # Run specific tests
+uv pip install package           # Install dependencies
+uv run python script.py          # Execute scripts
+```
+
+## 📂 Project Structure
+
+**Current v4.3.1 Architecture**: Python package with 30 commands, 20 agents, 7 modes
+
+```
+# Claude Code Configuration (v4.3.1)
+# Installed via `superclaude install` to user's home directory
+~/.claude/
+├── settings.json
+├── commands/sc/         # 30 slash commands (/sc:research, /sc:implement, etc.)
+│   ├── pm.md
+│   ├── research.md
+│   ├── implement.md
+│   └── ... (30 total)
+├── agents/              # 20 domain-specialist agents (@pm-agent, @system-architect, etc.)
+│   ├── pm-agent.md
+│   ├── system-architect.md
+│   └── ... (20 total)
+└── skills/              # Skills (confidence-check, etc.)
+
+# Python Package
+src/superclaude/
+├── __init__.py          # Public API: ConfidenceChecker, SelfCheckProtocol, ReflexionPattern
+├── pytest_plugin.py     # Auto-loaded pytest integration (5 fixtures, 9 markers)
+├── pm_agent/            # confidence.py, self_check.py, reflexion.py, token_budget.py
+├── execution/           # parallel.py, reflection.py, self_correction.py
+├── cli/                 # main.py, doctor.py, install_commands.py, install_mcp.py, install_skill.py
+├── commands/            # 30 slash command definitions (.md files)
+├── agents/              # 20 agent definitions (.md files)
+├── modes/               # 7 behavioral modes (.md files)
+├── skills/              # Installable skills (confidence-check, etc.)
+├── hooks/               # Claude Code hook definitions
+├── mcp/                 # MCP server configurations (10 servers)
+└── core/                # Core utilities
+
+# Project Files
+tests/                   # Python test suite (136 tests)
+├── unit/                # Unit tests (auto-marked @pytest.mark.unit)
+└── integration/         # Integration tests (auto-marked @pytest.mark.integration)
+docs/                    # Documentation
+scripts/                 # Analysis tools (workflow metrics, A/B testing)
+plugins/                 # Exported plugin artefacts for distribution
+PLANNING.md              # Architecture, absolute rules
+TASK.md                  # Current tasks
+KNOWLEDGE.md             # Accumulated insights
+```
+
+### Claude Code Integration Points
+
+SuperClaude integrates with Claude Code through these mechanisms:
+- **Slash Commands**: 30 commands installed to `~/.claude/commands/sc/` (e.g., `/sc:pm`, `/sc:research`)
+- **Agents**: 20 agents installed to `~/.claude/agents/` (e.g., `@pm-agent`, `@system-architect`)
+- **Skills**: Installed to `~/.claude/skills/` (e.g., confidence-check)
+- **Hooks**: Session lifecycle hooks in `src/superclaude/hooks/`
+- **Settings**: Project settings in `.claude/settings.json`
+- **Pytest Plugin**: Auto-loaded via entry point, provides fixtures and markers
+- **MCP Servers**: 8+ servers configurable via `superclaude mcp`
+
+## 🔧 Development Workflow
+
+### Essential Commands
+
+```bash
+# Setup
+make dev              # Install in editable mode with dev dependencies
+make verify           # Verify installation (package, plugin, health)
+
+# Testing
+make test             # Run full test suite
+uv run pytest tests/pm_agent/ -v              # Run specific directory
+uv run pytest tests/test_file.py -v           # Run specific file
+uv run pytest -m confidence_check             # Run by marker
+uv run pytest --cov=superclaude               # With coverage
+
+# Code Quality
+make lint             # Run ruff linter
+make format           # Format code with ruff
+make doctor           # Health check diagnostics
+
+# MCP Servers
+superclaude mcp                              # Interactive install (gateway default)
+superclaude mcp --list                       # List available servers
+superclaude mcp --servers airis-mcp-gateway  # Install AIRIS Gateway (recommended)
+superclaude mcp --servers tavily context7    # Install individual servers
+
+# Plugin Packaging
+make build-plugin            # Build plugin artefacts into dist/
+make sync-plugin-repo        # Sync artefacts into ../SuperClaude_Plugin
+
+# Maintenance
+make clean            # Remove build artifacts
+```
+
+## 📦 Core Architecture
+
+### Pytest Plugin (Auto-loaded)
+
+Registered via `pyproject.toml` entry point, automatically available after installation.
+
+**Fixtures**: `confidence_checker`, `self_check_protocol`, `reflexion_pattern`, `token_budget`, `pm_context`
+
+**Auto-markers**:
+- Tests in `/unit/` → `@pytest.mark.unit`
+- Tests in `/integration/` → `@pytest.mark.integration`
+
+**Custom markers**: `@pytest.mark.confidence_check`, `@pytest.mark.self_check`, `@pytest.mark.reflexion`
+
+### PM Agent - Three Core Patterns
+
+**1. ConfidenceChecker** (src/superclaude/pm_agent/confidence.py)
+- Pre-execution confidence assessment: ≥90% required, 70-89% present alternatives, <70% ask questions
+- Prevents wrong-direction work, ROI: 25-250x token savings
+
+**2. SelfCheckProtocol** (src/superclaude/pm_agent/self_check.py)
+- Post-implementation evidence-based validation
+- No speculation - verify with tests/docs
+
+**3. ReflexionPattern** (src/superclaude/pm_agent/reflexion.py)
+- Error learning and prevention
+- Cross-session pattern matching
+
+### Parallel Execution
+
+**Wave → Checkpoint → Wave pattern** (src/superclaude/execution/parallel.py):
+- 3.5x faster than sequential execution
+- Automatic dependency analysis
+- Example: [Read files in parallel] → Analyze → [Edit files in parallel]
+
+### Slash Commands, Agents & Modes (v4.3.0)
+
+- Install via: `pipx install superclaude && superclaude install`
+- **30 Commands** installed to `~/.claude/commands/sc/` (e.g., `/sc:pm`, `/sc:research`, `/sc:implement`)
+- **20 Agents** installed to `~/.claude/agents/` (e.g., `@pm-agent`, `@system-architect`, `@deep-research`)
+- **7 Behavioral Modes**: Brainstorming, Business Panel, Deep Research, Introspection, Orchestration, Task Management, Token Efficiency
+- **Skills**: Installable to `~/.claude/skills/` (e.g., confidence-check)
+
+> **Note**: TypeScript plugin system planned for v5.0 ([#419](https://github.com/SuperClaude-Org/SuperClaude_Framework/issues/419))
+
+## 🧪 Testing with PM Agent
+
+### Example Test with Markers
+
+```python
+@pytest.mark.confidence_check
+def test_feature(confidence_checker):
+    """Pre-execution confidence check - skips if < 70%"""
+    context = {"test_name": "test_feature", "has_official_docs": True}
+    assert confidence_checker.assess(context) >= 0.7
+
+@pytest.mark.self_check
+def test_implementation(self_check_protocol):
+    """Post-implementation validation with evidence"""
+    implementation = {"code": "...", "tests": [...]}
+    passed, issues = self_check_protocol.validate(implementation)
+    assert passed, f"Validation failed: {issues}"
+
+@pytest.mark.reflexion
+def test_error_learning(reflexion_pattern):
+    """If test fails, reflexion records for future prevention"""
+    pass
+
+@pytest.mark.complexity("medium")  # simple: 200, medium: 1000, complex: 2500
+def test_with_budget(token_budget):
+    """Token budget allocation"""
+    assert token_budget.limit == 1000
+```
+
+## 🌿 Git Workflow
+
+**Branch structure**: `master` (production) ← `integration` (testing) ← `feature/*`, `fix/*`, `docs/*`
+
+**Standard workflow**:
+1. Create branch from `integration`: `git checkout -b feature/your-feature`
+2. Develop with tests: `uv run pytest`
+3. Commit: `git commit -m "feat: description"` (conventional commits)
+4. Merge to `integration` → validate → merge to `master`
+
+**Current branch**: See git status in session start output
+
+### Parallel Development with Git Worktrees
+
+**CRITICAL**: When running multiple Claude Code sessions in parallel, use `git worktree` to avoid conflicts.
+
+```bash
+# Create worktree for integration branch
+cd ~/github/SuperClaude_Framework
+git worktree add ../SuperClaude_Framework-integration integration
+
+# Create worktree for feature branch
+git worktree add ../SuperClaude_Framework-feature feature/pm-agent
+```
+
+**Benefits**:
+- Run Claude Code sessions on different branches simultaneously
+- No branch switching conflicts
+- Independent working directories
+- Parallel development without state corruption
+
+**Usage**:
+- Session A: Open `~/github/SuperClaude_Framework/` (current branch)
+- Session B: Open `~/github/SuperClaude_Framework-integration/` (integration)
+- Session C: Open `~/github/SuperClaude_Framework-feature/` (feature branch)
+
+**Cleanup**:
+```bash
+git worktree remove ../SuperClaude_Framework-integration
+```
+
+## 📝 Key Documentation Files
+
+**PLANNING.md** - Architecture, design principles, absolute rules
+**TASK.md** - Current tasks and priorities
+**KNOWLEDGE.md** - Accumulated insights and troubleshooting
+
+Additional docs in `docs/user-guide/`, `docs/developer-guide/`, `docs/reference/`
+
+## 💡 Core Development Principles
+
+### 1. Evidence-Based Development
+**Never guess** - verify with official docs (Context7 MCP, WebFetch, WebSearch) before implementation.
+
+### 2. Confidence-First Implementation
+Check confidence BEFORE starting: ≥90% proceed, 70-89% present alternatives, <70% ask questions.
+
+### 3. Parallel-First Execution
+Use **Wave → Checkpoint → Wave** pattern (3.5x faster). Example: `[Read files in parallel]` → Analyze → `[Edit files in parallel]`
+
+### 4. Token Efficiency
+- Simple (typo): 200 tokens
+- Medium (bug fix): 1,000 tokens
+- Complex (feature): 2,500 tokens
+- Confidence check ROI: spend 100-200 to save 5,000-50,000
+
+## 🔧 MCP Server Integration
+
+**Recommended**: Use **airis-mcp-gateway** for unified MCP management.
+
+```bash
+superclaude mcp  # Interactive install, gateway is default (requires Docker)
+```
+
+**Gateway Benefits**: 60+ tools, 98% token reduction, single SSE endpoint, Web UI
+
+**High Priority Servers** (included in gateway):
+- **Tavily**: Web search (Deep Research)
+- **Context7**: Official documentation (prevent hallucination)
+- **Sequential**: Token-efficient reasoning (30-50% reduction)
+- **Serena**: Session persistence
+- **Mindbase**: Cross-session learning
+
+**Optional**: Playwright (browser automation), Magic (UI components), Chrome DevTools (performance)
+
+**Usage**: TypeScript plugins and Python pytest plugin can call MCP servers. Always prefer MCP tools over speculation for documentation/research.
+
+## 🚀 Development & Installation
+
+### Current Installation Method (v4.3.0)
+
+**Standard Installation**:
+```bash
+# Option 1: pipx (recommended)
+pipx install superclaude
+superclaude install
+
+# Option 2: Direct from repo
+git clone https://github.com/SuperClaude-Org/SuperClaude_Framework.git
+cd SuperClaude_Framework
+./install.sh
+```
+
+**Development Mode**:
+```bash
+# Install in editable mode
+make dev
+
+# Run tests
+make test
+
+# Verify installation
+make verify
+```
+
+### Plugin System (v5.0 - Not Yet Available)
+
+The TypeScript plugin system (`.claude-plugin/`, marketplace) is planned for v5.0.
+See `docs/plugin-reorg.md` for details.
+
+## 📊 Package Information
+
+**Package name**: `superclaude`
+**Version**: 4.3.1
+**Python**: >=3.10
+**Build system**: hatchling (PEP 517)
+
+**Entry points**:
+- CLI: `superclaude` command
+- Pytest plugin: Auto-loaded as `superclaude`
+
+**Dependencies**:
+- pytest>=7.0.0
+- click>=8.0.0
+- rich>=13.0.0
+
+## 🔌 Claude Code Native Features (for developers)
+
+SuperClaude extends Claude Code through its native extension points. When developing SuperClaude features, use these Claude Code capabilities:
+
+### Extension Points We Use
+- **Custom Commands** (`~/.claude/commands/sc/*.md`): 30 `/sc:*` commands
+- **Custom Agents** (`~/.claude/agents/*.md`): 20 domain-specialist agents
+- **Skills** (`~/.claude/skills/`): confidence-check skill
+- **Settings** (`.claude/settings.json`): Permission rules, hooks
+- **MCP Servers**: 8 pre-configured + AIRIS gateway
+- **Pytest Plugin**: Auto-loaded via entry point
+
+### Extension Points We Should Use More
+- **Hooks** (28 events): `SessionStart`, `Stop`, `PostToolUse`, `TaskCompleted` — ideal for PM Agent auto-restore, self-check validation, and reflexion triggers
+- **Skills System**: Commands should migrate to proper skills with YAML frontmatter for auto-triggering, tool restrictions, and effort overrides
+- **Plan Mode**: Could integrate with confidence checks (block implementation when < 70%)
+- **Settings Profiles**: Could provide recommended permission/hook configs per workflow
+- **Native Session Persistence**: `--continue`/`--resume` instead of custom memory files
+
+See `docs/user-guide/claude-code-integration.md` for the full gap analysis.
+
+
+
+--- File: CODEOWNERS ---
+* @NomenAK @mithun50
+
+
+
+--- File: install.sh ---
+#!/bin/bash
+################################################################################
+# SuperClaude Framework Installation Script
+################################################################################
+#
+# This script installs SuperClaude Framework directly from the Git repository.
+# It performs the following steps:
+#   1. Checks prerequisites (Python 3.10+, UV package manager)
+#   2. Installs SuperClaude package in editable mode
+#   3. Installs 30 slash commands to ~/.claude/commands/
+#   4. Verifies installation
+#   5. Provides next steps guidance
+#
+# Usage:
+#   ./install.sh            # Interactive installation
+#   ./install.sh --yes      # Non-interactive (auto-yes to prompts)
+#   ./install.sh --help     # Show help message
+#
+################################################################################
+
+set -e  # Exit on error
+
+# Color codes for output
+readonly RED='\033[0;31m'
+readonly GREEN='\033[0;32m'
+readonly YELLOW='\033[1;33m'
+readonly BLUE='\033[0;34m'
+readonly CYAN='\033[0;36m'
+readonly NC='\033[0m' # No Color
+
+# Script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$SCRIPT_DIR"
+
+# Installation options
+AUTO_YES=false
+
+################################################################################
+# Helper Functions
+################################################################################
+
+print_header() {
+    printf "%b\n" "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    printf "%b\n" "${CYAN}$1${NC}"
+    printf "%b\n" "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+}
+
+print_success() {
+    printf "%b\n" "${GREEN}✅ $1${NC}"
+}
+
+print_error() {
+    printf "%b\n" "${RED}❌ $1${NC}"
+}
+
+print_warning() {
+    printf "%b\n" "${YELLOW}⚠️  $1${NC}"
+}
+
+print_info() {
+    printf "%b\n" "${BLUE}ℹ️  $1${NC}"
+}
+
+print_step() {
+    printf "%b\n" "${CYAN}🔹 $1${NC}"
+}
+
+confirm() {
+    if [ "$AUTO_YES" = true ]; then
+        return 0
+    fi
+
+    local prompt="$1"
+    local default="${2:-y}"
+
+    if [ "$default" = "y" ]; then
+        prompt="$prompt [Y/n]: "
+    else
+        prompt="$prompt [y/N]: "
+    fi
+
+    read -p "$prompt" -r response
+    response=${response:-$default}
+
+    if [[ "$response" =~ ^[Yy]$ ]]; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+################################################################################
+# Prerequisite Checks
+################################################################################
+
+check_python() {
+    print_step "Checking Python installation..."
+
+    if ! command -v python3 &> /dev/null; then
+        print_error "Python 3 is not installed"
+        print_info "Please install Python 3.10 or higher from https://www.python.org/"
+        exit 1
+    fi
+
+    local python_version=$(python3 --version 2>&1 | awk '{print $2}')
+    local major_version=$(echo "$python_version" | cut -d. -f1)
+    local minor_version=$(echo "$python_version" | cut -d. -f2)
+
+    if [ "$major_version" -lt 3 ] || ([ "$major_version" -eq 3 ] && [ "$minor_version" -lt 10 ]); then
+        print_error "Python $python_version found, but Python 3.10+ is required"
+        print_info "Please upgrade Python from https://www.python.org/"
+        exit 1
+    fi
+
+    print_success "Python $python_version found"
+}
+
+check_git() {
+    print_step "Checking Git installation..."
+
+    if ! command -v git &> /dev/null; then
+        print_warning "Git is not installed"
+        print_info "Git is recommended for development. Install from https://git-scm.com/"
+    else
+        local git_version=$(git --version 2>&1 | awk '{print $3}')
+        print_success "Git $git_version found"
+    fi
+}
+
+check_uv() {
+    print_step "Checking UV package manager..."
+
+    if ! command -v uv &> /dev/null; then
+        print_warning "UV package manager is not installed"
+        return 1
+    else
+        local uv_version=$(uv --version 2>&1 | awk '{print $2}')
+        print_success "UV $uv_version found"
+        return 0
+    fi
+}
+
+install_uv() {
+    print_step "Installing UV package manager..."
+
+    if ! confirm "Would you like to install UV now?"; then
+        print_error "UV is required for SuperClaude installation"
+        print_info "You can install UV manually: curl -LsSf https://astral.sh/uv/install.sh | sh"
+        exit 1
+    fi
+
+    print_info "Installing UV (this may take a moment)..."
+    if curl -LsSf https://astral.sh/uv/install.sh | sh; then
+        print_success "UV installed successfully"
+
+        # Add UV to PATH for current session (installer default: ~/.local/bin, or $XDG_BIN_HOME)
+        export PATH="${XDG_BIN_HOME:-$HOME/.local/bin}:$PATH"
+
+        # Verify UV is now available
+        if ! command -v uv &> /dev/null; then
+            print_warning "UV installed but not in PATH"
+            print_info "Please restart your terminal or run: source ~/.bashrc (or ~/.zshrc)"
+            print_info "Then run this script again"
+            exit 1
+        fi
+    else
+        print_error "Failed to install UV"
+        print_info "Please install UV manually: https://github.com/astral-sh/uv"
+        exit 1
+    fi
+}
+
+################################################################################
+# Installation Functions
+################################################################################
+
+install_package() {
+    print_step "Installing SuperClaude package..."
+
+    cd "$PROJECT_ROOT"
+
+    # Check if pyproject.toml exists
+    if [ ! -f "pyproject.toml" ]; then
+        print_error "pyproject.toml not found in $PROJECT_ROOT"
+        print_info "Are you running this script from the SuperClaude repository root?"
+        exit 1
+    fi
+
+    # Install in editable mode with dev dependencies
+    print_info "Running: uv pip install -e \".[dev]\""
+    if uv pip install -e ".[dev]"; then
+        print_success "SuperClaude package installed successfully"
+    else
+        print_error "Failed to install SuperClaude package"
+        print_info "Try running manually: uv pip install -e \".[dev]\""
+        exit 1
+    fi
+}
+
+install_commands() {
+    print_step "Installing slash commands..."
+
+    # Check if superclaude command is available
+    if ! command -v superclaude &> /dev/null; then
+        print_error "superclaude command not found"
+        print_info "Package installation may have failed"
+        exit 1
+    fi
+
+    print_info "Installing 30 slash commands to ~/.claude/commands/sc/"
+    if superclaude install; then
+        print_success "Slash commands installed successfully"
+    else
+        print_error "Failed to install slash commands"
+        print_info "Try running manually: superclaude install"
+        exit 1
+    fi
+}
+
+verify_installation() {
+    print_step "Verifying installation..."
+
+    # Check package version
+    local version=$(superclaude --version 2>&1)
+    print_info "Installed version: $version"
+
+    # Run doctor command
+    print_info "Running health check..."
+    if superclaude doctor; then
+        print_success "Installation verified successfully"
+    else
+        print_warning "Health check completed with warnings"
+        print_info "You can run 'superclaude doctor' anytime to check status"
+    fi
+
+    # List installed commands
+    print_info "Installed commands:"
+    superclaude install --list | head -n 10
+    echo "   ... and more (30 commands total)"
+}
+
+################################################################################
+# Main Installation Flow
+################################################################################
+
+show_help() {
+    cat << EOF
+SuperClaude Framework Installation Script
+
+Usage:
+    ./install.sh [OPTIONS]
+
+Options:
+    --yes       Non-interactive mode (auto-yes to all prompts)
+    --help      Show this help message
+
+Description:
+    Installs SuperClaude Framework directly from the Git repository.
+    Performs installation in editable/development mode with all features.
+
+Requirements:
+    - Python 3.10 or higher
+    - UV package manager (will be installed if missing)
+
+Examples:
+    ./install.sh              # Interactive installation
+    ./install.sh --yes        # Non-interactive installation
+
+For more information:
+    https://github.com/SuperClaude-Org/SuperClaude_Framework
+EOF
+    exit 0
+}
+
+parse_args() {
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --yes|-y)
+                AUTO_YES=true
+                shift
+                ;;
+            --help|-h)
+                show_help
+                ;;
+            *)
+                print_error "Unknown option: $1"
+                echo "Run './install.sh --help' for usage information"
+                exit 1
+                ;;
+        esac
+    done
+}
+
+main() {
+    # Parse command line arguments
+    parse_args "$@"
+
+    # Print header
+    clear
+    print_header "🚀 SuperClaude Framework Installation"
+    echo ""
+    print_info "This script will install SuperClaude Framework in development mode"
+    print_info "Installation location: $PROJECT_ROOT"
+    echo ""
+
+    if [ "$AUTO_YES" != true ]; then
+        if ! confirm "Continue with installation?"; then
+            print_info "Installation cancelled"
+            exit 0
+        fi
+        echo ""
+    fi
+
+    # Phase 1: Check prerequisites
+    print_header "📋 Phase 1: Checking Prerequisites"
+    check_python
+    check_git
+    if ! check_uv; then
+        install_uv
+    fi
+    echo ""
+
+    # Phase 2: Install package
+    print_header "📦 Phase 2: Installing SuperClaude Package"
+    install_package
+    echo ""
+
+    # Phase 3: Install commands
+    print_header "⚙️  Phase 3: Installing Slash Commands"
+    install_commands
+    echo ""
+
+    # Phase 4: Verify installation
+    print_header "✅ Phase 4: Verifying Installation"
+    verify_installation
+    echo ""
+
+    # Phase 5: Next steps
+    print_header "🎉 Installation Complete!"
+    echo ""
+    print_success "SuperClaude Framework is now installed!"
+    echo ""
+    print_info "Next Steps:"
+    echo "  1. Run health check:        superclaude doctor"
+    echo "  2. View all commands:       superclaude install --list"
+    echo "  3. Try a command:           /sc:help"
+    echo ""
+    print_info "Optional - Install MCP Servers for enhanced features:"
+    echo "  • List available servers:   superclaude mcp --list"
+    echo "  • Interactive installation: superclaude mcp"
+    echo "  • Specific servers:         superclaude mcp --servers tavily context7"
+    echo ""
+    print_info "Documentation:"
+    echo "  • Quick Start:  docs/getting-started/quick-start.md"
+    echo "  • User Guide:   docs/user-guide/"
+    echo "  • Commands:     docs/reference/commands-list.md"
+    echo ""
+    print_success "Happy coding with SuperClaude! 🚀"
+    echo ""
+}
+
+# Run main function
+main "$@"
+
+
+
+--- File: MANIFEST.in ---
+include VERSION
+include README.md
+include LICENSE
+include CHANGELOG.md
+include CONTRIBUTING.md
+include SECURITY.md
+include pyproject.toml
+recursive-include docs *.md *.json *.py
+recursive-include tests *.py
+recursive-include src/superclaude *.py *.md *.ts *.json *.sh
+recursive-include src/superclaude/commands *.md
+recursive-include src/superclaude/agents *.md
+recursive-include src/superclaude/modes *.md
+recursive-include src/superclaude/mcp *.md *.json
+recursive-include src/superclaude/core *.md
+recursive-include src/superclaude/examples *.md
+recursive-include src/superclaude/hooks *.json
+recursive-include src/superclaude/scripts *.py *.sh
+recursive-include src/superclaude/skills *.md *.ts *.json
+recursive-include plugins/superclaude *.py *.md *.ts *.json *.sh
+recursive-include plugins/superclaude/commands *.md
+recursive-include plugins/superclaude/agents *.md
+recursive-include plugins/superclaude/modes *.md
+recursive-include plugins/superclaude/mcp *.py *.md *.json
+recursive-include plugins/superclaude/mcp/configs *.json
+recursive-include plugins/superclaude/core *.md
+recursive-include plugins/superclaude/examples *.md
+recursive-include plugins/superclaude/hooks *.json
+recursive-include plugins/superclaude/scripts *.py *.sh
+recursive-include plugins/superclaude/skills *.py *.md *.ts *.json
+global-exclude __pycache__
+global-exclude *.py[co]
+global-exclude .DS_Store
+
+
+
+--- File: PLANNING.md ---
+# PLANNING.md
+
+**Architecture, Design Principles, and Absolute Rules for SuperClaude Framework**
+
+> This document is read by Claude Code at session start to ensure consistent, high-quality development aligned with project standards.
+
+---
+
+## 🎯 **Project Vision**
+
+SuperClaude Framework transforms Claude Code into a structured development platform through:
+- **Behavioral instruction injection** via CLAUDE.md
+- **Component orchestration** via pytest plugin + slash commands
+- **Systematic workflow automation** via PM Agent patterns
+
+**Core Mission**: Enhance AI-assisted development with:
+- Pre-execution confidence checking (prevent wrong-direction work)
+- Post-implementation validation (prevent hallucinations)
+- Cross-session learning (reflexion pattern)
+- Token-efficient parallel execution (3.5x speedup)
+
+---
+
+## 🏗️ **Architecture Overview**
+
+### **Current State (v4.3.0)**
+
+SuperClaude is a **Python package** with:
+- Pytest plugin (auto-loaded via entry points)
+- CLI tools (superclaude command)
+- PM Agent patterns (confidence, self-check, reflexion)
+- Parallel execution framework
+- Optional slash commands (installed to ~/.claude/commands/)
+
+```
+SuperClaude Framework v4.3.0
+│
+├── Core Package (src/superclaude/)
+│   ├── pytest_plugin.py          # Auto-loaded by pytest
+│   ├── pm_agent/                  # Pre/post implementation patterns
+│   │   ├── confidence.py          # Pre-execution confidence check
+│   │   ├── self_check.py          # Post-implementation validation
+│   │   ├── reflexion.py           # Error learning
+│   │   └── token_budget.py        # Token allocation
+│   ├── execution/                 # Parallel execution
+│   │   ├── parallel.py            # Wave→Checkpoint→Wave
+│   │   ├── reflection.py          # Meta-reasoning
+│   │   └── self_correction.py     # Error recovery
+│   └── cli/                       # Command-line interface
+│       ├── main.py                # superclaude command
+│       ├── doctor.py              # Health checks
+│       └── install_skill.py       # Skill installation
+│
+├── Plugin Source (plugins/superclaude/)  # v5.0 - NOT ACTIVE YET
+│   ├── agents/                    # Agent definitions
+│   ├── commands/                  # Command definitions
+│   ├── hooks/                     # Hook configurations
+│   ├── scripts/                   # Shell scripts
+│   └── skills/                    # Skill implementations
+│
+├── Tests (tests/)
+│   ├── unit/                      # Component unit tests
+│   └── integration/               # Plugin integration tests
+│
+└── Documentation (docs/)
+    ├── architecture/              # Architecture decisions
+    ├── developer-guide/           # Development guides
+    ├── reference/                 # API reference
+    ├── research/                  # Research findings
+    └── user-guide/                # User documentation
+```
+
+### **Future State (v5.0 - Planned)**
+
+- TypeScript plugin system (issue #419)
+- Project-local `.claude-plugin/` detection
+- Plugin marketplace distribution
+- Enhanced MCP server integration
+
+---
+
+## ⚙️ **Design Principles**
+
+### **1. Evidence-Based Development**
+
+**Never guess** - always verify with official sources:
+- Use Context7 MCP for official documentation
+- Use WebFetch/WebSearch for research
+- Check existing code with Glob/Grep before implementing
+- Verify assumptions against test results
+
+**Anti-pattern**: Implementing based on assumptions or outdated knowledge
+
+### **2. Confidence-First Implementation**
+
+Check confidence BEFORE starting work:
+- **≥90%**: Proceed with implementation
+- **70-89%**: Present alternatives, continue investigation
+- **<70%**: STOP - ask questions, investigate more
+
+**ROI**: Spend 100-200 tokens on confidence check to save 5,000-50,000 tokens on wrong direction
+
+### **3. Parallel-First Execution**
+
+Use **Wave → Checkpoint → Wave** pattern:
+```
+Wave 1: [Read file1, Read file2, Read file3] (parallel)
+   ↓
+Checkpoint: Analyze all files together
+   ↓
+Wave 2: [Edit file1, Edit file2, Edit file3] (parallel)
+```
+
+**Benefit**: 3.5x faster than sequential execution
+
+**When to use**:
+- Independent operations (reading multiple files)
+- Batch transformations (editing multiple files)
+- Parallel searches (grep across different directories)
+
+**When NOT to use**:
+- Operations with dependencies (must wait for previous result)
+- Sequential analysis (need to build context step-by-step)
+
+### **4. Token Efficiency**
+
+Allocate tokens based on task complexity:
+- **Simple** (typo fix): 200 tokens
+- **Medium** (bug fix): 1,000 tokens
+- **Complex** (feature): 2,500 tokens
+
+**Confidence check ROI**: 25-250x token savings
+
+### **5. No Hallucinations**
+
+Use SelfCheckProtocol to prevent hallucinations:
+
+**The Four Questions**:
+1. Are all tests passing? (show output)
+2. Are all requirements met? (list items)
+3. No assumptions without verification? (show docs)
+4. Is there evidence? (test results, code changes, validation)
+
+**7 Red Flags**:
+- "Tests pass" without output
+- "Everything works" without evidence
+- "Implementation complete" with failing tests
+- Skipping error messages
+- Ignoring warnings
+- Hiding failures
+- "Probably works" language
+
+---
+
+## 🚫 **Absolute Rules**
+
+### **Python Environment**
+
+1. **ALWAYS use UV** for Python operations:
+   ```bash
+   uv run pytest              # NOT: python -m pytest
+   uv pip install package     # NOT: pip install package
+   uv run python script.py    # NOT: python script.py
+   ```
+
+2. **Package structure**: Use src/ layout
+   - `src/superclaude/` for package code
+   - `tests/` for test code
+   - Never mix source and tests in same directory
+
+3. **Entry points**: Use pyproject.toml
+   - CLI: `[project.scripts]`
+   - Pytest plugin: `[project.entry-points.pytest11]`
+
+### **Testing**
+
+1. **All new features MUST have tests**
+   - Unit tests for individual components
+   - Integration tests for component interactions
+   - Use pytest markers: `@pytest.mark.unit`, `@pytest.mark.integration`
+
+2. **Use PM Agent patterns in tests**:
+   ```python
+   @pytest.mark.confidence_check
+   def test_feature(confidence_checker):
+       context = {...}
+       assert confidence_checker.assess(context) >= 0.7
+
+   @pytest.mark.self_check
+   def test_implementation(self_check_protocol):
+       passed, issues = self_check_protocol.validate(impl)
+       assert passed
+   ```
+
+3. **Test fixtures**: Use conftest.py for shared fixtures
+
+### **Git Workflow**
+
+1. **Branch structure**:
+   - `master`: Production-ready code
+   - `integration`: Testing ground (not yet created)
+   - `feature/*`, `fix/*`, `docs/*`: Feature branches
+
+2. **Commit messages**: Use conventional commits
+   - `feat:` - New feature
+   - `fix:` - Bug fix
+   - `docs:` - Documentation
+   - `refactor:` - Code refactoring
+   - `test:` - Adding tests
+   - `chore:` - Maintenance
+
+3. **Never commit**:
+   - `__pycache__/`, `*.pyc`
+   - `.venv/`, `venv/`
+   - Personal files (TODO.txt, CRUSH.md)
+   - API keys, secrets
+
+### **Documentation**
+
+1. **Code documentation**:
+   - All public functions need docstrings
+   - Use type hints
+   - Include usage examples in docstrings
+
+2. **Project documentation**:
+   - Update CLAUDE.md for Claude Code guidance
+   - Update README.md for user instructions
+   - Update this PLANNING.md for architecture decisions
+   - Update TASK.md for current work
+   - Update KNOWLEDGE.md for insights
+
+3. **Keep docs synchronized**:
+   - When code changes, update relevant docs
+   - When features are added, update CHANGELOG.md
+   - When architecture changes, update PLANNING.md
+
+### **Version Management**
+
+1. **Version sources of truth**:
+   - Framework version: `VERSION` file (e.g., 4.3.0)
+   - Python package version: `pyproject.toml` (e.g., 0.4.0)
+   - NPM package version: `package.json` (should match VERSION)
+
+2. **When to bump versions**:
+   - Major: Breaking API changes
+   - Minor: New features, backward compatible
+   - Patch: Bug fixes
+
+---
+
+## 🔄 **Development Workflow**
+
+### **Starting a New Feature**
+
+1. **Investigation Phase**:
+   - Read PLANNING.md, TASK.md, KNOWLEDGE.md
+   - Check for duplicates (Glob/Grep existing code)
+   - Read official docs (Context7 MCP, WebFetch)
+   - Search for OSS implementations (WebSearch)
+   - Run confidence check (should be ≥90%)
+
+2. **Implementation Phase**:
+   - Create feature branch: `git checkout -b feature/feature-name`
+   - Write tests first (TDD)
+   - Implement feature
+   - Run tests: `uv run pytest`
+   - Run linter: `make lint`
+   - Format code: `make format`
+
+3. **Validation Phase**:
+   - Run self-check protocol
+   - Verify all tests passing
+   - Check all requirements met
+   - Confirm assumptions verified
+   - Provide evidence
+
+4. **Documentation Phase**:
+   - Update relevant documentation
+   - Add docstrings
+   - Update CHANGELOG.md
+   - Update TASK.md (mark complete)
+
+5. **Review Phase**:
+   - Create pull request
+   - Request review
+   - Address feedback
+   - Merge to integration (or master if no integration branch)
+
+### **Fixing a Bug**
+
+1. **Root Cause Analysis**:
+   - Reproduce the bug
+   - Identify root cause (not symptoms)
+   - Check reflexion memory for similar patterns
+   - Run confidence check
+
+2. **Fix Implementation**:
+   - Write failing test that reproduces bug
+   - Implement fix
+   - Verify test passes
+   - Run full test suite
+   - Record in reflexion memory
+
+3. **Prevention**:
+   - Add regression test
+   - Update documentation if needed
+   - Share learnings in KNOWLEDGE.md
+
+---
+
+## 📊 **Quality Metrics**
+
+### **Code Quality**
+
+- **Test coverage**: Aim for >80%
+- **Linting**: Zero ruff errors
+- **Type checking**: Use type hints, minimal mypy errors
+- **Documentation**: All public APIs documented
+
+### **PM Agent Metrics**
+
+- **Confidence check ROI**: 25-250x token savings
+- **Self-check detection**: 94% hallucination detection rate
+- **Parallel execution**: 3.5x speedup vs sequential
+- **Token efficiency**: 30-50% reduction with proper budgeting
+
+### **Release Criteria**
+
+Before releasing a new version:
+- ✅ All tests passing
+- ✅ Documentation updated
+- ✅ CHANGELOG.md updated
+- ✅ Version numbers synced
+- ✅ No known critical bugs
+- ✅ Security audit passed (if applicable)
+
+---
+
+## 🚀 **Roadmap**
+
+### **v4.3.0 (Current)**
+- ✅ Python package with pytest plugin
+- ✅ PM Agent patterns (confidence, self-check, reflexion)
+- ✅ Parallel execution framework
+- ✅ CLI tools and slash commands
+- ✅ AIRIS MCP Gateway (optional, requires Docker)
+- ✅ Explicit command boundaries and handoff instructions
+- ✅ Complete command reference documentation
+
+### **v4.3.0 (Next)**
+- [ ] Complete placeholder implementations in confidence.py
+- [ ] Add comprehensive test coverage (>80%)
+- [ ] Enhanced MCP server integration
+- [ ] Improve documentation
+
+### **v5.0 (Future)**
+- [ ] TypeScript plugin system (issue #419)
+- [ ] Plugin marketplace
+- [ ] Project-local plugin detection
+- [ ] Enhanced reflexion with mindbase integration
+- [ ] Advanced parallel execution patterns
+
+---
+
+## 🤝 **Contributing Guidelines**
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed contribution guidelines.
+
+**Key points**:
+- Follow absolute rules above
+- Write tests for all new code
+- Use PM Agent patterns
+- Document your changes
+- Request reviews
+
+---
+
+## 📚 **Additional Resources**
+
+- **[TASK.md](TASK.md)**: Current tasks and priorities
+- **[KNOWLEDGE.md](KNOWLEDGE.md)**: Accumulated insights and best practices
+- **[CONTRIBUTING.md](CONTRIBUTING.md)**: Contribution guidelines
+- **[docs/](docs/)**: Comprehensive documentation
+
+---
+
+*This document is maintained by the SuperClaude development team and should be updated whenever architectural decisions are made.*
+
+**Last updated**: 2025-11-12 (auto-generated during issue #466 fix)
+
+
+

@@ -1,0 +1,1440 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: mlx/ops.go ---
+package mlx
+
+// #include "generated.h"
+import "C"
+
+import (
+	"unsafe"
+)
+
+func (t *Array) Abs() *Array {
+	out := New("ABS")
+	mlxCheck(C.mlx_abs(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Add(other *Array) *Array {
+	out := New("ADD")
+	mlxCheck(C.mlx_add(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Addmm(a, b *Array, alpha, beta float32) *Array {
+	out := New("ADDMM")
+	mlxCheck(C.mlx_addmm(&out.ctx, t.ctx, a.ctx, b.ctx, C.float(alpha), C.float(beta), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Argmax(axis int, keepDims bool) *Array {
+	out := New("ARGMAX")
+	mlxCheck(C.mlx_argmax_axis(&out.ctx, t.ctx, C.int(axis), C.bool(keepDims), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) ArgpartitionAxis(kth int, axis int) *Array {
+	out := New("ARGPARTITION")
+	mlxCheck(C.mlx_argpartition_axis(&out.ctx, t.ctx, C.int(kth), C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) ArgsortAxis(axis int) *Array {
+	out := New("ARGSORT_AXIS")
+	mlxCheck(C.mlx_argsort_axis(&out.ctx, t.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) AsType(dtype DType) *Array {
+	out := New("AS_TYPE")
+	mlxCheck(C.mlx_astype(&out.ctx, t.ctx, C.mlx_dtype(dtype), DefaultStream().ctx))
+	return out
+}
+
+// View reinterprets the array's storage as dtype without converting the values.
+func (t *Array) View(dtype DType) *Array {
+	out := New("VIEW")
+	mlxCheck(C.mlx_view(&out.ctx, t.ctx, C.mlx_dtype(dtype), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) BitwiseXor(other *Array) *Array {
+	out := New("BITWISE_XOR")
+	mlxCheck(C.mlx_bitwise_xor(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) AsStrided(shape []int, strides []int, offset int) *Array {
+	cShape := make([]C.int, len(shape))
+	for i, s := range shape {
+		cShape[i] = C.int(s)
+	}
+
+	cStrides := make([]C.int64_t, len(strides))
+	for i, s := range strides {
+		cStrides[i] = C.int64_t(s)
+	}
+
+	out := New("AS_STRIDED")
+	mlxCheck(C.mlx_as_strided(
+		&out.ctx, t.ctx,
+		unsafe.SliceData(cShape), C.size_t(len(shape)),
+		unsafe.SliceData(cStrides), C.size_t(len(strides)),
+		C.size_t(offset),
+		DefaultStream().ctx,
+	))
+	return out
+}
+
+func (t *Array) BitwiseAnd(other *Array) *Array {
+	out := New("BITWISE_AND")
+	mlxCheck(C.mlx_bitwise_and(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Concatenate(axis int, others ...*Array) *Array {
+	if len(others) == 0 {
+		return t.Clone()
+	}
+
+	vector := mlxCheck(C.mlx_vector_array_new())
+	defer freeVectorArray(vector)
+
+	s := append([]*Array{t}, others...)
+	for _, other := range s {
+		mlxCheck(C.mlx_vector_array_append_value(vector, other.ctx))
+	}
+
+	out := New("CONCATENATE")
+	mlxCheck(C.mlx_concatenate_axis(&out.ctx, vector, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Cumsum(axis int, reverse, inclusive bool) *Array {
+	out := New("CUMSUM")
+	optDtype := C.mlx_optional_dtype{has_value: false}
+	mlxCheck(C.mlx_cumsum_axis(&out.ctx, t.ctx, C.int(axis), C.bool(reverse), C.bool(inclusive), optDtype, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Divide(other *Array) *Array {
+	out := New("DIVIDE")
+	mlxCheck(C.mlx_divide(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) ExpandDims(axis int) *Array {
+	out := New("EXPAND_DIMS")
+	mlxCheck(C.mlx_expand_dims(&out.ctx, t.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Flatten(startAxis, endAxis int) *Array {
+	out := New("FLATTEN")
+	mlxCheck(C.mlx_flatten(&out.ctx, t.ctx, C.int(startAxis), C.int(endAxis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) FloorDivide(other *Array) *Array {
+	out := New("FLOOR_DIVIDE")
+	mlxCheck(C.mlx_floor_divide(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) GatherMM(other, lhs, rhs *Array, sorted bool) *Array {
+	if lhs == nil {
+		lhs = New("")
+	}
+	if rhs == nil {
+		rhs = New("")
+	}
+	out := New("GATHER_MM")
+	mlxCheck(C.mlx_gather_mm(&out.ctx, t.ctx, other.ctx, lhs.ctx, rhs.ctx, C.bool(sorted), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) LogsumexpAxis(axis int, keepDims bool) *Array {
+	out := New("LOGSUMEXP_AXIS")
+	mlxCheck(C.mlx_logsumexp_axis(&out.ctx, t.ctx, C.int(axis), C.bool(keepDims), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Equal(other *Array) *Array {
+	out := New("EQUAL")
+	mlxCheck(C.mlx_equal(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Greater(other *Array) *Array {
+	out := New("GREATER")
+	mlxCheck(C.mlx_greater(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Less(other *Array) *Array {
+	out := New("LESS")
+	mlxCheck(C.mlx_less(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) LessEqual(other *Array) *Array {
+	out := New("LESS_EQUAL")
+	mlxCheck(C.mlx_less_equal(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) MaxAxis(axis int, keepDims bool) *Array {
+	out := New("MAX_AXIS")
+	mlxCheck(C.mlx_max_axis(&out.ctx, t.ctx, C.int(axis), C.bool(keepDims), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Matmul(other *Array) *Array {
+	out := New("MATMUL")
+	mlxCheck(C.mlx_matmul(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Multiply(other *Array) *Array {
+	out := New("MULTIPLY")
+	mlxCheck(C.mlx_multiply(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Negative() *Array {
+	out := New("NEGATIVE")
+	mlxCheck(C.mlx_negative(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Power(exponent *Array) *Array {
+	out := New("POWER")
+	mlxCheck(C.mlx_power(&out.ctx, t.ctx, exponent.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) PutAlongAxis(indices, values *Array, axis int) *Array {
+	out := New("PUT_ALONG_AXIS")
+	mlxCheck(C.mlx_put_along_axis(&out.ctx, t.ctx, indices.ctx, values.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) ScatterAddAxis(indices, values *Array, axis int) *Array {
+	out := New("SCATTER_ADD_AXIS")
+	mlxCheck(C.mlx_scatter_add_axis(&out.ctx, t.ctx, indices.ctx, values.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Reshape(axes ...int) *Array {
+	cAxes := make([]C.int, len(axes))
+	for i := range axes {
+		cAxes[i] = C.int(axes[i])
+	}
+
+	out := New("RESHAPE")
+	mlxCheck(C.mlx_reshape(&out.ctx, t.ctx, unsafe.SliceData(cAxes), C.size_t(len(cAxes)), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) RightShift(other *Array) *Array {
+	out := New("RIGHT_SHIFT")
+	mlxCheck(C.mlx_right_shift(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Remainder(other *Array) *Array {
+	out := New("REMAINDER")
+	mlxCheck(C.mlx_remainder(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Sigmoid() *Array {
+	out := New("SIGMOID")
+	mlxCheck(C.mlx_sigmoid(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Sign() *Array {
+	out := New("SIGN")
+	mlxCheck(C.mlx_sign(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Sqrt() *Array {
+	out := New("SQRT")
+	mlxCheck(C.mlx_sqrt(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Squeeze(axis int) *Array {
+	out := New("SQUEEZE")
+	mlxCheck(C.mlx_squeeze_axis(&out.ctx, t.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) StackAxis(axis int, others ...*Array) *Array {
+	vectorData := make([]C.mlx_array, len(others)+1)
+	vectorData[0] = t.ctx
+	for i := range others {
+		vectorData[i+1] = others[i].ctx
+	}
+
+	vector := mlxCheck(C.mlx_vector_array_new_data(unsafe.SliceData(vectorData), C.size_t(len(vectorData))))
+	defer freeVectorArray(vector)
+
+	out := New("STACK_AXIS")
+	mlxCheck(C.mlx_stack_axis(&out.ctx, vector, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Subtract(other *Array) *Array {
+	out := New("SUBTRACT")
+	mlxCheck(C.mlx_subtract(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) SumAxis(axis int, keepDims bool) *Array {
+	out := New("SUM_AXIS")
+	mlxCheck(C.mlx_sum_axis(&out.ctx, t.ctx, C.int(axis), C.bool(keepDims), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) TakeAxis(indices *Array, axis int) *Array {
+	out := New("TAKE_AXIS")
+	mlxCheck(C.mlx_take_axis(&out.ctx, t.ctx, indices.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) TakeAlongAxis(indices *Array, axis int) *Array {
+	out := New("TAKE_ALONG_AXIS")
+	mlxCheck(C.mlx_take_along_axis(&out.ctx, t.ctx, indices.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Tanh() *Array {
+	out := New("TANH")
+	mlxCheck(C.mlx_tanh(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Transpose(axes ...int) *Array {
+	cAxes := make([]C.int, len(axes))
+	for i, axis := range axes {
+		cAxes[i] = C.int(axis)
+	}
+
+	out := New("TRANSPOSE")
+	mlxCheck(C.mlx_transpose_axes(&out.ctx, t.ctx, unsafe.SliceData(cAxes), C.size_t(len(cAxes)), DefaultStream().ctx))
+	return out
+}
+
+func Zeros(dtype DType, shape ...int) *Array {
+	cAxes := make([]C.int, len(shape))
+	for i := range shape {
+		cAxes[i] = C.int(shape[i])
+	}
+
+	t := New("ZEROS")
+	mlxCheck(C.mlx_zeros(&t.ctx, unsafe.SliceData(cAxes), C.size_t(len(cAxes)), C.mlx_dtype(dtype), DefaultStream().ctx))
+	return t
+}
+
+
+
+--- File: MLX_VERSION ---
+6a4891e5bc7e26dbe992a552eeffc9f0e397e5e3
+
+
+
+--- File: SECURITY.md ---
+# Security
+
+The Ollama maintainer team takes security seriously and will actively work to resolve security issues.
+
+## Reporting a vulnerability
+
+If you discover a security vulnerability, please do not open a public issue. Instead, please create a vulnerability report on [Github advisories](https://github.com/ollama/ollama/security/advisories/new). We ask that you give us sufficient time to investigate and address the vulnerability before disclosing it publicly.
+
+Please include the following details in your report:
+- A description of the vulnerability
+- Steps to reproduce the issue
+- Your assessment of the potential impact
+- Any possible mitigations
+
+## Security best practices
+
+While the maintainer team does its best to secure Ollama, users are encouraged to implement their own security best practices, such as:
+
+- Regularly updating to the latest version of Ollama
+- Securing access to hosted instances of Ollama
+- Monitoring systems for unusual activity
+
+## Contact
+
+For any other questions or concerns related to security, please contact us at hello@ollama.com
+
+
+
+--- File: llm/gbnf.go ---
+package llm
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"unicode"
+)
+
+// thinkingGrammar returns a grammar that leaves the text before any of the
+// closings unconstrained, then constrains what follows the first complete
+// closing to the root of the format grammar. The response may end before any
+// closing. A closing that is a prefix of another ends the thinking as soon
+// as it is complete.
+func thinkingGrammar(closings []string, format string) string {
+	// The rules added here take a prefix no rule of the format grammar starts
+	// with.
+	prefix := "ollama-"
+	for grammarHasRulePrefix(format, prefix) {
+		prefix += "ollama-"
+	}
+	thinking, formatted := prefix+"thinking-", prefix+"format"
+
+	a := newClosingAutomaton(closings)
+	var b strings.Builder
+	fmt.Fprintf(&b, "root ::= %s0\n", thinking)
+	for state := range a.states {
+		fmt.Fprintf(&b, "%s%d ::=", thinking, state)
+		var matching, terminal []rune
+		next := map[int][]rune{}
+		for _, r := range a.alphabet {
+			to, done := a.next(state, r)
+			if done {
+				terminal = append(terminal, r)
+			} else if to != 0 {
+				next[to] = append(next[to], r)
+			}
+			if done || to != 0 {
+				matching = append(matching, r)
+			}
+		}
+		// Any other character restarts the search from the empty prefix.
+		fmt.Fprintf(&b, " | %s %s0", gbnfCharClass(matching, true), thinking)
+		for to := range a.states {
+			if rs := next[to]; len(rs) > 0 {
+				fmt.Fprintf(&b, " | %s %s%d", gbnfCharClass(rs, false), thinking, to)
+			}
+		}
+		if len(terminal) > 0 {
+			fmt.Fprintf(&b, " | %s %s", gbnfCharClass(terminal, false), formatted)
+		}
+		b.WriteByte('\n')
+	}
+	b.WriteString(renameGrammarRule(format, "root", formatted))
+	return b.String()
+}
+
+// closingAutomaton is the Aho-Corasick automaton over the closings: each
+// state is a proper prefix of a closing, state 0 the empty one.
+type closingAutomaton struct {
+	closings []string
+	states   []string
+	index    map[string]int
+	alphabet []rune
+}
+
+func newClosingAutomaton(closings []string) *closingAutomaton {
+	a := &closingAutomaton{closings: closings, index: map[string]int{}}
+	add := func(prefix string) {
+		if _, ok := a.index[prefix]; !ok {
+			a.index[prefix] = len(a.states)
+			a.states = append(a.states, prefix)
+		}
+	}
+	add("")
+	for _, closing := range closings {
+		for i := range closing {
+			add(closing[:i])
+		}
+		for _, r := range closing {
+			if !slices.Contains(a.alphabet, r) {
+				a.alphabet = append(a.alphabet, r)
+			}
+		}
+	}
+	slices.Sort(a.alphabet)
+	return a
+}
+
+// next returns the state after reading r in state, or done when the text
+// read so far ends with a closing.
+func (a *closingAutomaton) next(state int, r rune) (to int, done bool) {
+	s := a.states[state] + string(r)
+	for _, closing := range a.closings {
+		if strings.HasSuffix(s, closing) {
+			return 0, true
+		}
+	}
+	for i := range s {
+		if to, ok := a.index[s[i:]]; ok {
+			return to, false
+		}
+	}
+	return 0, false
+}
+
+func gbnfCharClass(rs []rune, negate bool) string {
+	var b strings.Builder
+	b.WriteByte('[')
+	if negate {
+		b.WriteByte('^')
+	}
+	for _, r := range rs {
+		switch {
+		case r > unicode.MaxASCII || !unicode.IsPrint(r) || strings.ContainsRune(`]\^-`, r):
+			fmt.Fprintf(&b, `\U%08X`, r)
+		default:
+			b.WriteRune(r)
+		}
+	}
+	b.WriteByte(']')
+	return b.String()
+}
+
+func renameGrammarRule(grammar, from, to string) string {
+	var b strings.Builder
+	scanGrammar(grammar, func(text string, name bool) {
+		if name && text == from {
+			text = to
+		}
+		b.WriteString(text)
+	})
+	return b.String()
+}
+
+func grammarHasRulePrefix(grammar, prefix string) bool {
+	found := false
+	scanGrammar(grammar, func(text string, name bool) {
+		found = found || name && strings.HasPrefix(text, prefix)
+	})
+	return found
+}
+
+// scanGrammar splits a grammar into rule names and everything else. Comments,
+// quoted strings and character classes are passed whole, so a word inside
+// them is never taken for a name.
+func scanGrammar(grammar string, fn func(text string, name bool)) {
+	isName := func(c byte) bool {
+		return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_'
+	}
+	for i := 0; i < len(grammar); {
+		start := i
+		switch c := grammar[i]; {
+		case c == '#':
+			for i < len(grammar) && grammar[i] != '\n' {
+				i++
+			}
+		case c == '"' || c == '[':
+			end := byte('"')
+			if c == '[' {
+				end = ']'
+			}
+			for i++; i < len(grammar) && grammar[i] != end; i++ {
+				if grammar[i] == '\\' {
+					i++
+				}
+			}
+			i = min(i+1, len(grammar))
+		case isName(c):
+			for i < len(grammar) && isName(grammar[i]) {
+				i++
+			}
+			fn(grammar[start:i], true)
+			continue
+		default:
+			i++
+		}
+		fn(grammar[start:i], false)
+	}
+}
+
+
+
+--- File: mlx/cuda.go ---
+package mlx
+
+// #include "generated.h"
+// #include <stdlib.h>
+import "C"
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"unsafe"
+)
+
+type cudaCompilationTarget struct {
+	virtual    bool
+	capability int
+	qualifier  byte
+}
+
+// cudaFamilyCompatibility follows NVIDIA's family-specific compiler target
+// compatibility table.
+var cudaFamilyCompatibility = map[int][]int{
+	100: {100, 103, 107},
+	103: {103, 107},
+	107: {107},
+	110: {110},
+	120: {120, 121},
+	121: {121},
+}
+
+func parseCUDADeviceArchitecture(architecture string) (int, error) {
+	value, ok := strings.CutPrefix(architecture, "sm_")
+	if !ok {
+		return 0, fmt.Errorf("invalid CUDA device architecture %q", architecture)
+	}
+
+	capability, err := strconv.Atoi(value)
+	if err != nil || capability < 10 {
+		return 0, fmt.Errorf("invalid CUDA device architecture %q", architecture)
+	}
+	return capability, nil
+}
+
+func parseCUDACompilationTarget(value string) (cudaCompilationTarget, error) {
+	target := cudaCompilationTarget{}
+	architecture, ok := strings.CutPrefix(value, "sm_")
+	if !ok {
+		architecture, ok = strings.CutPrefix(value, "compute_")
+		target.virtual = ok
+	}
+	if !ok {
+		return target, fmt.Errorf("invalid CUDA compilation target %q", value)
+	}
+
+	if strings.HasSuffix(architecture, "a") || strings.HasSuffix(architecture, "f") {
+		target.qualifier = architecture[len(architecture)-1]
+		architecture = architecture[:len(architecture)-1]
+	}
+
+	capability, err := strconv.Atoi(architecture)
+	if err != nil || capability < 10 {
+		return target, fmt.Errorf("invalid CUDA compilation target %q", value)
+	}
+	target.capability = capability
+	return target, nil
+}
+
+func (target cudaCompilationTarget) supports(capability int) (bool, error) {
+	switch target.qualifier {
+	case 'a':
+		return target.capability == capability, nil
+	case 'f':
+		if target.capability == capability {
+			return true, nil
+		}
+		family, ok := cudaFamilyCompatibility[target.capability]
+		if !ok {
+			return false, fmt.Errorf("unknown CUDA family-specific target %d", target.capability)
+		}
+		return slices.Contains(family, capability), nil
+	}
+
+	if target.virtual {
+		return capability >= target.capability, nil
+	}
+	return capability/10 == target.capability/10 && capability >= target.capability, nil
+}
+
+func cudaArchitectureSupported(architecture string, compilationTargets []string) (bool, error) {
+	capability, err := parseCUDADeviceArchitecture(architecture)
+	if err != nil {
+		return false, err
+	}
+
+	targets := make([]cudaCompilationTarget, 0, len(compilationTargets))
+	for _, value := range compilationTargets {
+		target, err := parseCUDACompilationTarget(value)
+		if err != nil {
+			return false, err
+		}
+		targets = append(targets, target)
+	}
+
+	var familyErr error
+	for _, target := range targets {
+		supported, err := target.supports(capability)
+		if err != nil {
+			familyErr = err
+			continue
+		}
+		if supported {
+			return true, nil
+		}
+	}
+	return false, familyErr
+}
+
+func cudaCompilationTargets() ([]string, error) {
+	targets := mlxCheck(C.mlx_vector_string_new())
+	defer freeVectorString(targets)
+	if err := mlxError(C.mlx_cuda_get_arch_list(&targets)); err != nil {
+		return nil, err
+	}
+
+	result := make([]string, int(mlxCheck(C.mlx_vector_string_size(targets))))
+	for i := range result {
+		var value *C.char
+		if err := mlxError(C.mlx_vector_string_get(&value, targets, C.size_t(i))); err != nil {
+			return nil, err
+		}
+		result[i] = C.GoString(value)
+	}
+	return result, nil
+}
+
+func deviceInfoString(info C.mlx_device_info, key string) (string, error) {
+	cKey := C.CString(key)
+	defer C.free(unsafe.Pointer(cKey))
+
+	var exists C.bool
+	if err := mlxError(C.mlx_device_info_has_key(&exists, info, cKey)); err != nil {
+		return "", err
+	}
+	if !bool(exists) {
+		return "", fmt.Errorf("MLX device info does not contain %q", key)
+	}
+
+	var value *C.char
+	if err := mlxError(C.mlx_device_info_get_string(&value, info, cKey)); err != nil {
+		return "", err
+	}
+	return C.GoString(value), nil
+}
+
+// CheckCUDADeviceSupport verifies that this MLX build contains code compatible
+// with the first CUDA device.
+func CheckCUDADeviceSupport() error {
+	device := mlxCheck(C.mlx_device_new_type(C.MLX_GPU, 0))
+	defer freeDevice(device)
+
+	info := mlxCheck(C.mlx_device_info_new())
+	defer freeDeviceInfo(info)
+	if err := mlxError(C.mlx_device_info_get(&info, device)); err != nil {
+		return fmt.Errorf("get CUDA device info: %w", err)
+	}
+
+	architecture, err := deviceInfoString(info, "architecture")
+	if err != nil {
+		return err
+	}
+	targets, err := cudaCompilationTargets()
+	if err != nil {
+		return fmt.Errorf("get MLX CUDA compilation targets: %w", err)
+	}
+	if len(targets) == 0 {
+		return fmt.Errorf("MLX CUDA build reported no compilation targets")
+	}
+
+	supported, err := cudaArchitectureSupported(architecture, targets)
+	if err != nil {
+		return err
+	}
+	if !supported {
+		return fmt.Errorf(
+			"CUDA device %s is not supported by this MLX build (compilation targets: %s)",
+			architecture,
+			strings.Join(targets, ", "),
+		)
+	}
+	return nil
+}
+
+
+
+--- File: mlx/fast.go ---
+package mlx
+
+// #include "generated.h"
+import "C"
+
+import (
+	"unsafe"
+)
+
+// FastSDPANoWindow disables sliding-window restriction for SDPA - each
+// query attends to the full key context.
+const FastSDPANoWindow = -1
+
+func FastScaledDotProductAttention(q, k, v *Array, scale float32, windowSize int, mode string, mask *Array) *Array {
+	return FastScaledDotProductAttentionWithSinks(q, k, v, scale, windowSize, mode, mask, nil)
+}
+
+// FastScaledDotProductAttentionWithSinks adds one learned softmax denominator
+// term per query head. A sink has no corresponding value vector.
+//
+// windowSize restricts each query to the most recent windowSize keys
+// (sliding window attention); pass FastSDPANoWindow for full context.
+func FastScaledDotProductAttentionWithSinks(q, k, v *Array, scale float32, windowSize int, mode string, mask, sinks *Array) *Array {
+	cMode := C.CString(mode)
+	defer C.free(unsafe.Pointer(cMode))
+
+	var maskCtx C.mlx_array
+	if mask != nil {
+		maskCtx = mask.ctx
+	} else {
+		empty := New("")
+		maskCtx = empty.ctx
+	}
+	var sinksCtx C.mlx_array
+	if sinks != nil {
+		sinksCtx = sinks.ctx
+	} else {
+		empty := New("")
+		sinksCtx = empty.ctx
+	}
+
+	out := New("FAST_SDPA")
+	mlxCheck(C.mlx_fast_scaled_dot_product_attention(&out.ctx, q.ctx, k.ctx, v.ctx, C.float(scale), C.int(windowSize), cMode, maskCtx, sinksCtx, C.bool(false), DefaultStream().ctx))
+	return out
+}
+
+type LayerNorm struct {
+	Weight *Array `weight:"weight"`
+	Bias   *Array `weight:"bias"`
+}
+
+// fastGatedDeltaUpdate applies MLX's gated-delta recurrence and returns its
+// per-token outputs and final float32 state. state and mask may be nil.
+func fastGatedDeltaUpdate(q, k, v, gates, beta, state, mask *Array) (y, nextState *Array) {
+	outVec := mlxCheck(C.mlx_vector_array_new())
+	defer freeVectorArray(outVec)
+
+	var stateCtx, maskCtx C.mlx_array
+	if state != nil {
+		stateCtx = state.ctx
+	}
+	if mask != nil {
+		maskCtx = mask.ctx
+	}
+
+	mlxCheck(C.mlx_fast_gated_delta_update(
+		&outVec,
+		q.ctx,
+		k.ctx,
+		v.ctx,
+		gates.ctx,
+		beta.ctx,
+		stateCtx,
+		maskCtx,
+		DefaultStream().ctx))
+
+	y = New("FAST_GATED_DELTA_Y")
+	nextState = New("FAST_GATED_DELTA_STATE")
+	mlxCheck(C.mlx_vector_array_get(&y.ctx, outVec, C.size_t(0)))
+	mlxCheck(C.mlx_vector_array_get(&nextState.ctx, outVec, C.size_t(1)))
+	return y, nextState
+}
+
+func (r *LayerNorm) Forward(x *Array, eps float32) *Array {
+	out := New("FAST_LAYERNORM")
+	mlxCheck(C.mlx_fast_layer_norm(&out.ctx, x.ctx, r.Weight.ctx, r.Bias.ctx, C.float(eps), DefaultStream().ctx))
+	return out
+}
+
+type RMSNorm struct {
+	Weight *Array `weight:"weight"`
+}
+
+func (r *RMSNorm) Forward(x *Array, eps float32) *Array {
+	out := New("FAST_RMSNORM")
+	mlxCheck(C.mlx_fast_rms_norm(&out.ctx, x.ctx, r.Weight.ctx, C.float(eps), DefaultStream().ctx))
+	return out
+}
+
+
+
+--- File: mlx/path.go ---
+package mlx
+
+import (
+	"debug/elf"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+// LibraryPathsForLoadedLibrary returns the runtime library search paths needed
+// for the selected MLX dynamic library.
+func LibraryPathsForLoadedLibrary(libraryPath string) []string {
+	return libraryPathsForLibrary(libraryPath)
+}
+
+// CUDAToolkitDirForLoadedLibrary returns the selected MLX CUDA variant
+// directory when it carries bundled CUDA headers for MLX JIT compilation.
+func CUDAToolkitDirForLoadedLibrary(libraryPath string) (string, bool) {
+	return cudaToolkitDirForLibrary(libraryPath)
+}
+
+func libraryPathsForLibrary(libraryPath string) []string {
+	var paths []string
+	seen := map[string]bool{}
+	add := func(path string) {
+		if path == "" {
+			return
+		}
+		path = filepath.Clean(path)
+		if !seen[path] {
+			seen[path] = true
+			paths = append(paths, path)
+		}
+	}
+
+	dir := filepath.Dir(libraryPath)
+	add(dir)
+	if strings.HasPrefix(filepath.Base(dir), "mlx_") {
+		if depDir, ok := dependencyDir(dir); ok {
+			add(depDir)
+		}
+	}
+
+	return paths
+}
+
+// dependencyDir maps an MLX CUDA variant directory to its shared dependency
+// directory. Variants like mlx_cuda_v12 automatically use cuda_v12 when
+// present; non-CUDA variants do not have a sibling dependency payload.
+func dependencyDir(mlxDir string) (string, bool) {
+	name := filepath.Base(mlxDir)
+	cudaName, ok := strings.CutPrefix(name, "mlx_cuda_")
+	if !ok || cudaName == "" {
+		return "", false
+	}
+	depName := "cuda_" + cudaName
+
+	depDir := filepath.Join(filepath.Dir(mlxDir), depName)
+	if !dirExists(depDir) {
+		return "", false
+	}
+	return depDir, true
+}
+
+// sharedDependencies lists, dependencies first, the libraries in depDir that
+// lib needs, directly or through the libraries beside it.
+func sharedDependencies(lib, depDir string) []string {
+	mlxDir := filepath.Dir(lib)
+	var order []string
+	seen := map[string]bool{}
+	var visit func(path string)
+	visit = func(path string) {
+		for _, name := range neededLibraries(path) {
+			// A soname has no directory part; anything else is not ours to load.
+			if seen[name] || strings.ContainsRune(name, '/') {
+				continue
+			}
+			seen[name] = true
+			if local := filepath.Join(mlxDir, name); fileExists(local) {
+				visit(local)
+			} else if dep := filepath.Join(depDir, name); fileExists(dep) {
+				visit(dep)
+				order = append(order, dep)
+			}
+		}
+	}
+	visit(lib)
+	return order
+}
+
+// neededLibraries returns an ELF file's DT_NEEDED sonames, or nil if path is
+// not an ELF file.
+func neededLibraries(path string) []string {
+	f, err := elf.Open(path)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	libs, _ := f.ImportedLibraries()
+	return libs
+}
+
+func cudaToolkitDirForLibrary(libraryPath string) (string, bool) {
+	return cudaToolkitDirForMLXDir(filepath.Dir(libraryPath))
+}
+
+func cudaToolkitDirForMLXDir(mlxDir string) (string, bool) {
+	if !strings.HasPrefix(filepath.Base(mlxDir), "mlx_cuda_") {
+		return "", false
+	}
+	if !dirExists(filepath.Join(mlxDir, "include")) {
+		return "", false
+	}
+	return filepath.Clean(mlxDir), true
+}
+
+func dirExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
+func fileExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular()
+}
+
+
+
+--- File: mlx/topk.go ---
+package mlx
+
+// topKChunk fits in one block of MLX's GPU sort; longer rows take a
+// multi-pass merge sort.
+const topKChunk = 2048
+
+// TopKIndices returns the int32 indices of the k largest values along the last
+// axis, in argpartition's order. Argpartition sorts the whole row, so long rows
+// are sorted in chunks and only each chunk's top k is sorted again.
+func TopKIndices(a *Array, k int) *Array {
+	dims := a.Dims()
+	n := dims[len(dims)-1]
+	if k >= topKChunk || n <= topKChunk {
+		return topKSorted(a, k)
+	}
+
+	rows := a.Size() / n
+	x := a.Reshape(rows, n)
+	chunks := n / topKChunk
+	split := chunks * topKChunk
+
+	local := topKSorted(x.Slice(Slice(), Slice(0, split)).Reshape(rows, chunks, topKChunk), k)
+	offsets := Arange(0, float64(split), topKChunk, DTypeInt32).Reshape(1, chunks, 1)
+	candidates := local.Add(offsets).Reshape(rows, chunks*k)
+	if split < n {
+		tail := Arange(float64(split), float64(n), 1, DTypeInt32).Reshape(1, n-split)
+		candidates = Concatenate([]*Array{candidates, BroadcastTo(tail, int32(rows), int32(n-split))}, -1)
+	}
+
+	best := topKSorted(x.TakeAlongAxis(candidates, -1), k)
+	return candidates.TakeAlongAxis(best, -1).Reshape(append(dims[:len(dims)-1:len(dims)-1], k)...)
+}
+
+// topKSorted is TopKIndices in a single sort.
+func topKSorted(a *Array, k int) *Array {
+	slices := make([]slice, a.NumDims())
+	for i := range slices {
+		slices[i] = Slice()
+	}
+	slices[len(slices)-1] = Slice(0, k)
+	return a.Negative().ArgpartitionAxis(k-1, -1).Slice(slices...).AsType(DTypeInt32)
+}
+
+
+
+--- File: api/types.go ---
+package api
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"iter"
+	"log/slog"
+	"maps"
+	"math"
+	"os"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/ollama/ollama/envconfig"
+	"github.com/ollama/ollama/internal/orderedmap"
+	"github.com/ollama/ollama/types/model"
+)
+
+// StatusError is an error with an HTTP status code and message.
+type StatusError struct {
+	StatusCode   int
+	Status       string
+	ErrorMessage string `json:"error"`
+}
+
+func (e StatusError) Error() string {
+	switch {
+	case e.Status != "" && e.ErrorMessage != "":
+		return fmt.Sprintf("%s: %s", e.Status, e.ErrorMessage)
+	case e.Status != "":
+		return e.Status
+	case e.ErrorMessage != "":
+		return e.ErrorMessage
+	default:
+		// this should not happen
+		return "something went wrong, please see the ollama server logs for details"
+	}
+}
+
+type AuthorizationError struct {
+	StatusCode int
+	Status     string
+	SigninURL  string `json:"signin_url"`
+}
+
+func (e AuthorizationError) Error() string {
+	if e.Status != "" {
+		return e.Status
+	}
+	return "something went wrong, please see the ollama server logs for details"
+}
+
+// ImageData represents the raw binary data of an image file.
+type ImageData []byte
+
+// GenerateRequest describes a request sent by [Client.Generate]. While you
+// have to specify the Model and Prompt fields, all the other fields have
+// reasonable defaults for basic uses.
+type GenerateRequest struct {
+	// Model is the model name; it should be a name familiar to Ollama from
+	// the library at https://ollama.com/library
+	Model string `json:"model"`
+
+	// Runner selects a runner variant from a manifest list.
+	Runner string `json:"runner,omitempty"`
+
+	// Prompt is the textual prompt to send to the model.
+	Prompt string `json:"prompt"`
+
+	// Suffix is the text that comes after the inserted text.
+	Suffix string `json:"suffix"`
+
+	// System overrides the model's default system message/prompt.
+	System string `json:"system"`
+
+	// Template overrides the model's default prompt template.
+	Template string `json:"template"`
+
+	// Context is the context parameter returned from a previous call to
+	// [Client.Generate]. It can be used to keep a short conversational memory.
+	Context []int `json:"context,omitempty"`
+
+	// Stream specifies whether the response is streaming; it is true by default.
+	Stream *bool `json:"stream,omitempty"`
+
+	// Raw set to true means that no formatting will be applied to the prompt.
+	Raw bool `json:"raw,omitempty"`
+
+	// Format specifies the format to return a response in.
+	Format json.RawMessage `json:"format,omitempty"`
+
+	// KeepAlive controls how long the model will stay loaded in memory following
+	// this request.
+	KeepAlive *Duration `json:"keep_alive,omitempty"`
+
+	// Images is an optional list of raw image bytes accompanying this
+	// request, for multimodal models.
+	Images []ImageData `json:"images,omitempty"`
+
+	// Options lists model-specific options. For example, temperature can be
+	// set through this field, if the model supports it.
+	Options map[string]any `json:"options"`
+
+	// Think controls whether thinking/reasoning models will think before
+	// responding. Can be a boolean (true/false) or a model-defined thinking level.
+	// Needs to be a pointer so we can distinguish between false (request that
+	// thinking _not_ be used) and unset (use the old behavior
+	// before this option was introduced)
+	Think *ThinkValue `json:"think,omitempty"`
+
+	// Truncate is a boolean that, when set to true, truncates the chat history messages
+	// if the rendered prompt exceeds the context length limit.
+	Truncate *bool `json:"truncate,omitempty"`
+
+	// Shift is a boolean that, when set to true, shifts the chat history
+	// when hitting the context length limit instead of erroring.
+	Shift *bool `json:"shift,omitempty"`
+
+	// DebugRenderOnly is a debug option that, when set to true, returns the rendered
+	// template instead of calling the model.
+	DebugRenderOnly bool `json:"_debug_render_only,omitempty"`
+
+	// Logprobs specifies whether to return log probabilities of the output tokens.
+	Logprobs bool `json:"logprobs,omitempty"`
+
+	// TopLogprobs is the number of most likely tokens to return at each token position,
+	// each with an associated log probability. Only applies when Logprobs is true.
+	// Valid values are 0-20. Default is 0 (only return the selected token's logprob).
+	TopLogprobs int `json:"top_logprobs,omitempty"`
+}
+
+// ChatRequest describes a request sent by [Client.Chat].
+type ChatRequest struct {
+	// Model is the model name, as in [GenerateRequest].
+	Model string `json:"model"`
+
+	// Runner selects a runner variant from a manifest list.
+	Runner string `json:"runner,omitempty"`
+
+	// Messages is the messages of the chat - can be used to keep a chat memory.
+	Messages []Message `json:"messages"`
+
+	// Stream enables streaming of returned responses; true by default.
+	Stream *bool `json:"stream,omitempty"`
+
+	// Format is the format to return the response in (e.g. "json").
+	Format json.RawMessage `json:"format,omitempty"`
+
+	// KeepAlive controls how long the model will stay loaded into memory
+	// following the request.
+	KeepAlive *Duration `json:"keep_alive,omitempty"`
+
+	// Tools is an optional list of tools the model has access to.
+	Tools `json:"tools,omitempty"`
+
+	// Options lists model-specific options.
+	Options map[string]any `json:"options"`
+
+	// Think controls whether thinking/reasoning models will think before
+	// responding. Can be a boolean (true/false) or a model-defined thinking level.
+	Think *ThinkValue `json:"think,omitempty"`
+
+	// Truncate is a boolean that, when set to true, truncates the chat history messages
+	// if the rendered prompt exceeds the context length limit.
+	Truncate *bool `json:"truncate,omitempty"`
+
+	// Shift is a boolean that, when set to true, shifts the chat history
+	// when hitting the context length limit instead of erroring.
+	Shift *bool `json:"shift,omitempty"`
+
+	// DebugRenderOnly is a debug option that, when set to true, returns the rendered
+	// template instead of calling the model.
+	DebugRenderOnly bool `json:"_debug_render_only,omitempty"`
+
+	// Logprobs specifies whether to return log probabilities of the output tokens.
+	Logprobs bool `json:"logprobs,omitempty"`
+
+	// TopLogprobs is the number of most likely tokens to return at each token position,
+	// each with an associated log probability. Only applies when Logprobs is true.
+	// Valid values are 0-20. Default is 0 (only return the selected token's logprob).
+	TopLogprobs int `json:"top_logprobs,omitempty"`
+}
+
+type Tools []Tool
+
+func (t Tools) String() string {
+	bts, _ := json.Marshal(t)
+	return string(bts)
+}
+
+func (t Tool) String() string {
+	bts, _ := json.Marshal(t)
+	return string(bts)
+}
+
+// Message is a single message in a chat sequence. The message contains the
+// role ("system", "user", or "assistant"), the content and an optional list
+// of images.
+type Message struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+	// Thinking contains the text that was inside thinking tags in the
+	// original model output when ChatRequest.Think is enabled.
+	Thinking   string      `json:"thinking,omitempty"`
+	Images     []ImageData `json:"images,omitempty"`
+	ToolCalls  []ToolCall  `json:"tool_calls,omitempty"`
+	ToolName   string      `json:"tool_name,omitempty"`
+	ToolCallID string      `json:"tool_call_id,omitempty"`
+}
+
+func (m *Message) UnmarshalJSON(b []byte) error {
+	type Alias Message
+	var a Alias
+	if err := json.Unmarshal(b, &a); err != nil {
+		return err
+	}
+
+	*m = Message(a)
+	m.Role = strings.ToLower(m.Role)
+	return nil
+}
+
+type ToolCall struct {
+	ID       string           `json:"id,omitempty"`
+	Function ToolCallFunction `json:"function"`
+}
+
+type ToolCallFunction struct {
+	Index     int                       `json:"index"`
+	Name      string                    `json:"name"`
+	Arguments ToolCallFunctionArguments `json:"arguments"`
+}
+
+// ToolCallFunctionArguments holds tool call arguments in insertion order.
+type ToolCallFunctionArguments struct {
+	om *orderedmap.Map[string, any]
+}
+
+// NewToolCallFunctionArguments creates a new empty ToolCallFunctionArguments.
+func NewToolCallFunctionArguments() ToolCallFunctionArguments {
+	return ToolCallFunctionArguments{om: orderedmap.New[string, any]()}
+}
+
+// Get retrieves a value by key.
+func (t *ToolCallFunctionArguments) Get(key string) (any, bool) {
+	if t == nil || t.om == nil {
+		return nil, false
+	}
+	return t.om.Get(key)
+}
+
+// Set sets a key-value pair, preserving insertion order.
+func (t *ToolCallFunctionArguments) Set(key string, value any) {
+	if t == nil {
+		return
+	}
+	if t.om == nil {
+		t.om = orderedmap.New[string, any]()
+	}
+	t.om.Set(key, value)
+}
+
+// Len returns the number of arguments.
+func (t *ToolCallFunctionArguments) Len() int {
+	if t == nil || t.om == nil {
+		return 0
+	}
+	return t.om.Len()
+}
+
+// All returns an iterator over all key-value pairs in insertion order.
+func (t *ToolCallFunctionArguments) All() iter.Seq2[string, any] {
+	if t == nil || t.om == nil {
+		return func(yield func(string, any) bool) {}
+	}
+	return t.om.All()
+}
+
+// ToMap returns a regular map (order not preserved).
+func (t *ToolCallFunctionArguments) ToMap() map[string]any {
+	if t == nil || t.om == nil {
+		return nil
+	}
+	return t.om.ToMap()
+}
+
+func (t *ToolCallFunctionArguments) String() string {
+	if t == nil || t.om == nil {
+		return "{}"
+	}
+	bts, _ := json.Marshal(t.om)
+	return string(bts)
+}
+
+func (t *ToolCallFunctionArguments) UnmarshalJSON(data []byte) error {
+	t.om = orderedmap.New[string, any]()
+	return json.Unmarshal(data, t.om)
+}
+
+func (t ToolCallFunctionArguments) MarshalJSON() ([]byte, error) {
+	if t.om == nil {
+		return []byte("{}"), nil
+	}
+	return json.Marshal(t.om)
+}
+
+type Tool struct {
+	Type     string       `json:"type"`
+	Items    any          `json:"items,omitempty"`
+	Function ToolFunction `json:"function"`
+}
+
+// PropertyType can be either a string or an array of strings
+type PropertyType []string
+
+// UnmarshalJSON implements the json.Unmarshaler interface
+func (pt *PropertyType) UnmarshalJSON(data []byte) error {
+	// Try to unmarshal as a string first
+	var s string
+	if err := json.Unmarshal(data, &s); err == nil {
+		*pt = []string{s}
+		return nil
+	}
+
+	// If that fails, try to unmarshal as an array of strings
+	var a []string
+	if err := json.Unmarshal(data, &a); err != nil {
+		return err
+	}
+	*pt = a
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaler interface
+func (pt PropertyType) MarshalJSON() ([]byte, error) {
+	if len(pt) == 1 {
+		// If there's only one type, marshal as a string
+		return json.Marshal(pt[0])
+	}
+	// Otherwise marshal as an array
+	return json.Marshal([]string(pt))
+}
+
+// String returns a string representation of the PropertyType
+func (pt PropertyType) String() string {
+	if len(pt) == 0 {
+		return ""
+	}
+	if len(pt) == 1 {
+		return pt[0]
+	}
+	return fmt.Sprintf("%v", []string(pt))
+}
+
+// ToolPropertiesMap holds tool properties in insertion order.
+type ToolPropertiesMap struct {
+	om *orderedmap.Map[string, ToolProperty]
+}
+
+// NewToolPropertiesMap creates a new empty ToolPropertiesMap.
+func NewToolPropertiesMap() *ToolPropertiesMap {
+	return &ToolPropertiesMap{om: orderedmap.New[string, ToolProperty]()}
+}
+
+// Get retrieves a property by name.
+func (t *ToolPropertiesMap) Get(key string) (ToolProperty, bool) {
+	if t == nil || t.om == nil {
+		return ToolProperty{}, false
+	}
+	return t.om.Get(key)
+}
+
+// Set sets a property, preserving insertion order.
+func (t *ToolPropertiesMap) Set(key string, value ToolProperty) {
+	if t == nil {
+		return
+	}
+	if t.om == nil {
+		t.om = orderedmap.New[string, ToolProperty]()
+	}
+	t.om.Set(key, value)
+}
+
+// Len returns the number of properties.
+func (t *ToolPropertiesMap) Len() int {
+	if t == nil || t.om == nil {
+		return 0
+	}
+	return t.om.Len()
+}
+
+// All returns an iterator over all properties in insertion order.
+func (t *ToolPropertiesMap) All() iter.Seq2[string, ToolProperty] {
+	if t == nil || t.om == nil {
+
+... [file ini memiliki total 1509 baris, hanya menampilkan 400 baris pertama] ...
+
+

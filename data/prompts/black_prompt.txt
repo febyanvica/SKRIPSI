@@ -1,0 +1,4249 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: black
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── action
+│   └── main.py
+├── autoload
+│   └── black.vim
+├── plugin
+│   └── black.vim
+├── profiling
+│   ├── dict_big.py
+│   ├── dict_huge.py
+│   ├── list_big.py
+│   ├── list_huge.py
+│   ├── mix_big.py
+│   ├── mix_huge.py
+│   └── mix_small.py
+├── scripts
+│   ├── __init__.py
+│   ├── diff_shades_gha_helper.py
+│   ├── fuzz.py
+│   ├── generate_schema.py
+│   ├── make_width_table.py
+│   ├── release.py
+│   └── release_tests.py
+├── src
+│   ├── black
+│   │   ├── resources
+│   │   ├── __init__.py
+│   │   ├── __main__.py
+│   │   ├── _width_table.py
+│   │   ├── brackets.py
+│   │   ├── cache.py
+│   │   ├── comments.py
+│   │   ├── concurrency.py
+│   │   ├── const.py
+│   │   ├── debug.py
+│   │   ├── files.py
+│   │   ├── handle_ipynb_magics.py
+│   │   ├── linegen.py
+│   │   ├── lines.py
+│   │   ├── mode.py
+│   │   ├── nodes.py
+│   │   ├── numerics.py
+│   │   ├── output.py
+│   │   ├── parsing.py
+│   │   ├── py.typed
+│   │   ├── ranges.py
+│   │   ├── report.py
+│   │   ├── rusty.py
+│   │   ├── schema.py
+│   │   ├── strings.py
+│   │   └── trans.py
+│   ├── blackd
+│   │   ├── __init__.py
+│   │   ├── __main__.py
+│   │   ├── client.py
+│   │   └── middlewares.py
+│   ├── blackd_format
+│   │   ├── __init__.py
+│   │   └── __main__.py
+│   ├── blib2to3
+│   │   ├── pgen2
+│   │   ├── __init__.py
+│   │   ├── Grammar.txt
+│   │   ├── LICENSE
+│   │   ├── PatternGrammar.txt
+│   │   ├── pygram.py
+│   │   └── pytree.py
+│   └── _black_version.pyi
+├── action.yml
+├── AUTHORS.md
+├── CHANGES.md
+├── CITATION.cff
+├── CONTRIBUTING.md
+├── Dockerfile
+├── LICENSE
+├── pyproject.toml
+├── SECURITY.md
+└── tox.ini
+
+METADATA PAKET (jika ada):
+
+### pyproject.toml
+```
+# Example configuration for Black.
+
+# NOTE: you have to use single-quoted strings in TOML for regular expressions.
+# It's the equivalent of r-strings in Python.
+# Multiline strings are treated as verbose regular expressions by Black.
+# Use [ ] to denote a significant space character.
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    # The following are specific to Black, you probably don't want those.
+    tests/data/
+    | profiling/
+)
+'''
+# We use the unstable style for formatting Black itself. If you
+# want bug-free formatting, you should keep this off. If you want
+# stable formatting across releases, you should also keep `preview = true`
+# (which is implied by this flag) off.
+unstable = true
+
+# Build system information and other project-specific configuration below.
+# NOTE: You don't need this in your own Black configuration.
+
+[build-system]
+requires = ["hatch-fancy-pypi-readme", "hatch-vcs>=0.3.0", "hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "black"
+description = "The uncompromising code formatter."
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Łukasz Langa", email = "lukasz@langa.pl" }]
+keywords = ["automation", "autopep8", "formatter", "gofmt", "pyfmt", "rustfmt", "yapf"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=1.0.0",
+    "platformdirs>=2",
+    "pytokens~=0.4.0",
+]
+dynamic = ["readme", "version"]
+
+[project.optional-dependencies]
+colorama = ["colorama>=0.4.3"]
+uvloop = [
+    "uvloop>=0.15.2; sys_platform != 'win32'",
+    "winloop>=0.5.0; sys_platform == 'win32'",
+]
+d = ["aiohttp>=3.10"]
+jupyter = ["ipython>=7.8.0", "tokenize-rt>=3.2.0"]
+
+[dependency-groups]
+hatch = ["hatch==1.18.2", "hatch-fancy-pypi-readme", "hatch-vcs>=0.3.0"]
+cibw = ["cibuildwheel==4.3.5"]
+pyinstaller = ["pyinstaller"]
+
+dev = [{ include-group = "cov-tests" }, { include-group = "tox" }, "pre-commit"]
+cov-tests = [
+    { include-group = "coverage" },
+    { include-group = "tests" },
+    "pytest-cov>=4.1.0",
+]
+docs = [
+    "furo==2025.12.19",
+    "myst-parser==5.2.0",
+    "sphinx-copybutton==0.5.2",
+    "sphinx==9.2.0",
+    "sphinxcontrib-programoutput==0.20",
+]
+
+tox = ["tox>=4.22"]
+tests = ["pytest>=7.4.3", "pytest-xdist>=3.0.2"]
+coverage = ["coverage>=5.3"]
+
+fuzz = [{ include-group = "coverage" }, "hypothesis", "hypothesmith"]
+diff-shades = [
+    "diff-shades @ https://github.com/ichard26/diff-shades/archive/stable.zip",
+]
+
+... [file ini memiliki total 247 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: tox.ini ---
+[tox]
+isolated_build = true
+envlist = {,ci-}py{311,312,313,314,315,py3},fuzz,run_self,generate_schema
+
+[testenv]
+setenv =
+    PYTHONPATH = {toxinidir}/src
+    PYTHONWARNDEFAULTENCODING = 1
+skip_install = True
+# We use `recreate=True` because otherwise, on the second run of `tox -e py`,
+# the `no_jupyter` tests would run with the jupyter extra dependencies installed.
+# See https://github.com/psf/black/issues/2367.
+recreate = True
+dependency_groups = cov-tests
+commands =
+    pip install -e .[d]
+    coverage erase
+    pytest tests --run-optional no_jupyter \
+        --numprocesses auto \
+        --cov {posargs}
+    pip install -e .[jupyter]
+    pytest tests --run-optional jupyter \
+        -m jupyter \
+        --numprocesses auto \
+        --cov --cov-append {posargs}
+    coverage report
+
+[testenv:{,ci-}pypy3]
+setenv =
+    PYTHONPATH = {toxinidir}/src
+skip_install = True
+recreate = True
+dependency_groups = tests
+commands =
+    pip install -e .[d]
+    pytest tests --run-optional no_jupyter \
+        --numprocesses auto
+    pip install -e .[jupyter]
+    pytest tests --run-optional jupyter \
+        -m jupyter \
+        --numprocesses auto
+
+[testenv:fuzz]
+skip_install = True
+dependency_groups = fuzz
+commands =
+    pip install -e .[d]
+    coverage erase
+    coverage run {toxinidir}/scripts/fuzz.py
+    coverage report
+
+[testenv:run_self]
+setenv =
+    PYTHONPATH = {toxinidir}/src
+skip_install = True
+commands =
+    pip install -e .
+    black --check {toxinidir}
+
+[testenv:generate_schema]
+setenv =
+    PYTHONWARNDEFAULTENCODING =
+skip_install = True
+commands =
+    pip install -e .
+    python {toxinidir}/scripts/generate_schema.py --outfile {toxinidir}/src/black/resources/black.schema.json
+
+
+
+--- File: action/main.py ---
+import os
+import re
+import shlex
+import shutil
+import sys
+import tomllib
+from pathlib import Path
+from subprocess import PIPE, STDOUT, run
+
+ACTION_PATH = Path(os.environ["GITHUB_ACTION_PATH"])
+ENV_PATH = ACTION_PATH / ".black-env"
+ENV_BIN = ENV_PATH / ("Scripts" if sys.platform == "win32" else "bin")
+OPTIONS = os.getenv("INPUT_OPTIONS", default="")
+SRC = os.getenv("INPUT_SRC", default="")
+JUPYTER = os.getenv("INPUT_JUPYTER") == "true"
+BLACK_ARGS = os.getenv("INPUT_BLACK_ARGS", default="")
+VERSION = os.getenv("INPUT_VERSION", default="")
+USE_PYPROJECT = os.getenv("INPUT_USE_PYPROJECT") == "true"
+OUTPUT_FILE = os.getenv("OUTPUT_FILE", default="")
+
+BLACK_VERSION_RE = re.compile(
+    r"^black((?:\s*(?:~=|==|!=|<=|>=|<|>|===)\s*[A-Za-z0-9*+._-]+)"
+    r"(?:\s*,\s*(?:~=|==|!=|<=|>=|<|>|===)\s*[A-Za-z0-9*+._-]+)*)\s*$",
+    re.IGNORECASE,
+)
+EXTRAS_RE = re.compile(r"\[.*\]")
+EXPORT_SUBST_FAIL_RE = re.compile(r"\$Format:.*\$")
+
+
+def determine_version_specifier() -> str:
+    """Determine the version of Black to install.
+
+    The version can be specified either via the `with.version` input or via the
+    pyproject.toml file if `with.use_pyproject` is set to `true`.
+    """
+    if USE_PYPROJECT and VERSION:
+        print(
+            "::error::'with.version' and 'with.use_pyproject' inputs are "
+            "mutually exclusive.",
+            file=sys.stderr,
+            flush=True,
+        )
+        sys.exit(1)
+    if USE_PYPROJECT:
+        return read_version_specifier_from_pyproject()
+    elif VERSION and VERSION[0] in "0123456789":
+        return f"=={VERSION}"
+    else:
+        return VERSION
+
+
+def read_version_specifier_from_pyproject() -> str:
+    try:
+        with Path("pyproject.toml").open("rb") as fp:
+            pyproject = tomllib.load(fp)
+    except FileNotFoundError:
+        print(
+            "::error::'with.use_pyproject' input requires a pyproject.toml file.",
+            file=sys.stderr,
+            flush=True,
+        )
+        sys.exit(1)
+
+    version = pyproject.get("tool", {}).get("black", {}).get("required-version")
+    if version is not None:
+        version = str(version).strip()
+        if not version:
+            return ""
+        # If bare version number or major version is provided, format accordingly:
+        if version[0] in "0123456789":
+            if "." in version:
+                version = f"=={version}"
+            else:
+                version = f"~={version}.0"
+        # Accept only version specifiers, as for the dependency arrays below, so
+        # this can't turn into a direct reference that installs something else.
+        if m := BLACK_VERSION_RE.match(f"black{version}"):
+            return m.group(1).strip()
+        print(
+            "::error::Invalid 'required-version' in pyproject.toml: expected a"
+            " version or version specifier, for example '26.1.0' or '>=26,<27'.",
+            file=sys.stderr,
+            flush=True,
+        )
+        sys.exit(1)
+
+    arrays = [
+        *pyproject.get("dependency-groups", {}).values(),
+        pyproject.get("project", {}).get("dependencies"),
+        *pyproject.get("project", {}).get("optional-dependencies", {}).values(),
+    ]
+    for array in arrays:
+        version = find_black_version_in_array(array)
+        if version is not None:
+            return version
+
+    print(
+        "::error::'black' dependency missing from pyproject.toml.",
+        file=sys.stderr,
+        flush=True,
+    )
+    sys.exit(1)
+
+
+def find_black_version_in_array(array: object) -> str | None:
+    if not isinstance(array, list):
+        return None
+    try:
+        for item in array:
+            if not isinstance(item, str):
+                continue
+            # Rudimentary PEP 508 parsing.
+            item = item.split(";")[0]
+            item = EXTRAS_RE.sub("", item).strip()
+            if item == "black":
+                print(
+                    "::error::Version specifier missing for 'black' dependency in "
+                    "pyproject.toml.",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                sys.exit(1)
+            elif m := BLACK_VERSION_RE.match(item):
+                return m.group(1).strip()
+    except TypeError:
+        pass
+
+    return None
+
+
+run([sys.executable, "-m", "venv", str(ENV_PATH)], cwd=ACTION_PATH, check=True)
+
+version_specifier = determine_version_specifier()
+if JUPYTER:
+    extra_deps = "[colorama,jupyter]"
+else:
+    extra_deps = "[colorama]"
+if version_specifier:
+    req = f"black{extra_deps}{version_specifier}"
+else:
+    describe_name = ""
+    with open(ACTION_PATH / ".git_archival.txt", encoding="utf-8") as fp:
+        for line in fp:
+            if line.startswith("describe-name: "):
+                describe_name = line[len("describe-name: ") :].rstrip()
+                break
+    if not describe_name:
+        print("::error::Failed to detect action version.", file=sys.stderr, flush=True)
+        sys.exit(1)
+    # expected format is one of:
+    # - 23.1.0
+    # - 23.1.0-51-g448bba7
+    # - $Format:%(describe:tags=true,match=*[0-9]*)$ (if export-subst fails)
+    if (
+        describe_name.count("-") < 2
+        and EXPORT_SUBST_FAIL_RE.match(describe_name) is None
+    ):
+        # the action's commit matches a tag exactly, install exact version from PyPI
+        req = f"black{extra_deps}=={describe_name}"
+    else:
+        # the action's commit does not match any tag, install from the local git repo
+        req = f".{extra_deps}"
+print(f"Installing {req}...", flush=True)
+pip_proc = run(
+    [str(ENV_BIN / "python"), "-m", "pip", "install", req],
+    stdout=PIPE,
+    stderr=STDOUT,
+    encoding="utf-8",
+    cwd=ACTION_PATH,
+)
+if pip_proc.returncode:
+    print(pip_proc.stdout)
+    print("::error::Failed to install Black.", file=sys.stderr, flush=True)
+    sys.exit(pip_proc.returncode)
+
+
+base_cmd = [str(ENV_BIN / "black")]
+if BLACK_ARGS:
+    # TODO: remove after a while since this is deprecated in favour of SRC + OPTIONS.
+    proc = run(
+        [*base_cmd, *shlex.split(BLACK_ARGS)],
+        stdout=PIPE,
+        stderr=STDOUT,
+        encoding="utf-8",
+    )
+else:
+    proc = run(
+        [*base_cmd, *shlex.split(OPTIONS), *shlex.split(SRC)],
+        stdout=PIPE,
+        stderr=STDOUT,
+        encoding="utf-8",
+    )
+shutil.rmtree(ENV_PATH, ignore_errors=True)
+
+# Write output to file if specified
+if OUTPUT_FILE:
+    try:
+        with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+            f.write(proc.stdout)
+        print(f"Black output written to {OUTPUT_FILE}")
+    except Exception as e:
+        print(f"::error::Failed to write output to {OUTPUT_FILE}: {e}", file=sys.stderr)
+        sys.exit(1)
+
+print(proc.stdout)
+sys.exit(proc.returncode)
+
+
+
+--- File: pyproject.toml ---
+# Example configuration for Black.
+
+# NOTE: you have to use single-quoted strings in TOML for regular expressions.
+# It's the equivalent of r-strings in Python.
+# Multiline strings are treated as verbose regular expressions by Black.
+# Use [ ] to denote a significant space character.
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    # The following are specific to Black, you probably don't want those.
+    tests/data/
+    | profiling/
+)
+'''
+# We use the unstable style for formatting Black itself. If you
+# want bug-free formatting, you should keep this off. If you want
+# stable formatting across releases, you should also keep `preview = true`
+# (which is implied by this flag) off.
+unstable = true
+
+# Build system information and other project-specific configuration below.
+# NOTE: You don't need this in your own Black configuration.
+
+[build-system]
+requires = ["hatch-fancy-pypi-readme", "hatch-vcs>=0.3.0", "hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "black"
+description = "The uncompromising code formatter."
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Łukasz Langa", email = "lukasz@langa.pl" }]
+keywords = ["automation", "autopep8", "formatter", "gofmt", "pyfmt", "rustfmt", "yapf"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=1.0.0",
+    "platformdirs>=2",
+    "pytokens~=0.4.0",
+]
+dynamic = ["readme", "version"]
+
+[project.optional-dependencies]
+colorama = ["colorama>=0.4.3"]
+uvloop = [
+    "uvloop>=0.15.2; sys_platform != 'win32'",
+    "winloop>=0.5.0; sys_platform == 'win32'",
+]
+d = ["aiohttp>=3.10"]
+jupyter = ["ipython>=7.8.0", "tokenize-rt>=3.2.0"]
+
+[dependency-groups]
+hatch = ["hatch==1.18.2", "hatch-fancy-pypi-readme", "hatch-vcs>=0.3.0"]
+cibw = ["cibuildwheel==4.3.5"]
+pyinstaller = ["pyinstaller"]
+
+dev = [{ include-group = "cov-tests" }, { include-group = "tox" }, "pre-commit"]
+cov-tests = [
+    { include-group = "coverage" },
+    { include-group = "tests" },
+    "pytest-cov>=4.1.0",
+]
+docs = [
+    "furo==2025.12.19",
+    "myst-parser==5.2.0",
+    "sphinx-copybutton==0.5.2",
+    "sphinx==9.2.0",
+    "sphinxcontrib-programoutput==0.20",
+]
+
+tox = ["tox>=4.22"]
+tests = ["pytest>=7.4.3", "pytest-xdist>=3.0.2"]
+coverage = ["coverage>=5.3"]
+
+fuzz = [{ include-group = "coverage" }, "hypothesis", "hypothesmith"]
+diff-shades = [
+    "diff-shades @ https://github.com/ichard26/diff-shades/archive/stable.zip",
+]
+diff-shades-comment = ["click>=8.1.7", "packaging>=22.0", "urllib3"]
+release = ["packaging>=22.0"]
+
+width-table = ["wcwidth==0.2.14"]
+
+[tool.uv.dependency-groups]
+cibw = {requires-python = ">=3.13"}
+docs = {requires-python = ">=3.13"}
+
+[project.scripts]
+black = "black:patched_main"
+blackd = "blackd:patched_main [d]"
+blackd-format = "blackd_format:main"
+
+[project.entry-points."validate_pyproject.tool_schema"]
+black = "black.schema:get_schema"
+
+[project.urls]
+Documentation = "https://black.readthedocs.io/"
+Changelog = "https://github.com/psf/black/blob/main/CHANGES.md"
+Repository = "https://github.com/psf/black"
+Issues = "https://github.com/psf/black/issues"
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }, { path = "CHANGES.md" }]
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/_black_version.py"
+template = """
+version = "{version}"
+"""
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/profiling"]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src"]
+sources = ["src"]
+# Note that we change the behaviour of this flag below
+macos-max-compat = true
+
+[tool.hatch.build.targets.wheel.hooks.mypyc]
+enable-by-default = false
+dependencies = ["hatch-mypyc>=0.16.0", "mypy==2.4.1"]
+require-runtime-dependencies = true
+exclude = [
+    # There's no good reason for blackd to be compiled.
+    "/src/blackd",
+    "/src/blackd_format",
+    # Not performance sensitive, so save bytes + compilation time:
+    "/src/blib2to3/__init__.py",
+    "/src/blib2to3/pgen2/__init__.py",
+    "/src/black/output.py",
+    "/src/black/concurrency.py",
+    "/src/black/files.py",
+    "/src/black/report.py",
+    # Breaks the test suite when compiled (and is also useless):
+    "/src/black/debug.py",
+    # Compiled modules can't be run directly and that's a problem here:
+    "/src/black/__main__.py",
+]
+mypy-args = ["--ignore-missing-imports"]
+options = { debug_level = "0" }
+
+[tool.cibuildwheel]
+build-verbosity = 1
+
+# So these are the environments we target:
+# - Python: CPython 3.11+ only
+# - Architecture (64-bit only): amd64 / x86_64, universal2, and arm64
+# - OS: Linux (no musl), Windows, and macOS
+build = "cp31*"
+skip = [
+    "*-manylinux_i686",
+    "*-musllinux_*",
+    "*-win32",
+    "pp*",
+    "cp31?t-*",         # mypyc doesn't have great support for free threaded builds
+]
+
+test-groups = ["tests"]
+test-command = 'pytest {project} -k "not incompatible_with_mypyc" -n auto'
+test-extras = ["d", "jupyter"]
+# Skip trying to test arm64 builds on Intel Macs. (so cross-compilation doesn't
+# straight up crash)
+test-skip = ["*-macosx_arm64", "*-macosx_universal2:arm64"]
+
+[tool.cibuildwheel.environment]
+HATCH_BUILD_HOOKS_ENABLE = "1"
+MYPYC_OPT_LEVEL = "3"
+MYPYC_DEBUG_LEVEL = "0"
+CC = "clang"
+
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
+before-build = ["yum install -y clang"]
+
+[tool.isort]
+atomic = true
+profile = "black"
+line_length = 88
+skip_gitignore = true
+skip_glob = ["tests/data", "profiling"]
+known_first_party = ["black", "blib2to3", "blackd", "blackd_format", "_black_version"]
+
+[tool.pytest.ini_options]
+# Option below requires `tests/optional.py`
+addopts = "--strict-config --strict-markers"
+optional-tests = [
+    "no_blackd: run when `d` extra NOT installed",
+    "no_jupyter: run when `jupyter` extra NOT installed",
+]
+markers = ["incompatible_with_mypyc: run when testing mypyc compiled black"]
+xfail_strict = true
+filterwarnings = ["error"]
+[tool.coverage.report]
+omit = ["src/blib2to3/*", "tests/data/*", "*/site-packages/*", ".tox/*"]
+[tool.coverage.run]
+relative_files = true
+branch = true
+
+[tool.mypy]
+# Specify the target platform details in config, so your developers are
+# free to run mypy on Windows, Linux, or macOS and get consistent
+# results.
+python_version = "3.11"
+mypy_path = "src"
+strict = true
+# Unreachable blocks have been an issue when compiling mypyc, let's try to avoid 'em in the first place.
+warn_unreachable = true
+implicit_reexport = true
+show_error_codes = true
+show_column_numbers = true
+
+[[tool.mypy.overrides]]
+module = ["pathspec.*", "IPython.*", "colorama.*", "tokenize_rt.*", "uvloop.*"]
+ignore_missing_imports = true
+
+# CI only checks src/, but in case users are running LSP or similar we explicitly ignore
+# errors in test data files.
+[[tool.mypy.overrides]]
+module = ["tests.data.*"]
+ignore_errors = true
+
+
+
+--- File: LICENSE ---
+The MIT License (MIT)
+
+Copyright (c) 2018 Łukasz Langa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+--- File: AUTHORS.md ---
+# Authors
+
+Glued together by [Łukasz Langa](mailto:lukasz@langa.pl).
+
+Maintained with:
+
+- [Carol Willing](mailto:carolcode@willingconsulting.com)
+- [Carl Meyer](mailto:carl@oddbird.net)
+- [Jelle Zijlstra](mailto:jelle.zijlstra@gmail.com)
+- [Mika Naylor](mailto:mail@autophagy.io)
+- [Zsolt Dollenstein](mailto:zsol.zsol@gmail.com)
+- [Cooper Lees](mailto:me@cooperlees.com)
+- [Richard Si](mailto:sichard26@gmail.com)
+- [Felix Hildén](mailto:felix.hilden@gmail.com)
+- [Batuhan Taskaya](mailto:batuhan@python.org)
+- [Shantanu Jain](mailto:hauntsaninja@gmail.com)
+
+Multiple contributions by:
+
+- [Abdur-Rahmaan Janhangeer](mailto:arj.python@gmail.com)
+- [Adam Johnson](mailto:me@adamj.eu)
+- [Adam Williamson](mailto:adamw@happyassassin.net)
+- [Alexander Huynh](mailto:ahrex-gh-psf-black@e.sc)
+- [Alexandr Artemyev](mailto:mogost@gmail.com)
+- [Alex Vandiver](mailto:github@chmrr.net)
+- [Allan Simon](mailto:allan.simon@supinfo.com)
+- Anders-Petter Ljungquist
+- [Amethyst Reese](mailto:amy@n7.gg)
+- [Andrew Thorp](mailto:andrew.thorp.dev@gmail.com)
+- [Andrew Zhou](mailto:andrewfzhou@gmail.com)
+- [Andrey](mailto:dyuuus@yandex.ru)
+- [Andy Freeland](mailto:andy@andyfreeland.net)
+- [Anthony Sottile](mailto:asottile@umich.edu)
+- [Antonio Ossa Guerra](mailto:aaossa+black@uc.cl)
+- [Arjaan Buijk](mailto:arjaan.buijk@gmail.com)
+- [Arnav Borbornah](mailto:arnavborborah11@gmail.com)
+- [Artem Malyshev](mailto:proofit404@gmail.com)
+- [Asger Hautop Drewsen](mailto:asgerdrewsen@gmail.com)
+- [Augie Fackler](mailto:raf@durin42.com)
+- [Aviskar KC](mailto:aviskarkc10@gmail.com)
+- Batuhan Taşkaya
+- [Benjamin Wohlwend](mailto:bw@piquadrat.ch)
+- [Benjamin Woodruff](mailto:github@benjam.info)
+- [Bharat Raghunathan](mailto:bharatraghunthan9767@gmail.com)
+- [Brandt Bucher](mailto:brandtbucher@gmail.com)
+- [Brett Cannon](mailto:brett@python.org)
+- [Bryan Bugyi](mailto:bryan.bugyi@rutgers.edu)
+- [Bryan Forbes](mailto:bryan@reigndropsfall.net)
+- [Calum Lind](mailto:calumlind@gmail.com)
+- [Charles](mailto:peacech@gmail.com)
+- Charles Reid
+- [Christian Clauss](mailto:cclauss@bluewin.ch)
+- [Christian Heimes](mailto:christian@python.org)
+- [Chuck Wooters](mailto:chuck.wooters@microsoft.com)
+- [Chris Rose](mailto:offline@offby1.net)
+- Codey Oxley
+- [Cong](mailto:congusbongus@gmail.com)
+- [Cooper Ry Lees](mailto:me@cooperlees.com)
+- [Dan Davison](mailto:dandavison7@gmail.com)
+- [Daniel Hahler](mailto:github@thequod.de)
+- [Daniel M. Capella](mailto:polycitizen@gmail.com)
+- Daniele Esposti
+- [David Hotham](mailto:david.hotham@metaswitch.com)
+- [David Lukes](mailto:dafydd.lukes@gmail.com)
+- [David Szotten](mailto:davidszotten@gmail.com)
+- [Denis Laxalde](mailto:denis@laxalde.org)
+- [Douglas Thor](mailto:dthor@transphormusa.com)
+- dylanjblack
+- [Eli Treuherz](mailto:eli@treuherz.com)
+- [Emil Hessman](mailto:emil@hessman.se)
+- [Felix Kohlgrüber](mailto:felix.kohlgrueber@gmail.com)
+- [Florent Thiery](mailto:fthiery@gmail.com)
+- Francisco
+- [Giacomo Tagliabue](mailto:giacomo.tag@gmail.com)
+- [Greg Gandenberger](mailto:ggandenberger@shoprunner.com)
+- [Gregory P. Smith](mailto:greg@krypto.org)
+- Gustavo Camargo
+- hauntsaninja
+- [Hadi Alqattan](mailto:alqattanhadizaki@gmail.com)
+- [Hassan Abouelela](mailto:hassan@hassanamr.com)
+- [Heaford](mailto:dan@heaford.com)
+- [Hugo Barrera](mailto:hugo@barrera.io)
+- Hugo van Kemenade
+- [Hynek Schlawack](mailto:hs@ox.cx)
+- [Ionite](mailto:dev@ionite.io)
+- [Ivan Katanić](mailto:ivan.katanic@gmail.com)
+- [Jakub Kadlubiec](mailto:jakub.kadlubiec@skyscanner.net)
+- [Jakub Warczarek](mailto:jakub.warczarek@gmail.com)
+- [Jan Hnátek](mailto:jan.hnatek@gmail.com)
+- [Jason Fried](mailto:me@jasonfried.info)
+- [Jason Friedland](mailto:jason@friedland.id.au)
+- [jgirardet](mailto:ijkl@netc.fr)
+- Jim Brännlund
+- [Jimmy Jia](mailto:tesrin@gmail.com)
+- [Joe Antonakakis](mailto:jma353@cornell.edu)
+- [Jon Dufresne](mailto:jon.dufresne@gmail.com)
+- [Jonas Obrist](mailto:ojiidotch@gmail.com)
+- [Jonty Wareing](mailto:jonty@jonty.co.uk)
+- [Jose Nazario](mailto:jose.monkey.org@gmail.com)
+- [Joseph Larson](mailto:larson.joseph@gmail.com)
+- [Josh Bode](mailto:joshbode@fastmail.com)
+- [Josh Holland](mailto:anowlcalledjosh@gmail.com)
+- [Joshua Cannon](mailto:joshdcannon@gmail.com)
+- [José Padilla](mailto:jpadilla@webapplicate.com)
+- [Juan Luis Cano Rodríguez](mailto:hello@juanlu.space)
+- [kaiix](mailto:kvn.hou@gmail.com)
+- [Katie McLaughlin](mailto:katie@glasnt.com)
+- Katrin Leinweber
+- [Keith Smiley](mailto:keithbsmiley@gmail.com)
+- [Kenyon Ralph](mailto:kenyon@kenyonralph.com)
+- [Kevin Kirsche](mailto:Kev.Kirsche+GitHub@gmail.com)
+- [Kyle Hausmann](mailto:kyle.hausmann@gmail.com)
+- [Kyle Sunden](mailto:sunden@wisc.edu)
+- Lawrence Chan
+- [Linus Groh](mailto:mail@linusgroh.de)
+- [Loren Carvalho](mailto:comradeloren@gmail.com)
+- [Luka Sterbic](mailto:luka.sterbic@gmail.com)
+- [LukasDrude](mailto:mail@lukas-drude.de)
+- Mahmoud Hossam
+- Mariatta
+- [Matt VanEseltine](mailto:vaneseltine@gmail.com)
+- [Matthew Clapp](mailto:itsayellow+dev@gmail.com)
+- [Matthew Walster](mailto:matthew@walster.org)
+- Max Smolens
+- [Michael Aquilina](mailto:michaelaquilina@gmail.com)
+- [Michael Flaxman](mailto:michael.flaxman@gmail.com)
+- [Michael J. Sullivan](mailto:sully@msully.net)
+- [Michael McClimon](mailto:michael@mcclimon.org)
+- [Miguel Gaiowski](mailto:miggaiowski@gmail.com)
+- [Mike](mailto:roshi@fedoraproject.org)
+- [mikehoyio](mailto:mikehoy@gmail.com)
+- [Min ho Kim](mailto:minho42@gmail.com)
+- [Miroslav Shubernetskiy](mailto:miroslav@miki725.com)
+- MomIsBestFriend
+- [Nathan Goldbaum](mailto:ngoldbau@illinois.edu)
+- [Nathan Hunt](mailto:neighthan.hunt@gmail.com)
+- [Neraste](mailto:neraste.herr10@gmail.com)
+- [Nikolaus Waxweiler](mailto:madigens@gmail.com)
+- [Ofek Lev](mailto:ofekmeister@gmail.com)
+- [Osaetin Daniel](mailto:osaetindaniel@gmail.com)
+- [otstrel](mailto:otstrel@gmail.com)
+- [Pablo Galindo](mailto:Pablogsal@gmail.com)
+- [Paul Ganssle](mailto:p.ganssle@gmail.com)
+- [Paul Meinhardt](mailto:mnhrdt@gmail.com)
+- [Paul S. Reid](mailto:paul@reid-family.org)
+- [Peter Bengtsson](mailto:mail@peterbe.com)
+- [Peter Grayson](mailto:pete@jpgrayson.net)
+- [Peter Stensmyr](mailto:peter.stensmyr@gmail.com)
+- pmacosta
+- [Quentin Pradet](mailto:quentin@pradet.me)
+- [Ralf Schmitt](mailto:ralf@systemexit.de)
+- [Ramón Valles](mailto:mroutis@protonmail.com)
+- [Richard Fearn](mailto:richardfearn@gmail.com)
+- [Rishikesh Jha](mailto:rishijha424@gmail.com)
+- [Rupert Bedford](mailto:rupert@rupertb.com)
+- Russell Davis
+- [Sagi Shadur](mailto:saroad2@gmail.com)
+- [Rémi Verschelde](mailto:rverschelde@gmail.com)
+- [Sami Salonen](mailto:sakki@iki.fi)
+- [Samuel Cormier-Iijima](mailto:samuel@cormier-iijima.com)
+- [Sanket Dasgupta](mailto:sanketdasgupta@gmail.com)
+- Sergi
+- [Scott Stevenson](mailto:scott@stevenson.io)
+- Shantanu
+- [shaoran](mailto:shaoran@sakuranohana.org)
+- [Shinya Fujino](mailto:shf0811@gmail.com)
+- springstan
+- [Stavros Korokithakis](mailto:hi@stavros.io)
+- [Stephen Rosen](mailto:sirosen@globus.org)
+- [Steven M. Vascellaro](mailto:S.Vascellaro@gmail.com)
+- [Sunil Kapil](mailto:snlkapil@gmail.com)
+- [Sébastien Eustace](mailto:sebastien.eustace@gmail.com)
+- [Tal Amuyal](mailto:TalAmuyal@gmail.com)
+- [Terrance](mailto:git@terrance.allofti.me)
+- [Thom Lu](mailto:thomas.c.lu@gmail.com)
+- [Thomas Grainger](mailto:tagrain@gmail.com)
+- [Tim Gates](mailto:tim.gates@iress.com)
+- [Tim Swast](mailto:swast@google.com)
+- [Timo](mailto:timo_tk@hotmail.com)
+- Toby Fleming
+- [Tom Christie](mailto:tom@tomchristie.com)
+- [Tony Narlock](mailto:tony@git-pull.com)
+- [Tsuyoshi Hombashi](mailto:tsuyoshi.hombashi@gmail.com)
+- [Tushar Chandra](mailto:tusharchandra2018@u.northwestern.edu)
+- [Tushar Sadhwani](mailto:tushar.sadhwani000@gmail.com)
+- [Tzu-ping Chung](mailto:uranusjr@gmail.com)
+- [Utsav Shah](mailto:ukshah2@illinois.edu)
+- utsav-dbx
+- vezeli
+- [Ville Skyttä](mailto:ville.skytta@iki.fi)
+- [Vishwas B Sharma](mailto:sharma.vishwas88@gmail.com)
+- [Vlad Emelianov](mailto:volshebnyi@gmail.com)
+- [williamfzc](mailto:178894043@qq.com)
+- [wouter bolsterlee](mailto:wouter@bolsterl.ee)
+- Yazdan
+- [Yngve Høiseth](mailto:yngve@hoiseth.net)
+- [Yurii Karabas](mailto:1998uriyyo@gmail.com)
+- [Zac Hatfield-Dodds](mailto:zac@zhd.dev)
+
+
+
+--- File: CHANGES.md ---
+# Change Log
+
+## Unreleased
+
+<!-- PR authors:
+     Please include the PR number in the changelog entry, not the issue number -->
+
+### Highlights
+
+<!-- Include any especially major or disruptive changes here -->
+
+- Drop runtime support for Python 3.10 (#5616)
+- Build Python 3.15 wheels (#5616)
+
+### Stable style
+
+<!-- Changes that affect Black's stable style -->
+
+- Fix `# fmt: skip` on a later one-line clause with a semicolon-separated body (such as
+  `else: a; b  # fmt: skip`) swallowing earlier clauses of the same compound statement,
+  which skipped formatting them, dedented `# fmt: off` blocks, or crashed (#5774)
+- Fix crash when a comprehension, generator expression or lambda has `# type: ignore`
+  comments on more than one of its lines, like `for x in  # type: ignore` ...
+  `items  # type: ignore` (#5761)
+- Fix `--line-ranges` inserting extra blank lines into top-level `async def`,
+  `async with`, and `async for` statements whose headers use `# fmt: skip` (#5703)
+- Fix `# fmt: skip` inside f-string and t-string replacement fields dropping the
+  following newline and producing invalid code (#5728)
+- Fix `# fmt: skip` on a semicolon-separated body on its own line, such as `if x:` ...
+  `a; b  # fmt: skip`, joining the body to the header line or crashing (#5674)
+- Fix crash for a `...` body under a `def`, `async def` or `class` header that is left
+  unformatted by `# fmt: skip` or `--line-ranges` (#5671)
+- Remove the extra blank lines at the end of a file when the selected `--line-ranges`
+  reaches its last line, matching a full-file run (#5654)
+- Fix `# fmt: skip` being ignored, or the comment being duplicated on every run, when
+  the same comment also contains `# fmt: off` or `# yapf: disable`, like
+  `# yapf: disable  # fmt: skip` (#5665)
+- Preserve trailing whitespace and tab expansion in multiline docstrings containing
+  doctests so formatting no longer breaks their source or expected output (#5687)
+- Fix `# fmt: skip` on the last line of a multi-line conditional expression in a
+  collection, like `a` ... `if c else d,  # fmt: skip`, producing invalid code (#5647)
+- Preserve trailing blank lines at EOF in unclosed `# fmt: off` blocks (#5634)
+- Fix crash when removing parentheses would combine two `# type: ignore` comments onto
+  one line (#5686)
+- Fix crash on a walrus wrapped in redundant parentheses as a `with` item, such as
+  `with ((a := 1)):` (#5725)
+- Fix crash when a tuple used as a `with` item is wrapped in another pair of
+  parentheses, such as `with ((a, b)):` or `with (c, (a, b)):` (#5788)
+- Fix crash when `# fmt: skip` follows the closing bracket of a multi-line call or
+  subscript that isn't the last element of a collection or argument list (#5522)
+- Normalize hex codes in unicode escape sequences in f-strings (#5526)
+- Fix crash when `# fmt: skip` is on several one-line clauses of a statement with
+  semicolon-separated bodies, like `if x: a; b  # fmt: skip` ...
+  `else: a; b  # fmt: skip` (#5675)
+- Fix `--stdin` output ending in `\r\r\n` instead of `\r\n` when the input uses CRLF
+  line endings and does not end with a newline, e.g. a notebook piped to `black -`
+  (#5559)
+- Fix `async def`, `async for` and `async with` statements being dropped from the output
+  when a comment-only `# fmt: off` / `# fmt: on` block comes right before them (#5678)
+- Fix crash when `# fmt: skip` on an opening bracket is followed by more code after the
+  closing bracket, such as `x = [  # fmt: skip` ... `] + [3]` (#5538)
+- Fix a parenthesized lambda being turned into a tuple when a standalone comment sits in
+  one of its parameter defaults (#5533)
+- Fix crash when `# fmt: skip` follows the closing parenthesis of a multi-line `from`
+  import and another statement on the same line, such as `); import c  # fmt: skip`
+  (#5584)
+- Fix `--skip-magic-trailing-comma` dropping the trailing comma from a split one-element
+  subscript (`a[x,]`) used as a lambda parameter default (#5533)
+- Fix crash on bytes literals containing `\u`, `\U` or `\N{...}`, which are not escape
+  sequences in bytes and were changed by the escape normalization (#5583)
+- Fix a parenthesized lambda being turned into a tuple when a standalone comment sits
+  between `lambda` and its parameters (#5596)
+- Fix crash on `# fmt: skip` after a one-line compound statement whose
+  semicolon-separated body starts with a bare name, such as `if x: a; b` (#5588)
+- Keep comments at the end of a `# fmt: off` region inside brackets unchanged, instead
+  of moving a trailing comment to its own line or re-indenting them (#5585)
+- Fix crash when `# fmt: skip` is on an opening bracket and a conditional expression
+  continues after the closing bracket, such as `x = (  # fmt: skip` ... `) if c else d`
+  (#5586)
+- Fix unstable formatting when a comment-only `# fmt: off` / `# fmt: on` block comes
+  right before an assignment to a tuple, like `a, b = c` (#5679)
+- Fix a compound statement header right after a comment-only `# fmt: off` / `# fmt: on`
+  block being merged into the `# fmt: on` comment when the header has `# fmt: skip` or
+  is outside the selected `--line-ranges` (#5549)
+- Fix crash when a compound statement header with `# fmt: skip` contains a bracket that
+  has its own `# fmt: skip` on the opening line (#5597, #5612, #5610)
+- Fix unstable formatting of a call with an inline comment after an argument when its
+  last argument is an implicitly concatenated string (#5587)
+- Keep the empty lines before a comment outside the requested `--line-ranges` instead of
+  capping them (#5613)
+- Fix a `# fmt: skip` comment on a line of its own after a blank line skipping the
+  statement above it, which removed or added blank lines and could crash with "produced
+  different code on the second pass" (#5615)
+- Fix crash on an assignment whose target is split over lines inside redundant
+  parentheses and doesn't fit on one line with the value, such as `(a.b(c)` ...
+  `.d[e]) = f` (#5606, #5621, #5662)
+- Fix crash when `# fmt: skip` is on an opening bracket that starts an operand of a
+  longer expression after `with` or `yield` (#5620)
+- Fix crash on a method chain with multiple `# type: ignore` comments when another
+  comment sits between them, which put a `# type: ignore` after the other comment on one
+  line, where it no longer applies (#5618)
+- Fix crash when a comment and a `# type: ignore` from the next line are joined onto one
+  line and ensure the `# type: ignore` comes first (#5625)
+- Fix crash on consecutive statements that each have `# fmt: skip` on an opening bracket
+  (#5626)
+- Fix a Jupyter notebook magic in an annotated assignment (for example
+  `files: list[str] = !ls`) being replaced with the `get_ipython()` call that IPython
+  runs it as (#5628)
+- Fix crash when a class header with `# fmt: skip` also has a `# fmt: skip` after its
+  last base or keyword argument, such as `B,  # fmt: skip` ... `):  # fmt: skip` (#5633)
+- Fix `--line-ranges` crashing with an internal error, or changing lines outside the
+  ranges, when an `if`, `for`, `while` or `try` statement has a clause with its body on
+  the same line, such as `else: return` (#5635)
+- Fix IPython help syntax after an object (`obj?`), wildcard searches (`np.*load*?`) and
+  pasted `>>>` prompts being rewritten in Jupyter notebooks. Cells with IPython syntax
+  that can't be put back as written are now left unchanged (#5630)
+- Fix crash when `# fmt: skip` is on the closing bracket of a `# fmt: off` region that
+  ends in a comment (#5643)
+- Fix crash on an indented `# fmt: off` in the expression of an f-string field with `=`
+  or of a t-string field (#5653)
+- Keep a line holding only a backslash after a backslash continuation as written in
+  `# fmt: off` regions, `# fmt: skip` lines, lines outside `--line-ranges` and f-string
+  or t-string fields, instead of crashing or dropping it (#5681)
+- Keep a line holding only a backslash inside brackets after a blank or comment line as
+  written in `# fmt: off` regions, `# fmt: skip` lines and f-string or t-string fields,
+  instead of crashing or dropping it (#5760)
+- Fix crash when a `# fmt: off` inside brackets comes right before the trailing comma or
+  the rest of the last item (#5651)
+- Fix a Jupyter notebook failing to format when one of its cells can't be tokenized,
+  such as a cell with an unclosed bracket or a shell command like
+  `!find . -exec rm {} \;`. These cells are now left unchanged (#5652)
+- Fix `--line-ranges` producing invalid code when stacked decorators outside the
+  selected lines are indented with 2 spaces or tabs (#5672)
+- Fix crash on a `# fmt: off` / `# fmt: on` block with only comments in an f-string or
+  t-string field (#5701)
+- Fix crash on a `# fmt: off` with trailing whitespace in a nested f-string, in an
+  f-string field with `=` or a t-string field (#5733)
+- Fix crash when normalizing Unicode escape sequences inside t-string interpolation
+  expressions, such as `t"{'\xFF'}"` (#5756)
+- Fix Jupyter notebook cells crashing or being skipped when combining magics with
+  ordinary `get_ipython()` method calls (#5749)
+
+### Preview style
+
+<!-- Changes that affect Black's preview style -->
+
+- Keep parentheses around long concatenated strings before comparison operators when
+  using the unstable `string_processing` feature (#5787)
+- Enable more compact formatting of nested brackets in `--preview` (#5744)
+- Split long standalone boolean expressions containing `and` or `or` across multiple
+  lines (#5735)
+- Split long async function argument lists before parentheses in type parameter bounds
+  (#5779)
+- Split long method chains consistently when a standalone comment separates two calls
+  (#5518)
+- Keep long single-name `from` imports on one line unless they contain comments or a
+  magic trailing comma (#5669)
+- Keep the optional parentheses around an assignment's right-hand side when removing
+  them would produce a first line longer than the line length and the expression
+  contains standalone comments (#5638, #5657)
+- Keep an expression together wherever a standalone comment sits inside the surrounding
+  brackets (#5660)
+- Retain user-written parens around `in` clauses of comprehensions if they have
+  delimiters (#4881)
+- Fix crash when `# fmt: skip` is on the opening bracket of a collection used as a
+  binary operand and the expression is split at a short line length (#5609)
+- Remove redundant parentheses around simple top-level expressions (#5516)
+- Merge adjacent short raw string literals with matching prefixes and quotation marks
+  when using the unstable `string_processing` feature (#5515)
+- Format long binary operations between collection displays symmetrically when both
+  operands fit on their own delimiter-split line (#5259)
+- Remove redundant parentheses in subscripts and indexing operators (#5496)
+- Fix unstable formatting when an unpacking target's redundant parentheses are split
+  across lines (#5563)
+- Remove redundant parentheses around lists and list comprehensions (#5431)
+- Remove redundant parentheses around operands in comparison expressions (#5539, #5631)
+- Avoid adding redundant parentheses around unsplittable strings when string processing
+  is enabled (#5544)
+- Fix unstable formatting of a call whose sole argument is a generator in redundant
+  parentheses, e.g. with `--skip-magic-trailing-comma` (#5564)
+- Don't remove the parentheses around an implicitly concatenated string in a function
+  argument default value when they are needed to keep the line within the line length
+  limit (#5558)
+- Don't remove the parentheses around an implicitly concatenated string with a trailer
+  such as `.format(...)` used as a comparison operand when they are needed to keep the
+  line within the line length limit in the unstable `string_processing` feature (#5666)
+- Put each string literal of an implicit string concatenation on its own line inside the
+  surrounding brackets when the literal ends with a newline, instead of joining them
+  onto a single line (#5554)
+- Split long strings after overloaded binary and augmented assignment operators,
+  including middle operands of operator chains, in the unstable `string_processing`
+  feature (#5562)
+- Fix the unstable `string_processing` feature crashing on strings in lists, tuples and
+  sets when the line length is very small or the code is deeply nested, by not wrapping
+  them in parentheses when the wrapped line would still be too long (#5521)
+- Don't add or remove parens around long dict values unless they have delimiters (#5627)
+- Fix crash when the key of a dict has an operator and its value needs its parentheses,
+  such as a tuple, walrus or `yield` (#5710)
+- Correctly indent `# fmt: off` comments inside brackets, such as function calls, and
+  fix a crash when one comes right before a lone name, number or string (#5643)
+- Remove redundant parentheses around a `yield` of a tuple, such as `(yield a, b)`
+  (#5646)
+- Add parentheses around one-item sequence patterns in `case` statements, such as
+  `case x,:` (#5673)
+- Keep parentheses around a walrus in a subscript (for example `x[(y := f())]`) when
+  targeting Python 3.9 or older (#5619)
+- Fix crash when a dict value is a walrus wrapped in redundant parentheses, such as
+  `{1: ((a := 1))}` (#5727)
+- Fix crash when the `in` clause of a comprehension is a parenthesized walrus or a bare
+  `yield`, such as `[a for a in (b := c)]`, or a parenthesized walrus, `lambda` or
+  conditional expression containing a comment (#5726)
+- Fix the unstable `string_processing` feature producing invalid code for t-strings. It
+  no longer splits a long t-string inside an interpolation, or merges t-strings when
+  that would mean escaping a quote in an interpolation (#5764)
+
+### Configuration
+
+<!-- Changes to how Black can be configured -->
+
+- Report a clean configuration error instead of crashing with a traceback when
+  auto-discovering a malformed `pyproject.toml` (#5785)
+- Reject the `code` key in `pyproject.toml` with a clear error instead of letting it
+  hijack the run, and drop it from the JSON schema (#5748)
+- Report invalid non-table `tool` values in a selected `pyproject.toml`, and skip them
+  when searching for a `[tool.black]` configuration (#5757)
+- Stop disregarding leading blank lines, which shifted the lines selected by
+  `--line-ranges`, reported the wrong line number in parse errors, and removed form
+  feeds on the first line (#5650)
+- Reject `--line-ranges` for a Jupyter notebook recognized by its `.ipynb` extension, as
+  with `--ipynb`, instead of formatting the whole notebook (#5711)
+- Enable the cache when using `--diff` to skip unmodified files and record unmodified
+  files as well-formatted (#5499)
+- Respect `--skip-source-first-line` when formatting code passed through stdin (#5580)
+- Emit a clear error instead of a confusing `OSError: AF_UNIX path too long` traceback
+  when running `--diff` in environments where the temporary directory path is too long
+  (#5513)
+- Treat an unreadable cache file as a cache miss instead of failing the formatting run
+  with a "cannot format" error (#5641)
+
+- Reject non-positive `--line-length` values on the command line and in `pyproject.toml`
+  instead of silently formatting with them (#5664)
+
+### Packaging
+
+<!-- Changes to how Black is packaged, such as dependency requirements -->
+
+### Parser
+
+<!-- Changes to the parser or to version autodetection -->
+
+- Fix parsing of unpacking in a generator expression passed as the only argument to a
+  call, such as `sum(*x for x in y)` (PEP 798) (#5568)
+- Fix parsing of starred expressions in subscripts that use `or`, `and`, `not`, `if`,
+  comparisons or `lambda`, such as `a[*b or c]` (#5768)
+- Fix parsing PEP 810 `lazy` imports after colons, semicolons, and backslash line
+  continuations (#5750)
+
+### Performance
+
+<!-- Changes that improve Black's performance. -->
+
+- Format each Jupyter notebook cell once instead of twice, and skip the safety checks
+  for cells that are already formatted, making `--check` on formatted notebooks about 3x
+  faster (#5683)
+- Skip the regular expressions in string quote normalization when a string has no
+  backslash and no quote character to escape (#5680)
+- Check whether each path is a directory once during file discovery, instead of once for
+  every directory level above it (#5724)
+
+### Output
+
+<!-- Changes to Black's terminal output and error messages -->
+
+- Emit a warning when an explicitly supplied source directory is the filesystem root
+  (#5637)
+
+- Write the content of a file passed through stdin that is excluded with
+  `--force-exclude` back unchanged, retaining line endings and non-UTF-8 files (#5530)
+- Fix `--check` passing when formatting multiple files is interrupted with Ctrl+C or
+  SIGTERM. The run is now reported as aborted and exits with code 1 (#5542)
+
+### _Blackd_
+
+<!-- Changes to Blackd -->
+
+- Preserve non-ASCII source in the Python client when a custom `Content-Type` declares a
+  non-UTF-8 charset (#5645)
+- Return HTTP 400 for an unknown request charset or input that cannot be decoded using
+  the requested charset, instead of HTTP 500 (#5519)
+- Keep the first line skipped with `X-Skip-Source-First-Line` inside the patch returned
+  for a `X-Diff` request, instead of prepending it as raw text in front of the diff
+  (#5573, #5732)
+- Fix blackd startup on Windows with more than 61 logical CPUs (#5667)
+- Add `blackd-format`, a command-line client for blackd that only uses the standard
+  library and formats several files in parallel (#5690, #5778, #5771)
+- Return an empty diff from `BlackDClient.format_code` with `diff=True` when the code is
+  already formatted, instead of the unchanged source code (#5730)
+- Reject zero and negative `X-Line-Length` values in blackd with HTTP 400 (#5777)
+
+### Integrations
+
+<!-- For example, Docker, GitHub Actions, pre-commit, editors -->
+
+- Fix the GitHub Action picking up `venv.py` from the local repository (#5611)
+- Stop including pip & build dependencies in Docker images (#5707)
+
+### Documentation
+
+<!-- Major changes to documentation and policies.
+     Small docs changes don't need a changelog entry. -->
+
+- Expand the guide for introducing Black to an existing project with rollout and
+  active-branch guidance (#5472)
+- Clarify when Black falls back to its user-level configuration (#5786)
+
+## Version 26.10.1
+
+### Highlights
+
+This release fixes a security issue in Black's bundled GitHub Action. Repositories that
+use the action are encouraged to update to the latest version of Black immediately. This
+update is received automatically when using `psf/black@stable`, and is independent of
+the version of Black installed by the action.
+
+When the GitHub Action reads version specifiers from `tool.black.required-version`, it
+now only accepts released versions of Black, as it already did for `black` requirements
+in dependency lists. Other values, such as URL references, are now rejected. This issue
+has been registered as `GHSA-cg8m-r9f2-5wm2`; a CVE identifier is pending.
+
+### Stable style
+
+- Fix a long Jupyter notebook assignment magic (for example `x = !ls -la`) being wrapped
+  in parentheses, which IPython can no longer run; such cells are now left unchanged
+  (#5481)
+- Keep repeated lines outside the selected `--line-ranges` unchanged (#5436)
+- Fix `--line-ranges` formatting lines that follow a statement when formatting joins or
+  re-indents that statement (#5484)
+- Fix `--line-ranges` crashing with an internal error when an unselected statement has a
+  `# fmt: skip` comment on the last line before a closing bracket (#5477)
+- Prevent moving an encoding declaration (for example `# -*- coding: latin-1 -*-`) onto
+  the first two lines of a file (#5487)
+- Fix adding an extra trailing blank line inside a multi-line module docstring when its
+  last line is near the line length limit (#5494)
+- Preserve blank lines between imports and unselected statements when using
+  `--line-ranges`, and ensure a blank line is added between an unselected import and a
+  newly formatted statement (#5493, #5649)
+- Keep the parentheses around a walrus that is the only item in a set (for example
+  `{(x := f())}`) when targeting Python 3.9 or older, since Python 3.8 and 3.9.0 can't
+  parse it without them (#5502)
+
+### Preview style
+
+- Do not split short expressions on delimiters (such as binary operators, comparisons,
+  or comprehensions) inside brackets when preceded by a standalone comment (#5455)
+- Fix the unstable `string_processing` feature removing backslash-newline sequences from
+  raw strings, which changed their value (#5482)
+- Avoid adding unnecessary parentheses around unbreakable right-hand side expressions in
+  assignments (such as annotated assignments or subscript targets) (#5473)
+- Parenthesize expressions with parameter comments when they exceed the line length
+  under `--preview` (#5442)
+- Fix `wrap_long_dict_values_in_parens` dropping the parentheses around a right-hand
+  side that contains a dictionary, leaving a line over the length limit (#5492)
+- Fix the unstable `string_processing` feature adding a space after `*` or `**` in a PEP
+  695 type parameter (`* Ts = ...`) when it splits a string in the parameter's default
+  (#5504)
+- Avoid unnecessary line splits of trailers (such as indexing/subscripts) when an
+  earlier bracket split exceeds the line length only due to a trailing comment (#5498)
+
+### Configuration
+
+- Add `--cache-dir` to configure the cache directory from the command line (#5433)
+- Don't cache a file as formatted after formatting or checking it with `--line-ranges`,
+  which made a later full `black --check` pass and `black` skip the unformatted lines
+  (#5476)
+- Respect a `.gitignore` that starts with a UTF-8 byte order mark. The mark became part
+  of the first pattern, so that pattern never matched and Black formatted files that git
+  ignores (#5497)
+
+### Performance
+
+- Avoid quadratic runtime when splitting very long lines with many trailing bracket
+  pairs (such as consecutive subscripts) (#5475)
+
+### Integrations
+
+- Fix the GitHub Action crashing on dependency-group includes when `use_pyproject` is
+  enabled (#5479)
+- When the GitHub Action reads version specifiers from `tool.black.required-version`, it
+  now only accepts released versions of Black, as it already did for `black`
+  requirements in dependency lists. Other values, such as URL references, are now
+  rejected. (#5510)
+
+## Version 26.10.0
+
+### Stable style
+
+- `--line-ranges` no longer inserts an empty line after a docstring when the range
+  covers only the docstring itself (#5312)
+- Fix `# fmt: skip` on a bracketed ternary turning the surrounding tuple into a call
+  (#5464)
+
+... [file ini memiliki total 2862 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: Dockerfile ---
+FROM python:3.15-slim AS builder
+
+ENV VIRTUAL_ENV=/opt/venv
+ENV HATCH_BUILD_HOOKS_ENABLE=1
+ENV PIP_NO_CACHE_DIR=1
+
+# Install build tools to compile black + dependencies
+RUN apt update && apt install -y build-essential git
+
+WORKDIR /src
+COPY . .
+RUN python -m venv --without-pip $VIRTUAL_ENV
+
+RUN export PIP_UPLOADED_PRIOR_TO=P2D \
+    && pip install --upgrade pip \
+    && pip install --group hatch \
+    && hatch build -t wheel
+
+ENV PIP_PYTHON=$VIRTUAL_ENV/bin/python
+RUN pip install dist/*-cp* "black[colorama,d,uvloop]"
+
+FROM python:3.15-slim
+
+# copy only Python packages to limit the image size
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+CMD ["/opt/venv/bin/black"]
+
+
+
+--- File: action.yml ---
+name: "Black"
+description: "The uncompromising Python code formatter."
+author: "Łukasz Langa and contributors to Black"
+inputs:
+  options:
+    description:
+      "Options passed to Black. Use `black --help` to see available options. Default:
+      '--check --diff'"
+    required: false
+    default: "--check --diff"
+  src:
+    description: "Source to run Black. Default: '.'"
+    required: false
+    default: "."
+  jupyter:
+    description:
+      "Set this option to true to include Jupyter Notebook files. Default: false"
+    required: false
+    default: false
+  black_args:
+    description: "[DEPRECATED] Black input arguments."
+    required: false
+    default: ""
+    deprecationMessage:
+      "Input `with.black_args` is deprecated. Use `with.options` and `with.src` instead."
+  version:
+    description: 'Python Version specifier (PEP440) - e.g. "21.5b1"'
+    required: false
+    default: ""
+  use_pyproject:
+    description: Read Black version specifier from pyproject.toml if `true`.
+    required: false
+    default: "false"
+  summary:
+    description: "Whether to add the output to the workflow summary"
+    required: false
+    default: true
+  output-file:
+    description: >
+      Optional path to write Black output to a file in addition to stdout. Useful for
+      keeping GitHub Actions logs clean when using --diff or --check.
+    required: false
+    default: ""
+outputs:
+  is_formatted:
+    description: "Whether any files were reformatted or would be reformatted."
+    value: ${{ steps.black.outputs.is_formatted }}
+  change_count:
+    description: "Number of files that were reformatted or would be reformatted."
+    value: ${{ steps.black.outputs.change_count }}
+  same_count:
+    description: "Number of files that were left unchanged."
+    value: ${{ steps.black.outputs.same_count }}
+  failure_count:
+    description: "Number of files that failed to reformat."
+    value: ${{ steps.black.outputs.failure_count }}
+branding:
+  color: "black"
+  icon: "check-circle"
+runs:
+  using: composite
+  steps:
+    - name: black
+      id: black
+      run: |
+        # Even when black fails, do not close the shell
+        set +e
+
+        if [ "$RUNNER_OS" == "Windows" ]; then
+          runner="python"
+        else
+          runner="python3"
+        fi
+
+        out=$(${runner} $GITHUB_ACTION_PATH/action/main.py)
+        exit_code=$?
+
+        # Display the raw output in the step
+        echo "${out}"
+
+        if [ "${INPUT_SUMMARY}" == "true" ]; then
+          # Display the Markdown output in the job summary
+          echo "\`\`\`python" >> $GITHUB_STEP_SUMMARY
+          echo "${out}" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        # Exit with the exit-code returned by Black
+        exit ${exit_code}
+      env:
+        # TODO: Remove once https://github.com/actions/runner/issues/665 is fixed.
+        INPUT_OPTIONS: ${{ inputs.options }}
+        INPUT_SRC: ${{ inputs.src }}
+        INPUT_JUPYTER: ${{ inputs.jupyter }}
+        INPUT_BLACK_ARGS: ${{ inputs.black_args }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_USE_PYPROJECT: ${{ inputs.use_pyproject }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+        OUTPUT_FILE: ${{ inputs.output-file }}
+        pythonioencoding: utf-8
+      shell: bash
+
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+## Supported Versions
+
+Only the latest non-prerelease version is supported.
+
+## Security contact information
+
+To report a security vulnerability, please use the
+[Tidelift security contact](https://tidelift.com/security). Tidelift will coordinate the
+fix and disclosure.
+
+
+
+--- File: CITATION.cff ---
+cff-version: 1.2.0
+title: "Black: The uncompromising Python code formatter"
+message: >-
+  If you use this software, please cite it using the metadata from this file.
+type: software
+authors:
+  - family-names: Langa
+    given-names: Łukasz
+  - name: "contributors to Black"
+repository-code: "https://github.com/psf/black"
+url: "https://black.readthedocs.io/en/stable/"
+abstract: >-
+  Black is the uncompromising Python code formatter. By using it, you agree to cede
+  control over minutiae of hand-formatting. In return, Black gives you speed,
+  determinism, and freedom from pycodestyle nagging about formatting. You will save time
+  and mental energy for more important matters.
+
+  Blackened code looks the same regardless of the project you're reading. Formatting
+  becomes transparent after a while and you can focus on the content instead.
+
+  Black makes code review faster by producing the smallest diffs possible.
+license: MIT
+
+
+
+--- File: CONTRIBUTING.md ---
+# Contributing to _Black_
+
+Welcome future contributor! We're happy to see you willing to make the project better.
+
+If you aren't familiar with _Black_, or are looking for documentation on something
+specific, the [user documentation](https://black.readthedocs.io/en/stable/) is the best
+place to look.
+
+For getting started on contributing, please read the
+[contributing documentation](https://black.readthedocs.io/en/latest/contributing/) for
+all you need to know.
+
+Thank you, and we look forward to your contributions!
+
+
+
+--- File: scripts/fuzz.py ---
+"""Property-based tests for Black.
+
+By Zac Hatfield-Dodds, based on my Hypothesmith tool for source code
+generation.  You can run this file with `python`, `pytest`, or (soon)
+a coverage-guided fuzzer I'm working on.
+"""
+
+import hypothesmith
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+import black
+
+
+# This test uses the Hypothesis and Hypothesmith libraries to generate random
+# syntactically-valid Python source code and run Black in odd modes.
+@settings(
+    max_examples=1000,  # roughly 1k tests/minute, or half that under coverage
+    derandomize=True,  # deterministic mode to avoid CI flakiness
+    deadline=None,  # ignore Hypothesis' health checks; we already know that
+    suppress_health_check=list(HealthCheck),  # this is slow and filter-heavy.
+)
+@given(
+    # Note that while Hypothesmith might generate code unlike that written by
+    # humans, it's a general test that should pass for any *valid* source code.
+    # (so e.g. running it against code scraped of the internet might also help)
+    src_contents=hypothesmith.from_grammar() | hypothesmith.from_node(),
+    # Using randomly-varied modes helps us to exercise less common code paths.
+    mode=st.builds(
+        black.FileMode,
+        line_length=st.just(88) | st.integers(0, 200),
+        string_normalization=st.booleans(),
+        preview=st.booleans(),
+        is_pyi=st.booleans(),
+        magic_trailing_comma=st.booleans(),
+    ),
+)
+def test_idempotent_any_syntactically_valid_python(
+    src_contents: str, mode: black.FileMode
+) -> None:
+    # Before starting, let's confirm that the input string is valid Python:
+    compile(src_contents, "<string>", "exec")  # else the bug is in hypothesmith
+
+    # Then format the code...
+    dst_contents = black.format_str(src_contents, mode=mode)
+
+    # And check that we got equivalent and stable output.
+    black.assert_equivalent(src_contents, dst_contents)
+    black.assert_stable(src_contents, dst_contents, mode=mode)
+
+    # Future test: check that pure-python and mypyc versions of black
+    # give identical output for identical input?
+
+
+if __name__ == "__main__":
+    # Run tests, including shrinking and reporting any known failures.
+    test_idempotent_any_syntactically_valid_python()
+
+    # If Atheris is available, run coverage-guided fuzzing.
+    # (if you want only bounded fuzzing, just use `pytest fuzz.py`)
+    try:
+        import sys
+
+        import atheris
+    except ImportError:
+        pass
+    else:
+        test = test_idempotent_any_syntactically_valid_python
+        atheris.Setup(
+            sys.argv,
+            test.hypothesis.fuzz_one_input,  # type: ignore[attr-defined]
+        )
+        atheris.Fuzz()
+
+
+
+--- File: plugin/black.vim ---
+" black.vim
+" Author: Łukasz Langa
+" Created: Mon Mar 26 23:27:53 2018 -0700
+" Requires: Vim Ver7.0+
+" Version: 1.2
+"
+" Documentation:
+"    This plugin formats Python files.
+"
+" History:
+"  1.0:
+"    - initial version
+"  1.1:
+"    - restore cursor/window position after formatting
+"  1.2:
+"    - use autoload script
+
+if exists("g:load_black")
+    finish
+endif
+
+if v:version < 700 || !has('python3')
+    func! __ERROR()
+        let messages = []
+
+        if v:version < 700
+            call add(messages, "vim7.0+")
+        endif
+        if !has('python3')
+            call add(messages, "Python 3.11 support")
+        endif
+
+        echo "The black.vim plugin requires" join(messages, " and ")
+    endfunc
+    command! Black :call __ERROR()
+    command! BlackUpgrade :call __ERROR()
+    command! BlackVersion :call __ERROR()
+    finish
+endif
+
+let g:load_black = "py1.0"
+if !exists("g:black_virtualenv")
+    if has("nvim")
+        let g:black_virtualenv = "~/.local/share/nvim/black"
+    else
+        let g:black_virtualenv = "~/.vim/black"
+    endif
+endif
+if !exists("g:black_fast")
+    let g:black_fast = 0
+endif
+if !exists("g:black_linelength")
+    let g:black_linelength = 88
+endif
+if !exists("g:black_skip_string_normalization")
+    if exists("g:black_string_normalization")
+        let g:black_skip_string_normalization = !g:black_string_normalization
+    else
+        let g:black_skip_string_normalization = 0
+    endif
+endif
+if !exists("g:black_skip_magic_trailing_comma")
+    if exists("g:black_magic_trailing_comma")
+        let g:black_skip_magic_trailing_comma = !g:black_magic_trailing_comma
+    else
+        let g:black_skip_magic_trailing_comma = 0
+    endif
+endif
+if !exists("g:black_quiet")
+    let g:black_quiet = 0
+endif
+if !exists("g:black_target_version")
+    let g:black_target_version = ""
+endif
+if !exists("g:black_use_virtualenv")
+    let g:black_use_virtualenv = 1
+endif
+if !exists("g:black_preview")
+    let g:black_preview = 0
+endif
+
+function BlackComplete(ArgLead, CmdLine, CursorPos)
+    return [
+\       'target_version=py310',
+\       'target_version=py311',
+\       'target_version=py312',
+\       'target_version=py313',
+\       'target_version=py314',
+\       'target_version=py315',
+\   ]
+endfunction
+
+command! -nargs=* -complete=customlist,BlackComplete Black :call black#Black(<f-args>)
+command! BlackUpgrade :call black#BlackUpgrade()
+command! BlackVersion :call black#BlackVersion()
+
+
+
+--- File: src/black/mode.py ---
+"""Data structures configuring Black behavior.
+
+Mostly around Python language feature support per version and Black configuration
+chosen by the user.
+"""
+
+from dataclasses import dataclass, field
+from enum import Enum, auto
+from hashlib import sha256
+from operator import attrgetter
+from typing import Final
+
+from black.const import DEFAULT_LINE_LENGTH
+
+
+class TargetVersion(Enum):
+    PY33 = 3
+    PY34 = 4
+    PY35 = 5
+    PY36 = 6
+    PY37 = 7
+    PY38 = 8
+    PY39 = 9
+    PY310 = 10
+    PY311 = 11
+    PY312 = 12
+    PY313 = 13
+    PY314 = 14
+    PY315 = 15
+
+    def pretty(self) -> str:
+        assert self.name[:2] == "PY"
+        return f"Python {self.name[2]}.{self.name[3:]}"
+
+
+class Feature(Enum):
+    F_STRINGS = 2
+    NUMERIC_UNDERSCORES = 3
+    TRAILING_COMMA_IN_CALL = 4
+    TRAILING_COMMA_IN_DEF = 5
+    # The following two feature-flags are mutually exclusive, and exactly one should be
+    # set for every version of python.
+    ASYNC_IDENTIFIERS = 6
+    ASYNC_KEYWORDS = 7
+    ASSIGNMENT_EXPRESSIONS = 8
+    POS_ONLY_ARGUMENTS = 9
+    RELAXED_DECORATORS = 10
+    PATTERN_MATCHING = 11
+    UNPACKING_ON_FLOW = 12
+    ANN_ASSIGN_EXTENDED_RHS = 13
+    EXCEPT_STAR = 14
+    VARIADIC_GENERICS = 15
+    DEBUG_F_STRINGS = 16
+    PARENTHESIZED_CONTEXT_MANAGERS = 17
+    TYPE_PARAMS = 18
+    # FSTRING_PARSING = 19  # unused
+    TYPE_PARAM_DEFAULTS = 20
+    UNPARENTHESIZED_EXCEPT_TYPES = 21
+    T_STRINGS = 22
+    LAZY_IMPORTS = 23
+    UNPACKING_IN_COMPREHENSIONS = 24
+    BARE_SET_SUBSCRIPT_WALRUSES = 25
+    FORCE_OPTIONAL_PARENTHESES = 50
+
+    # __future__ flags
+    FUTURE_ANNOTATIONS = 51
+
+
+FUTURE_FLAG_TO_FEATURE: Final = {
+    "annotations": Feature.FUTURE_ANNOTATIONS,
+}
+
+
+VERSION_TO_FEATURES: dict[TargetVersion, set[Feature]] = {
+    TargetVersion.PY33: {Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY34: {Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY35: {Feature.TRAILING_COMMA_IN_CALL, Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY36: {
+        Feature.F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_IDENTIFIERS,
+    },
+    TargetVersion.PY37: {
+        Feature.F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+    },
+    TargetVersion.PY38: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+    },
+    TargetVersion.PY39: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+    },
+    TargetVersion.PY310: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+    },
+    TargetVersion.PY311: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+    },
+    TargetVersion.PY312: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+        Feature.TYPE_PARAMS,
+    },
+    TargetVersion.PY313: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+        Feature.TYPE_PARAMS,
+        Feature.TYPE_PARAM_DEFAULTS,
+    },
+    TargetVersion.PY314: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+        Feature.TYPE_PARAMS,
+        Feature.TYPE_PARAM_DEFAULTS,
+        Feature.UNPARENTHESIZED_EXCEPT_TYPES,
+        Feature.T_STRINGS,
+    },
+    TargetVersion.PY315: {
+        Feature.F_STRINGS,
+        Feature.DEBUG_F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.FUTURE_ANNOTATIONS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.RELAXED_DECORATORS,
+        Feature.POS_ONLY_ARGUMENTS,
+        Feature.UNPACKING_ON_FLOW,
+        Feature.ANN_ASSIGN_EXTENDED_RHS,
+        Feature.PARENTHESIZED_CONTEXT_MANAGERS,
+        Feature.BARE_SET_SUBSCRIPT_WALRUSES,
+        Feature.PATTERN_MATCHING,
+        Feature.EXCEPT_STAR,
+        Feature.VARIADIC_GENERICS,
+        Feature.TYPE_PARAMS,
+        Feature.TYPE_PARAM_DEFAULTS,
+        Feature.UNPARENTHESIZED_EXCEPT_TYPES,
+        Feature.T_STRINGS,
+        Feature.LAZY_IMPORTS,
+        Feature.UNPACKING_IN_COMPREHENSIONS,
+    },
+}
+
+
+def supports_feature(target_versions: set[TargetVersion], feature: Feature) -> bool:
+    if not target_versions:
+        raise ValueError("At least one target Python version must be specified.")
+
+    return all(feature in VERSION_TO_FEATURES[version] for version in target_versions)
+
+
+class Preview(Enum):
+    """Individual preview style features."""
+
+    # NOTE: string_processing requires wrap_long_dict_values_in_parens
+    # for https://github.com/psf/black/issues/3117 to be fixed.
+    string_processing = auto()
+    hug_parens_with_braces_and_square_brackets = auto()
+    wrap_comprehension_in = auto()
+    simplify_power_operator_hugging = auto()
+    wrap_long_dict_values_in_parens = auto()
+    fix_if_guard_explosion_in_case_statement = auto()
+    pyi_overload_group_blank_lines = auto()
+    fix_unnecessary_parens_in_indexed_assignment = auto()
+    pyi_blank_line_before_decorated_class = auto()
+    pyi_blank_line_after_function_docstring = auto()
+    hug_comparator = auto()
+    parenthesize_tuple_in_yield = auto()
+    fmt_off_class_blank_lines = auto()
+    remove_redundant_generator_parentheses = auto()
+    symmetric_collection_operations = auto()
+    normalize_tstring_prefix = auto()
+    remove_redundant_list_parentheses = auto()
+    remove_redundant_unpacking_parentheses = auto()
+    remove_redundant_subscript_parentheses = auto()
+    fix_magic_trailing_comma_trailer_split = auto()
+    keep_dict_keys_with_operators = auto()
+    keep_long_single_imports = auto()
+    blank_line_after_stub_method = auto()
+    keep_commented_expressions_together = auto()
+    avoid_parens_for_unbreakable_rhs_in_assignments = auto()
+    parenthesize_expressions_with_comments = auto()
+    keep_trailers_on_bracket_comment_overflow = auto()
+    split_commented_method_chains = auto()
+    split_implicit_string_concatenations_at_newlines = auto()
+    remove_redundant_comparison_parentheses = auto()
+    remove_redundant_top_level_parentheses = auto()
+    end_fmt_off_at_closing_bracket = auto()
+    parenthesize_one_item_sequence_patterns = auto()
+    split_standalone_boolean_expressions = auto()
+    split_async_function_arguments_before_type_parameters = auto()
+
+
+UNSTABLE_FEATURES: set[Preview] = {
+    # Many issues, see summary in https://github.com/psf/black/issues/4208
+    Preview.string_processing,
+}
+
+
+_MAX_CACHE_KEY_PART_LENGTH: Final = 32
+
+
+@dataclass
+class Mode:
+    target_versions: set[TargetVersion] = field(default_factory=set)
+    line_length: int = DEFAULT_LINE_LENGTH
+    string_normalization: bool = True
+    is_pyi: bool = False
+    is_ipynb: bool = False
+    skip_source_first_line: bool = False
+    magic_trailing_comma: bool = True
+    python_cell_magics: set[str] = field(default_factory=set)
+    preview: bool = False
+    unstable: bool = False
+    enabled_features: set[Preview] = field(default_factory=set)
+
+    def __contains__(self, feature: Preview) -> bool:
+        """
+        Provide `Preview.FEATURE in Mode` syntax that mirrors the ``preview`` flag.
+
+        In unstable mode, all features are enabled. In preview mode, all features
+        except those in UNSTABLE_FEATURES are enabled. Any features in
+        `self.enabled_features` are also enabled.
+        """
+        if self.unstable:
+            return True
+        if feature in self.enabled_features:
+            return True
+        return self.preview and feature not in UNSTABLE_FEATURES
+
+    def get_cache_key(self) -> str:
+        if self.target_versions:
+            version_str = ",".join(
+                str(version.value)
+                for version in sorted(self.target_versions, key=attrgetter("value"))
+            )
+        else:
+            version_str = "-"
+        if len(version_str) > _MAX_CACHE_KEY_PART_LENGTH:
+            version_str = sha256(version_str.encode()).hexdigest()[
+                :_MAX_CACHE_KEY_PART_LENGTH
+            ]
+        features_and_magics = (
+            ",".join(sorted(f.name for f in self.enabled_features))
+            + "@"
+            + ",".join(sorted(self.python_cell_magics))
+        )
+        features_and_magics = sha256(features_and_magics.encode()).hexdigest()[
+            :_MAX_CACHE_KEY_PART_LENGTH
+        ]
+        parts = [
+            version_str,
+            str(self.line_length),
+            str(int(self.string_normalization)),
+            str(int(self.is_pyi)),
+            str(int(self.is_ipynb)),
+            str(int(self.skip_source_first_line)),
+            str(int(self.magic_trailing_comma)),
+            str(int(self.preview)),
+            str(int(self.unstable)),
+            features_and_magics,
+        ]
+        return ".".join(parts)
+
+    def __hash__(self) -> int:
+        return hash((
+            frozenset(self.target_versions),
+            self.line_length,
+            self.string_normalization,
+            self.is_pyi,
+            self.is_ipynb,
+            self.skip_source_first_line,
+            self.magic_trailing_comma,
+            frozenset(self.python_cell_magics),
+            self.preview,
+            self.unstable,
+            frozenset(self.enabled_features),
+        ))
+
+
+
+--- File: autoload/black.vim ---
+python3 << EndPython3
+import collections
+import os
+import sys
+import vim
+
+
+def strtobool(text):
+    if text.lower() in ["y", "yes", "t", "true", "on", "1"]:
+        return True
+    if text.lower() in ["n", "no", "f", "false", "off", "0"]:
+        return False
+    raise ValueError(f"{text} is not convertible to boolean")
+
+
+class Flag(collections.namedtuple("FlagBase", "name, cast")):
+    @property
+    def var_name(self):
+        return self.name.replace("-", "_")
+
+    @property
+    def vim_rc_name(self):
+        name = self.var_name
+        if name == "line_length":
+            name = name.replace("_", "")
+        return "g:black_" + name
+
+
+FLAGS = [
+    Flag(name="line_length", cast=int),
+    Flag(name="fast", cast=strtobool),
+    Flag(name="skip_string_normalization", cast=strtobool),
+    Flag(name="quiet", cast=strtobool),
+    Flag(name="skip_magic_trailing_comma", cast=strtobool),
+    Flag(name="preview", cast=strtobool),
+]
+
+
+def _get_python_binary(exec_prefix, pyver):
+    try:
+        default = vim.eval("g:pymode_python").strip()
+    except vim.error:
+        default = ""
+    if default and os.path.exists(default):
+        return default
+    if sys.platform[:3] == "win":
+        return exec_prefix / "python.exe"
+    bin_path = exec_prefix / "bin"
+    exec_path = (bin_path / f"python{pyver[0]}.{pyver[1]}").resolve()
+    if exec_path.exists():
+        return exec_path
+    # It is possible that some environments may only have python3
+    exec_path = (bin_path / "python3").resolve()
+    if exec_path.exists():
+        return exec_path
+    raise ValueError("python executable not found")
+
+
+def _get_pip(venv_path):
+    if sys.platform[:3] == "win":
+        return venv_path / "Scripts" / "pip.exe"
+    return venv_path / "bin" / "pip"
+
+
+def _get_virtualenv_site_packages(venv_path, pyver):
+    if sys.platform[:3] == "win":
+        return venv_path / "Lib" / "site-packages"
+    if (
+        venv_path.exists()
+        and not (venv_path / "lib" / f"python{pyver[0]}.{pyver[1]}").exists()
+    ):
+        # The virtualenv already exists but it doesn't seem to have the expected
+        # Python version, so we disregard the requested `pyver` and
+        # discover the real Python interpreter from this virtualenv
+        import subprocess
+
+        result = subprocess.run(
+            [_get_python_binary(venv_path, pyver), "--version"],
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        venv_version = result.stdout.split(" ")[1].strip().split(".")
+        return (
+            venv_path
+            / "lib"
+            / f"python{venv_version[0]}.{venv_version[1]}"
+            / "site-packages"
+        )
+    else:
+        return venv_path / "lib" / f"python{pyver[0]}.{pyver[1]}" / "site-packages"
+
+
+def _initialize_black_env(upgrade=False):
+    if vim.eval("g:black_use_virtualenv ? 'true' : 'false'") == "false":
+        if upgrade:
+            print("Upgrade disabled due to g:black_use_virtualenv being disabled.")
+            print(
+                "Either use your system package manager (or pip) to upgrade black"
+                " separately,"
+            )
+            print("or modify your vimrc to have 'let g:black_use_virtualenv = 1'.")
+            return False
+        else:
+            # Nothing needed to be done.
+            return True
+
+    pyver = sys.version_info[:3]
+    if pyver < (3, 11):
+        print("Sorry, Black requires Python 3.11+ to run.")
+        return False
+
+    from pathlib import Path
+    import subprocess
+    import venv
+
+    virtualenv_path = Path(vim.eval("g:black_virtualenv")).expanduser()
+    virtualenv_site_packages = str(
+        _get_virtualenv_site_packages(virtualenv_path, pyver)
+    )
+    first_install = False
+    if not virtualenv_path.is_dir():
+        print("Please wait, one time setup for Black.")
+        _executable = sys.executable
+        _base_executable = getattr(sys, "_base_executable", _executable)
+        try:
+            executable = str(_get_python_binary(Path(sys.exec_prefix), pyver))
+            sys.executable = executable
+            sys._base_executable = executable
+            print(f"Creating a virtualenv in {virtualenv_path}...")
+            print(
+                "(this path can be customized in .vimrc by setting g:black_virtualenv)"
+            )
+            venv.create(virtualenv_path, with_pip=True)
+        except Exception:
+            print(
+                "Encountered exception while creating virtualenv (see traceback below)."
+            )
+            print(f"Removing {virtualenv_path}...")
+            import shutil
+
+            shutil.rmtree(virtualenv_path)
+            raise
+        finally:
+            sys.executable = _executable
+            sys._base_executable = _base_executable
+        first_install = True
+    if first_install:
+        print("Installing Black with pip...")
+    if upgrade:
+        print("Upgrading Black with pip...")
+    if first_install or upgrade:
+        subprocess.run(
+            [str(_get_pip(virtualenv_path)), "install", "-U", "black"],
+            stdout=subprocess.PIPE,
+        )
+        print("DONE! You are all set, thanks for waiting ✨ 🍰 ✨")
+    if first_install:
+        print(
+            "Pro-tip: to upgrade Black in the future, use the :BlackUpgrade command and"
+            " restart Vim.\n"
+        )
+    if virtualenv_site_packages not in sys.path:
+        sys.path.insert(0, virtualenv_site_packages)
+    return True
+
+
+if _initialize_black_env():
+    try:
+        import black
+    except ImportError:
+        print(f"Could not import black from any of: {', '.join(sys.path)}.")
+    import time
+
+
+def get_target_version(tv):
+    if isinstance(tv, black.TargetVersion):
+        return tv
+    ret = None
+    try:
+        ret = black.TargetVersion[tv.upper()]
+    except KeyError:
+        print(
+            f"WARNING: Target version {tv!r} not recognized by Black, using default"
+            " target"
+        )
+    return ret
+
+
+def Black(**kwargs):
+    """
+    kwargs allows you to override ``target_versions`` argument of
+    ``black.FileMode``.
+
+    ``target_version`` needs to be cleaned because ``black.FileMode``
+    expects the ``target_versions`` argument to be a set of TargetVersion enums.
+
+    Allow kwargs["target_version"] to be a string to allow
+    to type it more quickly.
+
+    Using also target_version instead of target_versions to remain
+    consistent to Black's documentation of the structure of pyproject.toml.
+    """
+    start = time.time()
+    configs = get_configs()
+
+    black_kwargs = {}
+    if "target_version" in kwargs:
+        target_version = kwargs["target_version"]
+
+        if not isinstance(target_version, (list, set)):
+            target_version = [target_version]
+        target_version = set(
+            filter(lambda x: x, map(lambda tv: get_target_version(tv), target_version))
+        )
+        black_kwargs["target_versions"] = target_version
+
+    mode = black.FileMode(
+        line_length=configs["line_length"],
+        string_normalization=not configs["skip_string_normalization"],
+        is_pyi=vim.current.buffer.name.endswith(".pyi"),
+        magic_trailing_comma=not configs["skip_magic_trailing_comma"],
+        preview=configs["preview"],
+        **black_kwargs,
+    )
+    quiet = configs["quiet"]
+
+    buffer_str = "\n".join(vim.current.buffer) + "\n"
+    try:
+        new_buffer_str = black.format_file_contents(
+            buffer_str,
+            fast=configs["fast"],
+            mode=mode,
+        )
+    except black.NothingChanged:
+        if not quiet:
+            print(
+                "Black: already well formatted, good job. (took"
+                f" {time.time() - start:.4f}s)"
+            )
+    except Exception as exc:
+        print(f"Black: {exc}")
+    else:
+        current_buffer = vim.current.window.buffer
+        cursors = []
+        for i, tabpage in enumerate(vim.tabpages):
+            if tabpage.valid:
+                for j, window in enumerate(tabpage.windows):
+                    if window.valid and window.buffer == current_buffer:
+                        cursors.append((i, j, window.cursor))
+        vim.current.buffer[:] = new_buffer_str.split("\n")[:-1]
+        for i, j, cursor in cursors:
+            window = vim.tabpages[i].windows[j]
+            try:
+                window.cursor = cursor
+            except vim.error:
+                window.cursor = (len(window.buffer), 0)
+        if not quiet:
+            print(f"Black: reformatted in {time.time() - start:.4f}s.")
+
+
+def get_configs():
+    filename = vim.eval("@%")
+    path_pyproject_toml = black.find_pyproject_toml((filename,))
+    if path_pyproject_toml:
+        toml_config = black.parse_pyproject_toml(path_pyproject_toml)
+    else:
+        toml_config = {}
+
+    return {
+        flag.var_name: toml_config.get(flag.name, flag.cast(vim.eval(flag.vim_rc_name)))
+        for flag in FLAGS
+    }
+
+
+def BlackUpgrade():
+    _initialize_black_env(upgrade=True)
+
+
+def BlackVersion():
+    print(f"Black, version {black.__version__} on Python {sys.version}.")
+EndPython3
+
+function black#Black(...)
+    let kwargs = {}
+    for arg in a:000
+        let arg_list = split(arg, '=')
+        let kwargs[arg_list[0]] = arg_list[1]
+    endfor
+python3 << EOF
+import vim
+
+kwargs = vim.eval("kwargs")
+EOF
+  :py3 Black(**kwargs)
+endfunction
+
+function black#BlackUpgrade()
+  :py3 BlackUpgrade()
+endfunction
+
+function black#BlackVersion()
+  :py3 BlackVersion()
+endfunction
+
+
+
+--- File: scripts/release.py ---
+#!/usr/bin/env python3
+
+"""
+Tool to help automate changes needed in commits during and after releases
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+from subprocess import run
+
+from packaging.version import InvalidVersion, Version
+
+LOG = logging.getLogger(__name__)
+NEW_VERSION_CHANGELOG_TEMPLATE = """\
+## Unreleased
+
+<!-- PR authors:
+     Please include the PR number in the changelog entry, not the issue number -->
+
+### Highlights
+
+<!-- Include any especially major or disruptive changes here -->
+
+### Stable style
+
+<!-- Changes that affect Black's stable style -->
+
+### Preview style
+
+<!-- Changes that affect Black's preview style -->
+
+### Configuration
+
+<!-- Changes to how Black can be configured -->
+
+### Packaging
+
+<!-- Changes to how Black is packaged, such as dependency requirements -->
+
+### Parser
+
+<!-- Changes to the parser or to version autodetection -->
+
+### Performance
+
+<!-- Changes that improve Black's performance. -->
+
+### Output
+
+<!-- Changes to Black's terminal output and error messages -->
+
+### _Blackd_
+
+<!-- Changes to Blackd -->
+
+### Integrations
+
+<!-- For example, Docker, GitHub Actions, pre-commit, editors -->
+
+### Documentation
+
+<!-- Major changes to documentation and policies.
+     Small docs changes don't need a changelog entry. -->
+"""
+
+
+class NoGitTagsError(Exception): ...
+
+
+def is_valid_version(version: str, include_pre: bool) -> bool:
+    try:
+        parsed = Version(version)
+        return include_pre or parsed.base_version == str(parsed)
+    except InvalidVersion:
+        return False
+
+
+def get_git_tags(include_pre: bool = False) -> list[str]:
+    """List all git version tags"""
+    cp = run(["git", "tag"], capture_output=True, check=True, encoding="utf8")
+    if not cp.stdout:
+        LOG.error(f"Returned no git tags; stderr: {cp.stderr}")
+        raise NoGitTagsError
+    git_tags = cp.stdout.splitlines()
+    return sorted(
+        (t for t in git_tags if is_valid_version(t, include_pre)),
+        key=Version,
+        reverse=True,
+    )
+
+
+class SourceFiles:
+    def __init__(self, black_repo_dir: Path, version_override: str | None):
+        # Use pathlib for all file path fun to be platform agnostic
+        self.black_repo_path = black_repo_dir
+        self.changes_path = self.black_repo_path / "CHANGES.md"
+        self.docs_path = self.black_repo_path / "docs"
+        self.version_doc_paths = (
+            self.docs_path / "integrations" / "pre-commit.md",
+            self.docs_path / "usage_and_configuration" / "the_basics.md",
+            self.docs_path / "guides" / "using_black_with_jupyter_notebooks.md",
+        )
+
+        self.version_override = version_override
+
+        LOG.debug(self)
+
+    def __str__(self) -> str:
+        next_vesion = self.get_next_version()
+        if self.version_override:
+            next_vesion += " (overridden)"
+
+        return f"""\
+> SourceFiles ENV:
+  Repo path: {self.black_repo_path}
+  CHANGES.md path: {self.changes_path}
+  Docs path: {self.docs_path}
+  Current version: {self.get_current_version()}
+  Next version: {next_vesion}
+"""
+
+    def get_current_version(self) -> str | None:
+        """Get the latest git (version) tag as latest version"""
+        versions = get_git_tags()
+        if versions:
+            return versions[0]
+        return None
+
+    def get_next_version(self) -> str:
+        """Determine the next version number based off the current year and month"""
+        if self.version_override:
+            return self.version_override
+
+        base_calver = datetime.today().strftime("%y.%m")
+        base_calver = f"{Version(base_calver)}."  # Remove leading 0
+
+        current_version = self.get_current_version()
+        if not current_version or not current_version.startswith(base_calver):
+            return f"{base_calver}0"
+        return f"{base_calver}{Version(current_version).micro + 1}"
+
+    def get_prerelease_version(self) -> str:
+        parts = self.get_next_version().split(".", maxsplit=2)
+        base = f"{parts[0]}.{parts[1]}a"
+        LOG.debug(f"Base version: {base}")
+
+        last_prerelease = next(
+            (version for version in get_git_tags(True) if version.startswith(base)),
+            None,
+        )
+        if not last_prerelease:
+            LOG.debug("No previous prerelease, defaulting to 1")
+            return f"{base}1"
+        LOG.debug("Found previous prerelease")
+        pre = Version(last_prerelease).pre
+        return f"{base}{pre[1] + 1 if pre else 1}"
+
+    def update_repo_for_release(self) -> int:
+        """Update CHANGES.md + doc files ready for release"""
+        LOG.info(f"Current version detected to be {self.get_current_version()}")
+        LOG.info(f"Next version will be {self.get_next_version()}")
+        LOG.info("")
+
+        self.update_version_in_docs()
+        self.cleanup_changes_template_for_release()
+
+        LOG.info("")
+        LOG.info("Successfully completed updating repo for release!")
+
+        return 0  # return 0 if no exceptions hit
+
+    def update_version_in_docs(self) -> None:
+        current_version = self.get_current_version()
+        if not current_version:
+            return
+        next_version = self.get_next_version()
+
+        for doc_path in self.version_doc_paths:
+            LOG.info(f"Updating Black version to {next_version} in {doc_path}")
+
+            with doc_path.open("r", encoding="utf-8") as dfp:
+                doc_string = dfp.read()
+
+            next_version_doc = doc_string.replace(current_version, next_version)
+
+            with doc_path.open("w", encoding="utf-8") as dfp:
+                dfp.write(next_version_doc)
+
+            LOG.debug(
+                f"Finished updating Black version to {next_version} in {doc_path}"
+            )
+
+    def cleanup_changes_template_for_release(self) -> None:
+        LOG.info(f"Cleaning up {self.changes_path}")
+
+        with self.changes_path.open("r", encoding="utf-8") as cfp:
+            changes_string = cfp.read()
+
+        next_version = self.get_next_version()
+        # Change Unreleased to next version
+        changes_string = changes_string.replace(
+            "## Unreleased", f"## Version {next_version}"
+        )
+
+        # Remove all comments
+        changes_string = re.sub(r"(?m)<!--(?>(?:.|\n)*?-->)\n*", "", changes_string)
+
+        # Remove empty subheadings
+        changes_string = re.sub(r"(?m)^(#+).+\n+(?=#)(?!\1#)", "", changes_string)
+
+        with self.changes_path.open("w", encoding="utf-8") as cfp:
+            cfp.write(changes_string)
+
+        LOG.debug(f"Finished cleaning up {self.changes_path}")
+
+    def add_template_to_changes(self) -> int:
+        """Add the template to CHANGES.md if it does not exist"""
+        LOG.debug(f"Adding template to {self.changes_path}")
+
+        with self.changes_path.open("r", encoding="utf-8") as cfp:
+            changes_string = cfp.read()
+
+        if "## Unreleased" in changes_string:
+            LOG.error(f"{self.changes_path} already has unreleased template")
+            return 1
+
+        templated_changes_string = changes_string.replace(
+            "# Change Log\n", f"# Change Log\n\n{NEW_VERSION_CHANGELOG_TEMPLATE}"
+        )
+
+        with self.changes_path.open("w", encoding="utf-8") as cfp:
+            cfp.write(templated_changes_string)
+
+        LOG.info(f"Added template to {self.changes_path}")
+        return 0
+
+    def get_changelog(self) -> str | None:
+        with self.changes_path.open("r", encoding="utf-8") as cfp:
+            changes_string = cfp.read()
+
+        versions = changes_string.split("\n## ", maxsplit=2)
+        if len(versions) < 2:
+            LOG.error("Not enough headings in changelog")
+            return None
+
+        heading_split = versions[1].split("\n", maxsplit=1)
+        if len(heading_split) < 2:
+            LOG.error("Not enough lines in section")
+            return None
+
+        LOG.info(f"Changelog for {heading_split[0]}")
+        return heading_split[1].strip()
+
+
+def add_subparser(name: str, help: str) -> argparse.ArgumentParser:
+    return subparsers.add_parser(name, help=help, description=help)
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-d", "--debug", action="store_true", help="Verbose debug output")
+subparsers = parser.add_subparsers(dest="command")
+add_subparser("prepare", help="Prepare a release").add_argument(
+    "version", type=str, nargs="?", help="Override the next version"
+)
+add_subparser("add", help="Add the Unreleased template to CHANGES.md")
+add_subparser(
+    "prerelease",
+    help="Returns the next prerelease version for the given stable version",
+).add_argument("version", type=str, help="The stable version")
+add_subparser("version", help="Returns the next version number")
+add_subparser("changes", help="Returns the latest changelog")
+
+
+def main() -> int:
+    args = parser.parse_args()
+
+    if (args.command == "prepare" or args.command == "add") or args.debug:
+        log_level = logging.DEBUG if args.debug else logging.INFO
+        logging.basicConfig(
+            format="[%(asctime)s] %(levelname)s: %(message)s (%(filename)s:%(lineno)d)",
+            level=log_level,
+        )
+        LOG.debug(f"Log level: {logging.getLevelName(log_level)}")
+
+    # Need parent.parent cause script is in scripts/ directory
+    sf = SourceFiles(
+        Path(__file__).parent.parent, args.version if "version" in args else None
+    )
+
+    LOG.debug(f"Running command {args.command}")
+
+    match args.command:
+        case "prepare":
+            return sf.update_repo_for_release()
+        case "add":
+            return sf.add_template_to_changes()
+        case "prerelease":
+            print(sf.get_prerelease_version())
+            return 0
+        case "version":
+            print(sf.get_next_version())
+            return 0
+        case "changes":
+            changes = sf.get_changelog()
+            if not changes:
+                return 1
+            print(changes)
+            return 0
+        case None:
+            parser.print_help()
+            return 0
+
+    LOG.error(f"Unknown command: {args.command}")
+    return 1
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())
+
+
+
+--- File: src/black/cache.py ---
+"""Caching of formatted files with feature-based invalidation."""
+
+import hashlib
+import os
+import pickle
+import tempfile
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import NamedTuple, Self
+
+from platformdirs import user_cache_dir
+
+from _black_version import version as __version__
+from black.mode import Mode
+from black.output import err
+
+
+class FileData(NamedTuple):
+    st_mtime: float
+    st_size: int
+    hash: str
+
+
+def get_cache_dir(cache_dir: Path | None = None) -> Path:
+    """Get the cache directory used by black.
+
+    Users can customize this directory directly or, on all systems, using the
+    `BLACK_CACHE_DIR` environment variable. By default, the cache directory is the
+    user cache directory under the black application.
+
+    This result is immediately set to a constant `black.cache.CACHE_DIR` as to avoid
+    repeated calls.
+    """
+    # NOTE: Function mostly exists as a clean way to test getting the cache directory.
+    default_cache_dir = user_cache_dir("black")
+    if cache_dir is None:
+        cache_dir = Path(os.environ.get("BLACK_CACHE_DIR", default_cache_dir))
+    cache_dir = cache_dir / __version__
+    return cache_dir
+
+
+CACHE_DIR = get_cache_dir()
+
+
+def get_cache_file(mode: Mode, cache_dir: Path) -> Path:
+    return cache_dir / f"cache.{mode.get_cache_key()}.pickle"
+
+
+@dataclass
+class Cache:
+    mode: Mode
+    cache_file: Path
+    file_data: dict[str, FileData] = field(default_factory=dict)
+
+    @classmethod
+    def read(cls, mode: Mode, cache_dir: Path = CACHE_DIR) -> Self:
+        """Read the cache if it exists and is well-formed.
+
+        If it is not well-formed, the call to write later should
+        resolve the issue.
+        """
+        cache_file = get_cache_file(mode, cache_dir)
+        try:
+            exists = cache_file.exists()
+        except OSError as e:
+            # Likely file too long; see #4172 and #4174
+            err(f"Unable to read cache file {cache_file} due to {e}")
+            return cls(mode, cache_file)
+        if not exists:
+            return cls(mode, cache_file)
+
+        try:
+            with cache_file.open("rb") as fobj:
+                data: dict[str, tuple[float, int, str]] = pickle.load(fobj)
+                file_data = {k: FileData(*v) for k, v in data.items()}
+        except (
+            pickle.UnpicklingError,
+            EOFError,
+            ValueError,
+            IndexError,
+            OSError,
+        ):
+            return cls(mode, cache_file)
+
+        return cls(mode, cache_file, file_data)
+
+    @staticmethod
+    def hash_digest(path: Path) -> str:
+        """Return hash digest for path."""
+
+        data = path.read_bytes()
+        return hashlib.sha256(data).hexdigest()
+
+    @staticmethod
+    def get_file_data(path: Path) -> FileData:
+        """Return file data for path."""
+
+        stat = path.stat()
+        hash = Cache.hash_digest(path)
+        return FileData(stat.st_mtime, stat.st_size, hash)
+
+    def is_changed(self, source: Path) -> bool:
+        """Check if source has changed compared to cached version."""
+        res_src = source.resolve()
+        old = self.file_data.get(str(res_src))
+        if old is None:
+            return True
+
+        st = res_src.stat()
+        if st.st_size != old.st_size:
+            return True
+        if st.st_mtime != old.st_mtime:
+            new_hash = Cache.hash_digest(res_src)
+            if new_hash != old.hash:
+                return True
+        return False
+
+    def filtered_cached(self, sources: Iterable[Path]) -> tuple[set[Path], set[Path]]:
+        """Split an iterable of paths in `sources` into two sets.
+
+        The first contains paths of files that modified on disk or are not in the
+        cache. The other contains paths to non-modified files.
+        """
+        changed: set[Path] = set()
+        done: set[Path] = set()
+        for src in sources:
+            if self.is_changed(src):
+                changed.add(src)
+            else:
+                done.add(src)
+        return changed, done
+
+    def write(self, sources: Iterable[Path]) -> None:
+        """Update the cache file data and write a new cache file."""
+        self.file_data.update(
+            **{str(src.resolve()): Cache.get_file_data(src) for src in sources}
+        )
+        try:
+            self.cache_file.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(
+                dir=str(self.cache_file.parent), delete=False
+            ) as f:
+                # We store raw tuples in the cache because it's faster.
+                data: dict[str, tuple[float, int, str]] = {
+                    k: (*v,) for k, v in self.file_data.items()
+                }
+                pickle.dump(data, f, protocol=4)
+            os.replace(f.name, self.cache_file)
+        except OSError:
+            pass
+
+
+
+--- File: src/black/const.py ---
+DEFAULT_LINE_LENGTH = 88
+DEFAULT_EXCLUDES = r"/(\.direnv|\.eggs|\.git|\.hg|\.ipynb_checkpoints|\.mypy_cache|\.nox|\.pytest_cache|\.ruff_cache|\.tox|\.svn|\.venv|\.vscode|__pypackages__|_build|buck-out|build|dist|venv)/"  # noqa: B950
+DEFAULT_INCLUDES = r"(\.pyi?|\.ipynb)$"
+STDIN_PLACEHOLDER = "__BLACK_STDIN_FILENAME__"
+
+
+
+--- File: src/black/debug.py ---
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from typing import Any, TypeVar, Union
+
+from black.nodes import Visitor
+from black.output import out
+from black.parsing import lib2to3_parse
+from blib2to3.pgen2 import token
+from blib2to3.pytree import Leaf, Node, type_repr
+
+LN = Union[Leaf, Node]
+T = TypeVar("T")
+
+
+@dataclass
+class DebugVisitor(Visitor[T]):
+    tree_depth: int = 0
+    list_output: list[str] = field(default_factory=list)
+    print_output: bool = True
+
+    def out(self, message: str, *args: Any, **kwargs: Any) -> None:
+        self.list_output.append(message)
+        if self.print_output:
+            out(message, *args, **kwargs)
+
+    def visit_default(self, node: LN) -> Iterator[T]:
+        indent = " " * (2 * self.tree_depth)
+        if isinstance(node, Node):
+            _type = type_repr(node.type)
+            self.out(f"{indent}{_type}", fg="yellow")
+            self.tree_depth += 1
+            for child in node.children:
+                yield from self.visit(child)
+
+            self.tree_depth -= 1
+            self.out(f"{indent}/{_type}", fg="yellow", bold=False)
+        else:
+            _type = token.tok_name.get(node.type, str(node.type))
+            self.out(f"{indent}{_type}", fg="blue", nl=False)
+            if node.prefix:
+                # We don't have to handle prefixes for `Node` objects since
+                # that delegates to the first child anyway.
+                self.out(f" {node.prefix!r}", fg="green", bold=False, nl=False)
+            self.out(f" {node.value!r}", fg="blue", bold=False)
+
+    @classmethod
+    def show(cls, code: str | Leaf | Node) -> None:
+        """Pretty-print the lib2to3 AST of a given string of `code`.
+
+        Convenience method for debugging.
+        """
+        v: DebugVisitor[None] = DebugVisitor()
+        if isinstance(code, str):
+            code = lib2to3_parse(code)
+        list(v.visit(code))
+
+
+
+--- File: src/black/files.py ---
+import os
+import sys
+import tomllib
+from collections.abc import Iterable, Iterator, Sequence
+from functools import lru_cache
+from pathlib import Path
+from re import Pattern
+from typing import TYPE_CHECKING, Any, TextIO, Union
+
+from mypy_extensions import mypyc_attr
+from packaging.specifiers import InvalidSpecifier, Specifier, SpecifierSet
+from packaging.version import InvalidVersion, Version
+from pathspec import GitIgnoreSpec
+from pathspec.patterns.gitignore import GitIgnorePatternError
+
+from black.handle_ipynb_magics import jupyter_dependencies_are_installed
+from black.mode import TargetVersion
+from black.output import err
+from black.report import Report
+
+if TYPE_CHECKING:
+    import colorama
+
+
+@lru_cache
+def _load_toml(path: Path | str) -> dict[str, Any]:
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+@lru_cache
+def _cached_resolve(path: Path) -> Path:
+    return path.resolve()
+
+
+def find_project_root(
+    srcs: Sequence[str | Path], stdin_filename: str | None = None
+) -> tuple[Path | None, str | None]:
+    """Return a directory containing .git, .hg, or pyproject.toml.
+
+    pyproject.toml files are only considered if they contain a [tool.black]
+    section and are ignored otherwise.
+
+    That directory will be a common parent of all files and directories
+    passed in `srcs`.
+
+    If no directory in the tree contains a marker that would specify it's the
+    project root, the root of the file system is returned.
+
+    If the sources share no common parent at all (for example, they live on
+    different drives on Windows), there is no project root and
+    ``(None, None)`` is returned.
+
+    Returns a two-tuple with the first element as the project root path and
+    the second element as a string describing the method by which the
+    project root was discovered.
+    """
+    if stdin_filename is not None:
+        srcs = tuple(stdin_filename if s == "-" else s for s in srcs)
+
+    if not srcs:
+        resolved_srcs: tuple[str, ...] = (str(_cached_resolve(Path.cwd())),)
+    else:
+        resolved_srcs = tuple(
+            str(_cached_resolve(Path(Path.cwd(), src))) for src in srcs
+        )
+
+    return _find_project_root_cached(resolved_srcs)
+
+
+def is_filesystem_root(path: Path) -> bool:
+    """Return whether ``path`` resolves to the root of its filesystem."""
+    try:
+        resolved = path.resolve()
+    except (OSError, RuntimeError):
+        return False
+    return resolved == resolved.parent
+
+
+@lru_cache
+def _find_project_root_cached(srcs: tuple[str, ...]) -> tuple[Path | None, str | None]:
+    path_srcs = [Path(src) for src in srcs]
+
+    # A list of lists of parents for each 'src'. 'src' is included as a
+    # "parent" of itself if it is a directory
+    src_parents = [
+        list(path.parents) + ([path] if path.is_dir() else []) for path in path_srcs
+    ]
+
+    common_parents = set.intersection(*(set(parents) for parents in src_parents))
+    if not common_parents:
+        return None, None
+    common_base = max(common_parents, key=lambda path: path.parts)
+
+    for directory in (common_base, *common_base.parents):
+        if (directory / ".git").exists():
+            return directory, ".git directory"
+
+        if (directory / ".hg").is_dir():
+            return directory, ".hg directory"
+
+        if (directory / "pyproject.toml").is_file():
+            try:
+                pyproject_toml = _load_toml(directory / "pyproject.toml")
+            except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
+                return directory, "pyproject.toml"
+            tool = pyproject_toml.get("tool", {})
+            if isinstance(tool, dict) and "black" in tool:
+                return directory, "pyproject.toml"
+
+    return directory, "file system root"
+
+
+def find_pyproject_toml(
+    path_search_start: tuple[str, ...], stdin_filename: str | None = None
+) -> str | None:
+    """Find the absolute filepath to a pyproject.toml if it exists"""
+    path_project_root, _ = find_project_root(path_search_start, stdin_filename)
+    if path_project_root is not None:
+        path_pyproject_toml = path_project_root / "pyproject.toml"
+        if path_pyproject_toml.is_file():
+            return str(path_pyproject_toml)
+
+    try:
+        path_user_pyproject_toml = find_user_pyproject_toml()
+        return (
+            str(path_user_pyproject_toml)
+            if path_user_pyproject_toml.is_file()
+            else None
+        )
+    except (PermissionError, RuntimeError) as e:
+        # We do not have access to the user-level config directory, so ignore it.
+        err(f"Ignoring user configuration directory due to {e!r}")
+        return None
+
+
+@mypyc_attr(patchable=True)
+def parse_pyproject_toml(path_config: str) -> dict[str, Any]:
+    """Parse a pyproject toml file, pulling out relevant parts for Black.
+
+    If parsing fails or the Black configuration is not a table, raises ValueError.
+    """
+    pyproject_toml = _load_toml(path_config)
+    tool = pyproject_toml.get("tool", {})
+    if not isinstance(tool, dict):
+        raise ValueError("Config key tool must be a table")
+    config: dict[str, Any] = tool.get("black", {})
+    if not isinstance(config, dict):
+        raise ValueError("Config key tool.black must be a table")
+    config = {k.replace("--", "").replace("-", "_"): v for k, v in config.items()}
+
+    if "target_version" not in config:
+        inferred_target_version = infer_target_version(pyproject_toml)
+        if inferred_target_version is not None:
+            config["target_version"] = [v.name.lower() for v in inferred_target_version]
+
+    return config
+
+
+def infer_target_version(
+    pyproject_toml: dict[str, Any],
+) -> list[TargetVersion] | None:
+    """Infer Black's target version from the project metadata in pyproject.toml.
+
+    Supports the PyPA standard format (PEP 621):
+    https://packaging.python.org/en/latest/specifications/declaring-project-metadata/#requires-python
+
+    If the target version cannot be inferred, returns None.
+    """
+    project_metadata = pyproject_toml.get("project", {})
+    requires_python = project_metadata.get("requires-python", None)
+    if requires_python is not None:
+        try:
+            return parse_req_python_version(requires_python)
+        except InvalidVersion:
+            pass
+        try:
+            return parse_req_python_specifier(requires_python)
+        except (InvalidSpecifier, InvalidVersion):
+            pass
+
+    return None
+
+
+def parse_req_python_version(requires_python: str) -> list[TargetVersion] | None:
+    """Parse a version string (i.e. ``"3.7"``) to a list of TargetVersion.
+
+    If parsing fails, will raise a packaging.version.InvalidVersion error.
+    If the parsed version cannot be mapped to a valid TargetVersion, returns None.
+    """
+    version = Version(requires_python)
+    if version.release[0] != 3:
+        return None
+    try:
+        return [TargetVersion(version.release[1])]
+    except (IndexError, ValueError):
+        return None
+
+
+def parse_req_python_specifier(requires_python: str) -> list[TargetVersion] | None:
+    """Parse a specifier string (i.e. ``">=3.7,<3.10"``) to a list of TargetVersion.
+
+    If parsing fails, will raise a packaging.specifiers.InvalidSpecifier error.
+    If the parsed specifier cannot be mapped to a valid TargetVersion, returns None.
+    """
+    specifier_set = strip_specifier_set(SpecifierSet(requires_python))
+    if not specifier_set:
+        return None
+
+    target_version_map = {f"3.{v.value}": v for v in TargetVersion}
+    compatible_versions: list[str] = list(specifier_set.filter(target_version_map))
+    if compatible_versions:
+        return [target_version_map[v] for v in compatible_versions]
+    return None
+
+
+def strip_specifier_set(specifier_set: SpecifierSet) -> SpecifierSet:
+    """Strip minor versions for some specifiers in the specifier set.
+
+    For background on version specifiers, see PEP 440:
+    https://peps.python.org/pep-0440/#version-specifiers
+    """
+    specifiers = []
+    for s in specifier_set:
+        if "*" in str(s):
+            specifiers.append(s)
+        elif s.operator in ["~=", "==", ">=", "==="]:
+            version = Version(s.version)
+            stripped = Specifier(f"{s.operator}{version.major}.{version.minor}")
+            specifiers.append(stripped)
+        elif s.operator == ">":
+            version = Version(s.version)
+            if len(version.release) > 2:
+                s = Specifier(f">={version.major}.{version.minor}")
+            specifiers.append(s)
+        else:
+            specifiers.append(s)
+
+    return SpecifierSet(",".join(str(s) for s in specifiers))
+
+
+@lru_cache
+def find_user_pyproject_toml() -> Path:
+    r"""Return the path to the top-level user configuration for black.
+
+    This looks for ~\.black on Windows and ~/.config/black on Linux and other
+    Unix systems.
+
+    May raise:
+    - RuntimeError: if the current user has no homedir
+    - PermissionError: if the current process cannot access the user's homedir
+    """
+    if sys.platform == "win32":
+        # Windows
+        user_config_path = Path.home() / ".black"
+    else:
+        config_root = os.environ.get("XDG_CONFIG_HOME", "~/.config")
+        user_config_path = Path(config_root).expanduser() / "black"
+    return _cached_resolve(user_config_path)
+
+
+@lru_cache
+def get_gitignore(root: Path | None) -> GitIgnoreSpec:
+    """Return a GitIgnoreSpec matching gitignore content if present."""
+    if root is None:
+        return GitIgnoreSpec.from_lines([])
+    gitignore = root / ".gitignore"
+    lines: list[str] = []
+    if gitignore.is_file():
+        # Like git, skip a UTF-8 byte order mark. Otherwise it becomes part of the
+        # first pattern, which then never matches.
+        with gitignore.open(encoding="utf-8-sig") as gf:
+            lines = gf.readlines()
+    try:
+        return GitIgnoreSpec.from_lines(lines)
+    except GitIgnorePatternError as e:
+        err(f"Could not parse {gitignore}: {e}")
+        raise
+
+
+def resolves_outside_root_or_cannot_stat(
+    path: Path,
+    root: Path,
+    report: Report | None = None,
+) -> bool:
+    """
+    Returns whether the path is a symbolic link that points outside the
+    root directory. Also returns True if we failed to resolve the path.
+    """
+    try:
+        resolved_path = _cached_resolve(path)
+    except OSError as e:
+        if report:
+            report.path_ignored(path, f"cannot be read because {e}")
+        return True
+    try:
+        resolved_path.relative_to(root)
+    except ValueError:
+        if report:
+            report.path_ignored(path, f"is a symbolic link that points outside {root}")
+        return True
+    return False
+
+
+def _collapse_parent_dirs(relative_path: Path) -> Path:
+    """Collapse ".." in a root-relative path without resolving symlinks.
+
+    This way exclusion regexes see "generated/x.py" rather than
+    "src/../generated/x.py". If a symlink makes the collapsed path leave the
+    root, the path is kept as given.
+    """
+    collapsed = Path(os.path.normpath(relative_path))
+    if collapsed.parts[:1] == ("..",):
+        return relative_path
+    return collapsed
+
+
+def best_effort_relative_path(path: Path, root: Path) -> Path:
+    # Precondition: resolves_outside_root_or_cannot_stat(path, root) is False
+    try:
+        return _collapse_parent_dirs(path.absolute().relative_to(root))
+    except ValueError:
+        pass
+    root_parent = next((p for p in path.parents if _cached_resolve(p) == root), None)
+    if root_parent is not None:
+        return _collapse_parent_dirs(path.relative_to(root_parent))
+    # something adversarial, fallback to path guaranteed by precondition
+    return _cached_resolve(path).relative_to(root)
+
+
+def _path_is_ignored(
+    root_relative_path: str,
+    root: Path,
+    gitignore_dict: dict[Path, GitIgnoreSpec],
+    is_dir: bool,
+) -> bool:
+    path = root / root_relative_path
+    # Note that this logic is sensitive to the ordering of gitignore_dict. Callers must
+    # ensure that gitignore_dict is ordered from least specific to most specific.
+    for gitignore_path, pattern in gitignore_dict.items():
+        try:
+            relative_path = path.relative_to(gitignore_path).as_posix()
+            if is_dir:
+                relative_path = relative_path + "/"
+        except ValueError:
+            break
+        if pattern.match_file(relative_path):
+            return True
+    return False
+
+
+def path_is_excluded(
+    normalized_path: str,
+    pattern: Pattern[str] | None,
+) -> bool:
+    match = pattern.search(normalized_path) if pattern else None
+    return bool(match and match.group(0))
+
+
+def gen_python_files(
+    paths: Iterable[Path],
+    root: Path,
+    include: Pattern[str],
+    exclude: Pattern[str],
+    extend_exclude: Pattern[str] | None,
+    force_exclude: Pattern[str] | None,
+    report: Report,
+    gitignore_dict: dict[Path, GitIgnoreSpec] | None,
+    *,
+    verbose: bool,
+    quiet: bool,
+) -> Iterator[Path]:
+    """Generate all files under `path` whose paths are not excluded by the
+    `exclude_regex`, `extend_exclude`, or `force_exclude` regexes,
+    but are included by the `include` regex.
+
+    Symbolic links pointing outside of the `root` directory are ignored.
+
+    `report` is where output about exclusions goes.
+    """
+
+    assert root.is_absolute(), f"INTERNAL ERROR: `root` must be absolute but is {root}"
+    for child in paths:
+        assert child.is_absolute()
+        root_relative_path = child.relative_to(root).as_posix()
+        is_dir = child.is_dir()
+
+        # First ignore files matching .gitignore, if passed
+        if gitignore_dict and _path_is_ignored(
+            root_relative_path, root, gitignore_dict, is_dir
+        ):
+            report.path_ignored(child, "matches a .gitignore file content")
+            continue
+
+        # Then ignore with `--exclude` `--extend-exclude` and `--force-exclude` options.
+        root_relative_path = "/" + root_relative_path
+        if is_dir:
+            root_relative_path += "/"
+
+        if path_is_excluded(root_relative_path, exclude):
+
+... [file ini memiliki total 466 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/black/lines.py ---
+import itertools
+import math
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass, field
+from typing import NamedTuple, Optional, TypeVar, Union, cast
+
+from black.brackets import COMMA_PRIORITY, DOT_PRIORITY, BracketTracker
+from black.comments import FMT_ON, contains_fmt_directive
+from black.mode import Mode, Preview
+from black.nodes import (
+    BRACKETS,
+    CLOSING_BRACKETS,
+    COMPARATORS,
+    MATH_OPERATORS,
+    OPENING_BRACKETS,
+    STANDALONE_COMMENT,
+    TEST_DESCENDANTS,
+    child_towards,
+    first_leaf,
+    is_docstring,
+    is_generator,
+    is_import,
+    is_multiline_string,
+    is_one_element_subscript,
+    is_one_sequence_between,
+    is_one_tuple,
+    is_tuple,
+    is_type_comment,
+    is_type_ignore_comment,
+    is_with_or_async_with_stmt,
+    last_leaf,
+    make_simple_prefix,
+    replace_child,
+    syms,
+    whitespace,
+)
+from black.strings import str_width
+from blib2to3.pgen2 import token
+from blib2to3.pytree import Leaf, Node
+
+# types
+T = TypeVar("T")
+Index = int
+LeafID = int
+LN = Union[Leaf, Node]
+
+
+@dataclass
+class Line:
+    """Holds leaves and comments. Can be printed with `str(line)`."""
+
+    mode: Mode = field(repr=False)
+    depth: int = 0
+    leaves: list[Leaf] = field(default_factory=list)
+    # keys ordered like `leaves`
+    comments: dict[LeafID, list[Leaf]] = field(default_factory=dict)
+    bracket_tracker: BracketTracker = field(default_factory=BracketTracker)
+    inside_brackets: bool = False
+    should_split_rhs: bool = False
+    magic_trailing_comma: Leaf | None = None
+    _complex_subscript_cache: dict[LeafID, bool] = field(
+        default_factory=dict, repr=False
+    )
+
+    def append(
+        self, leaf: Leaf, preformatted: bool = False, track_bracket: bool = False
+    ) -> None:
+        """Add a new `leaf` to the end of the line.
+
+        Unless `preformatted` is True, the `leaf` will receive a new consistent
+        whitespace prefix and metadata applied by :class:`BracketTracker`.
+        Trailing commas are maybe removed, unpacked for loop variables are
+        demoted from being delimiters.
+
+        Inline comments are put aside.
+        """
+        has_value = (
+            leaf.type in BRACKETS
+            # empty fstring and tstring middles must not be truncated
+            or leaf.type in (token.FSTRING_MIDDLE, token.TSTRING_MIDDLE)
+            or bool(leaf.value.strip())
+        )
+        if not has_value:
+            return
+
+        if leaf.type == token.COLON and self.is_class_paren_empty:
+            del self.leaves[-2:]
+        if self.leaves and not preformatted:
+            # Note: at this point leaf.prefix should be empty except for
+            # imports, for which we only preserve newlines.
+            leaf.prefix += whitespace(
+                leaf,
+                complex_subscript=self.is_complex_subscript(leaf),
+                mode=self.mode,
+            )
+        if self.inside_brackets or not preformatted or track_bracket:
+            self.bracket_tracker.mark(leaf)
+            if self.mode.magic_trailing_comma:
+                if self.has_magic_trailing_comma(leaf):
+                    self.magic_trailing_comma = leaf
+            elif self.has_magic_trailing_comma(leaf) and not (
+                # The trailing comma of a one-element tuple or subscript is
+                # syntactically required, not magic, so it must never be removed.
+                # This is normally caught by has_magic_trailing_comma, but that
+                # check misses it when the opening bracket was split onto an
+                # earlier line (for example by a standalone comment inside the
+                # brackets), so verify against the tree here before dropping it.
+                leaf.parent is not None
+                and (is_one_tuple(leaf.parent) or is_one_element_subscript(leaf.parent))
+            ):
+                self.remove_trailing_comma()
+        if not self.append_comment(leaf):
+            self.leaves.append(leaf)
+
+    def append_safe(self, leaf: Leaf, preformatted: bool = False) -> None:
+        """Like :func:`append()` but disallow invalid standalone comment structure.
+
+        Raises ValueError when any `leaf` is appended after a standalone comment
+        or when a standalone comment is not the first leaf on the line.
+        """
+        if (
+            self.bracket_tracker.depth == 0
+            or self.bracket_tracker.any_open_for_or_lambda()
+        ):
+            if self.is_comment:
+                raise ValueError("cannot append to standalone comments")
+
+            if self.leaves and leaf.type == STANDALONE_COMMENT:
+                raise ValueError(
+                    "cannot append standalone comments to a populated line"
+                )
+
+        self.append(leaf, preformatted=preformatted)
+
+    @property
+    def is_comment(self) -> bool:
+        """Is this line a standalone comment?"""
+        return len(self.leaves) == 1 and self.leaves[0].type == STANDALONE_COMMENT
+
+    @property
+    def is_decorator(self) -> bool:
+        """Is this line a decorator?"""
+        return bool(self) and self.leaves[0].type == token.AT
+
+    @property
+    def is_import(self) -> bool:
+        """Is this an import line?"""
+        return bool(self) and is_import(self.leaves[0])
+
+    @property
+    def is_with_or_async_with_stmt(self) -> bool:
+        """Is this a with_stmt line?"""
+        return bool(self) and is_with_or_async_with_stmt(self.leaves[0])
+
+    @property
+    def is_class(self) -> bool:
+        """Is this line a class definition?"""
+        return (
+            bool(self)
+            and self.leaves[0].type == token.NAME
+            and self.leaves[0].value == "class"
+        )
+
+    @property
+    def is_stub_class(self) -> bool:
+        """Is this line a class definition with a body consisting only of "..."?"""
+        return self.is_class and self.leaves[-3:] == [
+            Leaf(token.DOT, ".") for _ in range(3)
+        ]
+
+    @property
+    def is_def(self) -> bool:
+        """Is this a function definition? (Also returns True for async defs.)"""
+        try:
+            first_leaf = self.leaves[0]
+        except IndexError:
+            return False
+
+        try:
+            second_leaf: Leaf | None = self.leaves[1]
+        except IndexError:
+            second_leaf = None
+        return (first_leaf.type == token.NAME and first_leaf.value == "def") or (
+            first_leaf.type == token.ASYNC
+            and second_leaf is not None
+            and second_leaf.type == token.NAME
+            and second_leaf.value == "def"
+        )
+
+    @property
+    def is_stub_def(self) -> bool:
+        """Is this line a function definition with a body consisting only of "..."?"""
+        return self.is_def and self.leaves[-4:] == [Leaf(token.COLON, ":")] + [
+            Leaf(token.DOT, ".") for _ in range(3)
+        ]
+
+    @property
+    def is_class_paren_empty(self) -> bool:
+        """Is this a class with no base classes but using parentheses?
+
+        Those are unnecessary and should be removed.
+        """
+        return (
+            bool(self)
+            and len(self.leaves) == 4
+            and self.is_class
+            and self.leaves[2].type == token.LPAR
+            and self.leaves[2].value == "("
+            and self.leaves[3].type == token.RPAR
+            and self.leaves[3].value == ")"
+        )
+
+    @property
+    def is_docstring(self) -> bool:
+        """Is the line a docstring?"""
+        return bool(self) and is_docstring(self.leaves[0])
+
+    @property
+    def is_chained_assignment(self) -> bool:
+        """Is the line a chained assignment"""
+        return [leaf.type for leaf in self.leaves].count(token.EQUAL) > 1
+
+    @property
+    def opens_block(self) -> bool:
+        """Does this line open a new level of indentation."""
+        if len(self.leaves) == 0:
+            return False
+        return self.leaves[-1].type == token.COLON
+
+    def is_fmt_pass_converted(
+        self, *, first_leaf_matches: Callable[[Leaf], bool] | None = None
+    ) -> bool:
+        """Is this line converted from fmt off/skip code?
+
+        If first_leaf_matches is not None, it only returns True if the first
+        leaf of converted code matches.
+        """
+        if len(self.leaves) != 1:
+            return False
+        leaf = self.leaves[0]
+        if (
+            leaf.type != STANDALONE_COMMENT
+            or leaf.fmt_pass_converted_first_leaf is None
+        ):
+            return False
+        return first_leaf_matches is None or first_leaf_matches(
+            leaf.fmt_pass_converted_first_leaf
+        )
+
+    def contains_standalone_comments(self) -> bool:
+        """If so, needs to be split before emitting."""
+        for leaf in self.leaves:
+            if leaf.type == STANDALONE_COMMENT:
+                return True
+
+        return False
+
+    def contains_implicit_multiline_string_with_comments(self) -> bool:
+        """Check if we have an implicit multiline string with comments on the line"""
+        for leaf_type, leaf_group_iterator in itertools.groupby(
+            self.leaves, lambda leaf: leaf.type
+        ):
+            if leaf_type != token.STRING:
+                continue
+            leaf_list = list(leaf_group_iterator)
+            if len(leaf_list) == 1:
+                continue
+            if leaf_list[-1] is self.leaves[-1] and any(self.comments.values()):
+                # Joining the line would print its comments after these strings.
+                return True
+            for leaf in leaf_list:
+                if self.comments_after(leaf):
+                    return True
+        return False
+
+    def contains_uncollapsable_type_comments(self) -> bool:
+        ignored_ids = set()
+        try:
+            last_leaf = self.leaves[-1]
+            ignored_ids.add(id(last_leaf))
+            if last_leaf.type == token.COMMA or (
+                last_leaf.type == token.RPAR and not last_leaf.value
+            ):
+                # When trailing commas or optional parens are inserted by Black for
+                # consistency, comments after the previous last element are not moved
+                # (they don't have to, rendering will still be correct).  So we ignore
+                # trailing commas and invisible.
+                last_leaf = self.leaves[-2]
+                ignored_ids.add(id(last_leaf))
+        except IndexError:
+            return False
+
+        # A type comment is uncollapsable if it is attached to a leaf
+        # that isn't at the end of the line (since that could cause it
+        # to get associated to a different argument) or if there are
+        # comments before it (since that could cause it to get hidden
+        # behind a comment.
+        comment_seen = False
+        for leaf_id, comments in self.comments.items():
+            for comment in comments:
+                if is_type_comment(comment, mode=self.mode):
+                    if comment_seen or (
+                        not is_type_ignore_comment(comment, mode=self.mode)
+                        and leaf_id not in ignored_ids
+                    ):
+                        return True
+
+                comment_seen = True
+
+        return False
+
+    def contains_multiple_type_ignores_at_current_depth(self) -> bool:
+        # Count real brackets instead of using `leaf.bracket_depth`, which is also
+        # raised for loop variables and lambda parameters.
+        count = 0
+        depth = 0
+        for leaf in self.leaves:
+            if leaf.type in CLOSING_BRACKETS:
+                depth -= 1
+            if depth == 0:
+                for comment in self.comments_after(leaf):
+                    if is_type_ignore_comment(comment, mode=self.mode):
+                        count += 1
+                        if count > 1:
+                            return True
+            if leaf.type in OPENING_BRACKETS:
+                depth += 1
+        return False
+
+    def contains_unsplittable_type_ignore(self) -> bool:
+        if not self.leaves:
+            return False
+
+        # If a 'type: ignore' is attached to the end of a line, we
+        # can't split the line, because we can't know which of the
+        # subexpressions the ignore was meant to apply to.
+        #
+        # We only want this to apply to actual physical lines from the
+        # original source, though: we don't want the presence of a
+        # 'type: ignore' at the end of a multiline expression to
+        # justify pushing it all onto one line. Thus we
+        # (unfortunately) need to check the actual source lines and
+        # only report an unsplittable 'type: ignore' if this line was
+        # one line in the original code.
+
+        # Grab the first and last line numbers, skipping generated leaves
+        first_line = next((leaf.lineno for leaf in self.leaves if leaf.lineno != 0), 0)
+        last_line = next(
+            (leaf.lineno for leaf in reversed(self.leaves) if leaf.lineno != 0), 0
+        )
+
+        if first_line == last_line and first_line != 0:
+            # We look at the last two leaves since a comma or an
+            # invisible paren could have been added at the end of the
+            # line.
+            for node in self.leaves[-2:]:
+                for comment in self.comments.get(id(node), []):
+                    if is_type_ignore_comment(comment, mode=self.mode):
+                        return True
+
+        return False
+
+    def contains_multiline_strings(self) -> bool:
+        return any(is_multiline_string(leaf) for leaf in self.leaves)
+
+    def has_magic_trailing_comma(self, closing: Leaf) -> bool:
+        """Return True if we have a magic trailing comma, that is when:
+        - there's a trailing comma here
+        - it's not from single-element square bracket indexing
+        - it's not a one-tuple
+        """
+        if not (
+            closing.type in CLOSING_BRACKETS
+            and self.leaves
+            and self.leaves[-1].type == token.COMMA
+        ):
+            return False
+
+        if closing.type == token.RBRACE:
+            return True
+
+        if closing.type == token.RSQB:
+            if (
+                closing.parent is not None
+                and closing.parent.type == syms.trailer
+                and closing.opening_bracket is not None
+                and is_one_sequence_between(
+                    closing.opening_bracket,
+                    closing,
+                    self.leaves,
+                    brackets=(token.LSQB, token.RSQB),
+                )
+            ):
+                assert closing.prev_sibling is not None
+                assert closing.prev_sibling.type == syms.subscriptlist
+                return False
+
+            return True
+
+        if self.is_import:
+
+... [file ini memiliki total 1901 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/black/nodes.py ---
+"""
+blib2to3 Node/Leaf transformation-related utility functions.
+"""
+
+from collections.abc import Iterator
+from typing import Final, Generic, Literal, TypeGuard, TypeVar, Union
+
+from mypy_extensions import mypyc_attr
+
+from black.mode import Mode, Preview
+from black.strings import get_string_prefix, has_triple_quotes
+from blib2to3 import pygram
+from blib2to3.pgen2 import token
+from blib2to3.pytree import NL, Leaf, Node, type_repr
+
+# The CLI cache directory is not known until Click parses the command line.
+pygram.initialize(save=False)
+syms: Final = pygram.python_symbols
+
+
+# types
+T = TypeVar("T")
+LN = Union[Leaf, Node]
+LeafID = int
+NodeType = int
+
+
+WHITESPACE: Final = {token.DEDENT, token.INDENT, token.NEWLINE}
+STATEMENT: Final = {
+    syms.if_stmt,
+    syms.while_stmt,
+    syms.for_stmt,
+    syms.try_stmt,
+    syms.except_clause,
+    syms.with_stmt,
+    syms.funcdef,
+    syms.classdef,
+    syms.match_stmt,
+    syms.case_block,
+}
+STANDALONE_COMMENT: Final = 153
+token.tok_name[STANDALONE_COMMENT] = "STANDALONE_COMMENT"
+LOGIC_OPERATORS: Final = {"and", "or"}
+COMPARATORS: Final = {
+    token.LESS,
+    token.GREATER,
+    token.EQEQUAL,
+    token.NOTEQUAL,
+    token.LESSEQUAL,
+    token.GREATEREQUAL,
+}
+MATH_OPERATORS: Final = {
+    token.VBAR,
+    token.CIRCUMFLEX,
+    token.AMPER,
+    token.LEFTSHIFT,
+    token.RIGHTSHIFT,
+    token.PLUS,
+    token.MINUS,
+    token.STAR,
+    token.SLASH,
+    token.DOUBLESLASH,
+    token.PERCENT,
+    token.AT,
+    token.TILDE,
+    token.DOUBLESTAR,
+}
+STARS: Final = {token.STAR, token.DOUBLESTAR}
+VARARGS_SPECIALS: Final = STARS | {token.SLASH}
+VARARGS_PARENTS: Final = {
+    syms.arglist,
+    syms.argument,  # double star in arglist
+    syms.trailer,  # single argument to call
+    syms.typedargslist,
+    syms.varargslist,  # lambdas
+    syms.typevartuple,  # star in a PEP 695 type parameter list
+    syms.paramspec,  # double star in a PEP 695 type parameter list
+}
+UNPACKING_PARENTS: Final = {
+    syms.atom,  # single element of a list or set literal
+    syms.dictsetmaker,
+    syms.listmaker,
+    syms.testlist_gexp,
+    syms.testlist_star_expr,
+    syms.subject_expr,
+    syms.pattern,
+}
+TEST_DESCENDANTS: Final = {
+    syms.test,
+    syms.lambdef,
+    syms.or_test,
+    syms.and_test,
+    syms.not_test,
+    syms.comparison,
+    syms.star_expr,
+    syms.subscript_star,
+    syms.expr,
+    syms.xor_expr,
+    syms.and_expr,
+    syms.shift_expr,
+    syms.arith_expr,
+    syms.trailer,
+    syms.term,
+    syms.power,
+    syms.namedexpr_test,
+}
+TYPED_NAMES: Final = {syms.tname, syms.tname_star}
+ASSIGNMENTS: Final = {
+    "=",
+    "+=",
+    "-=",
+    "*=",
+    "@=",
+    "/=",
+    "%=",
+    "&=",
+    "|=",
+    "^=",
+    "<<=",
+    ">>=",
+    "**=",
+    "//=",
+    ":",
+}
+
+IMPLICIT_TUPLE: Final = {syms.testlist, syms.testlist_star_expr, syms.exprlist}
+BRACKET: Final = {
+    token.LPAR: token.RPAR,
+    token.LSQB: token.RSQB,
+    token.LBRACE: token.RBRACE,
+}
+OPENING_BRACKETS: Final = set(BRACKET.keys())
+CLOSING_BRACKETS: Final = set(BRACKET.values())
+BRACKETS: Final = OPENING_BRACKETS | CLOSING_BRACKETS
+ALWAYS_NO_SPACE: Final = CLOSING_BRACKETS | {
+    token.COMMA,
+    STANDALONE_COMMENT,
+    token.FSTRING_MIDDLE,
+    token.FSTRING_END,
+    token.TSTRING_MIDDLE,
+    token.TSTRING_END,
+    token.BANG,
+}
+
+
+@mypyc_attr(allow_interpreted_subclasses=True)
+class Visitor(Generic[T]):
+    """Basic lib2to3 visitor that yields things of type `T` on `visit()`."""
+
+    def visit(self, node: LN) -> Iterator[T]:
+        """Main method to visit `node` and its children.
+
+        It tries to find a `visit_*()` method for the given `node.type`, like
+        `visit_simple_stmt` for Node objects or `visit_INDENT` for Leaf objects.
+        If no dedicated `visit_*()` method is found, chooses `visit_default()`
+        instead.
+
+        Then yields objects of type `T` from the selected visitor.
+        """
+        if node.type < 256:
+            name = token.tok_name[node.type]
+        else:
+            name = str(type_repr(node.type))
+        # We explicitly branch on whether a visitor exists (instead of
+        # using self.visit_default as the default arg to getattr) in order
+        # to save needing to create a bound method object and so mypyc can
+        # generate a native call to visit_default.
+        visitf = getattr(self, f"visit_{name}", None)
+        if visitf:
+            yield from visitf(node)
+        else:
+            yield from self.visit_default(node)
+
+    def visit_default(self, node: LN) -> Iterator[T]:
+        """Default `visit_*()` implementation. Recurses to children of `node`."""
+        if isinstance(node, Node):
+            for child in node.children:
+                yield from self.visit(child)
+
+
+def whitespace(leaf: Leaf, *, complex_subscript: bool, mode: Mode) -> str:
+    """Return whitespace prefix if needed for the given `leaf`.
+
+    `complex_subscript` signals whether the given leaf is part of a subscription
+    which has non-trivial arguments, like arithmetic expressions or function calls.
+    """
+    NO: Final[str] = ""
+    SPACE: Final[str] = " "
+    DOUBLESPACE: Final[str] = "  "
+    t = leaf.type
+    p = leaf.parent
+    v = leaf.value
+    if t in ALWAYS_NO_SPACE:
+        return NO
+
+    if t == token.COMMENT:
+        return DOUBLESPACE
+
+    assert p is not None, f"INTERNAL ERROR: hand-made leaf without parent: {leaf!r}"
+    if t == token.COLON and p.type not in {
+        syms.subscript,
+        syms.subscriptlist,
+        syms.sliceop,
+    }:
+        return NO
+
+    if t == token.LBRACE and p.type in (
+        syms.fstring_replacement_field,
+        syms.tstring_replacement_field,
+    ):
+        return NO
+
+    prev = leaf.prev_sibling
+    if not prev:
+        prevp = preceding_leaf(p)
+        if not prevp or prevp.type in OPENING_BRACKETS:
+            return NO
+
+        if t == token.COLON:
+            if prevp.type == token.COLON:
+                return NO
+
+            elif prevp.type != token.COMMA and not complex_subscript:
+                return NO
+
+            return SPACE
+
+        if prevp.type == token.EQUAL:
+            if prevp.parent:
+                if prevp.parent.type in {
+                    syms.arglist,
+                    syms.argument,
+                    syms.parameters,
+                    syms.varargslist,
+                }:
+                    return NO
+
+                elif prevp.parent.type == syms.typedargslist:
+                    # A bit hacky: if the equal sign has whitespace, it means we
+                    # previously found it's a typed argument.  So, we're using
+                    # that, too.
+                    return prevp.prefix
+
+        elif (
+            prevp.type == token.STAR
+            and parent_type(prevp) in (syms.star_expr, syms.subscript_star)
+            and parent_type(prevp.parent) in (syms.subscriptlist, syms.tname_star)
+        ):
+            # No space between typevar tuples or unpacking them.
+            return NO
+
+        elif prevp.type in VARARGS_SPECIALS:
+            if is_vararg(prevp, within=VARARGS_PARENTS | UNPACKING_PARENTS):
+                return NO
+
+        elif prevp.type == token.COLON:
+            if prevp.parent and prevp.parent.type in {syms.subscript, syms.sliceop}:
+                return SPACE if complex_subscript else NO
+
+        elif (
+            prevp.parent
+            and prevp.parent.type == syms.factor
+            and prevp.type in MATH_OPERATORS
+        ):
+            return NO
+
+        elif prevp.type == token.AT and p.parent and p.parent.type == syms.decorator:
+            # no space in decorators
+            return NO
+
+    elif prev.type in OPENING_BRACKETS:
+        return NO
+
+    elif prev.type == token.BANG:
+        return NO
+
+    if p.type in {syms.parameters, syms.arglist}:
+        # untyped function signatures or calls
+        if not prev or prev.type != token.COMMA:
+            return NO
+
+    elif p.type == syms.varargslist:
+        # lambdas
+        if prev and prev.type != token.COMMA:
+            return NO
+
+    elif p.type == syms.typedargslist:
+        # typed function signatures
+        if not prev:
+            return NO
+
+        if t == token.EQUAL:
+            if prev.type not in TYPED_NAMES:
+                return NO
+
+        elif prev.type == token.EQUAL:
+            # A bit hacky: if the equal sign has whitespace, it means we
+            # previously found it's a typed argument.  So, we're using that, too.
+            return prev.prefix
+
+        elif prev.type != token.COMMA:
+            return NO
+
+    elif p.type in TYPED_NAMES:
+        # type names
+        if not prev:
+            prevp = preceding_leaf(p)
+            if not prevp or prevp.type != token.COMMA:
+                return NO
+
+    elif p.type == syms.trailer:
+        # attributes and calls
+        if t == token.LPAR or t == token.RPAR:
+            return NO
+
+        if not prev:
+            if t == token.DOT or t == token.LSQB:
+                return NO
+
+        elif prev.type != token.COMMA:
+            return NO
+
+    elif p.type == syms.argument:
+        # single argument
+        if t == token.EQUAL:
+            return NO
+
+        if not prev:
+            prevp = preceding_leaf(p)
+            if not prevp or prevp.type == token.LPAR:
+                return NO
+
+        elif prev.type in {token.EQUAL} | VARARGS_SPECIALS:
+            return NO
+
+    elif p.type == syms.decorator:
+        # decorators
+        return NO
+
+    elif p.type == syms.dotted_name:
+        if prev:
+            return NO
+
+        prevp = preceding_leaf(p)
+        if not prevp or prevp.type == token.AT or prevp.type == token.DOT:
+            return NO
+
+    elif p.type == syms.classdef:
+        if t == token.LPAR:
+            return NO
+
+        if prev and prev.type == token.LPAR:
+            return NO
+
+    elif p.type in {syms.subscript, syms.sliceop}:
+        # indexing
+        if not prev:
+            assert p.parent is not None, "subscripts are always parented"
+            if p.parent.type == syms.subscriptlist:
+                return SPACE
+
+            return NO
+
+        elif t == token.COLONEQUAL or prev.type == token.COLONEQUAL:
+            return SPACE
+
+        elif not complex_subscript:
+            return NO
+
+    elif p.type == syms.atom:
+        if prev and t == token.DOT:
+            # dots, but not the first one.
+            return NO
+
+    elif p.type == syms.dictsetmaker:
+        # dict unpacking
+        if prev and prev.type == token.DOUBLESTAR:
+            return NO
+
+    elif p.type in {syms.factor, syms.star_expr, syms.subscript_star}:
+        # unary ops
+        if not prev:
+            prevp = preceding_leaf(p)
+            if not prevp or prevp.type in OPENING_BRACKETS:
+                return NO
+
+            prevp_parent = prevp.parent
+            assert prevp_parent is not None
+            if prevp.type == token.COLON and prevp_parent.type in {
+                syms.subscript,
+                syms.sliceop,
+            }:
+                return NO
+
+            elif prevp.type == token.EQUAL and prevp_parent.type == syms.argument:
+                return NO
+
+        elif t in {token.NAME, token.NUMBER, token.STRING}:
+            return NO
+
+
+... [file ini memiliki total 1181 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/black/py.typed ---
+
+
+
+--- File: src/black/rusty.py ---
+"""An error-handling model influenced by that used by the Rust programming language
+
+See https://doc.rust-lang.org/book/ch09-00-error-handling.html.
+"""
+
+from typing import Generic, TypeVar, Union
+
+T = TypeVar("T")
+E = TypeVar("E", bound=Exception)
+
+
+class Ok(Generic[T]):
+    def __init__(self, value: T) -> None:
+        self._value = value
+
+    def ok(self) -> T:
+        return self._value
+
+
+class Err(Generic[E]):
+    def __init__(self, e: E) -> None:
+        self._e = e
+
+    def err(self) -> E:
+        return self._e
+
+
+Result = Union[Ok[T], Err[E]]
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

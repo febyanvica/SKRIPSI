@@ -1,0 +1,1372 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: src/core/model.js ---
+import RecordSet from '#src/core/recordSet.js';
+
+export default class Model {
+  static instances = {};
+  static indexedInstances = {};
+  static getterCache = {};
+
+  static prepare(model, indexes) {
+    const name = model.name;
+
+    // Create an array for each model to store instances
+    if (!Model.instances[name]) Model.instances[name] = [];
+
+    // Create a map for each index to speed up queries
+    if (indexes && indexes.length) {
+      // Store indexes for future usage
+      model.indexes = indexes;
+
+      if (!Model.indexedInstances[name]) {
+        Model.indexedInstances[name] = indexes.reduce((acc, index) => {
+          acc[index] = new Map();
+          return acc;
+        }, {});
+      }
+    }
+
+    // Cache getters, using a WeakMap for each model/key pair
+    if (!Model.getterCache[name]) Model.getterCache[name] = {};
+
+    Object.entries(Object.getOwnPropertyDescriptors(model.prototype)).forEach(
+      ([key, descriptor]) => {
+        // Find getter functions, create the WeakMap, redefine the getter
+        if (typeof descriptor.get === 'function') {
+          Model.getterCache[name][key] = new WeakMap();
+          Object.defineProperty(model.prototype, key, {
+            get() {
+              if (!Model.getterCache[name][key].has(this)) {
+                // This calls the getter function and caches the result
+                Model.getterCache[name][key].set(
+                  this,
+                  descriptor.get.call(this)
+                );
+              }
+              return Model.getterCache[name][key].get(this);
+            },
+          });
+        }
+      }
+    );
+  }
+
+  constructor(data) {
+    const modelName = this.constructor.name;
+
+    Model.instances[modelName].push(this);
+
+    const modelIndexes = this.constructor.indexes || [];
+    if (!modelIndexes.length) return;
+
+    modelIndexes.forEach(index => {
+      Model.indexedInstances[modelName][index].set(data[index], this);
+    });
+  }
+
+  static get all() {
+    return RecordSet.from(Model.instances[this.name] || []);
+  }
+
+  static where(query) {
+    return this.all.where(query);
+  }
+
+  static order(comparator) {
+    return this.all.order(comparator);
+  }
+
+  static scope(...scopes) {
+    return scopes.reduce((acc, scope) => this[scope](acc), this.all);
+  }
+
+  static find(id) {
+    return Model.indexedInstances[this.name].id.get(id);
+  }
+
+  static search(idOrSlug) {
+    const searchTerm = idOrSlug
+      .replace(/^\//, '')
+      .replace(/\/$/, '')
+      .toLowerCase();
+    return this.find(searchTerm);
+  }
+
+  static searchAll(...idsOrSlugs) {
+    return idsOrSlugs.map(idOrSlug => this.search(idOrSlug));
+  }
+}
+
+
+
+--- File: src/lib/loader.js ---
+import fs from 'fs';
+
+import models from '#src/models/models.js';
+import serializers from '#src/serializers/serializers.js';
+import pages from '#src/adapters/page/page.js';
+import Model from '#src/core/model.js';
+import SearchIndex from '#src/lib/searchIndex.js';
+import Page from '#src/adapters/page.js';
+import AstroContent from '#src/lib/astroContent.js';
+import Feed from '#src/lib/feed.js';
+import Sitemap from '#src/lib/sitemap.js';
+import Redirects from '#src/lib/redirects.js';
+import PreparedQueries from '#src/lib/preparedQueries.js';
+import TimestampDump from '#src/lib/timestampDump.js';
+import DocumentIndex from '#src/lib/search/documentIndex.js';
+import ContentComponents from '#src/lib/contentComponents.js';
+
+import factories from '#spec/factories/factories.js';
+
+import settings from '#src/config/settings.js';
+
+export default class Loader {
+  static loadModules() {
+    return {
+      settings,
+      models,
+      serializers,
+      pages,
+      Model,
+      SearchIndex,
+      Page,
+      AstroContent,
+      Feed,
+      Sitemap,
+      Redirects,
+      PreparedQueries,
+      TimestampDump,
+      DocumentIndex,
+      ContentComponents,
+    };
+  }
+
+  static importData() {
+    if (!this.importedData) {
+      const data = fs.readFileSync(settings.paths.contentJSON, 'utf8');
+
+      this.importedData = JSON.parse(data, (key, value) => {
+        if (!value?.model) return value;
+        return new models[value.model](value);
+      });
+    }
+
+    return this.importedData;
+  }
+
+  static buildFactories() {
+    return Object.entries(factories).reduce(
+      (acc, [factoryName, { model, base, traits }]) => {
+        acc[factoryName] = {
+          create: (...desiredTraits) => {
+            const data = { ...base };
+            desiredTraits.forEach(trait => {
+              if (typeof trait === 'string') {
+                Object.assign(data, traits[trait]);
+              } else {
+                Object.assign(data, trait);
+              }
+            });
+            return new models[model](data);
+          },
+        };
+        return acc;
+      },
+      {}
+    );
+  }
+}
+
+
+
+--- File: CODE_OF_CONDUCT.md ---
+# Contributor Covenant Code of Conduct
+
+## Our Pledge
+
+We as members, contributors, and leaders pledge to make participation in our
+community a harassment-free experience for everyone, regardless of age, body
+size, visible or invisible disability, ethnicity, sex characteristics, gender
+identity and expression, level of experience, education, socio-economic status,
+nationality, personal appearance, race, caste, color, religion, or sexual
+identity and orientation.
+
+We pledge to act and interact in ways that contribute to an open, welcoming,
+diverse, inclusive, and healthy community.
+
+## Our Standards
+
+Examples of behavior that contributes to a positive environment for our
+community include:
+
+* Demonstrating empathy and kindness toward other people
+* Being respectful of differing opinions, viewpoints, and experiences
+* Giving and gracefully accepting constructive feedback
+* Accepting responsibility and apologizing to those affected by our mistakes,
+  and learning from the experience
+* Focusing on what is best not just for us as individuals, but for the overall
+  community
+
+Examples of unacceptable behavior include:
+
+* The use of sexualized language or imagery, and sexual attention or advances of
+  any kind
+* Trolling, insulting or derogatory comments, and personal or political attacks
+* Public or private harassment
+* Publishing others' private information, such as a physical or email address,
+  without their explicit permission
+* Other conduct which could reasonably be considered inappropriate in a
+  professional setting
+
+## Enforcement Responsibilities
+
+Community leaders are responsible for clarifying and enforcing our standards of
+acceptable behavior and will take appropriate and fair corrective action in
+response to any behavior that they deem inappropriate, threatening, offensive,
+or harmful.
+
+Community leaders have the right and responsibility to remove, edit, or reject
+comments, commits, code, wiki edits, issues, and other contributions that are
+not aligned to this Code of Conduct, and will communicate reasons for moderation
+decisions when appropriate.
+
+## Scope
+
+This Code of Conduct applies within all community spaces, and also applies when
+an individual is officially representing the community in public spaces.
+Examples of representing our community include using an official e-mail address,
+posting via an official social media account, or acting as an appointed
+representative at an online or offline event.
+
+## Enforcement
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported to the community leaders responsible for enforcement at
+[INSERT CONTACT METHOD].
+All complaints will be reviewed and investigated promptly and fairly.
+
+All community leaders are obligated to respect the privacy and security of the
+reporter of any incident.
+
+## Enforcement Guidelines
+
+Community leaders will follow these Community Impact Guidelines in determining
+the consequences for any action they deem in violation of this Code of Conduct:
+
+### 1. Correction
+
+**Community Impact**: Use of inappropriate language or other behavior deemed
+unprofessional or unwelcome in the community.
+
+**Consequence**: A private, written warning from community leaders, providing
+clarity around the nature of the violation and an explanation of why the
+behavior was inappropriate. A public apology may be requested.
+
+### 2. Warning
+
+**Community Impact**: A violation through a single incident or series of
+actions.
+
+**Consequence**: A warning with consequences for continued behavior. No
+interaction with the people involved, including unsolicited interaction with
+those enforcing the Code of Conduct, for a specified period of time. This
+includes avoiding interactions in community spaces as well as external channels
+like social media. Violating these terms may lead to a temporary or permanent
+ban.
+
+### 3. Temporary Ban
+
+**Community Impact**: A serious violation of community standards, including
+sustained inappropriate behavior.
+
+**Consequence**: A temporary ban from any sort of interaction or public
+communication with the community for a specified period of time. No public or
+private interaction with the people involved, including unsolicited interaction
+with those enforcing the Code of Conduct, is allowed during this period.
+Violating these terms may lead to a permanent ban.
+
+### 4. Permanent Ban
+
+**Community Impact**: Demonstrating a pattern of violation of community
+standards, including sustained inappropriate behavior, harassment of an
+individual, or aggression toward or disparagement of classes of individuals.
+
+**Consequence**: A permanent ban from any sort of public interaction within the
+community.
+
+## Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant][homepage],
+version 2.1, available at
+[https://www.contributor-covenant.org/version/2/1/code_of_conduct.html][v2.1].
+
+Community Impact Guidelines were inspired by
+[Mozilla's code of conduct enforcement ladder][Mozilla CoC].
+
+For answers to common questions about this code of conduct, see the FAQ at
+[https://www.contributor-covenant.org/faq][FAQ]. Translations are available at
+[https://www.contributor-covenant.org/translations][translations].
+
+[homepage]: https://www.contributor-covenant.org
+[v2.1]: https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
+[Mozilla CoC]: https://github.com/mozilla/diversity
+[FAQ]: https://www.contributor-covenant.org/faq
+[translations]: https://www.contributor-covenant.org/translations
+
+
+
+--- File: src/astro/env.d.ts ---
+/// <reference path="../../.astro/types.d.ts" />
+/// <reference types="astro/client" />
+/// <reference path="../.astro/types.d.ts" />
+
+
+--- File: src/lib/sitemap.js ---
+import fs from 'fs';
+import Snippet from '#src/models/snippet.js';
+import Collection from '#src/models/collection.js';
+import settings from '#src/config/settings.js';
+
+export default class Sitemap {
+  static generate() {
+    const data = `\
+<?xml version="1.0" encoding="UTF-8"?>
+  <urlset
+    xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+    xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
+    xmlns:xhtml="http://www.w3.org/1999/xhtml"
+    xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0"
+    xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+    xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
+  >
+${Sitemap.urls.join('\n')}
+  </urlset>
+</rss>`;
+
+    // Write to file
+    fs.writeFileSync(settings.paths.out.sitemap, data);
+  }
+
+  static get urls() {
+    const homePageUrl = `${settings.website.url}${settings.pages.urls.home}`;
+    const aboutPageUrl = `${settings.website.url}${settings.pages.urls.about}`;
+
+    return [
+      homePageUrl,
+      ...Snippet.scope('published').map(snippet => snippet.fullUrl),
+      ...Collection.all.map(collection => collection.allPageFullUrls).flat(),
+      aboutPageUrl,
+    ].map(
+      url => `\
+    <url>
+      <loc>${url}</loc>
+      <changefreq>daily</changefreq>
+      <priority>1.0</priority>
+    </url>`
+    );
+  }
+}
+
+
+
+--- File: src/adapters/page.js ---
+import PageSerializer from '#src/serializers/pageSerializer.js';
+
+export default class Page {
+  static pageTypes = {};
+
+  static register(pageType) {
+    this.pageTypes[pageType.name] = pageType;
+  }
+
+  static from(object, options = {}) {
+    const pageName = `${object.constructor.name}Page`;
+    return new this.pageTypes[pageName](object, options);
+  }
+
+  static get home() {
+    return new this.pageTypes.HomePage();
+  }
+
+  constructor(object, options = {}) {
+    this.object = object;
+    this.options = options;
+  }
+
+  get serialize() {
+    return PageSerializer.serialize(this);
+  }
+
+  get key() {
+    return Object.values(this.params).flat().join('/');
+  }
+
+  get params() {
+    throw new Error('Not implemented');
+  }
+
+  get props() {
+    throw new Error('Not implemented');
+  }
+
+  get schemaData() {
+    const schemaData = {
+      '@context': 'https://schema.org',
+      '@type': this.object.isSnippet ? 'TechArticle' : 'ItemList',
+      url: this.object.fullUrl,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': this.object.fullUrl },
+    };
+
+    if (this.additionalSchemaData) {
+      Object.assign(schemaData, this.additionalSchemaData);
+    }
+
+    return schemaData;
+  }
+
+  get slugSegments() {
+    return this.object.slug.slice(1).split('/');
+  }
+}
+
+
+
+--- File: src/lib/redirects.js ---
+import fs from 'fs';
+import yaml from 'js-yaml';
+import settings from '#src/config/settings.js';
+
+export default class Redirects {
+  static {
+    this.redirects = [];
+
+    const data = fs.readFileSync(settings.paths.redirectsYAML, 'utf8');
+    const redirects = yaml.load(data);
+
+    this.redirects = redirects;
+  }
+
+  static generate() {
+    const redirectsString = this.redirects
+      .map(redirect => `${redirect.from} ${redirect.to} ${redirect.status}`)
+      .join('\n');
+
+    // Write to file
+    fs.writeFileSync(settings.paths.out.redirects, redirectsString);
+  }
+
+  static for(slug) {
+    const lookupPaths = [slug];
+    const redirectedPaths = new Set();
+
+    while (lookupPaths.length > 0) {
+      redirectedPaths.add(lookupPaths[0]);
+
+      const fromPaths = this.redirects.filter(
+        redirect => redirect.to === lookupPaths[0]
+      );
+
+      fromPaths.forEach(fromPath => {
+        if (!redirectedPaths.has(fromPath.from)) {
+          lookupPaths.push(fromPath.from);
+          redirectedPaths.add(fromPath.from);
+        }
+      });
+
+      lookupPaths.shift();
+    }
+
+    return Array.from(redirectedPaths);
+  }
+}
+
+
+
+--- File: src/models/models.js ---
+import ContentModel from '#src/models/contentModel.js';
+import Collection from '#src/models/collection.js';
+import CollectionSnippet from '#src/models/collectionSnippet.js';
+import Language from '#src/models/language.js';
+import Snippet from '#src/models/snippet.js';
+
+export default {
+  ContentModel,
+  Collection,
+  CollectionSnippet,
+  Language,
+  Snippet,
+};
+
+
+
+--- File: content/grammars.yaml ---
+# Note: Remember to check Shiki for language grammars and update code highlight
+# styles accordingly, when adding new languages.
+# Go to https://shiki.style/languages and search for the language name to find
+# the correct grammar name.
+html: HTML
+js: JavaScript
+css: CSS
+jsx: React
+py: Python
+shell: Shell
+properties: ""
+shellsession: Shell
+json: JSON
+diff: Diff
+md: Markdown
+ts: TypeScript
+
+
+
+--- File: src/astro/settings.js ---
+export default {
+  websiteName: '30 seconds of code',
+  websiteDescription: 'Coding articles to level up your development skills',
+  shortName: '30s',
+  ownerName: 'Angelos Chalaris',
+  ownerUrl: 'https://chalarangelo.me',
+  websiteUrl: 'https://www.30secondsofcode.org',
+  githubRepoUrl: 'https://github.com/Chalarangelo/30-seconds-of-code',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  manifestCacheKey: '30swp20231218115417',
+};
+
+
+
+--- File: src/core/recordSet.js ---
+export default class RecordSet extends Array {
+  where(query) {
+    return RecordSet.from(
+      this.filter(record => {
+        return Object.keys(query).every(key => {
+          // If function use it to determine matches
+          if (typeof query[key] === 'function') return query[key](record[key]);
+
+          // If array, use it to determine matches
+          if (Array.isArray(query[key]))
+            return query[key].includes(record[key]);
+
+          // If single value, use strict equality
+          return record[key] === query[key];
+        });
+      })
+    );
+  }
+
+  order(comparator) {
+    return RecordSet.from(this.sort(comparator));
+  }
+
+  pluck(key) {
+    return super.map(record => record[key]);
+  }
+
+  map(fn) {
+    return RecordSet.from(super.map(fn));
+  }
+
+  shuffle() {
+    const arr = [...this];
+    let m = arr.length;
+
+    while (m) {
+      const i = Math.floor(Math.random() * m--);
+      [arr[m], arr[i]] = [arr[i], arr[m]];
+    }
+
+    return RecordSet.from(arr);
+  }
+
+  get first() {
+    return this[0];
+  }
+
+  get last() {
+    return this[this.length - 1];
+  }
+}
+
+
+
+--- File: src/models/snippet.js ---
+import Model from '#src/core/model.js';
+import ContentModel from '#src/models/contentModel.js';
+import Language from '#src/models/language.js';
+import CollectionSnippet from '#src/models/collectionSnippet.js';
+import Collection from '#src/models/collection.js';
+import BreadcrumbPresenter from '#src/presenters/breadcrumbPresenter.js';
+import RecommendationPresenter from '#src/presenters/recommendationPresenter.js';
+import Page from '#src/adapters/page.js';
+import StringUtils from '#src/lib/stringUtils.js';
+import settings from '#src/config/settings.js';
+
+export default class Snippet extends ContentModel {
+  static {
+    Model.prepare(this, ['id']);
+    ContentModel.addContentModel(this);
+  }
+
+  constructor(data) {
+    super(data);
+    this.id = data.id;
+    this.title = data.title;
+    this.shortTitle = data.shortTitle;
+    this.content = data.content;
+    this.description = data.description;
+    this.listed = data.listed || false;
+    this.cover = data.cover;
+    this.docTokens = data.docTokens;
+    this.recTokens = new Set(data.recTokens.split(' '));
+    this.ranking = data.ranking;
+    this.tags = data.tags.split(';');
+    this.dateModified = new Date(data.dateModified);
+    this.tableOfContents = data.tableOfContents;
+    this.languageId = data.languageId;
+    this.journeyId = data.journeyId;
+  }
+
+  static byNew(records) {
+    return records.order((a, b) => b.dateModified - a.dateModified);
+  }
+
+  static last30Days(records) {
+    let date = new Date();
+    date.setDate(date.getDate() - 30);
+    return records.where({ dateModified: d => d > date });
+  }
+
+  static published(records) {
+    const now = new Date();
+    return records.where({ dateModified: d => d < now });
+  }
+
+  static scheduled(records) {
+    const now = new Date();
+    return records.where({ dateModified: d => d > now });
+  }
+
+  static updateLogs(records) {
+    return records.where({
+      tags: t => t.includes(settings.collections.updateLogTag),
+    });
+  }
+
+  static inJourney(records) {
+    return records.where({ journeyId: j => j !== null });
+  }
+
+  get enrichedContent() {
+    if (this.content.includes('<article-embed')) {
+      return this.content.replace(
+        /<article-embed ref="(?<ref>[^"#]+)(?<hash>#[^"]+)*" title="(?<title>[^"]+)"\/>/g,
+        (...match) => {
+          const { ref, hash, title } = match.slice(-1)[0] ?? {};
+          if (!ref) return;
+          const embeddable = ContentModel.searchContentModels(ref);
+          return embeddable?.isEmbeddable
+            ? embeddable.asEmbedding(title, hash)
+            : '';
+        }
+      );
+    } else {
+      return this.content;
+    }
+  }
+
+  get language() {
+    return Language.find(this.languageId);
+  }
+
+  get collectionSnippets() {
+    return CollectionSnippet.where({ snippetId: this.id });
+  }
+
+  get collections() {
+    return Collection.where({
+      id: this.collectionSnippets.pluck('collectionId'),
+    });
+  }
+
+  get journey() {
+    if (!this.journeyId) return null;
+    return Collection.find(this.journeyId);
+  }
+
+  get previousJourneySnippet() {
+    if (!this.journey) return null;
+
+    const snippets = this.journey.listedSnippets;
+    const index = snippets.findIndex(s => s.id === this.id);
+    return snippets[index - 1] || null;
+  }
+
+  get nextJourneySnippet() {
+    if (!this.journey) return null;
+
+    const snippets = this.journey.listedSnippets;
+    const index = snippets.findIndex(s => s.id === this.id);
+    return snippets[index + 1] || null;
+  }
+
+  get journeyPagination() {
+    if (!this.journey) return null;
+
+    return {
+      previousUrl: this.previousJourneySnippet?.url,
+      nextUrl: this.nextJourneySnippet?.url,
+      url: this.journey.url,
+      title: this.journey.miniTitle,
+      totalItems: this.journey.listedSnippets.length,
+      itemNumber:
+        this.journey.listedSnippets.findIndex(s => s.id === this.id) + 1,
+    };
+  }
+
+  get hasLanguage() {
+    return Boolean(this.language);
+  }
+
+  get seoTitle() {
+    if (!this.hasLanguage) return this.title;
+
+    const titleLanguage =
+      this.languageId === 'javascript' && this.primaryTag === 'node'
+        ? this.formattedPrimaryTag
+        : this.language.name;
+
+    return this.title.includes(titleLanguage)
+      ? this.title
+      : `${titleLanguage} - ${this.title}`;
+  }
+
+  get primaryTag() {
+    return this.tags[0];
+  }
+
+  get formattedPrimaryTag() {
+    return StringUtils.formatTag(this.primaryTag);
+  }
+
+  // Used for snippet previews in search autocomplete
+  get formattedMiniPreviewTag() {
+    if (this.hasLanguage) return this.language.name;
+    return settings.presentation.articlePreviewTag;
+  }
+
+  get formattedTags() {
+    const formattedTags = this.tags.map(tag => StringUtils.formatTag(tag));
+    if (this.hasLanguage) formattedTags.unshift(this.language.name);
+    return formattedTags.join(', ');
+  }
+
+  get formattedPreviewTags() {
+    if (this.hasLanguage) return this.language.name;
+    return this.formattedPrimaryTag;
+  }
+
+  get githubUrl() {
+    return `${settings.repository.snippetPrefix}${this.slug}.md`;
+  }
+
+  get isScheduled() {
+    return this.dateModified > new Date();
+  }
+
+  get isPublished() {
+    return !this.isScheduled;
+  }
+
+  get isListed() {
+    return this.listed && this.isPublished;
+  }
+
+  get isUpdateLog() {
+    return this.tags.includes(settings.collections.updateLogTag);
+  }
+
+  get dateFormatted() {
+    return this.dateModified.toLocaleDateString('en-US', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  get dateMachineFormatted() {
+    return this.dateModified.toISOString().slice(0, 10);
+  }
+
+  get dateShortString() {
+    return this.dateModified.toISOString().split('T')[0];
+  }
+
+  // TODO: This returns true even if the snippet only belongs to the
+  // main collection. The `CollectionSnippet` model must be updated
+  // with a method that checks for the main collection (via id).
+  get hasCollection() {
+    return this.collectionSnippets.length > 0;
+  }
+
+  get breadcrumbs() {
+    return this.breadcrumbsPresenter.breadcrumbs;
+  }
+
+  get recommendedCollection() {
+    return this.breadcrumbsPresenter.recommendedCollection;
+  }
+
+  get recommendedSnippets() {
+    return this.recommendationPresenter.recommendSnippets();
+  }
+
+  get page() {
+    return Page.from(this);
+  }
+
+  get breadcrumbsPresenter() {
+    return new BreadcrumbPresenter(this);
+  }
+
+  get recommendationPresenter() {
+    return new RecommendationPresenter(this);
+  }
+}
+
+
+
+--- File: content/redirects.yaml ---
+- from: /feed
+  to: /feed.xml
+  status: 200
+- from: /faq
+  to: /about
+  status: 301
+- from: /collections
+  to: /collections/p/1
+  status: 301
+- from: /list
+  to: /snippets/p/1
+  status: 301
+- from: /js
+  to: /js/p/1
+  status: 301
+- from: /javascript
+  to: /js/p/1
+  status: 301
+- from: /python
+  to: /python/p/1
+  status: 301
+- from: /py
+  to: /python/p/1
+  status: 301
+- from: /css
+  to: /css/p/1
+  status: 301
+- from: /react
+  to: /react/p/1
+  status: 301
+- from: /css/s/custom-variables/
+  to: /articles/s/css-variables
+  status: 301
+- from: /css/s/calc/
+  to: /css/p/1
+  status: 301
+- from: /js/s/filter-falsy/
+  to: /js/s/compact
+  status: 301
+- from: /python/s/function-name/
+  to: /python/s/check-prop
+  status: 301
+- from: /python/s/map-object/
+  to: /python/s/map-dictionary
+  status: 301
+- from: /python/s/zip/
+  to: /python/s/merge
+  status: 301
+- from: /js/s/elo/
+  to: /js/p/1
+  status: 301
+- from: /css/s/hover-pespective
+  to: /css/s/hover-perspective
+  status: 301
+- from: /python/s/count-occurences
+  to: /python/s/count-occurrences
+  status: 301
+- from: /articles/s/javascript-add-key-value-pair-to-object
+  to: /js/s/add-key-value-pair-to-object
+  status: 301
+- from: /articles/s/javascript-array-comparison
+  to: /js/s/array-comparison
+  status: 301
+- from: /articles/s/javascript-array-includes-value
+  to: /js/s/array-includes-value
+  status: 301
+- from: /articles/s/javascript-arrow-function-event-listeners
+  to: /js/s/arrow-function-event-listeners
+  status: 301
+- from: /articles/s/javascript-arrow-functions
+  to: /js/s/arrow-functions
+  status: 301
+- from: /articles/s/javascript-arrow-regular-function-differences
+  to: /js/s/arrow-regular-function-differences
+  status: 301
+- from: /articles/s/javascript-async-array-loops
+  to: /js/s/async-array-loops
+  status: 301
+- from: /articles/s/javascript-await-timeout
+  to: /js/s/await-timeout
+  status: 301
+- from: /articles/s/javascript-blank-value
+  to: /js/s/blank-value
+  status: 301
+- from: /articles/s/javascript-boolean-function
+  to: /js/s/boolean-function
+  status: 301
+- from: /articles/s/javascript-boolean-trap
+  to: /js/s/boolean-trap
+  status: 301
+- from: /articles/s/javascript-callbacks
+  to: /js/s/callback-pitfalls
+  status: 301
+- from: /articles/s/javascript-classical-vs-prototypal-inheritance
+  to: /js/s/classical-vs-prototypal-inheritance
+  status: 301
+- from: /articles/s/javascript-closures
+  to: /js/s/closures
+  status: 301
+- from: /articles/s/javascript-copy-array
+  to: /js/s/copy-array
+  status: 301
+- from: /articles/s/javascript-destructuring-assignment
+  to: /js/s/destructuring-assignment
+  status: 301
+- from: /articles/s/javascript-empty-array
+  to: /js/s/empty-array
+  status: 301
+- from: /articles/s/javascript-encodeuri-encodeuricomponent
+  to: /js/s/encodeuri-encodeuricomponent
+  status: 301
+- from: /articles/s/javascript-enum
+  to: /js/s/enum
+  status: 301
+- from: /articles/s/javascript-equality
+  to: /js/s/equality
+  status: 301
+- from: /articles/s/javascript-event-bubbling-capturing-delegation
+  to: /js/s/event-bubbling-capturing-delegation
+  status: 301
+- from: /articles/s/javascript-event-loop-explained
+  to: /js/s/event-loop-explained
+  status: 301
+- from: /articles/s/javascript-evil-closures
+  to: /js/s/evil-closures
+  status: 301
+- from: /articles/s/javascript-expression-statement
+  to: /js/s/expression-statement
+  status: 301
+- from: /articles/s/javascript-for-in-for-of-foreach
+  to: /js/s/for-in-for-of-foreach
+  status: 301
+- from: /articles/s/javascript-for-loop-early-break
+  to: /js/s/for-loop-early-break
+  status: 301
+- from: /articles/s/javascript-generator-for-range
+  to: /js/s/generator-for-range
+  status: 301
+- from: /articles/s/javascript-higher-order-functions
+  to: /js/s/higher-order-functions
+  status: 301
+- from: /articles/s/javascript-iife
+  to: /js/s/iife
+  status: 301
+- from: /articles/s/javascript-index-for-of-loop
+  to: /js/s/index-for-of-loop
+  status: 301
+- from: /articles/s/javascript-iterable-to-array
+  to: /js/s/iterable-to-array
+  status: 301
+- from: /articles/s/javascript-iterators
+  to: /js/s/iterators
+  status: 301
+- from: /articles/s/javascript-json-stringify-pick-keys
+  to: /js/s/json-stringify-pick-keys
+  status: 301
+- from: /articles/s/javascript-make-iterable
+  to: /js/s/make-iterable
+  status: 301
+- from: /articles/s/javascript-memoization
+  to: /js/s/memoization
+  status: 301
+- from: /articles/s/javascript-merge-arrays
+  to: /js/s/merge-arrays
+  status: 301
+- from: /articles/s/javascript-module-cheatsheet
+  to: /js/s/module-cheatsheet
+  status: 301
+- from: /articles/s/javascript-naming-conventions
+  to: /js/s/naming-conventions
+  status: 301
+- from: /articles/s/javascript-numeric-separator
+  to: /js/s/numeric-separator
+  status: 301
+- from: /articles/s/javascript-object-array-proxy
+  to: /js/s/object-array-proxy
+  status: 301
+- from: /articles/s/javascript-object-is-triple-equals
+  to: /js/s/object-is-triple-equals
+  status: 301
+- from: /articles/s/javascript-pass-by-reference-or-pass-by-value
+  to: /js/s/pass-by-reference-or-pass-by-value
+  status: 301
+- from: /articles/s/javascript-prefix-postfix-operators
+  to: /js/s/prefix-postfix-operators
+  status: 301
+- from: /articles/s/javascript-pretty-print-json
+  to: /js/s/pretty-print-json
+  status: 301
+- from: /articles/s/javascript-prevent-string-being-escaped
+  to: /js/s/prevent-string-being-escaped
+  status: 301
+- from: /articles/s/javascript-primitive-instanceof
+  to: /js/s/primitive-instanceof
+  status: 301
+- from: /articles/s/javascript-promise-then-catch
+  to: /js/s/promise-then-catch
+  status: 301
+- from: /articles/s/javascript-promise-then-finally
+  to: /js/s/promise-then-finally
+  status: 301
+- from: /articles/s/javascript-promises
+  to: /js/s/promises
+  status: 301
+- from: /articles/s/javascript-property-enumerability
+  to: /js/s/property-enumerability
+  status: 301
+- from: /articles/s/javascript-pure-functions
+  to: /js/s/pure-functions
+  status: 301
+- from: /articles/s/javascript-query-selector-shorthand
+  to: /js/s/query-selector-shorthand
+  status: 301
+- from: /articles/s/javascript-random-value-pure-functions
+  to: /js/s/random-value-pure-functions
+  status: 301
+- from: /articles/s/javascript-recursion
+  to: /js/s/recursion
+  status: 301
+- from: /articles/s/javascript-reload-page
+  to: /js/s/reload-page
+  status: 301
+- from: /articles/s/javascript-remove-object-property
+  to: /js/s/remove-object-property
+  status: 301
+- from: /articles/s/javascript-return-constructor
+  to: /js/s/return-constructor
+  status: 301
+- from: /articles/s/javascript-singleton-proxy
+  to: /js/s/singleton-proxy
+  status: 301
+- from: /articles/s/javascript-spread-rest-syntax
+  to: /js/s/spread-rest-syntax
+  status: 301
+- from: /articles/s/javascript-store-dom-items
+  to: /js/s/store-dom-items
+  status: 301
+- from: /articles/s/javascript-string-contains-substring
+  to: /js/s/string-contains-substring
+  status: 301
+- from: /articles/s/javascript-string-immutability
+  to: /js/s/string-immutability
+  status: 301
+- from: /articles/s/javascript-string-to-boolean
+  to: /js/s/string-to-boolean
+  status: 301
+- from: /articles/s/javascript-swap-two-variables
+  to: /js/s/swap-two-variables
+  status: 301
+- from: /articles/s/javascript-switch-object
+  to: /js/s/switch-object
+  status: 301
+- from: /articles/s/javascript-sync-async
+  to: /js/s/sync-async
+  status: 301
+- from: /articles/s/javascript-ternary-operator
+  to: /js/s/ternary-operator
+  status: 301
+- from: /articles/s/javascript-this
+  to: /js/s/this
+  status: 301
+- from: /articles/s/javascript-truthy-falsy-values
+  to: /js/s/truthy-falsy-values
+  status: 301
+- from: /articles/s/javascript-undeclared-undefined-null
+  to: /js/s/undeclared-undefined-null
+  status: 301
+- from: /articles/s/javascript-use-strict
+  to: /js/s/use-strict
+  status: 301
+- from: /articles/s/javascript-value-as-number
+  to: /js/s/value-as-number
+  status: 301
+- from: /articles/s/javascript-value-not-equal-to-itself
+  to: /js/s/value-not-equal-to-itself
+  status: 301
+- from: /articles/s/javascript-var-let-const
+  to: /js/s/var-let-const
+  status: 301
+- from: /articles/s/javascript-variable-hoisting
+  to: /js/s/variable-hoisting
+  status: 301
+- from: /articles/s/javascript-variable-scope
+  to: /js/s/variable-scope
+  status: 301
+- from: /articles/s/javascript-void-links
+  to: /js/s/void-links
+  status: 301
+- from: /articles/s/js-abort-fetch
+  to: /js/s/abort-fetch
+  status: 301
+- from: /articles/s/js-append-elements-to-array
+  to: /js/s/append-elements-to-array
+  status: 301
+- from: /articles/s/js-array-filtering-tips
+  to: /js/s/array-filtering-tips
+  status: 301
+- from: /articles/s/js-array-initialization
+  to: /js/s/array-initialization
+  status: 301
+- from: /articles/s/js-array-map-vs-foreach
+  to: /js/s/array-map-vs-foreach
+  status: 301
+- from: /articles/s/js-array-min-max
+  to: /js/s/array-min-max
+  status: 301
+- from: /articles/s/js-array-sorting-shorthand
+  to: /js/s/array-sorting-shorthand
+  status: 301
+- from: /articles/s/js-callbacks
+  to: /js/s/callbacks
+  status: 301
+- from: /articles/s/js-cannot-extend-proxy-object
+  to: /js/s/cannot-extend-proxy-object
+  status: 301
+- from: /articles/s/js-compare-string-case-accent-insensitive
+  to: /js/s/compare-string-case-accent-insensitive
+  status: 301
+- from: /articles/s/js-construct-url
+  to: /js/s/construct-url
+  status: 301
+- from: /articles/s/js-create-html-elements
+  to: /js/s/create-html-elements
+  status: 301
+- from: /articles/s/js-data-structures-binary-search-tree
+  to: /js/s/data-structures-binary-search-tree
+  status: 301
+- from: /articles/s/js-data-structures-binary-tree
+  to: /js/s/data-structures-binary-tree
+  status: 301
+- from: /articles/s/js-data-structures-doubly-linked-list
+  to: /js/s/data-structures-doubly-linked-list
+  status: 301
+- from: /articles/s/js-data-structures-graph
+  to: /js/s/data-structures-graph
+  status: 301
+- from: /articles/s/js-data-structures-linked-list
+  to: /js/s/data-structures-linked-list
+  status: 301
+- from: /articles/s/js-data-structures-queue
+  to: /js/s/data-structures-queue
+  status: 301
+- from: /articles/s/js-data-structures-stack
+  to: /js/s/data-structures-stack
+  status: 301
+- from: /articles/s/js-data-structures-tree
+  to: /js/s/data-structures-tree
+  status: 301
+- from: /articles/s/js-decimal-to-hex
+  to: /js/s/decimal-to-hex
+  status: 301
+- from: /articles/s/js-detect-undefined-object-property
+  to: /js/s/detect-undefined-object-property
+  status: 301
+- from: /articles/s/js-double-negation-operator
+  to: /js/s/double-negation-operator
+  status: 301
+- from: /articles/s/js-dynamic-getter-chain-proxy
+  to: /js/s/dynamic-getter-chain-proxy
+  status: 301
+- from: /articles/s/js-dynamic-getter-setter-proxy
+  to: /js/s/dynamic-getter-setter-proxy
+  status: 301
+- from: /articles/s/js-dynamic-properties-are-slow
+  to: /js/s/dynamic-properties-are-slow
+  status: 301
+- from: /articles/s/js-edit-url-params
+  to: /js/s/edit-url-params
+  status: 301
+- from: /articles/s/js-element-from-point
+  to: /js/s/element-from-point
+  status: 301
+- from: /articles/s/js-email-validation
+  to: /js/s/email-validation
+  status: 301
+- from: /articles/s/js-fast-remove-array-element
+  to: /js/s/fast-remove-array-element
+  status: 301
+- from: /articles/s/js-immutable-object-proxy
+  to: /js/s/immutable-object-proxy
+  status: 301
+- from: /articles/s/js-last-element-of-array
+  to: /js/s/last-element-of-array
+  status: 301
+- from: /articles/s/js-map-vs-object
+  to: /js/s/map-vs-object
+  status: 301
+- from: /articles/s/js-native-data-structures
+  to: /js/s/native-data-structures
+  status: 301
+- from: /articles/s/js-proxy-array-negative-index
+  to: /js/s/proxy-array-negative-index
+  status: 301
+- from: /articles/s/js-proxy-introduction
+  to: /js/s/proxy-introduction
+  status: 301
+- from: /articles/s/js-remove-element-from-array
+  to: /js/s/remove-element-from-array
+  status: 301
+- from: /articles/s/js-remove-trailing-zeros
+
+... [file ini memiliki total 3210 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/config/settings.js ---
+const settings = {
+  website: {
+    name: '30 seconds of code',
+    shortName: '30s',
+    url: 'https://www.30secondsofcode.org',
+    description: 'Coding articles to level up your development skills',
+    seoDescription({ snippetCount, websiteName }) {
+      return `Browse ${snippetCount} coding articles to level up your coding skills on ${websiteName}.`;
+    },
+  },
+  owner: { name: 'Angelos Chalaris', url: 'https://chalarangelo.me' },
+  repository: {
+    url: 'https://github.com/Chalarangelo/30-seconds-of-code',
+    snippetPrefix:
+      'https://github.com/Chalarangelo/30-seconds-of-code/blob/master/content/snippets',
+  },
+  license: { url: 'https://creativecommons.org/licenses/by/4.0/' },
+  manifest: { cacheKey: '30swp20231218115417' },
+  presentation: {
+    cardsPerPage: 24,
+    collectionCardsPerPage: 12,
+    collectionPreviewTag: 'Collection',
+    articlePreviewTag: 'Article',
+  },
+  home: {
+    cover: 'work-sunrise',
+    newSnippetCards: 12,
+    topSnippetCards: 0,
+    topCollectionChips: 7,
+  },
+  collections: {
+    mainCollectionId: 'snippets',
+    updateLogsCollectionId: 'update-logs',
+    collectionsCollectionId: 'collections',
+    updateLogTag: 'updatelog',
+  },
+  paths: {
+    snippetCoverDirectory: 'content/assets/cover/',
+    collectionCoverDirectory: 'content/assets/splash/',
+    contentJSON: './.content/content.json',
+    redirectsYAML: 'content/redirects.yaml',
+    contentComponentsDirectory: 'content/components',
+    out: {
+      // This has to be the deepest nested path (snippet), so all other paths are included
+      pages: '.content/pages/[lang]/s',
+      home: '.content/pages/index.json',
+      collections: '.content/pages/[lang]/[...listing].json',
+      snippets: '.content/pages/[lang]/s/[snippet].json',
+      redirects: 'public/_redirects',
+      sitemap: 'public/sitemap.xml',
+      feed: 'public/feed.xml',
+      timestamp: 'src/astro/timestamp.js',
+      contentComponents: 'public/components',
+    },
+    snippetsGlob: 'content/snippets/**/*.md',
+    snippetsPrefix: 'content/snippets/',
+    snippetsSuffix: '.md',
+    languagesGlob: 'content/languages/*.yaml',
+  },
+  pages: { urls: { home: '/', about: '/about' } },
+  // Tag formatting
+  tags: {
+    css: 'CSS',
+    javascript: 'JavaScript',
+    node: 'Node.js',
+    php: 'PHP',
+    seo: 'SEO',
+    vscode: 'Visual Studio Code',
+    html: 'HTML',
+    webdev: 'Web development',
+    http: 'HTTP',
+    updatelog: 'Update Log',
+  },
+  breadcrumbs: { home: { url: '/', name: 'Home' } },
+  sublinks: {
+    moreCollections: {
+      title: 'More',
+      url: '/collections/p/1',
+      icon: 'arrow-right',
+      selected: false,
+    },
+    parentTitle: 'All',
+  },
+  covers: {
+    originalExtension: { snippet: '.jpg', collection: '.png' },
+    extension: '.webp',
+    prefix: { snippet: '/assets/cover/', collection: '/assets/splash/' },
+    suffix: {
+      home: '-400',
+      snippet: '-400',
+      snippetFull: '-800',
+      collection: '-600',
+    },
+    size: {
+      snippet: ['400w', '800w'],
+      snippetFull: ['800w', '400w', '1200w'],
+      collection: ['600w', '400w'],
+    },
+  },
+  recommendations: {
+    // Language
+    languageScoreLimit: 45.0,
+    fullLanguageScore: 45.0,
+    // Primary Tag
+    primaryTagScoreLimit: 15.0,
+    fullPrimaryTagScore: 15.0,
+    // Rounded up to 8 instead of 7.5
+    halfPrimaryTagScore: 8.0,
+    // Recommendation tokens
+    recTokenScoreLimit: 40.0,
+    // Total
+    // Language + Primary Tag + Search Tokens
+    totalScoreLimit: 100.0,
+    // Total without language
+    // Primary Tag + Search Tokens / Total
+    scoreLimitWithoutLanguage: 0.55,
+    // Total without language and primary tag
+    // Search Tokens / Total
+    scoreLimitWithoutLanguageAndPrimaryTag: 0.4,
+    recommendationCount: 4,
+  },
+};
+
+export default settings;
+
+
+

@@ -1,0 +1,1200 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: context.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"log"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"time"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/paths"
+	"github.com/golang/dep/gps/pkgtree"
+	"github.com/golang/dep/gps/verify"
+	"github.com/golang/dep/internal/fs"
+	"github.com/pkg/errors"
+)
+
+// Ctx defines the supporting context of dep.
+//
+// A properly initialized Ctx has a GOPATH containing the project root and non-nil Loggers.
+//
+//	ctx := &dep.Ctx{
+//		WorkingDir: GOPATH + "/src/project/root",
+//		GOPATH: GOPATH,
+//		Out: log.New(os.Stdout, "", 0),
+//		Err: log.New(os.Stderr, "", 0),
+//	}
+//
+// Ctx.DetectProjectGOPATH() helps with setting the containing GOPATH.
+//
+//	ctx.GOPATH, err := Ctx.DetectProjectGOPATH(project)
+//	if err != nil {
+//		// Could not determine which GOPATH to use for the project.
+//	}
+//
+type Ctx struct {
+	WorkingDir     string        // Where to execute.
+	GOPATH         string        // Selected Go path, containing WorkingDir.
+	GOPATHs        []string      // Other Go paths.
+	ExplicitRoot   string        // An explicitly-set path to use as the project root.
+	Out, Err       *log.Logger   // Required loggers.
+	Verbose        bool          // Enables more verbose logging.
+	DisableLocking bool          // When set, no lock file will be created to protect against simultaneous dep processes.
+	Cachedir       string        // Cache directory loaded from environment.
+	CacheAge       time.Duration // Maximum valid age of cached source data. <=0: Don't cache.
+}
+
+// SetPaths sets the WorkingDir and GOPATHs fields. If GOPATHs is empty, then
+// the GOPATH environment variable (or the default GOPATH) is used instead.
+func (c *Ctx) SetPaths(wd string, GOPATHs ...string) error {
+	if wd == "" {
+		return errors.New("cannot set Ctx.WorkingDir to an empty path")
+	}
+	c.WorkingDir = wd
+
+	if len(GOPATHs) == 0 {
+		GOPATH := os.Getenv("GOPATH")
+		if GOPATH == "" {
+			GOPATH = defaultGOPATH()
+		}
+		GOPATHs = filepath.SplitList(GOPATH)
+	}
+
+	c.GOPATHs = append(c.GOPATHs, GOPATHs...)
+
+	c.ExplicitRoot = os.Getenv("DEPPROJECTROOT")
+
+	return nil
+}
+
+// defaultGOPATH gets the default GOPATH that was added in 1.8
+// copied from go/build/build.go
+func defaultGOPATH() string {
+	env := "HOME"
+	if runtime.GOOS == "windows" {
+		env = "USERPROFILE"
+	} else if runtime.GOOS == "plan9" {
+		env = "home"
+	}
+	if home := os.Getenv(env); home != "" {
+		def := filepath.Join(home, "go")
+		if def == runtime.GOROOT() {
+			// Don't set the default GOPATH to GOROOT,
+			// as that will trigger warnings from the go tool.
+			return ""
+		}
+		return def
+	}
+	return ""
+}
+
+// SourceManager produces an instance of gps's built-in SourceManager
+// initialized to log to the receiver's logger.
+func (c *Ctx) SourceManager() (*gps.SourceMgr, error) {
+	cachedir := c.Cachedir
+	if cachedir == "" {
+		// When `DEPCACHEDIR` isn't set in the env, use the default - `$GOPATH/pkg/dep`.
+		cachedir = filepath.Join(c.GOPATH, "pkg", "dep")
+		// Create the default cachedir if it does not exist.
+		if err := os.MkdirAll(cachedir, 0777); err != nil {
+			return nil, errors.Wrap(err, "failed to create default cache directory")
+		}
+	}
+
+	return gps.NewSourceManager(gps.SourceManagerConfig{
+		CacheAge:       c.CacheAge,
+		Cachedir:       cachedir,
+		Logger:         c.Out,
+		DisableLocking: c.DisableLocking,
+	})
+}
+
+// LoadProject starts from the current working directory and searches up the
+// directory tree for a project root.  The search stops when a file with the name
+// ManifestName (Gopkg.toml, by default) is located.
+//
+// The Project contains the parsed manifest as well as a parsed lock file, if
+// present.  The import path is calculated as the remaining path segment
+// below Ctx.GOPATH/src.
+func (c *Ctx) LoadProject() (*Project, error) {
+	root, err := findProjectRoot(c.WorkingDir)
+	if err != nil {
+		return nil, err
+	}
+
+	err = checkGopkgFilenames(root)
+	if err != nil {
+		return nil, err
+	}
+
+	p := new(Project)
+
+	if err = p.SetRoot(root); err != nil {
+		return nil, err
+	}
+
+	c.GOPATH, err = c.DetectProjectGOPATH(p)
+	if err != nil {
+		return nil, err
+	}
+
+	if c.ExplicitRoot != "" {
+		p.ImportRoot = gps.ProjectRoot(c.ExplicitRoot)
+	} else {
+		ip, err := c.ImportForAbs(p.AbsRoot)
+		if err != nil {
+			return nil, errors.Wrap(err, "root project import")
+		}
+		p.ImportRoot = gps.ProjectRoot(ip)
+	}
+
+	mp := filepath.Join(p.AbsRoot, ManifestName)
+	mf, err := os.Open(mp)
+	if err != nil {
+		if os.IsNotExist(err) {
+			// TODO: list possible solutions? (dep init, cd $project)
+			return nil, errors.Errorf("no %v found in project root %v", ManifestName, p.AbsRoot)
+		}
+		// Unable to read the manifest file
+		return nil, err
+	}
+	defer mf.Close()
+
+	var warns []error
+	p.Manifest, warns, err = readManifest(mf)
+	for _, warn := range warns {
+		c.Err.Printf("dep: WARNING: %v\n", warn)
+	}
+	if err != nil {
+		return nil, errors.Wrapf(err, "error while parsing %s", mp)
+	}
+
+	// Parse in the root package tree.
+	ptree, err := p.parseRootPackageTree()
+	if err != nil {
+		return nil, err
+	}
+
+	lp := filepath.Join(p.AbsRoot, LockName)
+	lf, err := os.Open(lp)
+	if err == nil {
+		defer lf.Close()
+
+		p.Lock, err = readLock(lf)
+		if err != nil {
+			return nil, errors.Wrapf(err, "error while parsing %s", lp)
+		}
+
+		// If there's a current Lock, apply the input and pruneopt changes that we
+		// can know without solving.
+		if p.Lock != nil {
+			p.ChangedLock = p.Lock.dup()
+			p.ChangedLock.SolveMeta.InputImports = externalImportList(ptree, p.Manifest)
+
+			for k, lp := range p.ChangedLock.Projects() {
+				vp := lp.(verify.VerifiableProject)
+				vp.PruneOpts = p.Manifest.PruneOptions.PruneOptionsFor(lp.Ident().ProjectRoot)
+				p.ChangedLock.P[k] = vp
+			}
+		}
+
+	} else if !os.IsNotExist(err) {
+		// It's fine for the lock not to exist, but if a file does exist and we
+		// can't open it, that's a problem.
+		return nil, errors.Wrapf(err, "could not open %s", lp)
+	}
+
+	return p, nil
+}
+
+func externalImportList(rpt pkgtree.PackageTree, m gps.RootManifest) []string {
+	rm, _ := rpt.ToReachMap(true, true, false, m.IgnoredPackages())
+	reach := rm.FlattenFn(paths.IsStandardImportPath)
+	req := m.RequiredPackages()
+
+	// If there are any requires, slide them into the reach list, as well.
+	if len(req) > 0 {
+		// Make a map of imports that are both in the import path list and the
+		// required list to avoid duplication.
+		skip := make(map[string]bool, len(req))
+		for _, r := range reach {
+			if req[r] {
+				skip[r] = true
+			}
+		}
+
+		for r := range req {
+			if !skip[r] {
+				reach = append(reach, r)
+			}
+		}
+	}
+
+	sort.Strings(reach)
+	return reach
+}
+
+// DetectProjectGOPATH attempt to find the GOPATH containing the project.
+//
+//  If p.AbsRoot is not a symlink and is within a GOPATH, the GOPATH containing p.AbsRoot is returned.
+//  If p.AbsRoot is a symlink and is not within any known GOPATH, the GOPATH containing p.ResolvedAbsRoot is returned.
+//
+// p.AbsRoot is assumed to be a symlink if it is not the same as p.ResolvedAbsRoot.
+//
+// DetectProjectGOPATH will return an error in the following cases:
+//
+//  If p.AbsRoot is not a symlink and is not within any known GOPATH.
+//  If neither p.AbsRoot nor p.ResolvedAbsRoot are within a known GOPATH.
+//  If both p.AbsRoot and p.ResolvedAbsRoot are within the same GOPATH.
+//  If p.AbsRoot and p.ResolvedAbsRoot are each within a different GOPATH.
+func (c *Ctx) DetectProjectGOPATH(p *Project) (string, error) {
+	if p.AbsRoot == "" || p.ResolvedAbsRoot == "" {
+		return "", errors.New("project AbsRoot and ResolvedAbsRoot must be set to detect GOPATH")
+	}
+
+	if c.ExplicitRoot != "" {
+		// If an explicit root is set, just use the first GOPATH in the list.
+		return c.GOPATHs[0], nil
+	}
+
+	pGOPATH, perr := c.detectGOPATH(p.AbsRoot)
+
+	// If p.AbsRoot is a not a symlink, attempt to detect GOPATH for p.AbsRoot only.
+	if equal, _ := fs.EquivalentPaths(p.AbsRoot, p.ResolvedAbsRoot); equal {
+		return pGOPATH, perr
+	}
+
+	rGOPATH, rerr := c.detectGOPATH(p.ResolvedAbsRoot)
+
+	// If detectGOPATH() failed for both p.AbsRoot and p.ResolvedAbsRoot, then both are not within any known GOPATHs.
+	if perr != nil && rerr != nil {
+		return "", errors.Errorf("both %s and %s are not within any known GOPATH", p.AbsRoot, p.ResolvedAbsRoot)
+	}
+
+	// If pGOPATH equals rGOPATH, then both are within the same GOPATH.
+	if equal, _ := fs.EquivalentPaths(pGOPATH, rGOPATH); equal {
+		return "", errors.Errorf("both %s and %s are in the same GOPATH %s", p.AbsRoot, p.ResolvedAbsRoot, pGOPATH)
+	}
+
+	if pGOPATH != "" && rGOPATH != "" {
+		return "", errors.Errorf("%s and %s are both in different GOPATHs", p.AbsRoot, p.ResolvedAbsRoot)
+	}
+
+	// Otherwise, either the p.AbsRoot or p.ResolvedAbsRoot is within a GOPATH.
+	if pGOPATH == "" {
+		return rGOPATH, nil
+	}
+
+	return pGOPATH, nil
+}
+
+// detectGOPATH detects the GOPATH for a given path from ctx.GOPATHs.
+func (c *Ctx) detectGOPATH(path string) (string, error) {
+	for _, gp := range c.GOPATHs {
+		isPrefix, err := fs.HasFilepathPrefix(path, gp)
+		if err != nil {
+			return "", errors.Wrap(err, "failed to detect GOPATH")
+		}
+		if isPrefix {
+			return filepath.Clean(gp), nil
+		}
+	}
+	return "", errors.Errorf("%s is not within a known GOPATH/src", path)
+}
+
+// ImportForAbs returns the import path for an absolute project path by trimming the
+// `$GOPATH/src/` prefix.  Returns an error for paths equal to, or without this prefix.
+func (c *Ctx) ImportForAbs(path string) (string, error) {
+	srcprefix := filepath.Join(c.GOPATH, "src") + string(filepath.Separator)
+	isPrefix, err := fs.HasFilepathPrefix(path, srcprefix)
+	if err != nil {
+		return "", errors.Wrap(err, "failed to find import path")
+	}
+	if isPrefix {
+		if len(path) <= len(srcprefix) {
+			return "", errors.New("dep does not currently support using GOPATH/src as the project root")
+		}
+
+		// filepath.ToSlash because we're dealing with an import path now,
+		// not an fs path
+		return filepath.ToSlash(path[len(srcprefix):]), nil
+	}
+
+	return "", errors.Errorf("%s is not within any GOPATH/src", path)
+}
+
+// AbsForImport returns the absolute path for the project root
+// including the $GOPATH. This will not work with stdlib packages and the
+// package directory needs to exist.
+func (c *Ctx) AbsForImport(path string) (string, error) {
+	posspath := filepath.Join(c.GOPATH, "src", path)
+	dirOK, err := fs.IsDir(posspath)
+	if err != nil {
+		return "", errors.Wrapf(err, "checking if %s is a directory", posspath)
+	}
+	if !dirOK {
+		return "", errors.Errorf("%s does not exist", posspath)
+	}
+	return posspath, nil
+}
+
+// ValidateParams ensure that solving can be completed with the specified params.
+func (c *Ctx) ValidateParams(sm gps.SourceManager, params gps.SolveParameters) error {
+	err := gps.ValidateParams(params, sm)
+	if err != nil {
+		if deduceErrs, ok := err.(gps.DeductionErrs); ok {
+			c.Err.Println("The following errors occurred while deducing packages:")
+			for ip, dErr := range deduceErrs {
+				c.Err.Printf("  * \"%s\": %s", ip, dErr)
+			}
+			c.Err.Println()
+		}
+	}
+
+	return errors.Wrap(err, "validateParams")
+}
+
+
+
+--- File: gps/cmd.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"os"
+)
+
+func (c cmd) Args() []string {
+	return c.Cmd.Args
+}
+
+func (c cmd) SetDir(dir string) {
+	c.Cmd.Dir = dir
+}
+
+func (c cmd) SetEnv(env []string) {
+	c.Cmd.Env = env
+}
+
+func init() {
+	// For our git repositories, we very much assume a "regular" topology.
+	// Therefore, no value for the following variables can be relevant to
+	// us. Unsetting globally properly propagates to libraries like
+	// github.com/Masterminds/vcs, which cannot make the same assumption in
+	// general.
+	parasiteGitVars := []string{"GIT_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_WORK_TREE"}
+	for _, e := range parasiteGitVars {
+		os.Unsetenv(e)
+	}
+}
+
+
+
+--- File: gps/doc.go ---
+// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// Package gps is a Go packaging solver library.
+package gps
+
+
+
+--- File: install.sh ---
+#!/bin/sh
+
+# This install script is intended to download and install the latest available
+# release of the dep dependency manager for Golang.
+#
+# It attempts to identify the current platform and an error will be thrown if
+# the platform is not supported.
+#
+# Environment variables:
+# - INSTALL_DIRECTORY (optional): defaults to $GOPATH/bin
+# - DEP_RELEASE_TAG (optional): defaults to fetching the latest release
+# - DEP_OS (optional): use a specific value for OS (mostly for testing)
+# - DEP_ARCH (optional): use a specific value for ARCH (mostly for testing)
+#
+# You can install using this script:
+# $ curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
+
+set -e
+
+RELEASES_URL="https://github.com/golang/dep/releases"
+
+downloadJSON() {
+    url="$2"
+
+    echo "Fetching $url.."
+    if test -x "$(command -v curl)"; then
+        response=$(curl -s -L -w 'HTTPSTATUS:%{http_code}' -H 'Accept: application/json' "$url")
+        body=$(echo "$response" | sed -e 's/HTTPSTATUS\:.*//g')
+        code=$(echo "$response" | tr -d '\n' | sed -e 's/.*HTTPSTATUS://')
+    elif test -x "$(command -v wget)"; then
+        temp=$(mktemp)
+        body=$(wget -q --header='Accept: application/json' -O - --server-response "$url" 2> "$temp")
+        code=$(awk '/^  HTTP/{print $2}' < "$temp" | tail -1)
+        rm "$temp"
+    else
+        echo "Neither curl nor wget was available to perform http requests."
+        exit 1
+    fi
+    if [ "$code" != 200 ]; then
+        echo "Request failed with code $code"
+        exit 1
+    fi
+
+    eval "$1='$body'"
+}
+
+downloadFile() {
+    url="$1"
+    destination="$2"
+
+    echo "Fetching $url.."
+    if test -x "$(command -v curl)"; then
+        code=$(curl -s -w '%{http_code}' -L "$url" -o "$destination")
+    elif test -x "$(command -v wget)"; then
+        code=$(wget -q -O "$destination" --server-response "$url" 2>&1 | awk '/^  HTTP/{print $2}' | tail -1)
+    else
+        echo "Neither curl nor wget was available to perform http requests."
+        exit 1
+    fi
+
+    if [ "$code" != 200 ]; then
+        echo "Request failed with code $code"
+        exit 1
+    fi
+}
+
+findGoBinDirectory() {
+    EFFECTIVE_GOPATH=$(go env GOPATH)
+    # CYGWIN: Convert Windows-style path into sh-compatible path
+    if [ "$OS_CYGWIN" = "1" ]; then
+	EFFECTIVE_GOPATH=$(cygpath "$EFFECTIVE_GOPATH")
+    fi
+    if [ -z "$EFFECTIVE_GOPATH" ]; then
+        echo "Installation could not determine your \$GOPATH."
+        exit 1
+    fi
+    if [ -z "$GOBIN" ]; then
+        GOBIN=$(echo "${EFFECTIVE_GOPATH%%:*}/bin" | sed s#//*#/#g)
+    fi
+    if [ ! -d "$GOBIN" ]; then
+        echo "Installation requires your GOBIN directory $GOBIN to exist. Please create it."
+        exit 1
+    fi
+    eval "$1='$GOBIN'"
+}
+
+initArch() {
+    ARCH=$(uname -m)
+    if [ -n "$DEP_ARCH" ]; then
+        echo "Using DEP_ARCH"
+        ARCH="$DEP_ARCH"
+    fi
+    case $ARCH in
+        amd64) ARCH="amd64";;
+        x86_64) ARCH="amd64";;
+        i386) ARCH="386";;
+        ppc64) ARCH="ppc64";;
+        ppc64le) ARCH="ppc64le";;
+        s390x) ARCH="s390x";;
+        armv6*) ARCH="arm";;
+        armv7*) ARCH="arm";;
+        aarch64) ARCH="arm64";;
+        *) echo "Architecture ${ARCH} is not supported by this installation script"; exit 1;;
+    esac
+    echo "ARCH = $ARCH"
+}
+
+initOS() {
+    OS=$(uname | tr '[:upper:]' '[:lower:]')
+    OS_CYGWIN=0
+    if [ -n "$DEP_OS" ]; then
+        echo "Using DEP_OS"
+        OS="$DEP_OS"
+    fi
+    case "$OS" in
+        darwin) OS='darwin';;
+        linux) OS='linux';;
+        freebsd) OS='freebsd';;
+        mingw*) OS='windows';;
+        msys*) OS='windows';;
+	cygwin*)
+	    OS='windows'
+	    OS_CYGWIN=1
+	    ;;
+        *) echo "OS ${OS} is not supported by this installation script"; exit 1;;
+    esac
+    echo "OS = $OS"
+}
+
+# identify platform based on uname output
+initArch
+initOS
+
+# determine install directory if required
+if [ -z "$INSTALL_DIRECTORY" ]; then
+    findGoBinDirectory INSTALL_DIRECTORY
+fi
+echo "Will install into $INSTALL_DIRECTORY"
+
+# assemble expected release artifact name
+if [ "${OS}" != "linux" ] && { [ "${ARCH}" = "ppc64" ] || [ "${ARCH}" = "ppc64le" ];}; then
+    # ppc64 and ppc64le are only supported on Linux.
+    echo "${OS}-${ARCH} is not supported by this instalation script"
+else
+    BINARY="dep-${OS}-${ARCH}"
+fi
+
+# add .exe if on windows
+if [ "$OS" = "windows" ]; then
+    BINARY="$BINARY.exe"
+fi
+
+# if DEP_RELEASE_TAG was not provided, assume latest
+if [ -z "$DEP_RELEASE_TAG" ]; then
+    downloadJSON LATEST_RELEASE "$RELEASES_URL/latest"
+    DEP_RELEASE_TAG=$(echo "${LATEST_RELEASE}" | tr -s '\n' ' ' | sed 's/.*"tag_name":"//' | sed 's/".*//' )
+fi
+echo "Release Tag = $DEP_RELEASE_TAG"
+
+# fetch the real release data to make sure it exists before we attempt a download
+downloadJSON RELEASE_DATA "$RELEASES_URL/tag/$DEP_RELEASE_TAG"
+
+BINARY_URL="$RELEASES_URL/download/$DEP_RELEASE_TAG/$BINARY"
+DOWNLOAD_FILE=$(mktemp)
+
+downloadFile "$BINARY_URL" "$DOWNLOAD_FILE"
+
+echo "Setting executable permissions."
+chmod +x "$DOWNLOAD_FILE"
+
+INSTALL_NAME="dep"
+
+if [ "$OS" = "windows" ]; then
+    INSTALL_NAME="$INSTALL_NAME.exe"
+fi
+
+echo "Moving executable to $INSTALL_DIRECTORY/$INSTALL_NAME"
+mv "$DOWNLOAD_FILE" "$INSTALL_DIRECTORY/$INSTALL_NAME"
+
+
+
+--- File: project.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"sync"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/pkgtree"
+	"github.com/golang/dep/gps/verify"
+	"github.com/golang/dep/internal/fs"
+	"github.com/pkg/errors"
+)
+
+var (
+	errProjectNotFound    = fmt.Errorf("could not find project %s, use dep init to initiate a manifest", ManifestName)
+	errVendorBackupFailed = fmt.Errorf("failed to create vendor backup. File with same name exists")
+)
+
+// findProjectRoot searches from the starting directory upwards looking for a
+// manifest file until we get to the root of the filesystem.
+func findProjectRoot(from string) (string, error) {
+	for {
+		mp := filepath.Join(from, ManifestName)
+
+		_, err := os.Stat(mp)
+		if err == nil {
+			return from, nil
+		}
+		if !os.IsNotExist(err) {
+			// Some err other than non-existence - return that out
+			return "", err
+		}
+
+		parent := filepath.Dir(from)
+		if parent == from {
+			return "", errProjectNotFound
+		}
+		from = parent
+	}
+}
+
+// checkGopkgFilenames validates filename case for the manifest and lock files.
+//
+// This is relevant on case-insensitive file systems like the defaults in Windows and
+// macOS.
+//
+// If manifest file is not found, it returns an error indicating the project could not be
+// found. If it is found but the case does not match, an error is returned. If a lock
+// file is not found, no error is returned as lock file is optional. If it is found but
+// the case does not match, an error is returned.
+func checkGopkgFilenames(projectRoot string) error {
+	// ReadActualFilenames is actually costly. Since the check to validate filename case
+	// for Gopkg filenames is not relevant to case-sensitive filesystems like
+	// ext4(linux), try for an early return.
+	caseSensitive, err := fs.IsCaseSensitiveFilesystem(projectRoot)
+	if err != nil {
+		return errors.Wrap(err, "could not check validity of configuration filenames")
+	}
+	if caseSensitive {
+		return nil
+	}
+
+	actualFilenames, err := fs.ReadActualFilenames(projectRoot, []string{ManifestName, LockName})
+
+	if err != nil {
+		return errors.Wrap(err, "could not check validity of configuration filenames")
+	}
+
+	actualMfName, found := actualFilenames[ManifestName]
+	if !found {
+		// Ideally this part of the code won't ever be executed if it is called after
+		// `findProjectRoot`. But be thorough and handle it anyway.
+		return errProjectNotFound
+	}
+	if actualMfName != ManifestName {
+		return fmt.Errorf("manifest filename %q does not match %q", actualMfName, ManifestName)
+	}
+
+	// If a file is not found, the string map returned by `fs.ReadActualFilenames` will
+	// not have an entry for the given filename. Since the lock file is optional, we
+	// should check for equality only if it was found.
+	actualLfName, found := actualFilenames[LockName]
+	if found && actualLfName != LockName {
+		return fmt.Errorf("lock filename %q does not match %q", actualLfName, LockName)
+	}
+
+	return nil
+}
+
+// A Project holds a Manifest and optional Lock for a project.
+type Project struct {
+	// AbsRoot is the absolute path to the root directory of the project.
+	AbsRoot string
+	// ResolvedAbsRoot is the resolved absolute path to the root directory of the project.
+	// If AbsRoot is not a symlink, then ResolvedAbsRoot should equal AbsRoot.
+	ResolvedAbsRoot string
+	// ImportRoot is the import path of the project's root directory.
+	ImportRoot gps.ProjectRoot
+	// The Manifest, as read from Gopkg.toml on disk.
+	Manifest *Manifest
+	// The Lock, as read from Gopkg.lock on disk.
+	Lock *Lock // Optional
+	// The above Lock, with changes applied to it. There are two possible classes of
+	// changes:
+	//  1. Changes to InputImports
+	//  2. Changes to per-project prune options
+	ChangedLock *Lock
+	// The PackageTree representing the project, with hidden and ignored
+	// packages already trimmed.
+	RootPackageTree pkgtree.PackageTree
+	// Oncer to manage access to initial check of vendor.
+	CheckVendor sync.Once
+	// The result of calling verify.CheckDepTree against the current lock and
+	// vendor dir.
+	VendorStatus map[string]verify.VendorStatus
+	// The error, if any, from checking vendor.
+	CheckVendorErr error
+}
+
+// VerifyVendor checks the vendor directory against the hash digests in
+// Gopkg.lock.
+//
+// This operation is overseen by the sync.Once in CheckVendor. This is intended
+// to facilitate running verification in the background while solving, then
+// having the results ready later.
+func (p *Project) VerifyVendor() (map[string]verify.VendorStatus, error) {
+	p.CheckVendor.Do(func() {
+		p.VendorStatus = make(map[string]verify.VendorStatus)
+		vendorDir := filepath.Join(p.AbsRoot, "vendor")
+
+		var lps []gps.LockedProject
+		if p.Lock != nil {
+			lps = p.Lock.Projects()
+		}
+
+		sums := make(map[string]verify.VersionedDigest)
+		for _, lp := range lps {
+			sums[string(lp.Ident().ProjectRoot)] = lp.(verify.VerifiableProject).Digest
+		}
+
+		p.VendorStatus, p.CheckVendorErr = verify.CheckDepTree(vendorDir, sums)
+	})
+
+	return p.VendorStatus, p.CheckVendorErr
+}
+
+// SetRoot sets the project AbsRoot and ResolvedAbsRoot. If root is not a symlink, ResolvedAbsRoot will be set to root.
+func (p *Project) SetRoot(root string) error {
+	rroot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return err
+	}
+
+	p.ResolvedAbsRoot, p.AbsRoot = rroot, root
+	return nil
+}
+
+// MakeParams is a simple helper to create a gps.SolveParameters without setting
+// any nils incorrectly.
+func (p *Project) MakeParams() gps.SolveParameters {
+	params := gps.SolveParameters{
+		RootDir:         p.AbsRoot,
+		ProjectAnalyzer: Analyzer{},
+		RootPackageTree: p.RootPackageTree,
+	}
+
+	if p.Manifest != nil {
+		params.Manifest = p.Manifest
+	}
+
+	// It should be impossible for p.ChangedLock to be nil if p.Lock is non-nil;
+	// we always want to use the former for solving.
+	if p.ChangedLock != nil {
+		params.Lock = p.ChangedLock
+	}
+
+	return params
+}
+
+// parseRootPackageTree analyzes the root project's disk contents to create a
+// PackageTree, trimming out packages that are not relevant for root projects
+// along the way.
+//
+// The resulting tree is cached internally at p.RootPackageTree.
+func (p *Project) parseRootPackageTree() (pkgtree.PackageTree, error) {
+	if p.RootPackageTree.Packages == nil {
+		ptree, err := pkgtree.ListPackages(p.ResolvedAbsRoot, string(p.ImportRoot))
+		if err != nil {
+			return pkgtree.PackageTree{}, errors.Wrap(err, "analysis of current project's packages failed")
+		}
+		// We don't care about (unreachable) hidden packages for the root project,
+		// so drop all of those.
+		var ig *pkgtree.IgnoredRuleset
+		if p.Manifest != nil {
+			ig = p.Manifest.IgnoredPackages()
+		}
+		p.RootPackageTree = ptree.TrimHiddenPackages(true, true, ig)
+	}
+	return p.RootPackageTree, nil
+}
+
+// GetDirectDependencyNames returns the set of unique Project Roots that are the
+// direct dependencies of this Project.
+//
+// A project is considered a direct dependency if at least one of its packages
+// is named in either this Project's required list, or if there is at least one
+// non-ignored import statement from a non-ignored package in the current
+// project's package tree.
+//
+// The returned map of Project Roots contains only boolean true values; this
+// makes a "false" value always indicate an absent key, which makes conditional
+// checks against the map more ergonomic.
+//
+// This function will correctly utilize ignores and requireds from an existing
+// manifest, if one is present, but will also do the right thing without a
+// manifest.
+func (p *Project) GetDirectDependencyNames(sm gps.SourceManager) (map[gps.ProjectRoot]bool, error) {
+	var reach []string
+	if p.ChangedLock != nil {
+		reach = p.ChangedLock.InputImports()
+	} else {
+		ptree, err := p.parseRootPackageTree()
+		if err != nil {
+			return nil, err
+		}
+		reach = externalImportList(ptree, p.Manifest)
+	}
+
+	directDeps := map[gps.ProjectRoot]bool{}
+	for _, ip := range reach {
+		pr, err := sm.DeduceProjectRoot(ip)
+		if err != nil {
+			return nil, err
+		}
+		directDeps[pr] = true
+	}
+
+	return directDeps, nil
+}
+
+// FindIneffectualConstraints looks for constraint rules expressed in the
+// manifest that will have no effect during solving, as they are specified for
+// projects that are not direct dependencies of the Project.
+//
+// "Direct dependency" here is as implemented by GetDirectDependencyNames();
+// it correctly incorporates all "ignored" and "required" rules.
+func (p *Project) FindIneffectualConstraints(sm gps.SourceManager) []gps.ProjectRoot {
+	if p.Manifest == nil {
+		return nil
+	}
+
+	dd, err := p.GetDirectDependencyNames(sm)
+	if err != nil {
+		return nil
+	}
+
+	var ineff []gps.ProjectRoot
+	for pr := range p.Manifest.DependencyConstraints() {
+		if !dd[pr] {
+			ineff = append(ineff, pr)
+		}
+	}
+
+	sort.Slice(ineff, func(i, j int) bool {
+		return ineff[i] < ineff[j]
+	})
+	return ineff
+}
+
+// BackupVendor looks for existing vendor directory and if it's not empty,
+// creates a backup of it to a new directory with the provided suffix.
+func BackupVendor(vpath, suffix string) (string, error) {
+	// Check if there's a non-empty vendor directory
+	vendorExists, err := fs.IsNonEmptyDir(vpath)
+	if err != nil && !os.IsNotExist(err) {
+		return "", err
+	}
+	if vendorExists {
+		// vpath is a full filepath. We need to split it to prefix the backup dir
+		// with an "_"
+		vpathDir, name := filepath.Split(vpath)
+		vendorbak := filepath.Join(vpathDir, "_"+name+"-"+suffix)
+		// Check if a directory with same name exists
+		if _, err = os.Stat(vendorbak); os.IsNotExist(err) {
+			// Copy existing vendor to vendor-{suffix}
+			if err := fs.CopyDir(vpath, vendorbak); err != nil {
+				return "", err
+			}
+			return vendorbak, nil
+		}
+		return "", errVendorBackupFailed
+	}
+
+	return "", nil
+}
+
+
+
+--- File: analyzer.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"os"
+	"path/filepath"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/internal/fs"
+)
+
+// Analyzer implements gps.ProjectAnalyzer.
+type Analyzer struct{}
+
+// HasDepMetadata determines if a dep manifest exists at the specified path.
+func (a Analyzer) HasDepMetadata(path string) bool {
+	mf := filepath.Join(path, ManifestName)
+	fileOK, err := fs.IsRegular(mf)
+	return err == nil && fileOK
+}
+
+// DeriveManifestAndLock reads and returns the manifest at path/ManifestName or nil if one is not found.
+// The Lock is always nil for now.
+func (a Analyzer) DeriveManifestAndLock(path string, n gps.ProjectRoot) (gps.Manifest, gps.Lock, error) {
+	if !a.HasDepMetadata(path) {
+		return nil, nil, nil
+	}
+
+	f, err := os.Open(filepath.Join(path, ManifestName))
+	if err != nil {
+		return nil, nil, err
+	}
+	defer f.Close()
+
+	// Ignore warnings irrelevant to user.
+	m, _, err := readManifest(f)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return m, nil, nil
+}
+
+// Info returns Analyzer's name and version info.
+func (a Analyzer) Info() gps.ProjectAnalyzerInfo {
+	return gps.ProjectAnalyzerInfo{
+		Name:    "dep",
+		Version: 1,
+	}
+}
+
+
+
+--- File: gps/lock.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"fmt"
+	"sort"
+)
+
+// Lock represents data from a lock file (or however the implementing tool
+// chooses to store it) at a particular version that is relevant to the
+// satisfiability solving process.
+//
+// In general, the information produced by gps on finding a successful
+// solution is all that would be necessary to constitute a lock file, though
+// tools can include whatever other information they want in their storage.
+type Lock interface {
+	// Projects returns the list of LockedProjects contained in the lock data.
+	Projects() []LockedProject
+
+	// The set of imports (and required statements) that were the inputs that
+	// generated this Lock. It is acceptable to return a nil slice from this
+	// method if the information cannot reasonably be made available.
+	InputImports() []string
+}
+
+// sortLockedProjects returns a sorted copy of lps, or itself if already sorted.
+func sortLockedProjects(lps []LockedProject) []LockedProject {
+	if len(lps) <= 1 || sort.SliceIsSorted(lps, func(i, j int) bool {
+		return lps[i].Ident().Less(lps[j].Ident())
+	}) {
+		return lps
+	}
+	cp := make([]LockedProject, len(lps))
+	copy(cp, lps)
+	sort.Slice(cp, func(i, j int) bool {
+		return cp[i].Ident().Less(cp[j].Ident())
+	})
+	return cp
+}
+
+// LockedProject is a single project entry from a lock file. It expresses the
+// project's name, one or both of version and underlying revision, the network
+// URI for accessing it, the path at which it should be placed within a vendor
+// directory, and the packages that are used in it.
+type LockedProject interface {
+	Ident() ProjectIdentifier
+	Version() Version
+	Packages() []string
+	Eq(LockedProject) bool
+	String() string
+}
+
+// lockedProject is the default implementation of LockedProject.
+type lockedProject struct {
+	pi   ProjectIdentifier
+	v    UnpairedVersion
+	r    Revision
+	pkgs []string
+}
+
+// SimpleLock is a helper for tools to easily describe lock data when they know
+// that input imports are unavailable.
+type SimpleLock []LockedProject
+
+var _ Lock = SimpleLock{}
+
+// Projects returns the entire contents of the SimpleLock.
+func (l SimpleLock) Projects() []LockedProject {
+	return l
+}
+
+// InputImports returns a nil string slice, as SimpleLock does not provide a way
+// of capturing string slices.
+func (l SimpleLock) InputImports() []string {
+	return nil
+}
+
+// NewLockedProject creates a new LockedProject struct with a given
+// ProjectIdentifier (name and optional upstream source URL), version. and list
+// of packages required from the project.
+//
+// Note that passing a nil version will cause a panic. This is a correctness
+// measure to ensure that the solver is never exposed to a version-less lock
+// entry. Such a case would be meaningless - the solver would have no choice but
+// to simply dismiss that project. By creating a hard failure case via panic
+// instead, we are trying to avoid inflicting the resulting pain on the user by
+// instead forcing a decision on the Analyzer implementation.
+func NewLockedProject(id ProjectIdentifier, v Version, pkgs []string) LockedProject {
+	if v == nil {
+		panic("must provide a non-nil version to create a LockedProject")
+	}
+
+	lp := lockedProject{
+		pi:   id,
+		pkgs: pkgs,
+	}
+
+	switch tv := v.(type) {
+	case Revision:
+		lp.r = tv
+	case branchVersion:
+		lp.v = tv
+	case semVersion:
+		lp.v = tv
+	case plainVersion:
+		lp.v = tv
+	case versionPair:
+		lp.r = tv.r
+		lp.v = tv.v
+	}
+
+	return lp
+}
+
+// Ident returns the identifier describing the project. This includes both the
+// local name (the root name by which the project is referenced in import paths)
+// and the network name, where the upstream source lives.
+func (lp lockedProject) Ident() ProjectIdentifier {
+	return lp.pi
+}
+
+// Version assembles together whatever version and/or revision data is
+// available into a single Version.
+func (lp lockedProject) Version() Version {
+	if lp.r == "" {
+		return lp.v
+	}
+
+	if lp.v == nil {
+		return lp.r
+	}
+
+	return lp.v.Pair(lp.r)
+}
+
+// Eq checks if two LockedProject instances are equal. The implementation
+// assumes both Packages lists are already sorted lexicographically.
+func (lp lockedProject) Eq(lp2 LockedProject) bool {
+	if lp.pi != lp2.Ident() {
+		return false
+	}
+
+	var uv UnpairedVersion
+	switch tv := lp2.Version().(type) {
+	case Revision:
+		if lp.r != tv {
+			return false
+		}
+	case versionPair:
+		if lp.r != tv.r {
+			return false
+		}
+		uv = tv.v
+	case branchVersion, semVersion, plainVersion:
+		// For now, we're going to say that revisions must be present in order
+		// to indicate equality. We may need to change this later, as it may be
+		// more appropriate to enforce elsewhere.
+		return false
+	}
+
+	v1n := lp.v == nil
+	v2n := uv == nil
+
+	if v1n != v2n {
+		return false
+	}
+
+	if !v1n && !lp.v.Matches(uv) {
+		return false
+	}
+
+	opkgs := lp2.Packages()
+	if len(lp.pkgs) != len(opkgs) {
+		return false
+	}
+
+	for k, v := range lp.pkgs {
+		if opkgs[k] != v {
+			return false
+		}
+	}
+
+	return true
+}
+
+// Packages returns the list of packages from within the LockedProject that are
+// actually used in the import graph. Some caveats:
+//
+//  * The names given are relative to the root import path for the project. If
+//    the root package itself is imported, it's represented as ".".
+//  * Just because a package path isn't included in this list doesn't mean it's
+//    safe to remove - it could contain C files, or other assets, that can't be
+//    safely removed.
+//  * The slice is not a copy. If you need to modify it, copy it first.
+func (lp lockedProject) Packages() []string {
+	return lp.pkgs
+}
+
+func (lp lockedProject) String() string {
+	return fmt.Sprintf("%s@%s with packages: %v",
+		lp.Ident(), lp.Version(), lp.pkgs)
+}
+
+type safeLock struct {
+	p []LockedProject
+	i []string
+}
+
+func (sl safeLock) InputImports() []string {
+	return sl.i
+}
+
+func (sl safeLock) Projects() []LockedProject {
+	return sl.p
+}
+
+// prepLock ensures a lock is prepared and safe for use by the solver. This is
+// mostly about defensively ensuring that no outside routine can modify the lock
+// while the solver is in-flight.
+//
+// This is achieved by copying the lock's data into a new safeLock.
+func prepLock(l Lock) safeLock {
+	pl := l.Projects()
+
+	rl := safeLock{
+		p: make([]LockedProject, len(pl)),
+	}
+	copy(rl.p, pl)
+
+	rl.i = make([]string, len(l.InputImports()))
+	copy(rl.i, l.InputImports())
+
+	return rl
+}
+
+
+

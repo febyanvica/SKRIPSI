@@ -1,0 +1,799 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: material-ui
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── .agents
+│   ├── plugins
+│   │   └── marketplace.json
+│   └── skills
+│       ├── material-ui-review
+│       └── mui-release
+├── .circleci
+│   └── config.yml
+├── .claude
+│   └── skills
+│       ├── material-ui-review
+│       └── mui-release
+├── .claude-plugin
+│   └── marketplace.json
+├── netlify
+│   ├── edge-functions
+│   │   └── og-image.tsx
+│   └── functions
+│       ├── feedback-management.mts
+│       └── on-deploy.mts
+├── packages
+│   ├── mui-codemod
+│   │   ├── src
+│   │   ├── testUtils
+│   │   ├── CONTRIBUTING.md
+│   │   ├── package.json
+│   │   └── vitest.config.mts
+│   ├── mui-core-downloads-tracker
+│   │   └── package.json
+│   ├── mui-envinfo
+│   │   ├── src
+│   │   ├── package.json
+│   │   └── vitest.config.mts
+│   ├── mui-icons-material
+│   │   ├── custom
+│   │   ├── legacy
+│   │   ├── lib
+│   │   ├── material-icons
+│   │   ├── renameFilters
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── builder.md
+│   │   ├── builder.mjs
+│   │   ├── builder.test.mjs
+│   │   ├── package.json
+│   │   ├── templateSvgIcon.js
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
+│   ├── mui-lab
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   ├── vitest.config.browser.mts
+│   │   └── vitest.config.mts
+│   ├── mui-material
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   ├── vitest.config.browser.mts
+│   │   └── vitest.config.mts
+│   ├── mui-material-nextjs
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
+│   ├── mui-material-pigment-css
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
+│   ├── mui-private-theming
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
+│   ├── mui-styled-engine
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   ├── vitest.config.browser.mts
+│   │   └── vitest.config.mts
+│   ├── mui-styled-engine-sc
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   ├── vitest.config.browser.mts
+│   │   └── vitest.config.mts
+│   ├── mui-stylis-plugin-rtl
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
+│   ├── mui-system
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   ├── vitest.config.browser.mts
+│   │   └── vitest.config.mts
+│   ├── mui-types
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
+│   ├── mui-utils
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   ├── vitest.config.browser.mts
+│   │   └── vitest.config.mts
+│   ├── pigment-css-react
+│   └── pigment-react
+├── packages-internal
+│   ├── api-docs-builder
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
+│   ├── api-docs-builder-core
+│   │   ├── materialUi
+│   │   ├── muiSystem
+│   │   ├── index.ts
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── vitest.config.mts
+│   ├── core-docs
+│   │   ├── src
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   ├── tsconfig.json
+│   │   ├── types.d.ts
+│   │   ├── vitest.config.browser.mts
+│   │   └── vitest.config.mts
+│   ├── docs-utils
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── package.json
+│   │   ├── tsconfig.build.json
+│   │   └── tsconfig.json
+│   ├── markdown
+│   │   ├── apiPageTranslationLoader.mjs
+│   │   ├── CHANGELOG.md
+│   │   ├── extractImports.mjs
+│   │   ├── extractImports.test.mjs
+│   │   ├── index.d.mts
+│   │   ├── index.mjs
+│   │   ├── loader.mjs
+│   │   ├── package.json
+│   │   ├── parseMarkdown.mjs
+│   │   ├── parseMarkdown.test.mjs
+│   │   ├── prepareMarkdown.mjs
+│   │   ├── prepareMarkdown.test.mjs
+│   │   ├── prism.d.mts
+│   │   ├── prism.mjs
+│   │   ├── textToHash.mjs
+│   │   ├── textToHash.test.mjs
+│   │   └── vitest.config.mts
+│   ├── scripts
+│   │   ├── generate-llms-txt
+│   │   ├── typescript-to-proptypes
+│   │   ├── CHANGELOG.md
+│   │   ├── package.json
+│   │   ├── tsconfig.base.json
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.typecheck.json
+│   │   └── vitest.config.mts
+│   └── test-utils
+│       └── src
+├── scripts
+│   ├── a11yScorecard
+│   │   ├── axe.mjs
+│   │   ├── files.mjs
+│   │   ├── index.mjs
+│   │   ├── read.mjs
+│   │   ├── render.mjs
+│   │   ├── rollup.mjs
+│   │   ├── validate.mjs
+│   │   └── wcag.mjs
+│   ├── buildApiDocs
+│   │   ├── index.ts
+│   │   └── tsconfig.json
+│   ├── buildLlmsDocs
+│   │   ├── index.ts
+│   │   └── tsconfig.json
+│   ├── buildColorTypes.js
+│   ├── coreTypeScriptProjects.mjs
+│   ├── generateCodeowners.mjs
+│   ├── generateProptypes.ts
+│   ├── react-next.diff
+│   ├── releaseChangelog.mjs
+│   ├── releasePack.mts
+│   ├── test.mjs
+│   ├── testBuiltTypes.mjs
+│   └── validateTypescriptDeclarations.mts
+├── skills
+│   ├── .claude-plugin
+│   │   └── plugin.json
+│   ├── .codex-plugin
+│   │   └── plugin.json
+│   ├── assets
+│   ├── material-ui-nextjs
+│   │   ├── AGENTS.md
+│   │   ├── metadata.json
+│   │   ├── reference.md
+│   │   └── SKILL.md
+│   ├── material-ui-styling
+│   │   ├── AGENTS.md
+│   │   ├── metadata.json
+│   │   ├── reference.md
+│   │   └── SKILL.md
+│   ├── material-ui-tailwind
+│   │   ├── AGENTS.md
+│   │   ├── metadata.json
+│   │   ├── reference.md
+│   │   └── SKILL.md
+│   └── material-ui-theming
+│       ├── AGENTS.md
+│       ├── metadata.json
+│       ├── reference.md
+│       └── SKILL.md
+├── test-results
+│   └── junit.xml
+├── AGENTS.md
+├── babel.config.mjs
+├── CHANGELOG.md
+├── CHANGELOG.old.md
+├── CLAUDE.md
+├── CONTRIBUTING.md
+├── crowdin.yml
+├── eslint.config.mjs
+├── lerna.json
+├── LICENSE
+├── netlify.toml
+├── nx.json
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── prettier.config.mjs
+├── renovate.json
+├── SECURITY.md
+├── skills-lock.json
+├── stylelint.config.mjs
+├── tsconfig.json
+├── TYPESCRIPT_CONVENTION.md
+├── vercel.json
+├── vitest.config.mts
+└── vitest.shared.mts
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "version": "10.0.0-alpha.0",
+  "private": true,
+  "//": "#target-branch-reference: scripts.prettier",
+  "scripts": {
+    "proptypes": "tsx ./scripts/generateProptypes.ts",
+    "deduplicate": "pnpm dedupe",
+    "build": "lerna run build --ignore docs",
+    "build:ci": "lerna run build --concurrency 8 --ignore docs --stream --skip-nx-cache",
+    "build:public": "lerna run --no-private build",
+    "build:public:ci": "lerna run --no-private build --concurrency 8 --skip-nx-cache",
+    "release:publish": "code-infra publish --github-release --tag next",
+    "release:publish:dry-run": "code-infra publish --github-release --tag next --dry-run",
+    "release:version": "lerna version --no-changelog --no-push --no-git-tag-version --no-private --force-publish=@mui/core-downloads-tracker && pnpm a11y:scorecard",
+    "release:build": "pnpm docs:llms:build && cross-env MUI_PUBLISH_DOCS=1 lerna run --concurrency 8 --no-private build --skip-nx-cache",
+    "release:changelog": "node scripts/releaseChangelog.mjs",
+    "release:pack": "tsx scripts/releasePack.mts",
+    "a11y:scorecard": "node scripts/a11yScorecard/index.mjs",
+    "a11y:scorecard:check": "node scripts/a11yScorecard/index.mjs --check",
+    "docs:api": "rimraf --glob ./docs/pages/**/api-docs ./docs/pages/**/api && pnpm docs:api:build",
+    "docs:api:build": "tsx ./scripts/buildApiDocs/index.ts",
+    "docs:llms:build": "tsx ./scripts/buildLlmsDocs/index.ts --projectSettings ./packages-internal/api-docs-builder-core/materialUi/projectSettings.ts",
+    "docs:build": "pnpm docs:llms:build && pnpm --filter docs build",
+    "docs:build-color-preview": "babel-node scripts/buildColorTypes",
+    "docs:deploy": "pnpm --filter docs run deploy",
+    "docs:dev": "pnpm --filter docs dev",
+    "docs:icons": "pnpm --filter docs icons",
+    "docs:start": "pnpm --filter docs start",
+    "docs:create-playground": "pnpm --filter docs create-playground",
+    "docs:link-check": "pnpm --filter docs link-check",
+    "docs:typescript:check": "pnpm --filter docs typescript",
+    "docs:sync-team": "tsx ./docs/scripts/syncTeamMembers.ts && pnpm prettier",
+    "docs:mdicons:synonyms": "cross-env BABEL_ENV=development babel-node --extensions \".tsx,.ts,.js,.mjs\" ./docs/scripts/updateIconSynonyms && pnpm prettier",
+    "extract-error-codes": "code-infra extract-error-codes --errorCodesPath docs/public/static/error-codes.json --skip @mui/core-downloads-tracker @mui/envinfo @mui/internal-core-docs @mui/codemod @mui/icons-material",
+    "template:screenshot": "cross-env BABEL_ENV=development babel-node --extensions \".tsx,.ts,.js\" ./docs/scripts/generateTemplateScreenshots",
+    "eslint": "eslint . --cache --report-unused-disable-directives --max-warnings 0",
+    "eslint:ci": "eslint . --report-unused-disable-directives --max-warnings 0",
+    "stylelint": "stylelint --report-invalid-scope-disables --report-needless-disables \"docs/**/*.?(c|m)[jt]s?(x)\" \"docs/**/*.css\" --ignore-path .lintignore",
+    "vale:fix": "pnpm valelint --auto-fix all",
+    "valelint": "pnpm code-infra vale sync --vale-version $npm_package_config_valeVersion && git ls-files | grep -E \"\\.(md|mdx)$\" | xargs pnpm code-infra vale --vale-version $npm_package_config_valeVersion --filter='.Level==\"error\"'",
+    "prettier": "pretty-quick --ignore-path .lintignore --branch master",
+    "prettier:all": "prettier --write . --ignore-path .lintignore",
+    "size:snapshot": "pnpm -F ./test/bundle-size check",
+    "size:why": "pnpm size:snapshot --analyze",
+    "start": "pnpm install && pnpm docs:dev",
+    "tc": "pnpm test:node",
+    "test:attw": "pnpm run --parallel -r attw",
+    "test:extended": "pnpm eslint && pnpm typescript && pnpm test:coverage",
+    "test:coverage": "pnpm test:unit run --coverage",
+    "vitest": "vitest",
+    "test:coverage:html": "pnpm test:unit run --coverage --coverage.reporter html",
+    "test:benchmark": "pnpm -F ./test/benchmark benchmark",
+    "test:e2e": "pnpm -F ./test/e2e start",
+    "test:e2e:dev": "pnpm -F ./test/e2e dev",
+    "test:e2e-website": "playwright test test/e2e-website --config test/e2e-website/playwright.config.ts",
+    "test:e2e-website:dev": "cross-env PLAYWRIGHT_TEST_BASE_URL=http://localhost:3000 playwright test test/e2e-website --config test/e2e-website/playwright.config.ts",
+    "test:regressions": "cross-env NODE_ENV=production pnpm test:regressions:build && pnpm test:regressions:run && prettier --write \"docs/data/material/components/**/*.a11y.json\"",
+    "test:regressions:build": "vite build test/regressions",
+    "test:regressions:dev": "vite test/regressions --port 5001",
+    "test:regressions:run": "vitest run -r ./test/regressions/",
+    "test:regressions:server": "vite preview test/regressions --port 5001",
+    "test": "pnpm test:node",
+    "test:unit": "cross-env TZ=UTC vitest",
+    "test:node": "cross-env TEST_SCOPE=node pnpm test:unit",
+    "test:browser": "cross-env TEST_SCOPE=browser pnpm test:unit",
+    "test:argos": "code-infra argos-push --folder test/regressions/screenshots/chrome",
+    "typescript": "lerna run --no-bail typescript",
+    "typescript:ci": "lerna run --concurrency 3 --no-bail typescript",
+    "typescript:module-augmentation": "pnpm -F ./test/moduleAugmentation typescript:module-augmentation",
+    "validate-declarations": "tsx scripts/validateTypescriptDeclarations.mts",
+    "generate-codeowners": "node scripts/generateCodeowners.mjs",
+    "clean": "pnpm -r exec rm -rf build"
+  },
+  "dependencies": {
+    "@netlify/functions": "^6.1.2",
+    "@slack/bolt": "^5.1.0",
+    "execa": "^10.2.1"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@babel/core": "8.1.4",
+    "@babel/node": "8.1.2",
+    "@babel/plugin-transform-react-constant-elements": "8.1.4",
+    "@eslint/compat": "2.1.1",
+    "@mui/internal-babel-plugin-minify-errors": "3.0.1-canary.5",
+    "@mui/internal-bundle-size-checker": "1.1.1-canary.10",
+    "@mui/internal-code-infra": "0.1.1-canary.45",
+    "@mui/internal-docs-infra": "catalog:docs",
+    "@mui/internal-docs-utils": "workspace:^",
+    "@mui/internal-netlify-cache": "0.1.1-canary.3",
+    "@mui/internal-scripts": "workspace:^",
+    "@mui/internal-test-utils": "2.1.1-canary.16",
+    "@mui/material": "workspace:^",
+    "@mui/utils": "workspace:^",
+    "@next/eslint-plugin-next": "16.4.6",
+    "@octokit/rest": "22.0.1",
+    "@pigment-css/react": "0.0.31",
+    "@playwright/test": "1.65.2",
+    "@pnpm/find-workspace-dir": "1000.1.5",
+    "@types/babel__core": "7.20.5",
+
+... [file ini memiliki total 154 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "version": "10.0.0-alpha.0",
+  "private": true,
+  "//": "#target-branch-reference: scripts.prettier",
+  "scripts": {
+    "proptypes": "tsx ./scripts/generateProptypes.ts",
+    "deduplicate": "pnpm dedupe",
+    "build": "lerna run build --ignore docs",
+    "build:ci": "lerna run build --concurrency 8 --ignore docs --stream --skip-nx-cache",
+    "build:public": "lerna run --no-private build",
+    "build:public:ci": "lerna run --no-private build --concurrency 8 --skip-nx-cache",
+    "release:publish": "code-infra publish --github-release --tag next",
+    "release:publish:dry-run": "code-infra publish --github-release --tag next --dry-run",
+    "release:version": "lerna version --no-changelog --no-push --no-git-tag-version --no-private --force-publish=@mui/core-downloads-tracker && pnpm a11y:scorecard",
+    "release:build": "pnpm docs:llms:build && cross-env MUI_PUBLISH_DOCS=1 lerna run --concurrency 8 --no-private build --skip-nx-cache",
+    "release:changelog": "node scripts/releaseChangelog.mjs",
+    "release:pack": "tsx scripts/releasePack.mts",
+    "a11y:scorecard": "node scripts/a11yScorecard/index.mjs",
+    "a11y:scorecard:check": "node scripts/a11yScorecard/index.mjs --check",
+    "docs:api": "rimraf --glob ./docs/pages/**/api-docs ./docs/pages/**/api && pnpm docs:api:build",
+    "docs:api:build": "tsx ./scripts/buildApiDocs/index.ts",
+    "docs:llms:build": "tsx ./scripts/buildLlmsDocs/index.ts --projectSettings ./packages-internal/api-docs-builder-core/materialUi/projectSettings.ts",
+    "docs:build": "pnpm docs:llms:build && pnpm --filter docs build",
+    "docs:build-color-preview": "babel-node scripts/buildColorTypes",
+    "docs:deploy": "pnpm --filter docs run deploy",
+    "docs:dev": "pnpm --filter docs dev",
+    "docs:icons": "pnpm --filter docs icons",
+    "docs:start": "pnpm --filter docs start",
+    "docs:create-playground": "pnpm --filter docs create-playground",
+    "docs:link-check": "pnpm --filter docs link-check",
+    "docs:typescript:check": "pnpm --filter docs typescript",
+    "docs:sync-team": "tsx ./docs/scripts/syncTeamMembers.ts && pnpm prettier",
+    "docs:mdicons:synonyms": "cross-env BABEL_ENV=development babel-node --extensions \".tsx,.ts,.js,.mjs\" ./docs/scripts/updateIconSynonyms && pnpm prettier",
+    "extract-error-codes": "code-infra extract-error-codes --errorCodesPath docs/public/static/error-codes.json --skip @mui/core-downloads-tracker @mui/envinfo @mui/internal-core-docs @mui/codemod @mui/icons-material",
+    "template:screenshot": "cross-env BABEL_ENV=development babel-node --extensions \".tsx,.ts,.js\" ./docs/scripts/generateTemplateScreenshots",
+    "eslint": "eslint . --cache --report-unused-disable-directives --max-warnings 0",
+    "eslint:ci": "eslint . --report-unused-disable-directives --max-warnings 0",
+    "stylelint": "stylelint --report-invalid-scope-disables --report-needless-disables \"docs/**/*.?(c|m)[jt]s?(x)\" \"docs/**/*.css\" --ignore-path .lintignore",
+    "vale:fix": "pnpm valelint --auto-fix all",
+    "valelint": "pnpm code-infra vale sync --vale-version $npm_package_config_valeVersion && git ls-files | grep -E \"\\.(md|mdx)$\" | xargs pnpm code-infra vale --vale-version $npm_package_config_valeVersion --filter='.Level==\"error\"'",
+    "prettier": "pretty-quick --ignore-path .lintignore --branch master",
+    "prettier:all": "prettier --write . --ignore-path .lintignore",
+    "size:snapshot": "pnpm -F ./test/bundle-size check",
+    "size:why": "pnpm size:snapshot --analyze",
+    "start": "pnpm install && pnpm docs:dev",
+    "tc": "pnpm test:node",
+    "test:attw": "pnpm run --parallel -r attw",
+    "test:extended": "pnpm eslint && pnpm typescript && pnpm test:coverage",
+    "test:coverage": "pnpm test:unit run --coverage",
+    "vitest": "vitest",
+    "test:coverage:html": "pnpm test:unit run --coverage --coverage.reporter html",
+    "test:benchmark": "pnpm -F ./test/benchmark benchmark",
+    "test:e2e": "pnpm -F ./test/e2e start",
+    "test:e2e:dev": "pnpm -F ./test/e2e dev",
+    "test:e2e-website": "playwright test test/e2e-website --config test/e2e-website/playwright.config.ts",
+    "test:e2e-website:dev": "cross-env PLAYWRIGHT_TEST_BASE_URL=http://localhost:3000 playwright test test/e2e-website --config test/e2e-website/playwright.config.ts",
+    "test:regressions": "cross-env NODE_ENV=production pnpm test:regressions:build && pnpm test:regressions:run && prettier --write \"docs/data/material/components/**/*.a11y.json\"",
+    "test:regressions:build": "vite build test/regressions",
+    "test:regressions:dev": "vite test/regressions --port 5001",
+    "test:regressions:run": "vitest run -r ./test/regressions/",
+    "test:regressions:server": "vite preview test/regressions --port 5001",
+    "test": "pnpm test:node",
+    "test:unit": "cross-env TZ=UTC vitest",
+    "test:node": "cross-env TEST_SCOPE=node pnpm test:unit",
+    "test:browser": "cross-env TEST_SCOPE=browser pnpm test:unit",
+    "test:argos": "code-infra argos-push --folder test/regressions/screenshots/chrome",
+    "typescript": "lerna run --no-bail typescript",
+    "typescript:ci": "lerna run --concurrency 3 --no-bail typescript",
+    "typescript:module-augmentation": "pnpm -F ./test/moduleAugmentation typescript:module-augmentation",
+    "validate-declarations": "tsx scripts/validateTypescriptDeclarations.mts",
+    "generate-codeowners": "node scripts/generateCodeowners.mjs",
+    "clean": "pnpm -r exec rm -rf build"
+  },
+  "dependencies": {
+    "@netlify/functions": "^6.1.2",
+    "@slack/bolt": "^5.1.0",
+    "execa": "^10.2.1"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@babel/core": "8.1.4",
+    "@babel/node": "8.1.2",
+    "@babel/plugin-transform-react-constant-elements": "8.1.4",
+    "@eslint/compat": "2.1.1",
+    "@mui/internal-babel-plugin-minify-errors": "3.0.1-canary.5",
+    "@mui/internal-bundle-size-checker": "1.1.1-canary.10",
+    "@mui/internal-code-infra": "0.1.1-canary.45",
+    "@mui/internal-docs-infra": "catalog:docs",
+    "@mui/internal-docs-utils": "workspace:^",
+    "@mui/internal-netlify-cache": "0.1.1-canary.3",
+    "@mui/internal-scripts": "workspace:^",
+    "@mui/internal-test-utils": "2.1.1-canary.16",
+    "@mui/material": "workspace:^",
+    "@mui/utils": "workspace:^",
+    "@next/eslint-plugin-next": "16.4.6",
+    "@octokit/rest": "22.0.1",
+    "@pigment-css/react": "0.0.31",
+    "@playwright/test": "1.65.2",
+    "@pnpm/find-workspace-dir": "1000.1.5",
+    "@types/babel__core": "7.20.5",
+    "@types/babel__register": "7.17.3",
+    "@types/ip": "1.1.3",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/yargs": "17.0.35",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/browser-playwright": "^5.0.0",
+    "@vitest/coverage-v8": "^5.0.0",
+    "@vitest/eslint-plugin": "1.6.28",
+    "axe-core": "4.14.1",
+    "babel-plugin-module-resolver": "5.0.3",
+    "chalk": "6.0.1",
+    "concurrently": "10.0.7",
+    "cpy-cli": "7.0.0",
+    "cross-env": "10.1.0",
+    "dotenv": "18.0.10",
+    "es-toolkit": "1.53.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-consistent-default-export-name": "0.0.15",
+    "fast-glob": "3.3.3",
+    "git-url-parse": "16.1.0",
+    "globby": "16.2.4",
+    "jsdom": "31.0.1",
+    "lerna": "10.1.3",
+    "minimatch": "11.0.10",
+    "nx": "24.1.0",
+    "pkg-pr-new": "0.0.95",
+    "playwright": "1.65.2",
+    "prettier": "3.10.1",
+    "pretty-quick": "4.2.2",
+    "process": "0.11.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rimraf": "6.1.4",
+    "serve": "14.2.8",
+    "stylelint": "18.1.0",
+    "supports-color": "11.0.0",
+    "tsx": "4.23.15",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.0.0",
+    "vitest-fail-on-console": "0.10.1",
+    "yargs": "18.2.0"
+  },
+  "config": {
+    "valeVersion": "3.29.0"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "pnpm": "12.25.1",
+    "node": ">=22.23.5"
+  }
+}
+
+
+
+--- File: packages/mui-lab/package.json ---
+{
+  "name": "@mui/lab",
+  "//": "version should be 'alpha' at all time",
+  "version": "10.0.0-alpha.0",
+  "author": "MUI Team",
+  "description": "Laboratory for new Material UI modules.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "react-component",
+    "mui",
+    "material-ui",
+    "material design",
+    "lab"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages/mui-lab"
+  },
+  "bugs": {
+    "url": "https://github.com/mui/material-ui/issues"
+  },
+  "homepage": "https://mui.com/material-ui/about-the-lab/",
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/mui-org"
+  },
+  "scripts": {
+    "build": "code-infra build-new",
+    "release": "pnpm build && pnpm publish",
+    "test": "pnpm --workspace-root test:unit --project \"*:@mui/lab\"",
+    "typescript": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@mui/system": "workspace:*",
+    "@mui/types": "workspace:^",
+    "@mui/utils": "workspace:*",
+    "clsx": "^2.1.1",
+    "prop-types": "^15.8.1"
+  },
+  "devDependencies": {
+    "@mui/material": "workspace:^",
+    "@types/prop-types": "15.7.15",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/sinon": "22.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sinon": "22.1.0"
+  },
+  "peerDependencies": {
+    "@emotion/react": "^11.5.0",
+    "@emotion/styled": "^11.3.0",
+    "@mui/material": "workspace:^",
+    "@mui/material-pigment-css": "workspace:^",
+    "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "@emotion/react": {
+      "optional": true
+    },
+    "@emotion/styled": {
+      "optional": true
+    },
+    "@mui/material-pigment-css": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*/index.ts"
+  }
+}
+
+
+
+--- File: packages/mui-lab/src/index.ts ---
+export { default as CalendarPicker } from './CalendarPicker';
+export * from './CalendarPicker';
+
+export { default as ClockPicker } from './ClockPicker';
+export * from './ClockPicker';
+
+export { default as DatePicker } from './DatePicker';
+export * from './DatePicker';
+
+export { default as DateRangePicker } from './DateRangePicker';
+export * from './DateRangePicker';
+
+export { default as DateRangePickerDay } from './DateRangePickerDay';
+export * from './DateRangePickerDay';
+
+export { default as DateTimePicker } from './DateTimePicker';
+export * from './DateTimePicker';
+
+export { default as DesktopDatePicker } from './DesktopDatePicker';
+export * from './DesktopDatePicker';
+
+export { default as DesktopDateRangePicker } from './DesktopDateRangePicker';
+export * from './DesktopDateRangePicker';
+
+export { default as DesktopDateTimePicker } from './DesktopDateTimePicker';
+export * from './DesktopDateTimePicker';
+
+export { default as DesktopTimePicker } from './DesktopTimePicker';
+export * from './DesktopTimePicker';
+
+export { default as LoadingButton } from './LoadingButton';
+export * from './LoadingButton';
+
+export { default as LocalizationProvider } from './LocalizationProvider';
+export * from './LocalizationProvider';
+
+export { default as MobileDatePicker } from './MobileDatePicker';
+export * from './MobileDatePicker';
+
+export { default as MobileDateRangePicker } from './MobileDateRangePicker';
+export * from './MobileDateRangePicker';
+
+export { default as MobileDateTimePicker } from './MobileDateTimePicker';
+export * from './MobileDateTimePicker';
+
+export { default as MobileTimePicker } from './MobileTimePicker';
+export * from './MobileTimePicker';
+
+export { default as MonthPicker } from './MonthPicker';
+export * from './MonthPicker';
+
+export { default as CalendarPickerSkeleton } from './CalendarPickerSkeleton';
+export * from './CalendarPickerSkeleton';
+
+export { default as PickersDay } from './PickersDay';
+export * from './PickersDay';
+
+export { default as StaticDatePicker } from './StaticDatePicker';
+export * from './StaticDatePicker';
+
+export { default as StaticDateRangePicker } from './StaticDateRangePicker';
+export * from './StaticDateRangePicker';
+
+export { default as StaticDateTimePicker } from './StaticDateTimePicker';
+export * from './StaticDateTimePicker';
+
+export { default as StaticTimePicker } from './StaticTimePicker';
+export * from './StaticTimePicker';
+
+export { default as TabContext } from './TabContext';
+export * from './TabContext';
+
+export { default as TabList } from './TabList';
+export * from './TabList';
+
+export { default as TabPanel } from './TabPanel';
+export * from './TabPanel';
+
+export { default as TimePicker } from './TimePicker';
+export * from './TimePicker';
+
+export { default as Timeline } from './Timeline';
+export * from './Timeline';
+
+export { default as TimelineConnector } from './TimelineConnector';
+export * from './TimelineConnector';
+
+export { default as TimelineContent } from './TimelineContent';
+export * from './TimelineContent';
+
+export { default as TimelineDot } from './TimelineDot';
+export * from './TimelineDot';
+
+export { default as TimelineItem } from './TimelineItem';
+export * from './TimelineItem';
+
+export { default as TimelineOppositeContent } from './TimelineOppositeContent';
+export * from './TimelineOppositeContent';
+
+export { default as TimelineSeparator } from './TimelineSeparator';
+export * from './TimelineSeparator';
+
+export { default as TreeItem } from './TreeItem';
+export * from './TreeItem';
+
+export { default as TreeView } from './TreeView';
+export * from './TreeView';
+
+export { default as YearPicker } from './YearPicker';
+export * from './YearPicker';
+
+// createFilterOptions is exported from Autocomplete
+export { default as useAutocomplete } from './useAutocomplete';
+
+export { default as Masonry } from './Masonry';
+export * from './Masonry';
+
+
+
+--- File: scripts/buildApiDocs/index.ts ---
+import type { ArgumentsCamelCase } from 'yargs';
+import yargs from 'yargs';
+import type { ProjectSettings } from '@mui/internal-api-docs-builder';
+import { buildApi } from '@mui/internal-api-docs-builder';
+import {
+  materialUiProjectSettings,
+  muiSystemProjectSettings,
+} from '../../packages-internal/api-docs-builder-core';
+
+const projectSettings: ProjectSettings[] = [materialUiProjectSettings, muiSystemProjectSettings];
+
+type CommandOptions = { grep?: string; rawDescriptions?: boolean };
+
+async function run(argv: ArgumentsCamelCase<CommandOptions>) {
+  const grep = argv.grep == null ? null : new RegExp(argv.grep);
+  const rawDescriptions = argv.rawDescriptions === true;
+  return buildApi(projectSettings, grep, rawDescriptions);
+}
+
+yargs(process.argv.slice(2))
+  .command({
+    command: '$0',
+    describe: 'Generates API documentation for the MUI packages.',
+    builder: (command) => {
+      return command
+        .option('grep', {
+          description:
+            'Only generate files for component filenames matching the pattern. The string is treated as a RegExp.',
+          type: 'string',
+        })
+        .option('rawDescriptions', {
+          description: 'Whether to output raw JSDoc descriptions or process them as markdown.',
+          type: 'boolean',
+          default: false,
+        });
+    },
+    handler: run,
+  })
+  .help()
+  .strict(true)
+  .version(false)
+  .parse();
+
+
+

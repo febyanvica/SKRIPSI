@@ -1,0 +1,1478 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: ollama
+- Ekosistem: Go
+
+STRUKTUR FOLDER:
+├── anthropic
+│   ├── anthropic.go
+│   ├── anthropic_test.go
+│   ├── deferred_tools_test.go
+│   ├── thinking_test.go
+│   └── trace.go
+├── api
+│   ├── client.go
+│   ├── client_test.go
+│   ├── metrics_test.go
+│   ├── types.go
+│   ├── types_test.go
+│   └── types_typescript_test.go
+├── app
+│   ├── assets
+│   │   ├── assets.go
+│   │   └── setup.bmp
+│   ├── auth
+│   │   └── connect.go
+│   ├── cmd
+│   │   ├── app
+│   │   └── squirrel
+│   ├── darwin
+│   │   └── Ollama.app
+│   ├── dialog
+│   │   ├── cocoa
+│   │   ├── dlgs.go
+│   │   ├── dlgs_darwin.go
+│   │   ├── dlgs_windows.go
+│   │   ├── LICENSE
+│   │   └── util.go
+│   ├── format
+│   │   ├── field.go
+│   │   └── field_test.go
+│   ├── logrotate
+│   │   ├── logrotate.go
+│   │   └── logrotate_test.go
+│   ├── server
+│   │   ├── server.go
+│   │   ├── server_test.go
+│   │   ├── server_unix.go
+│   │   └── server_windows.go
+│   ├── store
+│   │   ├── testdata
+│   │   ├── cloud_config.go
+│   │   ├── cloud_config_test.go
+│   │   ├── database.go
+│   │   ├── database_test.go
+│   │   ├── image.go
+│   │   ├── migration_test.go
+│   │   ├── schema.sql
+│   │   ├── schema_test.go
+│   │   ├── store.go
+│   │   ├── store_test.go
+│   │   └── test_home_test.go
+│   ├── tools
+│   │   ├── browser.go
+│   │   ├── browser_crawl.go
+│   │   ├── browser_test.go
+│   │   ├── browser_websearch.go
+│   │   ├── cloud_policy.go
+│   │   ├── cloud_policy_test.go
+│   │   ├── tools.go
+│   │   ├── url_policy.go
+│   │   ├── url_policy_test.go
+│   │   ├── web_fetch.go
+│   │   └── web_search.go
+│   ├── types
+│   │   └── not
+│   ├── ui
+│   │   ├── app
+│   │   ├── responses
+│   │   ├── app.go
+│   │   ├── extract.go
+│   │   ├── ui.go
+│   │   └── ui_test.go
+│   ├── updater
+│   │   ├── updater.go
+│   │   ├── updater_darwin.go
+│   │   ├── updater_darwin.h
+│   │   ├── updater_darwin.m
+│   │   ├── updater_darwin_test.go
+│   │   ├── updater_live_test.go
+│   │   ├── updater_test.go
+│   │   ├── updater_windows.go
+│   │   └── updater_windows_test.go
+│   ├── version
+│   │   └── version.go
+│   ├── webview
+│   │   ├── glue.c
+│   │   ├── webview.cc
+│   │   ├── webview.go
+│   │   ├── webview.h
+│   │   └── WebView2.h
+│   ├── wintray
+│   │   ├── eventloop.go
+│   │   ├── eventloop_test.go
+│   │   ├── menus.go
+│   │   ├── messages.go
+│   │   ├── notifyicon.go
+│   │   ├── tray.go
+│   │   ├── w32api.go
+│   │   └── winclass.go
+│   ├── ollama.iss
+│   └── ollama.rc
+├── auth
+│   └── auth.go
+├── cmake
+│   ├── mlx
+│   │   ├── CMakeLists.txt
+│   │   └── CMakePresets.json
+│   ├── apply-git-patches.cmake
+│   ├── generate_go_license.cmake
+│   ├── local.cmake
+│   ├── vendor-mlx-c-headers.cmake
+│   └── windows-arm64-llvm-mingw.cmake
+├── cmd
+│   ├── bench
+│   │   ├── prompts
+│   │   ├── bench.go
+│   │   ├── bench_test.go
+│   │   ├── decision.go
+│   │   └── decision_test.go
+│   ├── config
+│   │   ├── config.go
+│   │   ├── config_cloud_test.go
+│   │   └── config_test.go
+│   ├── internal
+│   │   └── fileutil
+│   ├── launch
+│   │   ├── account.go
+│   │   ├── claude.go
+│   │   ├── claude_context_test.go
+│   │   ├── claude_desktop.go
+│   │   ├── claude_desktop_test.go
+│   │   ├── claude_test.go
+│   │   ├── cline.go
+│   │   ├── cline_test.go
+│   │   ├── codex.go
+│   │   ├── codex_app.go
+│   │   ├── codex_app_profile.go
+│   │   ├── codex_app_restore_test.go
+│   │   ├── codex_app_test.go
+│   │   ├── codex_test.go
+│   │   ├── command_test.go
+│   │   ├── context_window.go
+│   │   ├── context_window_test.go
+│   │   ├── copilot.go
+│   │   ├── copilot_test.go
+│   │   ├── deepseek_harness.go
+│   │   ├── deepseek_harness_test.go
+│   │   ├── deprecated_models.go
+│   │   ├── deprecated_models_test.go
+│   │   ├── droid.go
+│   │   ├── droid_test.go
+│   │   ├── hermes.go
+│   │   ├── hermes_test.go
+│   │   ├── integrations_test.go
+│   │   ├── kimi.go
+│   │   ├── kimi_code_test.go
+│   │   ├── kimi_test.go
+│   │   ├── launch.go
+│   │   ├── launch_test.go
+│   │   ├── model_inventory.go
+│   │   ├── model_inventory_test.go
+│   │   ├── models.go
+│   │   ├── models_test.go
+│   │   ├── muse.go
+│   │   ├── muse_test.go
+│   │   ├── omp.go
+│   │   ├── omp_test.go
+│   │   ├── openclaw.go
+│   │   ├── openclaw_test.go
+│   │   ├── opencode.go
+│   │   ├── opencode_context_test.go
+│   │   ├── opencode_test.go
+│   │   ├── pi.go
+│   │   ├── pi_catalog_test.go
+│   │   ├── pi_launch_selection_test.go
+│   │   ├── pi_test.go
+│   │   ├── poolside.go
+│   │   ├── poolside_test.go
+│   │   ├── qwen.go
+│   │   ├── qwen_test.go
+│   │   ├── registry.go
+│   │   ├── registry_test_helpers_test.go
+│   │   ├── runner_exec_only_test.go
+│   │   ├── selector_hooks.go
+│   │   ├── selector_test.go
+│   │   ├── spinner.go
+│   │   ├── test_config_helpers_test.go
+│   │   ├── vscode.go
+│   │   └── vscode_test.go
+│   ├── tui
+│   │   ├── confirm.go
+│   │   ├── confirm_test.go
+│   │   ├── selector.go
+│   │   ├── selector_test.go
+│   │   ├── signin.go
+│   │   ├── signin_test.go
+│   │   ├── spinner.go
+│   │   ├── tui.go
+│   │   ├── tui_test.go
+│   │   ├── welcome.go
+│   │   └── welcome_test.go
+│   ├── cloud_suggest.go
+│   ├── cloud_suggest_test.go
+│   ├── cmd.go
+│   ├── cmd_launcher_test.go
+│   ├── cmd_test.go
+│   ├── create_safetensors.go
+│   ├── create_safetensors_remote.go
+│   ├── create_safetensors_remote_test.go
+│   ├── create_safetensors_test.go
+│   ├── decide.go
+│   ├── decide_test.go
+│   ├── editor_unix.go
+│   ├── editor_windows.go
+│   ├── interactive.go
+│   ├── interactive_test.go
+│   ├── speech.go
+│   ├── speech_test.go
+│   ├── start.go
+│   ├── start_darwin.go
+│   ├── start_default.go
+│   ├── start_windows.go
+│   ├── warn_thinking_test.go
+│   ├── welcome.go
+│   └── welcome_test.go
+├── compatmigrate
+│   ├── bakllava.go
+│   ├── deepseek_ocr.go
+│   ├── disk_unix.go
+│   ├── disk_windows.go
+│   ├── embeddinggemma.go
+│   ├── gemma3.go
+│   ├── gemma3n.go
+│   ├── gemma4.go
+│   ├── glm47_flash.go
+│   ├── glm_ocr.go
+│   ├── gptoss.go
+│   ├── laguna.go
+│   ├── lfm25_thinking.go
+│   ├── llama3.go
+│   ├── llama4.go
+│   ├── manifest.go
+│   ├── migrate.go
+│   ├── migrate_test.go
+│   ├── mistral_pixtral.go
+│   ├── nemotron3.go
+│   ├── nemotron_h_moe.go
+│   ├── olmo3.go
+│   ├── qwen25vl.go
+│   ├── qwen35.go
+│   ├── qwen3next.go
+│   ├── qwen3vl.go
+│   ├── snowflake_arctic_embed2.go
+│   ├── source_model.go
+│   ├── source_tensor.go
+│   ├── tensor_layout.go
+│   ├── tensor_layout_test.go
+│   ├── tensor_ops.go
+│   ├── tensor_row.go
+│   └── writer.go
+├── create
+│   ├── autotrust_decision_test.go
+│   ├── blockfp8.go
+│   ├── blockfp8_test.go
+│   ├── classify.go
+│   ├── classify_test.go
+│   ├── clef.go
+│   ├── clef_test.go
+│   ├── cohere2moe.go
+│   ├── create.go
+│   ├── create_test.go
+│   ├── d3.go
+│   ├── d3_test.go
+│   ├── draft.go
+│   ├── draft_test.go
+│   ├── filetype.go
+│   ├── filetype_test.go
+│   ├── gemma4.go
+│   ├── gemma4_test.go
+│   ├── gemma4embedding.go
+│   ├── gemma4embedding_test.go
+│   ├── glimmer.go
+│   ├── glimmer_test.go
+│   ├── inkling2.go
+│   ├── inkling_test.go
+│   ├── inventory.go
+│   ├── inventory_test.go
+│   ├── kev.go
+│   ├── kev_test.go
+│   ├── laguna.go
+│   ├── laguna_test.go
+│   ├── laya.go
+│   ├── laya_test.go
+│   ├── lfm3.go
+│   ├── lfm3_test.go
+│   ├── lfm3speech.go
+│   ├── lfm3speech_test.go
+│   ├── manifest.go
+│   ├── manifest_test.go
+│   ├── metadata.go
+│   ├── metadata_test.go
+│   ├── mlxthread.go
+│   ├── molmo3.go
+│   ├── molmo3_test.go
+│   ├── molmo3_writer_test.go
+│   ├── nemotron_h.go
+│   ├── nemotron_h_test.go
+│   ├── phonon.go
+│   ├── phonon_test.go
+│   ├── pipeline.go
+│   ├── pipeline_test.go
+│   ├── plan.go
+│   ├── plan_test.go
+│   ├── pplx.go
+│   ├── pplx_test.go
+│   ├── prequant.go
+│   ├── prequant_test.go
+│   ├── quantize.go
+│   ├── quantpolicy.go
+│   ├── qwen35.go
+│   ├── qwen35_decision.go
+│   ├── qwen35_decision_test.go
+│   ├── qwen4_exp.go
+│   ├── qwen4_exp_test.go
+│   ├── transform.go
+│   ├── verify.go
+│   ├── verify_test.go
+│   ├── writer.go
+│   └── writer_test.go
+├── decision
+│   ├── autotrust_decision_test.go
+│   ├── clef.go
+│   ├── clef_test.go
+│   ├── d1.go
+│   ├── d1_test.go
+│   ├── d3.go
+│   ├── kev.go
+│   ├── kev_test.go
+│   ├── pplx.go
+│   ├── pplx_test.go
+│   ├── prompts.go
+│   ├── prompts_test.go
+│   ├── strands.go
+│   ├── strands_test.go
+│   ├── systemone.go
+│   ├── systemone_test.go
+│   └── types.go
+├── discover
+│   ├── amd.go
+│   ├── amd_test.go
+│   ├── cpu_linux.go
+│   ├── cpu_windows.go
+│   ├── cuda_compat.go
+│   ├── cuda_compat_test.go
+│   ├── gpu.go
+│   ├── gpu_darwin.go
+│   ├── gpu_darwin_test.go
+│   ├── gpu_info_darwin.h
+│   ├── gpu_info_darwin.m
+│   ├── host_memory.go
+│   ├── llama_server.go
+│   ├── llama_server_test.go
+│   ├── memory_darwin.go
+│   ├── memory_darwin_test.go
+│   ├── memory_headroom.go
+│   ├── memory_headroom_test.go
+│   ├── native_probe.go
+│   ├── native_probe_linux.go
+│   ├── native_probe_linux_nocgo.go
+│   ├── native_probe_platform.go
+│   ├── native_probe_stub.go
+│   ├── native_probe_test.go
+│   ├── native_probe_windows.go
+│   ├── runner.go
+│   ├── runner_test.go
+│   ├── types.go
+│   ├── vulkan.go
+│   ├── vulkan_refine_stub.go
+│   └── vulkan_refine_windows.go
+├── envconfig
+│   ├── config.go
+│   ├── config_test.go
+│   ├── parallel_test.go
+│   └── test_home_test.go
+├── format
+│   ├── bytes.go
+│   ├── bytes_test.go
+│   ├── format.go
+│   ├── format_test.go
+│   ├── time.go
+│   └── time_test.go
+├── fs
+│   ├── gguf
+│   │   ├── file_type.go
+│   │   ├── gguf.go
+│   │   ├── gguf_internal_test.go
+│   │   ├── gguf_test.go
+│   │   ├── keyvalue.go
+│   │   ├── keyvalue_test.go
+│   │   ├── lazy.go
+│   │   ├── metadata.go
+│   │   ├── metadata_test.go
+│   │   ├── model.go
+│   │   ├── model_test.go
+│   │   ├── reader.go
+│   │   └── tensor.go
+│   ├── safetensors
+│   │   ├── extractor.go
+│   │   └── extractor_test.go
+│   └── util
+│       └── bufioutil
+├── harmony
+│   ├── harmonyparser.go
+│   └── harmonyparser_test.go
+├── integration
+│   ├── testdata
+│   │   ├── embed.json
+│   │   └── shakespeare.txt
+│   ├── api_test.go
+│   ├── audio_test.go
+│   ├── audio_test_data_test.go
+│   ├── basic_test.go
+│   ├── chat_cases_test.go
+│   ├── compatibility_model_matrix_test.go
+│   ├── compatibility_models_test.go
+│   ├── concurrency_test.go
+│   ├── concurrent_endpoints_test.go
+│   ├── context_test.go
+│   ├── create_test.go
+│   ├── embed_cases_test.go
+│   ├── embed_test.go
+│   ├── generate_jinja_test.go
+│   ├── llm_image_test.go
+│   ├── max_queue_test.go
+│   ├── migration_test.go
+│   ├── mlx_batching_test.go
+│   ├── mlx_paging_test.go
+│   ├── quantization_test.go
+│   ├── reg_create_test.go
+│   ├── reg_fast_test.go
+│   ├── reg_groups_test.go
+│   ├── reg_library_test.go
+│   ├── reg_release_test.go
+│   ├── reg_required_test.go
+│   ├── reg_test.go
+│   ├── structured_output_test.go
+│   ├── systemone_test.go
+│   ├── thinking_test.go
+│   ├── tools_routes_test.go
+│   ├── tools_stress_test.go
+│   ├── tools_test.go
+│   ├── utils_test.go
+│   ├── vision_ocr_test.go
+│   ├── vision_test.go
+│   └── vision_test_data_test.go
+├── internal
+│   ├── cloud
+│   │   ├── policy.go
+│   │   ├── policy_test.go
+│   │   └── test_home_test.go
+│   ├── decisiontest
+│   │   ├── corpus.go
+│   │   ├── corpus_test.go
+│   │   ├── response.go
+│   │   ├── response_test.go
+│   │   └── tally.go
+│   ├── modelref
+│   │   ├── modelref.go
+│   │   └── modelref_test.go
+│   ├── onboarding
+│   │   ├── app_state.go
+│   │   └── state.go
+│   ├── orderedmap
+│   │   ├── orderedmap.go
+│   │   └── orderedmap_test.go
+│   ├── proxy
+│   │   ├── claude_desktop.go
+│   │   ├── claude_desktop_access.go
+│   │   ├── claude_desktop_access_test.go
+│   │   ├── claude_desktop_models.go
+│   │   ├── claude_desktop_models_test.go
+│   │   ├── claude_desktop_test.go
+│   │   ├── codex_desktop.go
+│   │   ├── codex_desktop_agents_test.go
+│   │   ├── codex_desktop_autoreview.go
+│   │   ├── codex_desktop_errors_test.go
+│   │   ├── codex_desktop_normalize.go
+│   │   └── codex_desktop_test.go
+│   └── testutil
+│       └── gguf
+├── llama
+│   ├── compat
+│   │   ├── 001-llama-cpp-hooks.patch
+│   │   ├── compat.cmake
+│   │   ├── llama-ollama-compat-util.cpp
+│   │   ├── llama-ollama-compat-util.h
+│   │   ├── llama-ollama-compat.cpp
+│   │   └── llama-ollama-compat.h
+│   └── server
+│       ├── CMakeLists.txt
+│       └── CMakePresets.json
+├── llm
+│   ├── exit_status.go
+│   ├── exit_status_other.go
+│   ├── exit_status_windows.go
+│   ├── gbnf.go
+│   ├── gbnf_test.go
+│   ├── llama_binary.go
+│   ├── llama_binary_test.go
+│   ├── llama_server.go
+│   ├── llama_server_speech.go
+│   ├── llama_server_speech_test.go
+│   ├── llama_server_systemone.go
+│   ├── llama_server_test.go
+│   ├── llm_darwin.go
+│   ├── llm_linux.go
+│   ├── llm_windows.go
+│   ├── media.go
+│   ├── metal_retry.go
+│   ├── model_split.go
+│   ├── model_split_test.go
+│   ├── rocm_default.go
+│   ├── rocm_windows.go
+│   ├── runner_job_other.go
+│   ├── runner_job_windows.go
+│   ├── runner_job_windows_test.go
+│   ├── score.go
+│   ├── server.go
+│   ├── server_wait_test.go
+│   ├── speech.go
+│   ├── status.go
+│   ├── status_test.go
+│   └── vulkan_windows.go
+├── logutil
+│   ├── logutil.go
+│   └── logutil_test.go
+├── manifest
+│   ├── downgrade_test.go
+│   ├── layer.go
+│   ├── manifest.go
+│   ├── manifest_test.go
+│   └── paths.go
+├── middleware
+│   ├── anthropic.go
+│   ├── anthropic_test.go
+│   ├── metrics.go
+│   ├── openai.go
+│   ├── openai_encoding_format_test.go
+│   ├── openai_test.go
+│   ├── responses_errors_test.go
+│   ├── responses_input_content_test.go
+│   ├── responses_tool_search_test.go
+│   ├── responses_web_search_test.go
+│   ├── test_home_test.go
+│   ├── thinking.go
+│   ├── thinking_test.go
+│   ├── web_search.go
+│   └── web_search_test.go
+├── ml
+│   ├── device.go
+│   ├── device_test.go
+│   ├── path.go
+│   └── path_test.go
+├── mlx
+│   ├── compat
+│   │   └── mlx-c
+│   ├── generator
+│   │   ├── generated.c.gotmpl
+│   │   ├── generated.h.gotmpl
+│   │   └── main.go
+│   ├── include
+│   │   └── mlx
+│   ├── mlxtest
+│   │   └── mlxtest.go
+│   ├── mlxthread
+│   │   ├── mlxthreadtest
+│   │   ├── thread.go
+│   │   ├── thread_affinity_test.go
+│   │   ├── thread_test.go
+│   │   ├── threadid_darwin_test.go
+│   │   └── threadid_linux_test.go
+│   ├── quant
+│   │   ├── quant.go
+│   │   └── quant_test.go
+│   ├── act.go
+│   ├── act_test.go
+│   ├── array.go
+│   ├── array_test.go
+│   ├── CMakeLists.txt
+│   ├── compile.go
+│   ├── compile_test.go
+│   ├── cuda.go
+│   ├── cuda_test.go
+│   ├── depthwise_conv.go
+│   ├── depthwise_conv_test.go
+│   ├── dtype.go
+│   ├── dynamic.c
+│   ├── dynamic.go
+│   ├── dynamic.h
+│   ├── dynamic_darwin.go
+│   ├── dynamic_other.go
+│   ├── fast.go
+│   ├── fast_gated_delta_test.go
+│   ├── gated_delta.go
+│   ├── gated_delta_test.go
+│   ├── generated.c
+│   ├── generated.h
+│   ├── gpu_kernel.go
+│   ├── gpu_kernel_export.go
+│   ├── gpu_kernel_export_test.go
+│   ├── indexed_attention.go
+│   ├── indexed_attention_mma.go
+│   ├── indexed_attention_mma_test.go
+│   ├── indexed_attention_test.go
+│   ├── io.go
+│   ├── io_test.go
+│   ├── kernel_device.go
+│   ├── kernel_device_test.go
+│   ├── kernel_test.go
+│   ├── mamba2_scan.go
+│   ├── mamba_kernels_test.go
+│   ├── memory.go
+│   ├── memory_test.go
+│   ├── mlx.go
+│   ├── mxfp8_activation.go
+│   ├── nn.go
+│   ├── nvfp4_activation.go
+│   ├── nvfp4_activation_test.go
+│   ├── ops.go
+│   ├── ops_extra.go
+│   ├── ops_extra_test.go
+│   ├── path.go
+│   ├── path_linux_test.go
+│   ├── path_test.go
+│   ├── random.go
+│   ├── scope.go
+│   ├── scope_test.go
+│   ├── slice.go
+│   ├── stream.go
+│   ├── stream_rms_norm.go
+│   ├── stream_rms_norm_test.go
+│   ├── tensor_file.go
+│   ├── tensor_file_test.go
+│   ├── tensor_file_unix.go
+│   ├── tensor_file_windows.go
+│   ├── thread_test.go
+│   ├── topk.go
+│   ├── topk_test.go
+│   ├── weighted_sum.go
+│   └── weighted_sum_test.go
+├── mlxrunner
+│   ├── batch
+│   │   └── batch.go
+│   ├── cache
+│   │   ├── batch.go
+│   │   ├── batch_test.go
+│   │   ├── cache.go
+│   │   ├── cache_test.go
+│   │   ├── hidden.go
+│   │   ├── hidden_test.go
+│   │   ├── kvcache.go
+│   │   ├── lazy_test.go
+│   │   ├── memory.go
+│   │   ├── memory_test.go
+│   │   ├── ordered_test.go
+│   │   ├── recurrent.go
+│   │   ├── recurrent_test.go
+│   │   ├── retention_test.go
+│   │   ├── rotating.go
+│   │   ├── rotating_attention_test.go
+│   │   ├── rotating_multiturn_test.go
+│   │   ├── snapshot_capture_test.go
+│   │   ├── snapshot_data.go
+│   │   └── snapshot_data_test.go
+│   ├── model
+│   │   ├── architectures
+│   │   ├── audio
+│   │   ├── autotrustdecision
+│   │   ├── clef
+│   │   ├── cohere2_moe
+│   │   ├── d1
+│   │   ├── d3
+│   │   ├── decisionqwen
+│   │   ├── dflash
+│   │   ├── flint
+│   │   ├── gemma4
+│   │   ├── gemma4embedding
+│   │   ├── glimmer
+│   │   ├── glm4_moe_lite
+│   │   ├── inkling2
+│   │   ├── kev
+│   │   ├── laguna
+│   │   ├── laya
+│   │   ├── lfm3
+│   │   ├── llama
+│   │   ├── molmo3
+│   │   ├── nemotron_h
+│   │   ├── phonon
+│   │   ├── pplxdecider
+│   │   ├── qwen3
+│   │   ├── qwen3_5
+│   │   ├── qwen3_5_moe
+│   │   ├── qwen4_exp
+│   │   ├── ripple
+│   │   ├── strands
+│   │   ├── embedding.go
+│   │   ├── embedding_test.go
+│   │   ├── globalscale.go
+│   │   ├── globalscale_test.go
+│   │   ├── grounding.go
+│   │   ├── linear.go
+│   │   ├── media.go
+│   │   ├── model.go
+│   │   ├── quant.go
+│   │   ├── root.go
+│   │   ├── root_test.go
+│   │   ├── score.go
+│   │   ├── speech.go
+│   │   ├── tensors.go
+│   │   └── tensors_test.go
+│   ├── nn
+│   │   ├── conv.go
+│   │   ├── embedding.go
+│   │   ├── embedding_test.go
+│   │   ├── linear.go
+│   │   ├── linear_test.go
+│   │   ├── multilinear.go
+│   │   ├── norm.go
+│   │   ├── norm_test.go
+│   │   ├── recurrent.go
+│   │   ├── recurrent_test.go
+│   │   ├── rope.go
+│   │   ├── rope_test.go
+│   │   ├── sdpa.go
+│   │   └── sdpa_test.go
+│   ├── testdata
+│   │   ├── qwen35_yarn.json
+│   │   └── yarn.json
+│   ├── tokenizer
+│   │   ├── testdata
+│   │   ├── tokenizer.go
+│   │   ├── tokenizer_added.go
+│   │   ├── tokenizer_benchmark_test.go
+│   │   ├── tokenizer_bpe.go
+│   │   ├── tokenizer_bpe_spans_test.go
+│   │   ├── tokenizer_config_test.go
+│   │   ├── tokenizer_correctness_test.go
+│   │   ├── tokenizer_decode.go
+│   │   ├── tokenizer_encode.go
+│   │   ├── tokenizer_ggml_parity_test.go
+│   │   ├── tokenizer_load.go
+│   │   ├── tokenizer_load_test.go
+│   │   ├── tokenizer_normalization_test.go
+│   │   ├── tokenizer_pretokenizer.go
+│   │   ├── tokenizer_pretokenizer_test.go
+│   │   ├── tokenizer_reference_benchmark_test.go
+│   │   ├── tokenizer_reference_model_test.go
+│   │   └── tokenizer_reference_test.go
+│   ├── xgrammar
+│   │   ├── native
+│   │   ├── dynamic.c
+│   │   ├── dynamic.h
+│   │   ├── xgrammar.go
+│   │   └── xgrammar_test.go
+│   ├── cache_decisions_test.go
+│   ├── cache_disk_store.go
+│   ├── cache_disk_store_test.go
+│   ├── cache_disk_unix.go
+│   ├── cache_disk_windows.go
+│   ├── cache_identity.go
+│   ├── cache_identity_test.go
+│   ├── cache_policy.go
+│   ├── cache_policy_test.go
+│   ├── cache_trie.go
+│   ├── cache_trie_test.go
+│   ├── checkpoint.go
+│   ├── checkpoint_scheduler.go
+│   ├── checkpoint_scheduler_test.go
+│   ├── checkpoint_test.go
+│   ├── client.go
+│   ├── client_grounding_test.go
+│   ├── client_score.go
+│   ├── client_score_test.go
+│   ├── client_speech.go
+│   ├── client_speech_test.go
+│   ├── client_test.go
+│   ├── dflash.go
+│   ├── dflash_test.go
+│   ├── draft_cut.go
+│   ├── draft_cut_test.go
+│   ├── embed.go
+│   ├── embed_test.go
+│   ├── evaluation.go
+│   ├── evaluation_test.go
+│   ├── grammar.go
+│   ├── grammar_mask_test.go
+│   ├── grammar_test.go
+│   ├── grounding.go
+│   ├── grounding_dispatch_test.go
+│   ├── grounding_image_test.go
+│   ├── grounding_interface_test.go
+│   ├── grounding_test.go
+│   ├── media.go
+│   ├── media_test.go
+│   ├── mtp.go
+│   ├── mtp_test.go
+│   ├── parallel.go
+│   ├── parallel_test.go
+│   ├── pipeline.go
+│   ├── pipeline_panic_test.go
+│   ├── pipeline_test.go
+│   ├── prefill_test.go
+│   ├── prefix_cache.go
+│   ├── prefix_cache_scenario_test.go
+│   ├── prefix_cache_shared_test.go
+│   ├── prefix_cache_test.go
+│   ├── process_other.go
+│   ├── process_windows.go
+│   ├── request_test.go
+│   ├── retention.go
+│   ├── retention_scheduling_test.go
+│   ├── retention_test.go
+│   ├── ripple_test.go
+│   ├── runner.go
+│   ├── runner_test.go
+│   ├── scheduler.go
+│   ├── scheduler_test.go
+│   ├── score.go
+│   ├── score_hidden_test.go
+│   ├── score_test.go
+│   ├── server.go
+│   ├── shortlist.go
+│   ├── speculate.go
+│   ├── speculate_batch_test.go
+│   ├── speculate_depth.go
+│   ├── speculate_depth_test.go
+│   ├── speculate_probe_test.go
+│   ├── speculate_stats.go
+│   ├── speech.go
+│   ├── speech_scheduler_test.go
+│   ├── status_memory.go
+│   ├── status_memory_test.go
+│   ├── utf8_buffer.go
+│   ├── utf8_buffer_test.go
+│   ├── verify.go
+│   └── verify_test.go
+├── model
+│   ├── molmo3
+│   │   ├── document.go
+│   │   ├── document_test.go
+│   │   ├── image.go
+│   │   └── image_test.go
+│   ├── parsers
+│   │   ├── cogito.go
+│   │   ├── cogito_test.go
+│   │   ├── cohere.go
+│   │   ├── cohere_test.go
+│   │   ├── deepseek3.go
+│   │   ├── deepseek3_test.go
+│   │   ├── flint.go
+│   │   ├── flint_test.go
+│   │   ├── functiongemma.go
+│   │   ├── functiongemma_test.go
+│   │   ├── gemma4.go
+│   │   ├── gemma4_test.go
+│   │   ├── glimmer.go
+│   │   ├── glimmer_test.go
+│   │   ├── glm46.go
+│   │   ├── glm46_test.go
+│   │   ├── glm47.go
+│   │   ├── glm47_test.go
+│   │   ├── glmocr.go
+│   │   ├── inkling2.go
+│   │   ├── inkling2_test.go
+│   │   ├── laguna.go
+│   │   ├── laguna_test.go
+│   │   ├── lfm2.go
+│   │   ├── lfm2_test.go
+│   │   ├── lfm3.go
+│   │   ├── lfm3_test.go
+│   │   ├── lfm3_thinkoff_test.go
+│   │   ├── lfm3audio.go
+│   │   ├── lfm3audio_test.go
+│   │   ├── mimo_test.go
+│   │   ├── ministral.go
+│   │   ├── ministral_test.go
+│   │   ├── nemotron3nano.go
+│   │   ├── nemotron3nano_test.go
+│   │   ├── olmo3.go
+│   │   ├── olmo3_test.go
+│   │   ├── olmo3_think.go
+│   │   ├── olmo3_think_test.go
+│   │   ├── parsers.go
+│   │   ├── parsers_test.go
+│   │   ├── qwen3.go
+│   │   ├── qwen35.go
+│   │   ├── qwen35_test.go
+│   │   ├── qwen38_test.go
+│   │   ├── qwen3_test.go
+│   │   ├── qwen3coder.go
+│   │   ├── qwen3coder_test.go
+│   │   ├── qwen3vl.go
+│   │   ├── qwen3vl_nonthinking_test.go
+│   │   ├── qwen3vl_thinking_test.go
+│   │   ├── qwen4_test.go
+│   │   ├── ripple.go
+│   │   ├── ripple_test.go
+│   │   └── testhelpers_test.go
+│   └── renderers
+│       ├── testdata
+│       ├── audio.go
+│       ├── audio_test.go
+│       ├── cogito.go
+│       ├── cogito_test.go
+│       ├── cohere.go
+│       ├── cohere_test.go
+│       ├── d3_reference_test.go
+│       ├── deepseek3.go
+│       ├── deepseek3_test.go
+│       ├── flint.go
+│       ├── flint_json.go
+│       ├── flint_reference_test.go
+│       ├── flint_test.go
+│       ├── functiongemma.go
+│       ├── functiongemma_test.go
+│       ├── gemma4.go
+│       ├── gemma4_audio.go
+│       ├── gemma4_reference_test.go
+│       ├── glimmer.go
+│       ├── glimmer_reference_test.go
+│       ├── glimmer_test.go
+│       ├── glm46.go
+│       ├── glm46_test.go
+│       ├── glm47.go
+│       ├── glm47_test.go
+│       ├── glmocr.go
+│       ├── glmocr_test.go
+│       ├── image_tags.go
+│       ├── image_tags_test.go
+│       ├── inkling2.go
+│       ├── inkling2_reference_test.go
+│       ├── inkling2_test.go
+│       ├── json.go
+│       ├── json_test.go
+│       ├── laguna.go
+│       ├── laguna_test.go
+│       ├── lfm2.go
+│       ├── lfm2_test.go
+│       ├── lfm3.go
+│       ├── lfm3_audio.go
+│       ├── lfm3_reference_test.go
+│       ├── lfm3_speech.go
+│       ├── lfm3_speech_test.go
+│       ├── lfm3_test.go
+│       ├── mimo.go
+│       ├── mimo_reference_test.go
+│       ├── molmo3.go
+│       ├── molmo3_fragments_test.go
+│       ├── molmo3_reference_test.go
+│       ├── molmo3_test.go
+│       ├── nemotron35_reference_test.go
+│       ├── nemotron35_super_test.go
+│       ├── nemotron3nano.go
+│       ├── nemotron3nano_reference_test.go
+│       ├── nemotron3nano_test.go
+│       ├── nemotron_cases_test.go
+│       ├── nemotron_extra_reference_test.go
+│       ├── olmo3.go
+│       ├── olmo3_test.go
+│       ├── olmo3_think.go
+│       ├── olmo3_think_test.go
+│       ├── ornith.go
+│       ├── ornith_test.go
+│       ├── qwen35.go
+│       ├── qwen35_test.go
+│       ├── qwen38_test.go
+│       ├── qwen3coder.go
+│       ├── qwen3coder_test.go
+│       ├── qwen3vl.go
+│       ├── qwen3vl_nonthinking_test.go
+│       ├── qwen3vl_thinking_test.go
+│       ├── qwen4.go
+│       ├── qwen4_reference_test.go
+│       ├── renderer.go
+│       ├── renderer_test.go
+│       ├── ripple.go
+│       ├── ripple_test.go
+│       ├── speech.go
+│       ├── testhelpers_test.go
+│       ├── thinking.go
+│       └── thinking_test.go
+├── openai
+│   ├── openai.go
+│   ├── openai_encoding_format_test.go
+│   ├── openai_test.go
+│   ├── responses.go
+│   ├── responses_compact.go
+│   ├── responses_compact_foreign_test.go
+│   ├── responses_compact_names_test.go
+│   ├── responses_compact_test.go
+│   ├── responses_custom_tool_test.go
+│   ├── responses_errors.go
+│   ├── responses_input_content_test.go
+│   ├── responses_test.go
+│   └── thinking_test.go
+├── parser
+│   ├── expandpath_test.go
+│   ├── parser.go
+│   └── parser_test.go
+├── progress
+│   ├── bar.go
+│   ├── progress.go
+│   ├── progress_test.go
+│   └── spinner.go
+├── readline
+│   ├── buffer.go
+│   ├── errors.go
+│   ├── history.go
+│   ├── readline.go
+│   ├── readline_unix.go
+│   ├── readline_windows.go
+│   ├── term.go
+│   ├── term_bsd.go
+│   ├── term_linux.go
+│   ├── term_windows.go
+│   └── types.go
+├── scripts
+│   ├── support
+│   │   ├── eula-resources-template.xml
+│   │   └── template.applescript
+│   ├── build_darwin.sh
+│   ├── build_docker.sh
+│   ├── build_linux.sh
+│   ├── build_windows.ps1
+│   ├── buildkitd.toml.example
+│   ├── create-dmg.sh
+│   ├── env.sh
+│   ├── install.ps1
+│   ├── install.sh
+│   ├── push_docker.sh
+│   └── tag_latest.sh
+├── server
+│   ├── anthropic_thinking_test.go
+│   ├── auth.go
+│   ├── auth_test.go
+│   ├── capabilities_test.go
+│   ├── cloud_proxy.go
+│   ├── cloud_proxy_anthropic_test.go
+│   ├── cloud_proxy_test.go
+│   ├── codex_proxy.go
+│   ├── codex_proxy_test.go
+│   ├── create.go
+│   ├── create_fuzz_test.go
+│   ├── create_split_gguf.go
+│   ├── create_test.go
+│   ├── download.go
+│   ├── download_test.go
+│   ├── fixblobs.go
+│   ├── fixblobs_test.go
+│   ├── gemma4_test.go
+│   ├── gguf_metadata.go
+│   ├── gguf_metadata_test.go
+│   ├── glimmer_images_test.go
+│   ├── images.go
+│   ├── images_test.go
+│   ├── inference_request_log.go
+│   ├── logprob.go
+│   ├── model.go
+│   ├── model_caches.go
+│   ├── model_list.go
+│   ├── model_list_test.go
+│   ├── model_recommendations.go
+│   ├── model_recommendations_test.go
+│   ├── model_resolver.go
+│   ├── model_resolver_test.go
+│   ├── model_show_cache.go
+│   ├── model_show_cache_test.go
+│   ├── model_thinking.go
+│   ├── model_thinking_test.go
+│   ├── prompt.go
+│   ├── prompt_test.go
+│   ├── renderer_resolution.go
+│   ├── responses_compact.go
+│   ├── responses_compact_test.go
+│   ├── responses_compact_truncation_test.go
+│   ├── responses_thinking_test.go
+│   ├── routes.go
+│   ├── routes_cloud_test.go
+│   ├── routes_create_test.go
+│   ├── routes_debug_test.go
+│   ├── routes_delete_test.go
+│   ├── routes_generate_renderer_test.go
+│   ├── routes_generate_test.go
+│   ├── routes_grounding_test.go
+│   ├── routes_harmony_streaming_test.go
+│   ├── routes_list_test.go
+│   ├── routes_molmo3_test.go
+│   ├── routes_options_test.go
+│   ├── routes_parse_error_test.go
+│   ├── routes_remote_test.go
+│   ├── routes_reporting_test.go
+│   ├── routes_request_log_test.go
+│   ├── routes_test.go
+│   ├── routes_web_experimental_test.go
+│   ├── sched.go
+│   ├── sched_parallel_test.go
+│   ├── sched_test.go
+│   ├── serving_context_test.go
+│   ├── show_manifest.go
+│   ├── show_safetensors.go
+│   ├── show_safetensors_test.go
+│   ├── sparse_common.go
+│   ├── sparse_windows.go
+│   ├── speech.go
+│   ├── speech_gguf_test.go
+│   ├── speech_test.go
+│   ├── systemone_test.go
+│   ├── test_home_test.go
+│   ├── transcription.go
+│   ├── transcription_test.go
+│   └── upload.go
+├── template
+│   ├── testdata
+│   │   ├── alfred.gotmpl
+│   │   ├── alpaca.gotmpl
+│   │   ├── chatml.gotmpl
+│   │   ├── chatqa.gotmpl
+│   │   ├── codellama-70b-instruct.gotmpl
+│   │   ├── command-r.gotmpl
+│   │   ├── falcon-instruct.gotmpl
+│   │   ├── gemma-instruct.gotmpl
+│   │   ├── gemma3-instruct.gotmpl
+│   │   ├── granite-instruct.gotmpl
+│   │   ├── llama2-chat.gotmpl
+│   │   ├── llama3-instruct.gotmpl
+│   │   ├── magicoder.gotmpl
+│   │   ├── mistral-instruct.gotmpl
+│   │   ├── openchat.gotmpl
+│   │   ├── phi-3.gotmpl
+│   │   ├── solar-instruct.gotmpl
+│   │   ├── starcoder2-instruct.gotmpl
+│   │   ├── vicuna.gotmpl
+│   │   ├── zephyr.gotmpl
+│   │   └── templates.jsonl
+│   ├── alfred.gotmpl
+│   ├── alfred.json
+│   ├── alpaca.gotmpl
+│   ├── alpaca.json
+│   ├── chatml.gotmpl
+│   ├── chatml.json
+│   ├── chatqa.gotmpl
+│   ├── chatqa.json
+│   ├── codellama-70b-instruct.gotmpl
+│   ├── codellama-70b-instruct.json
+│   ├── command-r.gotmpl
+│   ├── command-r.json
+│   ├── falcon-instruct.gotmpl
+│   ├── falcon-instruct.json
+│   ├── gemma-instruct.gotmpl
+│   ├── gemma-instruct.json
+│   ├── gemma3-instruct.gotmpl
+│   ├── gemma3-instruct.json
+│   ├── granite-instruct.gotmpl
+│   ├── granite-instruct.json
+│   ├── index.json
+│   ├── llama2-chat.gotmpl
+│   ├── llama2-chat.json
+│   ├── llama3-instruct.gotmpl
+│   ├── llama3-instruct.json
+│   ├── magicoder.gotmpl
+│   ├── magicoder.json
+│   ├── mistral-instruct.gotmpl
+│   ├── mistral-instruct.json
+│   ├── openchat.gotmpl
+│   ├── openchat.json
+│   ├── phi-3.gotmpl
+│   ├── phi-3.json
+│   ├── solar-instruct.gotmpl
+│   ├── solar-instruct.json
+│   ├── starcoder2-instruct.gotmpl
+│   ├── starcoder2-instruct.json
+│   ├── template.go
+│   ├── template_test.go
+│   ├── vicuna.gotmpl
+│   ├── vicuna.json
+│   ├── zephyr.gotmpl
+│   └── zephyr.json
+├── thinking
+│   ├── parser.go
+│   ├── parser_test.go
+│   ├── template.go
+│   └── template_test.go
+├── tools
+│   ├── template.go
+│   ├── template_test.go
+│   ├── tools.go
+│   └── tools_test.go
+├── transfer
+│   ├── download.go
+│   ├── redirect.go
+│   ├── redirect_test.go
+│   ├── sparse_other.go
+│   ├── sparse_windows.go
+│   ├── transfer.go
+│   ├── transfer_test.go
+│   └── upload.go
+├── types
+│   ├── errtypes
+│   │   └── errtypes.go
+│   ├── model
+│   │   ├── testdata
+│   │   ├── capability.go
+│   │   ├── config.go
+│   │   ├── generation.go
+│   │   ├── generation_test.go
+│   │   ├── name.go
+│   │   ├── name_test.go
+│   │   ├── structured.go
+│   │   ├── thinking.go
+│   │   └── thinking_test.go
+│   └── syncmap
+│       └── syncmap.go
+├── version
+│   └── version.go
+├── AGENTS.md
+├── CLAUDE.md
+├── CMakeLists.txt
+├── CMakePresets.json
+├── CONTRIBUTING.md
+├── Dockerfile
+├── go.mod
+├── go.sum
+├── LICENSE
+├── LLAMA_CPP_VERSION
+├── main.go
+├── MLX_C_VERSION
+├── MLX_VERSION
+└── SECURITY.md
+
+METADATA PAKET (jika ada):
+
+### go.mod
+```
+module github.com/ollama/ollama
+
+go 1.26.11
+
+require (
+	github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf
+	github.com/containerd/console v1.0.3
+	github.com/gin-gonic/gin v1.12.0
+	github.com/google/go-cmp v0.7.0
+	github.com/google/uuid v1.6.0
+	github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e
+	github.com/mattn/go-sqlite3 v1.14.52
+	github.com/olekukonko/tablewriter v0.0.5
+	github.com/spf13/cobra v1.7.0
+	github.com/stretchr/testify v1.12.1
+	github.com/x448/float16 v0.8.4
+	golang.org/x/sync v0.25.0
+	golang.org/x/sys v0.50.0
+)
+
+require (
+	github.com/agnivade/levenshtein v1.1.1
+	github.com/charmbracelet/bubbletea v1.3.10
+	github.com/charmbracelet/lipgloss v1.1.0
+	github.com/charmbracelet/x/ansi v0.10.1
+	github.com/d4l3k/go-bfloat16 v0.0.0-20211005043715-690c3bdd05f1
+	github.com/emirpasic/gods/v2 v2.0.0-alpha
+	github.com/klauspost/compress v1.20.3
+	github.com/mattn/go-runewidth v0.0.16
+	github.com/pelletier/go-toml/v2 v2.4.3
+	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
+	github.com/tkrajina/typescriptify-golang-structs v0.2.0
+	github.com/tree-sitter/go-tree-sitter v0.25.0
+	github.com/tree-sitter/tree-sitter-cpp v0.23.4
+	github.com/wk8/go-ordered-map/v2 v2.1.8
+	golang.org/x/image v0.47.0
+	golang.org/x/mod v0.42.0
+)
+
+require (
+	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
+	github.com/bahlo/generic-list-go v0.2.0 // indirect
+	github.com/buger/jsonparser v1.1.2 // indirect
+	github.com/bytedance/gopkg v0.1.4 // indirect
+	github.com/bytedance/sonic/loader v0.5.3 // indirect
+	github.com/charmbracelet/colorprofile v0.2.3-0.20250311203215-f60798e515dc // indirect
+	github.com/charmbracelet/x/cellbuf v0.0.13-0.20250311204145-2c3ea96c31dd // indirect
+	github.com/charmbracelet/x/term v0.2.1 // indirect
+	github.com/cloudwego/base64x v0.1.7 // indirect
+	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
+	github.com/goccy/go-yaml v1.19.2 // indirect
+	github.com/lucasb-eyer/go-colorful v1.2.0 // indirect
+	github.com/mailru/easyjson v0.7.7 // indirect
+	github.com/mattn/go-localereader v0.0.2-0.20220822084737-6bae6c923850 // indirect
+	github.com/mattn/go-pointer v0.0.1 // indirect
+	github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 // indirect
+	github.com/muesli/cancelreader v0.2.2 // indirect
+	github.com/muesli/termenv v0.16.0 // indirect
+	github.com/quic-go/qpack v0.6.0 // indirect
+	github.com/quic-go/quic-go v0.64.1 // indirect
+	github.com/rivo/uniseg v0.4.7 // indirect
+	github.com/tkrajina/go-reflector v0.5.5 // indirect
+	github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e // indirect
+	go.mongodb.org/mongo-driver/v2 v2.9.2 // indirect
+	go.yaml.in/yaml/v3 v3.0.5 // indirect
+)
+
+require (
+	github.com/bytedance/sonic v1.15.4 // indirect
+	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
+	github.com/gin-contrib/cors v1.7.9
+	github.com/gin-contrib/sse v1.1.2 // indirect
+	github.com/go-playground/locales v0.14.2 // indirect
+	github.com/go-playground/universal-translator v0.18.2 // indirect
+	github.com/go-playground/validator/v10 v10.30.5 // indirect
+	github.com/goccy/go-json v0.11.2 // indirect
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/json-iterator/go v1.1.12 // indirect
+	github.com/klauspost/cpuid/v2 v2.4.1 // indirect
+	github.com/leodido/go-urn v1.5.0 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
+	github.com/modern-go/reflect2 v1.0.2 // indirect
+	github.com/spf13/pflag v1.0.5 // indirect
+	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
+	github.com/ugorji/go/codec v1.3.2 // indirect
+	golang.org/x/arch v0.32.0 // indirect
+	golang.org/x/crypto v0.59.0
+	golang.org/x/exp v0.0.0-20250218142911-aa4b98e5adaa // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/term v0.48.0
+	golang.org/x/text v0.44.0
+	google.golang.org/protobuf v1.36.12 // indirect
+	gopkg.in/yaml.v3 v3.0.1
+)
+
+```
+
+
+KODE SUMBER:
+
+--- File: go.mod ---
+module github.com/ollama/ollama
+
+go 1.26.11
+
+require (
+	github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf
+	github.com/containerd/console v1.0.3
+	github.com/gin-gonic/gin v1.12.0
+	github.com/google/go-cmp v0.7.0
+	github.com/google/uuid v1.6.0
+	github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e
+	github.com/mattn/go-sqlite3 v1.14.52
+	github.com/olekukonko/tablewriter v0.0.5
+	github.com/spf13/cobra v1.7.0
+	github.com/stretchr/testify v1.12.1
+	github.com/x448/float16 v0.8.4
+	golang.org/x/sync v0.25.0
+	golang.org/x/sys v0.50.0
+)
+
+require (
+	github.com/agnivade/levenshtein v1.1.1
+	github.com/charmbracelet/bubbletea v1.3.10
+	github.com/charmbracelet/lipgloss v1.1.0
+	github.com/charmbracelet/x/ansi v0.10.1
+	github.com/d4l3k/go-bfloat16 v0.0.0-20211005043715-690c3bdd05f1
+	github.com/emirpasic/gods/v2 v2.0.0-alpha
+	github.com/klauspost/compress v1.20.3
+	github.com/mattn/go-runewidth v0.0.16
+	github.com/pelletier/go-toml/v2 v2.4.3
+	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
+	github.com/tkrajina/typescriptify-golang-structs v0.2.0
+	github.com/tree-sitter/go-tree-sitter v0.25.0
+	github.com/tree-sitter/tree-sitter-cpp v0.23.4
+	github.com/wk8/go-ordered-map/v2 v2.1.8
+	golang.org/x/image v0.47.0
+	golang.org/x/mod v0.42.0
+)
+
+require (
+	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
+	github.com/bahlo/generic-list-go v0.2.0 // indirect
+	github.com/buger/jsonparser v1.1.2 // indirect
+	github.com/bytedance/gopkg v0.1.4 // indirect
+	github.com/bytedance/sonic/loader v0.5.3 // indirect
+	github.com/charmbracelet/colorprofile v0.2.3-0.20250311203215-f60798e515dc // indirect
+	github.com/charmbracelet/x/cellbuf v0.0.13-0.20250311204145-2c3ea96c31dd // indirect
+	github.com/charmbracelet/x/term v0.2.1 // indirect
+	github.com/cloudwego/base64x v0.1.7 // indirect
+	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
+	github.com/goccy/go-yaml v1.19.2 // indirect
+	github.com/lucasb-eyer/go-colorful v1.2.0 // indirect
+	github.com/mailru/easyjson v0.7.7 // indirect
+	github.com/mattn/go-localereader v0.0.2-0.20220822084737-6bae6c923850 // indirect
+	github.com/mattn/go-pointer v0.0.1 // indirect
+	github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 // indirect
+	github.com/muesli/cancelreader v0.2.2 // indirect
+	github.com/muesli/termenv v0.16.0 // indirect
+	github.com/quic-go/qpack v0.6.0 // indirect
+	github.com/quic-go/quic-go v0.64.1 // indirect
+	github.com/rivo/uniseg v0.4.7 // indirect
+	github.com/tkrajina/go-reflector v0.5.5 // indirect
+	github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e // indirect
+	go.mongodb.org/mongo-driver/v2 v2.9.2 // indirect
+	go.yaml.in/yaml/v3 v3.0.5 // indirect
+)
+
+require (
+	github.com/bytedance/sonic v1.15.4 // indirect
+	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
+	github.com/gin-contrib/cors v1.7.9
+	github.com/gin-contrib/sse v1.1.2 // indirect
+	github.com/go-playground/locales v0.14.2 // indirect
+	github.com/go-playground/universal-translator v0.18.2 // indirect
+	github.com/go-playground/validator/v10 v10.30.5 // indirect
+	github.com/goccy/go-json v0.11.2 // indirect
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/json-iterator/go v1.1.12 // indirect
+	github.com/klauspost/cpuid/v2 v2.4.1 // indirect
+	github.com/leodido/go-urn v1.5.0 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
+	github.com/modern-go/reflect2 v1.0.2 // indirect
+	github.com/spf13/pflag v1.0.5 // indirect
+	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
+	github.com/ugorji/go/codec v1.3.2 // indirect
+	golang.org/x/arch v0.32.0 // indirect
+	golang.org/x/crypto v0.59.0
+	golang.org/x/exp v0.0.0-20250218142911-aa4b98e5adaa // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/term v0.48.0
+	golang.org/x/text v0.44.0
+	google.golang.org/protobuf v1.36.12 // indirect
+	gopkg.in/yaml.v3 v3.0.1
+)
+
+
+
+--- File: main.go ---
+package main
+
+import (
+	"context"
+
+	"github.com/spf13/cobra"
+
+	"github.com/ollama/ollama/cmd"
+)
+
+func main() {
+	cobra.CheckErr(cmd.NewCLI().ExecuteContext(context.Background()))
+}
+
+
+

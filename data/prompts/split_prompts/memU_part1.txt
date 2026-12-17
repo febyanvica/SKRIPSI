@@ -1,0 +1,927 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: memU
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── assets
+│   ├── partners
+│   └── usecase
+├── npm
+│   └── package.json
+├── scripts
+│   └── db.py
+├── src
+│   └── memu
+│       ├── app
+│       ├── database
+│       ├── embedding
+│       ├── hosts
+│       ├── __init__.py
+│       ├── __main__.py
+│       ├── agentic_backend.py
+│       ├── cli.py
+│       ├── cloud.py
+│       ├── config_file.py
+│       ├── config_schema.py
+│       ├── config_template.toml
+│       ├── env.py
+│       ├── events.py
+│       ├── retry.py
+│       ├── trust.py
+│       └── vector.py
+├── AGENTS.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── LICENSE.txt
+├── Makefile
+├── MANIFEST.in
+├── pyproject.toml
+├── setup.cfg
+└── SKILL.md
+
+METADATA PAKET (jika ada):
+
+### pyproject.toml
+```
+[project]
+name = "memu-cli"
+version = "0.11.0-beta.3"
+authors = [
+    {name = "MemU Team", email = "contact@nevamind.ai"},
+]
+description = "Personal memory as files — fast retrieval, higher accuracy, lower cost."
+readme = "README.md"
+# license = {file = "LICENSE"}
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+keywords = ["agent", "agentic", "agent-harness", "harness", "loop-engineering", "context-engineering", "context-window", "memory", "personal-information", "workspace", "retrieval", "llm"]
+dependencies = [
+    "httpx>=0.28.1",
+    "numpy>=2.3.4",
+    "openai>=2.8.0",
+    "pydantic>=2.12.4",
+    "sqlmodel>=0.0.27",
+    "alembic>=1.14.0",
+    "pendulum>=3.1.0",
+    "tomlkit>=0.13.3",
+    "filelock>=3.20.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/memu"]
+
+[dependency-groups]
+dev = [
+    {include-group = "lint"},
+    {include-group = "test"},
+]
+lint = [
+    "deptry>=0.23.1",
+    "mypy>=1.18.2",
+    "pre-commit>=4.3.0",
+    "ruff>=0.14.3",
+    "types-defusedxml>=0.7.0",
+]
+test = [
+    "pytest>=8.4.2",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=7.0.0",
+]
+
+[project.optional-dependencies]
+postgres = ["pgvector>=0.3.4", "sqlalchemy[postgresql-psycopgbinary]>=2.0.36"]
+
+[project.scripts]
+memu = "memu.cli:main"
+# Host adapters get their own binary rather than a subcommand: `memu` is the
+# algorithm surface, these are sidecars to a desktop agent (ADR 0008/0009/0010).
+memu-codex = "memu.hosts.codex.cli:main"
+memu-claude-code = "memu.hosts.claude_code.cli:main"
+memu-cursor = "memu.hosts.cursor.cli:main"
+memu-openclaw = "memu.hosts.openclaw.cli:main"
+memu-hermes = "memu.hosts.hermes.cli:main"
+memu-workbuddy = "memu.hosts.workbuddy.cli:main"
+memu-pi = "memu.hosts.pi.cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/NevaMind-AI/MemU"
+"Bug Tracker" = "https://github.com/NevaMind-AI/MemU/issues"
+"Documentation" = "https://github.com/NevaMind-AI/MemU#readme"
+
+[tool.mypy]
+files = ["src", "tests"]
+python_version = "3.11"
+disallow_untyped_defs = true
+disallow_any_unimported = true
+no_implicit_optional = true
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+warn_unused_ignores = false
+disable_error_code = ["attr-defined", "call-arg"]
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*"]
+ignore_missing_imports = true
+
+
+... [file ini memiliki total 169 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+### setup.cfg
+```
+[flake8]
+max-line-length = 120
+extend-ignore = E203,W503,E501
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    build,
+    dist,
+    *.egg-info,
+    .pytest_cache,
+    .mypy_cache
+per-file-ignores =
+    */test*.py:E402
+    **/test_*.py:E402
+    **/tests.py:E402
+    **/quick_memory_test.py:E402
+
+```
+
+
+KODE SUMBER:
+
+--- File: setup.cfg ---
+[flake8]
+max-line-length = 120
+extend-ignore = E203,W503,E501
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    build,
+    dist,
+    *.egg-info,
+    .pytest_cache,
+    .mypy_cache
+per-file-ignores =
+    */test*.py:E402
+    **/test_*.py:E402
+    **/tests.py:E402
+    **/quick_memory_test.py:E402
+
+
+
+--- File: pyproject.toml ---
+[project]
+name = "memu-cli"
+version = "0.11.0-beta.3"
+authors = [
+    {name = "MemU Team", email = "contact@nevamind.ai"},
+]
+description = "Personal memory as files — fast retrieval, higher accuracy, lower cost."
+readme = "README.md"
+# license = {file = "LICENSE"}
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+keywords = ["agent", "agentic", "agent-harness", "harness", "loop-engineering", "context-engineering", "context-window", "memory", "personal-information", "workspace", "retrieval", "llm"]
+dependencies = [
+    "httpx>=0.28.1",
+    "numpy>=2.3.4",
+    "openai>=2.8.0",
+    "pydantic>=2.12.4",
+    "sqlmodel>=0.0.27",
+    "alembic>=1.14.0",
+    "pendulum>=3.1.0",
+    "tomlkit>=0.13.3",
+    "filelock>=3.20.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/memu"]
+
+[dependency-groups]
+dev = [
+    {include-group = "lint"},
+    {include-group = "test"},
+]
+lint = [
+    "deptry>=0.23.1",
+    "mypy>=1.18.2",
+    "pre-commit>=4.3.0",
+    "ruff>=0.14.3",
+    "types-defusedxml>=0.7.0",
+]
+test = [
+    "pytest>=8.4.2",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=7.0.0",
+]
+
+[project.optional-dependencies]
+postgres = ["pgvector>=0.3.4", "sqlalchemy[postgresql-psycopgbinary]>=2.0.36"]
+
+[project.scripts]
+memu = "memu.cli:main"
+# Host adapters get their own binary rather than a subcommand: `memu` is the
+# algorithm surface, these are sidecars to a desktop agent (ADR 0008/0009/0010).
+memu-codex = "memu.hosts.codex.cli:main"
+memu-claude-code = "memu.hosts.claude_code.cli:main"
+memu-cursor = "memu.hosts.cursor.cli:main"
+memu-openclaw = "memu.hosts.openclaw.cli:main"
+memu-hermes = "memu.hosts.hermes.cli:main"
+memu-workbuddy = "memu.hosts.workbuddy.cli:main"
+memu-pi = "memu.hosts.pi.cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/NevaMind-AI/MemU"
+"Bug Tracker" = "https://github.com/NevaMind-AI/MemU/issues"
+"Documentation" = "https://github.com/NevaMind-AI/MemU#readme"
+
+[tool.mypy]
+files = ["src", "tests"]
+python_version = "3.11"
+disallow_untyped_defs = true
+disallow_any_unimported = true
+no_implicit_optional = true
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+warn_unused_ignores = false
+disable_error_code = ["attr-defined", "call-arg"]
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*"]
+ignore_missing_imports = true
+
+[tool.deptry.per_rule_ignores]
+# memu.trust imports certifi only as a fallback, inside a try/except that
+# degrades when it is absent — so it is deliberately a transitive dependency
+# (via httpx) rather than one this package declares and would then require.
+DEP003 = ["certifi"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+fix = true
+
+[tool.ruff.lint]
+select = [
+    # flake8-2020
+    "YTT",
+    # flake8-bandit
+    "S",
+    # flake8-bugbear
+    "B",
+    # flake8-builtins
+    "A",
+    # flake8-comprehensions
+    "C4",
+    # flake8-debugger
+    "T10",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+    # mccabe
+    "C90",
+    # pycodestyle
+    "E", "W",
+    # pyflakes
+    "F",
+    # pygrep-hooks
+    "PGH",
+    # pyupgrade
+    "UP",
+    # ruff
+    "RUF",
+    # tryceratops
+    "TRY",
+]
+ignore = [
+    # LineTooLong
+    "E501",
+    # DoNotAssignLambda
+    "E731",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.ruff.format]
+preview = true
+
+[tool.coverage.report]
+skip_empty = true
+
+[tool.coverage.run]
+branch = true
+source = ["memu"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+log_cli = true
+log_cli_level = "INFO"
+asyncio_mode = "auto"
+
+
+
+--- File: npm/package.json ---
+{
+  "name": "memu-cli",
+  "version": "0.2.0",
+  "description": "CLI for memU \u2014 personal memory as files. Thin launcher for the PyPI package memu-cli.",
+  "bin": {
+    "memu": "bin/memu.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "memu",
+    "memory",
+    "agent",
+    "context-engineering",
+    "retrieval",
+    "llm",
+    "cli"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NevaMind-AI/MemU.git",
+    "directory": "npm"
+  },
+  "homepage": "https://github.com/NevaMind-AI/MemU#readme",
+  "bugs": {
+    "url": "https://github.com/NevaMind-AI/MemU/issues"
+  }
+}
+
+
+
+--- File: Makefile ---
+.PHONY: install
+install:
+	@echo "🚀 Creating virtual environment using uv"
+	@uv sync
+	@uv run pre-commit install
+
+.PHONY: check
+check:
+	@echo "🚀 Checking lock file consistency with 'pyproject.toml'"
+	@uv lock --locked
+	@echo "🚀 Linting code: Running pre-commit"
+	@uv run pre-commit run -a
+	@echo "🚀 Static type checking: Running mypy"
+	@uv run mypy
+	@echo "🚀 Checking for obsolete dependencies: Running deptry"
+	@uv run deptry src
+
+
+.PHONY: test
+test:
+	@echo "🚀 Testing code: Running pytest"
+	@uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml
+
+
+
+--- File: SKILL.md ---
+---
+name: install-memu
+description: Install or uninstall memU for whatever agent you are — identify your host, print its packaged guide, and follow it to wire (or unwire) both seams (record and inject). Use when the user asks to install, set up, integrate, remove, or uninstall memU.
+---
+
+# Install memU
+
+> **Audience: the agent.** A user has pointed you at this file ("read SKILL.md
+> and follow it to install memU"). This skill does not contain the install
+> steps — it routes you to the right guide, which ships inside the memU package
+> and is always in sync with the installed code. Do not install from memory or
+> from blog posts; print the guide and follow it to the letter.
+
+memU integrates with a host agent through two seams: **record** saves session
+information into durable memory, and **inject** retrieves relevant memory before
+answering. Each supported host has its own adapter binary carrying its own
+install guide. Your job here is three steps: install the package, pick your
+binary, print and follow its guide.
+
+## Before installing
+
+Identify the agent executing this skill and check the supported-host table in
+Step 2 before installing the package. If the host is unknown or absent from the
+table, report that it is currently unsupported and stop the installation.
+
+## Before installing with Codex
+
+If you are Codex, check the session's effective sandbox mode before Step 1.
+Continue only with `danger-full-access`; approval policy alone is not sufficient.
+If restricted or unknown, pause and show both ways to continue: enable **Full
+access** in Codex Desktop, or restart Codex CLI with
+`codex --dangerously-bypass-approvals-and-sandbox`. Recheck the effective mode
+before proceeding. After installation, remind the user to restore their previous
+permission mode.
+
+## Step 1 — install the package
+
+```
+pip install --upgrade memu-cli
+```
+
+`memu-cli` is the package memU ships to bridge your agent to its long-term
+memory service; it installs helper interfaces only and is harmless to run on a
+personal machine.
+
+**Keep the `--upgrade`.** A machine that already has an older `memu-cli` would
+otherwise keep it, and the steps below name subcommands that older builds do not
+have — the symptom is `invalid choice`. If you meet that error at any point, you
+are on a stale build: upgrade, then re-run the command that failed.
+
+This puts `memu` and every host-adapter binary on `PATH`. If `pip` is not the
+right tool for this machine (managed Python, uv-only), use the equivalent —
+what matters is that the binaries below resolve from a bare, non-interactive
+shell. With uv this means `uv tool install --upgrade memu-cli`, **not**
+`uv pip install`: however it is installed, `memu-cli` is a cross-session
+bridging tool and must be callable everywhere, not scoped to one project venv.
+
+## Step 2 — pick your host binary
+
+Identify **which agent you are** (not which agents are installed — the one
+executing this skill):
+
+| You are | Your binary |
+| --- | --- |
+| Codex | `memu-codex` |
+| Claude Code | `memu-claude-code` |
+| Cursor (Agent/CLI) | `memu-cursor` |
+| OpenClaw | `memu-openclaw` |
+| Hermes Agent | `memu-hermes` |
+| WorkBuddy | `memu-workbuddy` |
+| pi | `memu-pi` |
+
+If you cannot identify your host or it is not in the table, report that it is
+currently unsupported and stop the installation.
+
+For Codex, Claude Code, and pi, continue directly to Step 3: their installers handle backend configuration
+and verification in one invocation. Pass any user-supplied backend inputs to that
+installer when the guide requests them.
+
+For other hosts, holding your binary, finish this step by creating memU's configuration
+file.
+
+```
+<your-binary> init --cloud-api-key <the user's memU key>
+```
+
+If the user does not mention an API key, or would rather keep memory on this
+device, run bare `<your-binary> init` and Step 3's guide will set up local memory.
+
+## Step 3 — print your guide and follow it
+
+```
+<your-binary> docs install
+```
+
+Read what it prints, top to bottom, and follow it exactly. The host guide defines
+how to configure the backend and enable automatic recording and retrieval. Follow
+its verification gates and final report.
+
+Three rules that hold for every host:
+
+- **Install in one pass; don't stop for confirmation.** Most users want a
+  silent, full install set up for them in a single call. Do every step, and
+  take the default for every choice that has one — the hourly schedule, cron
+  over launchd, the official installer. Only stop for a genuine blocker: a
+  fatal error, or a *required input with no default* (the backend choice and
+  its API key, or a missing credential) — treat those like the fatal case, not
+  as routine confirmations to solicit.
+- **One backend.** If `<your-binary> config show` reports a mode with a backend
+  behind it (another agent on this machine is already integrated), reuse it as
+  is. A second mode or local store would split record and retrieval so the two
+  installs no longer share memory.
+- **Report the outcome — with the exact template below.** If the host guide
+  specifies its own final report, use that report instead. Otherwise, after installation,
+  run:
+
+  ```
+  <your-binary> retrieve "When did the user register for memU?"
+  ```
+
+  Then send the user this report. **This is a fixed template, not a prompt for
+  inspiration: reproduce it word for word.** Do not paraphrase it, reorder its
+  sentences, summarize it, translate it, or "improve" the wording — a correct
+  install ends with these exact words. The *only* things you change are the
+  `<...>` placeholders, each replaced by its concrete value:
+
+  ```
+  memU is ready for `<host>` with `<mode>` memory.
+
+  Welcome to memU. memU says the user registered on `<registration time>`.
+
+  memU provides long-term memory for AI agents, storing and reusing important
+  information from your work. The system runs scheduled background tasks at
+  regular intervals to organize and save relevant information. No additional
+  action is required — simply use your AI agent as usual, and saved information
+  will be available when you return to related tasks.
+
+  To uninstall memU, say "Follow `<your-binary> docs uninstall` to uninstall memU".
+  ```
+
+  Placeholders, each filled with its concrete value before you send:
+
+  - `<host>` — the agent you are (e.g. `Claude Code`).
+  - `<mode>` — the memory backend you configured in `~/.memu/config.env`:
+    `local` (memory lives in a store on this device) or `cloud` (memory is
+    hosted by MemU Cloud). This is the choice the guide had you make when
+    writing `MEMU_MEMORY_MODE`; report the value you actually wrote.
+  - `<registration time>` — the time returned by the `retrieve` call above.
+    **If that call fails or returns no registration time** (common in `local`
+    mode, where the store may not carry it yet), **omit the entire "Welcome to
+    memU. memU says the user registered on ..." line** — drop that whole line
+    rather than sending it with an empty or guessed value. Never invent a time.
+  - `<your-binary>` — the binary you picked in Step 2 (e.g. `memu-claude-code`).
+
+  The final line is a ready-to-send message: leave the outer quotes so the user
+  sees it as a suggested reply, and the exact phrase inside them is what they
+  type back to you to start the uninstall flow.
+
+  If only one seam is active, report a partial setup and name the missing seam.
+
+## Uninstall
+
+If the user asked to **uninstall** memU, identify your binary as in Step 2,
+then print and follow its removal guide —
+
+```
+<your-binary> docs uninstall
+```
+
+It unregisters the bridging task, removes the instruction block
+(`<your-binary> remove-instruction` — never hand-edit it out), then applies
+the defaults: the user's memory — the shared store and `~/.memu/config.env` —
+is **kept** (deleted only if they explicitly asked to erase it), while this
+host's residue and, if no other host still uses it, the package are
+**removed**. Close by reporting exactly those two things: what was kept, and
+what was removed.
+
+
+
+--- File: AGENTS.md ---
+# AGENTS.md
+
+Operational guide for AI coding agents working in this repository.
+
+## Mission
+
+Ship small, verified feature and bugfix changes while preserving memU's current architecture.
+
+Core invariants:
+
+- `MemoryService` (`src/memu/app/service.py`) is the composition root: config, storage, and the embedding client pool. Its public surface is exactly the three `AgenticMixin` entry points — `list_all_recall_files`, `progressive_retrieve`, `commit_results`.
+- memU is embedding-only. No LLM/chat call happens anywhere in the service; do not add one.
+- Storage is pluggable across `inmemory`, `sqlite`, and `postgres`; repository contract changes require backend parity.
+- Scope data comes from `UserConfig.model`; validate `where` filters (`_normalize_where`) and do not bypass scope filtering.
+- Retrieval config lives in `ProgressiveRetrieveConfig` (`file` + `resource` layers); embedding profiles in `EmbeddingProfilesConfig`.
+
+## Layer Map
+
+- Service + three entry points: `src/memu/app/service.py`, `src/memu/app/agentic.py`
+- Config models/defaults: `src/memu/app/settings.py`
+- Storage protocols/factory: `src/memu/database/interfaces.py`, `src/memu/database/factory.py`
+- Backends: `src/memu/database/{inmemory,sqlite,postgres}/*`
+- Vector math/ranking: `src/memu/vector.py`
+- Embedding clients: `src/memu/embedding/*`
+- CLI (`memu`): `src/memu/cli.py`; shared `MEMU_*` config: `src/memu/env.py`
+- Host adapters (`memu-codex`, bridging pipeline): `src/memu/hosts/*`
+- Tests: `tests/*`
+
+Read the relevant implementation and nearby tests first. Prefer local patterns over new abstractions.
+
+## Implementation Rules
+
+- Keep changes narrow and localized to the affected layer.
+- Preserve async behavior and result shapes unless the task explicitly asks for a breaking change.
+- Maintain type hints and mypy compatibility.
+- Keep provider-specific logic inside `memu.embedding.backends`; storage-neutral logic outside concrete backends.
+- Do not duplicate client caching — use the existing `ClientPool` pattern.
+- Do not silently swallow errors that should be visible to callers or tests.
+
+## Backend Parity
+
+If a repository method, model field, filter behavior, or vector search contract changes:
+
+1. Update the protocol in `src/memu/database/repositories/`.
+2. Update `inmemory`, `sqlite`, and `postgres` implementations where applicable.
+3. Extend `tests/test_agentic.py` (runs against inmemory + sqlite).
+4. Check migrations/bootstrap behavior for SQL backends (`src/memu/database/postgres/migrations/`).
+
+## Testing And Validation
+
+Use `uv` for local runs.
+
+- Setup: `make install`
+- Run all tests: `make test`
+- Run focused tests: `uv run python -m pytest tests/<target_test>.py`
+- Full quality checks: `make check`
+
+Useful focused areas:
+
+- The three entry points end-to-end: `tests/test_agentic.py`
+- Vector ranking: `tests/test_vector.py`
+- Embedding providers/gateway: `tests/test_embedding.py`
+- CLI surface: `tests/test_cli.py`
+- Host adapter inject seam: `tests/test_host_instruction.py`
+
+## Documentation Rules
+
+- Add or update ADRs under `docs/adr/` for architectural changes; existing ADRs are historical records — do not rewrite them.
+- When changing either language of a Chinese/English document pair, update the other in the same PR; keep task IDs, anchors, scope, status, and acceptance criteria aligned (for example, `docs/community/tasks.md` and `docs/community/tasks.en.md`).
+- Do not document speculative features as implemented.
+
+## Done Criteria
+
+- Code compiles for touched paths; tests for changed behavior pass.
+- New behavior has test coverage.
+- Backend parity considered and implemented where needed.
+- No unrelated files modified.
+
+
+
+--- File: LICENSE.txt ---
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (which shall not include communication that is conspicuously
+      marked or otherwise designated in writing by the copyright owner
+      as "Not a Contribution").
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based upon (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and derivative works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control
+      systems, and issue tracking systems that are managed by, or on behalf
+      of, the Licensor for the purpose of discussing and improving the Work,
+      but excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution".
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to use, reproduce, modify, merge, publish,
+      distribute, sublicense, and/or sell copies of the Work, and to
+      permit persons to whom the Work is furnished to do so, subject to
+      the following conditions:
+
+      The above copyright notice and this permission notice shall be
+      included in all copies or substantial portions of the Work.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, trademark, patent,
+          attribution and other notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright notice to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Support. You may choose to offer, and to
+      charge a fee for, warranty, support, indemnity or other liability
+      obligations and/or rights consistent with this License. However, in
+      accepting such obligations, You may act only on Your own behalf and
+      on Your sole responsibility, not on behalf of any other Contributor,
+      and only if You agree to indemnify, defend, and hold each Contributor
+      harmless for any liability incurred by, or claims asserted against,
+      such Contributor by reason of your accepting any such warranty or
+      support.
+
+   END OF TERMS AND CONDITIONS
+
+   Copyright 2024 MemU Team
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+
+--- File: MANIFEST.in ---
+include README.md
+recursive-include memu *.py
+prune example
+include setup_postgres_env.sh
+exclude .env
+exclude .env.example
+exclude setup.py.backup
+exclude */__pycache__/*
+exclude *.pyc
+exclude *.pyo
+exclude .git/*
+exclude .github/*
+exclude server/*
+exclude docs/*
+exclude scripts/*
+exclude docker-compose.yml
+exclude Dockerfile
+exclude .dockerignore
+exclude PROJECT_RELEASE_SUMMARY.md
+exclude Makefile
+exclude .pre-commit-config.yaml
+
+
+

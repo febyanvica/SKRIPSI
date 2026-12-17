@@ -1,0 +1,5776 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: dep
+- Ekosistem: Go
+
+STRUKTUR FOLDER:
+├── cmd
+│   └── dep
+│       ├── testdata
+│       ├── check.go
+│       ├── dep_test.go
+│       ├── doc.go
+│       ├── ensure.go
+│       ├── ensure_test.go
+│       ├── failures.go
+│       ├── feature_flags.go
+│       ├── gopath_scanner.go
+│       ├── gopath_scanner_test.go
+│       ├── graphviz.go
+│       ├── graphviz_test.go
+│       ├── init.go
+│       ├── integration_test.go
+│       ├── main.go
+│       ├── mkdoc.sh
+│       ├── prune.go
+│       ├── root_analyzer.go
+│       ├── status.go
+│       ├── status_test.go
+│       └── version.go
+├── gps
+│   ├── _testdata
+│   │   ├── badrepo
+│   │   ├── cmd
+│   │   ├── digest
+│   │   └── src
+│   ├── internal
+│   │   └── pb
+│   ├── paths
+│   │   ├── paths.go
+│   │   └── paths_test.go
+│   ├── pkgtree
+│   │   ├── ignored_ruleset.go
+│   │   ├── ignored_ruleset_test.go
+│   │   ├── pkgtree.go
+│   │   ├── pkgtree_test.go
+│   │   └── reachmap.go
+│   ├── verify
+│   │   ├── digest.go
+│   │   ├── digest_test.go
+│   │   ├── helper_types_test.go
+│   │   ├── lock.go
+│   │   ├── lockdiff.go
+│   │   ├── lockdiff_test.go
+│   │   ├── locksat.go
+│   │   └── locksat_test.go
+│   ├── bridge.go
+│   ├── cmd.go
+│   ├── cmd_unix.go
+│   ├── cmd_windows.go
+│   ├── constraint.go
+│   ├── constraint_test.go
+│   ├── deduce.go
+│   ├── deduce_test.go
+│   ├── discovery.go
+│   ├── doc.go
+│   ├── error.go
+│   ├── example.go
+│   ├── filesystem.go
+│   ├── filesystem_test.go
+│   ├── identifier.go
+│   ├── lock.go
+│   ├── lock_test.go
+│   ├── manager_test.go
+│   ├── manifest.go
+│   ├── manifest_test.go
+│   ├── maybe_source.go
+│   ├── maybe_source_test.go
+│   ├── metrics.go
+│   ├── prune.go
+│   ├── prune_test.go
+│   ├── rootdata.go
+│   ├── rootdata_test.go
+│   ├── satisfy.go
+│   ├── selection.go
+│   ├── selection_test.go
+│   ├── solution.go
+│   ├── solution_test.go
+│   ├── solve_basic_test.go
+│   ├── solve_bimodal_test.go
+│   ├── solve_failures.go
+│   ├── solve_test.go
+│   ├── solver.go
+│   ├── solver_inputs_test.go
+│   ├── source.go
+│   ├── source_cache.go
+│   ├── source_cache_bolt.go
+│   ├── source_cache_bolt_encode.go
+│   ├── source_cache_bolt_encode_test.go
+│   ├── source_cache_bolt_test.go
+│   ├── source_cache_multi.go
+│   ├── source_cache_test.go
+│   ├── source_errors.go
+│   ├── source_errors_test.go
+│   ├── source_manager.go
+│   ├── source_manager_test.go
+│   ├── source_test.go
+│   ├── strings.go
+│   ├── trace.go
+│   ├── typed_radix.go
+│   ├── typed_radix_test.go
+│   ├── vcs_repo.go
+│   ├── vcs_repo_test.go
+│   ├── vcs_source.go
+│   ├── vcs_source_test.go
+│   ├── vcs_version.go
+│   ├── vcs_version_test.go
+│   ├── version.go
+│   ├── version_queue.go
+│   ├── version_queue_test.go
+│   └── version_test.go
+├── hack
+│   ├── licenseok
+│   │   └── main.go
+│   ├── build-all.bash
+│   ├── coverage.bash
+│   ├── lint.bash
+│   ├── test.bash
+│   ├── validate-gofmt.bash
+│   └── validate-licence.bash
+├── internal
+│   ├── feedback
+│   │   ├── feedback.go
+│   │   ├── feedback_test.go
+│   │   ├── lockdiff.go
+│   │   └── lockdiff_test.go
+│   ├── fs
+│   │   ├── testdata
+│   │   ├── fs.go
+│   │   ├── fs_test.go
+│   │   ├── rename.go
+│   │   └── rename_windows.go
+│   └── importers
+│       ├── base
+│       ├── glide
+│       ├── glock
+│       ├── godep
+│       ├── govend
+│       ├── govendor
+│       ├── gvt
+│       ├── importertest
+│       ├── vndr
+│       └── importers.go
+├── testdata
+│   ├── analyzer
+│   │   └── Gopkg.toml
+│   ├── lock
+│   │   ├── error0.toml
+│   │   ├── error1.toml
+│   │   ├── error2.toml
+│   │   ├── golden0.toml
+│   │   └── golden1.toml
+│   ├── manifest
+│   │   ├── error1.toml
+│   │   ├── error2.toml
+│   │   ├── error3.toml
+│   │   └── golden.toml
+│   ├── rootfind
+│   │   ├── subdir
+│   │   └── Gopkg.toml
+│   └── txn_writer
+│       ├── badinput_fileroot
+│       ├── expected_diff_output.txt
+│       ├── expected_lock.toml
+│       └── expected_manifest.toml
+├── website
+│   ├── blog
+│   │   ├── 2018-01-23-announce-v0.4.0.md
+│   │   └── 2018-07-25-announce-v0.5.0.md
+│   ├── core
+│   │   └── Footer.js
+│   ├── i18n
+│   │   └── en.json
+│   ├── pages
+│   │   └── en
+│   ├── static
+│   │   └── css
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── sidebars.json
+│   └── siteConfig.js
+├── analyzer.go
+├── analyzer_notwindows_test.go
+├── analyzer_test.go
+├── analyzer_windows_test.go
+├── appveyor.yml
+├── AUTHORS
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── context.go
+├── context_test.go
+├── CONTRIBUTING.md
+├── CONTRIBUTORS
+├── doc.go
+├── Gopkg.toml
+├── install.sh
+├── LICENSE
+├── lock.go
+├── lock_test.go
+├── MAINTAINERS.md
+├── Makefile
+├── manifest.go
+├── manifest_test.go
+├── PATENTS
+├── project.go
+├── project_test.go
+├── test_project_context_test.go
+├── txn_writer.go
+└── txn_writer_test.go
+
+METADATA PAKET (jika ada):
+(Tidak ada file metadata yang ditemukan)
+
+KODE SUMBER:
+
+--- File: cmd/dep/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:generate ./mkdoc.sh
+
+package main
+
+import (
+	"bytes"
+	"flag"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"strings"
+	"text/tabwriter"
+	"time"
+
+	"github.com/golang/dep"
+	"github.com/golang/dep/internal/fs"
+)
+
+var (
+	successExitCode = 0
+	errorExitCode   = 1
+)
+
+type command interface {
+	Name() string           // "foobar"
+	Args() string           // "<baz> [quux...]"
+	ShortHelp() string      // "Foo the first bar"
+	LongHelp() string       // "Foo the first bar meeting the following conditions..."
+	Register(*flag.FlagSet) // command-specific flags
+	Hidden() bool           // indicates whether the command should be hidden from help output
+	Run(*dep.Ctx, []string) error
+}
+
+// Helper type so that commands can fail without generating any additional
+// ouptut.
+type silentfail struct{}
+
+func (silentfail) Error() string {
+	return ""
+}
+
+func main() {
+	p := &profile{}
+
+	// Redefining Usage() customizes the output of `dep -h`
+	flag.CommandLine.Usage = func() {
+		fprintUsage(os.Stderr)
+	}
+
+	flag.StringVar(&p.cpuProfile, "cpuprofile", "", "Writes a CPU profile to the specified file before exiting.")
+	flag.StringVar(&p.memProfile, "memprofile", "", "Writes a memory profile to the specified file before exiting.")
+	flag.IntVar(&p.memProfileRate, "memprofilerate", 0, "Enable more precise memory profiles by setting runtime.MemProfileRate.")
+	flag.StringVar(&p.mutexProfile, "mutexprofile", "", "Writes a mutex profile to the specified file before exiting.")
+	flag.IntVar(&p.mutexProfileFraction, "mutexprofilefraction", 0, "Enable more precise mutex profiles by runtime.SetMutexProfileFraction.")
+	flag.Parse()
+
+	wd, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "failed to get working directory", err)
+		os.Exit(1)
+	}
+
+	args := append([]string{os.Args[0]}, flag.Args()...)
+	c := &Config{
+		Args:       args,
+		Stdout:     os.Stdout,
+		Stderr:     os.Stderr,
+		WorkingDir: wd,
+		Env:        os.Environ(),
+	}
+
+	if err := p.start(); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to profile: %v\n", err)
+		os.Exit(1)
+	}
+	exit := c.Run()
+	if err := p.finish(); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to finish the profile: %v\n", err)
+		os.Exit(1)
+	}
+	os.Exit(exit)
+}
+
+// A Config specifies a full configuration for a dep execution.
+type Config struct {
+	WorkingDir     string    // Where to execute
+	Args           []string  // Command-line arguments, starting with the program name.
+	Env            []string  // Environment variables
+	Stdout, Stderr io.Writer // Log output
+}
+
+// Run executes a configuration and returns an exit code.
+func (c *Config) Run() int {
+	commands := commandList()
+
+	cmdName, printCommandHelp, exit := parseArgs(c.Args)
+	if exit {
+		fprintUsage(c.Stderr)
+		return errorExitCode
+	}
+
+	// 'dep help documentation' generates doc.go.
+	if printCommandHelp && cmdName == "documentation" {
+		fmt.Println("// Copyright 2017 The Go Authors. All rights reserved.")
+		fmt.Println("// Use of this source code is governed by a BSD-style")
+		fmt.Println("// license that can be found in the LICENSE file.")
+		fmt.Println()
+		fmt.Println("// DO NOT EDIT THIS FILE. GENERATED BY mkdoc.sh.")
+		fmt.Println("// Edit the documentation in other files and rerun mkdoc.sh to generate this one.")
+		fmt.Println()
+
+		var cw io.Writer = &commentWriter{W: c.Stdout}
+		fprintUsage(cw)
+		for _, cmd := range commands {
+			if !cmd.Hidden() {
+				fmt.Fprintln(cw)
+				short := cmd.ShortHelp()
+				fmt.Fprintln(cw, short)
+				fmt.Fprintln(cw)
+				fmt.Fprintln(cw, "Usage:")
+				fmt.Fprintln(cw)
+				fmt.Fprintln(cw, "", cmd.Name(), cmd.Args())
+				if long := cmd.LongHelp(); long != short {
+					fmt.Fprintln(cw, long)
+				}
+			}
+		}
+
+		fmt.Println("//")
+		fmt.Println("package main")
+		return successExitCode
+	}
+
+	outLogger := log.New(c.Stdout, "", 0)
+	errLogger := log.New(c.Stderr, "", 0)
+
+	for _, cmd := range commands {
+		if cmd.Name() == cmdName {
+			// Build flag set with global flags in there.
+			flags := flag.NewFlagSet(cmdName, flag.ContinueOnError)
+			flags.SetOutput(c.Stderr)
+
+			var verbose bool
+			// No verbose for verify
+			if cmdName != "check" {
+				flags.BoolVar(&verbose, "v", false, "enable verbose logging")
+			}
+
+			// Register the subcommand flags in there, too.
+			cmd.Register(flags)
+
+			// Override the usage text to something nicer.
+			resetUsage(errLogger, flags, cmdName, cmd.Args(), cmd.LongHelp())
+
+			if printCommandHelp {
+				flags.Usage()
+				return errorExitCode
+			}
+
+			// Parse the flags the user gave us.
+			// flag package automatically prints usage and error message in err != nil
+			// or if '-h' flag provided
+			if err := flags.Parse(c.Args[2:]); err != nil {
+				return errorExitCode
+			}
+
+			// Cachedir is loaded from env if present. `$GOPATH/pkg/dep` is used as the
+			// default cache location.
+			cachedir := getEnv(c.Env, "DEPCACHEDIR")
+			if cachedir != "" {
+				if err := fs.EnsureDir(cachedir, 0777); err != nil {
+					errLogger.Printf(
+						"dep: $DEPCACHEDIR set to an invalid or inaccessible path: %q\n", cachedir,
+					)
+					errLogger.Printf("dep: failed to ensure cache directory: %v\n", err)
+					return errorExitCode
+				}
+			}
+
+			var cacheAge time.Duration
+			if env := getEnv(c.Env, "DEPCACHEAGE"); env != "" {
+				var err error
+				cacheAge, err = time.ParseDuration(env)
+				if err != nil {
+					errLogger.Printf("dep: failed to parse $DEPCACHEAGE duration %q: %v\n", env, err)
+					return errorExitCode
+				}
+			}
+
+			// Set up dep context.
+			ctx := &dep.Ctx{
+				Out:            outLogger,
+				Err:            errLogger,
+				Verbose:        verbose,
+				DisableLocking: getEnv(c.Env, "DEPNOLOCK") != "",
+				Cachedir:       cachedir,
+				CacheAge:       cacheAge,
+			}
+
+			GOPATHS := filepath.SplitList(getEnv(c.Env, "GOPATH"))
+			ctx.SetPaths(c.WorkingDir, GOPATHS...)
+
+			// Run the command with the post-flag-processing args.
+			if err := cmd.Run(ctx, flags.Args()); err != nil {
+				if _, ok := err.(silentfail); !ok {
+					errLogger.Printf("%v\n", err)
+				}
+				return errorExitCode
+			}
+
+			// Easy peasy livin' breezy.
+			return successExitCode
+		}
+	}
+
+	errLogger.Printf("dep: %s: no such command\n", cmdName)
+	fprintUsage(c.Stderr)
+	return errorExitCode
+}
+
+// Build the list of available commands.
+//
+// Note that these commands are mutable, but parts of this file
+// use them for their immutable characteristics (help strings, etc).
+func commandList() []command {
+	return []command{
+		&initCommand{},
+		&statusCommand{},
+		&ensureCommand{},
+		&pruneCommand{},
+		&versionCommand{},
+		&checkCommand{},
+	}
+}
+
+var examples = [...][2]string{
+	{
+		"dep init",
+		"set up a new project",
+	},
+	{
+		"dep ensure",
+		"install the project's dependencies",
+	},
+	{
+		"dep ensure -update",
+		"update the locked versions of all dependencies",
+	},
+	{
+		"dep ensure -add github.com/pkg/errors",
+		"add a dependency to the project",
+	},
+}
+
+func fprintUsage(w io.Writer) {
+	fmt.Fprintln(w, "Dep is a tool for managing dependencies for Go projects")
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Usage: \"dep [command]\"")
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Commands:")
+	fmt.Fprintln(w)
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+
+	commands := commandList()
+	for _, cmd := range commands {
+		if !cmd.Hidden() {
+			fmt.Fprintf(tw, "\t%s\t%s\n", cmd.Name(), cmd.ShortHelp())
+		}
+	}
+	tw.Flush()
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Examples:")
+	for _, example := range examples {
+		fmt.Fprintf(tw, "\t%s\t%s\n", example[0], example[1])
+	}
+	tw.Flush()
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Use \"dep help [command]\" for more information about a command.")
+}
+
+func resetUsage(logger *log.Logger, fs *flag.FlagSet, name, args, longHelp string) {
+	var (
+		hasFlags   bool
+		flagBlock  bytes.Buffer
+		flagWriter = tabwriter.NewWriter(&flagBlock, 0, 4, 2, ' ', 0)
+	)
+	fs.VisitAll(func(f *flag.Flag) {
+		hasFlags = true
+		// Default-empty string vars should read "(default: <none>)"
+		// rather than the comparatively ugly "(default: )".
+		defValue := f.DefValue
+		if defValue == "" {
+			defValue = "<none>"
+		}
+		fmt.Fprintf(flagWriter, "\t-%s\t%s (default: %s)\n", f.Name, f.Usage, defValue)
+	})
+	flagWriter.Flush()
+	fs.Usage = func() {
+		logger.Printf("Usage: dep %s %s\n", name, args)
+		logger.Println()
+		logger.Println(strings.TrimSpace(longHelp))
+		logger.Println()
+		if hasFlags {
+			logger.Println("Flags:")
+			logger.Println()
+			logger.Println(flagBlock.String())
+		}
+	}
+}
+
+// parseArgs determines the name of the dep command and whether the user asked for
+// help to be printed.
+func parseArgs(args []string) (cmdName string, printCmdUsage bool, exit bool) {
+	isHelpArg := func() bool {
+		return strings.Contains(strings.ToLower(args[1]), "help") || strings.ToLower(args[1]) == "-h"
+	}
+
+	switch len(args) {
+	case 0, 1:
+		exit = true
+	case 2:
+		if isHelpArg() {
+			exit = true
+		} else {
+			cmdName = args[1]
+		}
+	default:
+		if isHelpArg() {
+			cmdName = args[2]
+			printCmdUsage = true
+		} else {
+			cmdName = args[1]
+		}
+	}
+	return cmdName, printCmdUsage, exit
+}
+
+// getEnv returns the last instance of an environment variable.
+func getEnv(env []string, key string) string {
+	for i := len(env) - 1; i >= 0; i-- {
+		v := env[i]
+		kv := strings.SplitN(v, "=", 2)
+		if kv[0] == key {
+			if len(kv) > 1 {
+				return kv[1]
+			}
+			return ""
+		}
+	}
+	return ""
+}
+
+// commentWriter writes a Go comment to the underlying io.Writer,
+// using line comment form (//).
+//
+// Copied from cmd/go/internal/help/help.go.
+type commentWriter struct {
+	W            io.Writer
+	wroteSlashes bool // Wrote "//" at the beginning of the current line.
+}
+
+func (c *commentWriter) Write(p []byte) (int, error) {
+	var n int
+	for i, b := range p {
+		if !c.wroteSlashes {
+			s := "//"
+			if b != '\n' {
+				s = "// "
+			}
+			if _, err := io.WriteString(c.W, s); err != nil {
+				return n, err
+			}
+			c.wroteSlashes = true
+		}
+		n0, err := c.W.Write(p[i : i+1])
+		n += n0
+		if err != nil {
+			return n, err
+		}
+		if b == '\n' {
+			c.wroteSlashes = false
+		}
+	}
+	return len(p), nil
+}
+
+type profile struct {
+	cpuProfile string
+
+	memProfile     string
+	memProfileRate int
+
+
+... [file ini memiliki total 456 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: website/package.json ---
+{
+  "scripts": {
+    "examples": "docusaurus-examples",
+    "start": "docusaurus-start",
+    "build": "docusaurus-build",
+    "publish-gh-pages": "docusaurus-publish",
+    "write-translations": "docusaurus-write-translations",
+    "version": "docusaurus-version",
+    "rename-version": "docusaurus-rename-version"
+  },
+  "devDependencies": {
+    "docusaurus": "^1.0.5",
+    "babel-preset-env": "^1.6.1",
+    "babel-preset-react": "^6.24.1",
+    "react": "^15.6.2"
+  }
+}
+
+
+
+--- File: hack/licenseok/main.go ---
+// +build ignore
+
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// Checks if all files have the license header, a lot of this is based off
+// https://github.com/google/addlicense.
+package main
+
+import (
+	"bytes"
+	"flag"
+	"fmt"
+	"io/ioutil"
+	"log"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
+const helpText = `Usage: licenseok [flags] pattern [pattern ...]
+This program ensures source code files have copyright license headers
+by scanning directory patterns recursively.
+The pattern argument can be provided multiple times, and may also refer
+to single files.
+Flags:
+`
+
+const tmpl = `The Go Authors. All rights reserved.
+Use of this source code is governed by a BSD-style
+license that can be found in the LICENSE file.`
+
+var (
+	update bool
+)
+
+type file struct {
+	path string
+	mode os.FileMode
+}
+
+func init() {
+	flag.BoolVar(&update, "u", false, "modifies all source files in place and avoids adding a license header to any file that already has one.")
+
+	flag.Usage = func() {
+		fmt.Fprintln(os.Stderr, helpText)
+		flag.PrintDefaults()
+	}
+
+	flag.Parse()
+
+	if flag.NArg() == 0 {
+		flag.Usage()
+		os.Exit(1)
+	}
+}
+
+func main() {
+	exitStatus := 0
+
+	// process at most 1000 files in parallel
+	ch := make(chan *file, 1000)
+	done := make(chan struct{})
+	go func() {
+		var wg sync.WaitGroup
+		for f := range ch {
+			wg.Add(1)
+			go func(f *file) {
+				b, err := ioutil.ReadFile(f.path)
+				if err != nil {
+					log.Printf("%s: %v", f.path, err)
+					exitStatus = 1
+				}
+
+				if !hasLicense(b) {
+					if !update {
+						fmt.Fprintln(os.Stderr, f.path)
+						exitStatus = 1
+					} else {
+						fmt.Fprintln(os.Stdout, f.path)
+						if err := addLicense(b, f.path, f.mode); err != nil {
+							log.Printf("%s: %v", f.path, err)
+							exitStatus = 1
+						}
+					}
+				}
+
+				wg.Done()
+			}(f)
+		}
+		wg.Wait()
+		close(done)
+	}()
+
+	for _, d := range flag.Args() {
+		walk(ch, d)
+	}
+	close(ch)
+	<-done
+	os.Exit(exitStatus)
+}
+
+func walk(ch chan<- *file, start string) {
+	filepath.Walk(start, func(path string, fi os.FileInfo, err error) error {
+		if err != nil {
+			log.Printf("%s error: %v", path, err)
+			return nil
+		}
+		if fi.IsDir() {
+			return nil
+		}
+		ch <- &file{path, fi.Mode()}
+		return nil
+	})
+}
+
+func addLicense(b []byte, path string, fmode os.FileMode) error {
+	var lic []byte
+	var err error
+	switch filepath.Ext(path) {
+	default:
+		return nil
+	case ".c", ".h":
+		lic, err = prefix("/*", " * ", " */")
+	case ".js", ".css":
+		lic, err = prefix("/**", " * ", " */")
+	case ".cc", ".cpp", ".cs", ".go", ".hh", ".hpp", ".java", ".m", ".mm", ".proto", ".rs", ".scala", ".swift", ".dart":
+		lic, err = prefix("", "// ", "")
+	case ".py", ".sh":
+		lic, err = prefix("", "# ", "")
+	case ".el", ".lisp":
+		lic, err = prefix("", ";; ", "")
+	case ".erl":
+		lic, err = prefix("", "% ", "")
+	case ".hs":
+		lic, err = prefix("", "-- ", "")
+	case ".html", ".xml":
+		lic, err = prefix("<!--", " ", "-->")
+	case ".php":
+		lic, err = prefix("<?php", "// ", "?>")
+	}
+	if err != nil || lic == nil {
+		return err
+	}
+
+	line := hashBang(b)
+	if len(line) > 0 {
+		b = b[len(line):]
+		if line[len(line)-1] != '\n' {
+			line = append(line, '\n')
+		}
+		lic = append(line, lic...)
+	}
+	b = append(lic, b...)
+	return ioutil.WriteFile(path, b, fmode)
+}
+
+func hashBang(b []byte) []byte {
+	var line = make([]byte, 0, len(b))
+	for _, c := range b {
+		line = append(line, c)
+		if c == '\n' {
+			break
+		}
+	}
+	if bytes.HasPrefix(line, []byte("#!")) {
+		return line
+	}
+	return nil
+}
+
+func hasLicense(b []byte) bool {
+	n := 100
+	if len(b) < 100 {
+		n = len(b)
+	}
+	return bytes.Contains(bytes.ToLower(b[:n]), []byte("copyright"))
+}
+
+// prefix will execute a license template and prefix the result with top, middle and bottom.
+func prefix(top, mid, bot string) ([]byte, error) {
+	buf := bytes.NewBufferString(fmt.Sprintf("Copyright %d %s", time.Now().Year(), tmpl))
+	var out bytes.Buffer
+	if top != "" {
+		out.WriteString(top)
+		out.WriteRune('\n')
+	}
+	out.WriteString(mid)
+	for _, c := range buf.Bytes() {
+		out.WriteByte(c)
+		if c == '\n' {
+			out.WriteString(mid)
+		}
+	}
+	if bot != "" {
+		out.WriteRune('\n')
+		out.WriteString(bot)
+	}
+	out.Write([]byte{'\n', '\n'})
+	return out.Bytes(), nil
+}
+
+
+
+--- File: website/pages/en/index.js ---
+const React = require('react');
+
+const CompLibrary = require('../../core/CompLibrary.js');
+const MarkdownBlock = CompLibrary.MarkdownBlock; /* Used to read markdown */
+const Container = CompLibrary.Container;
+const GridBlock = CompLibrary.GridBlock;
+
+const siteConfig = require(process.cwd() + '/siteConfig.js');
+
+class Button extends React.Component {
+  render() {
+    return (
+      <div className="pluginWrapper buttonWrapper">
+        <a className="button" href={this.props.href} target={this.props.target}>
+          {this.props.children}
+        </a>
+      </div>
+    );
+  }
+}
+
+function assetUrl(img) {
+  return siteConfig.baseUrl + 'docs/assets/' + img;
+}
+
+function docUrl(doc, language) {
+  return siteConfig.baseUrl + 'docs/' + (language ? language + '/' : '') + doc;
+}
+
+Button.defaultProps = {
+  target: '_self',
+};
+
+const SplashContainer = props => (
+  <div className="homeContainer">
+    <div className="homeSplashFade">
+      <div className="wrapper homeWrapper">{props.children}</div>
+    </div>
+  </div>
+);
+
+const Logo = props => (
+  <div className="projectLogo">
+    <img src={props.img_src} />
+  </div>
+);
+
+const ProjectTitle = props => (
+  <h2 className="projectTitle">
+    {siteConfig.title}
+    <small>{siteConfig.tagline}</small>
+  </h2>
+);
+
+const PromoSection = props => (
+  <div className="section promoSection">
+    <div className="promoRow">
+      <div className="pluginRowBlock">{props.children}</div>
+    </div>
+  </div>
+);
+
+class HomeSplash extends React.Component {
+  render() {
+    let language = this.props.language || '';
+    return (
+      <SplashContainer>
+        <Logo img_src={assetUrl('DigbyShadows.svg')} />
+        <div className="inner">
+          <ProjectTitle />
+          <PromoSection>
+            <Button href={docUrl('introduction.html', language)}>Docs</Button>
+            <Button href={siteConfig.baseUrl + 'blog'}>Blog</Button>
+            <Button href='https://github.com/golang/dep'>Code</Button>
+          </PromoSection>
+        </div>
+      </SplashContainer>
+    );
+  }
+}
+
+class Index extends React.Component {
+  render() {
+    let language = this.props.language || '';
+
+    return (
+        <HomeSplash language={language} />
+    );
+  }
+}
+
+module.exports = Index;
+
+
+
+--- File: gps/_testdata/src/varied/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"net/http"
+)
+
+var (
+	_ = http.Client
+)
+
+
+
+--- File: cmd/dep/testdata/cachedir/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: gps/_testdata/src/canonical/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package pkg // import "canonical"
+
+var (
+	A = "A"
+)
+
+
+
+--- File: gps/_testdata/src/varied_hidden/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"net/http"
+)
+
+var (
+	_ = http.Client
+)
+
+
+
+--- File: cmd/dep/testdata/init/directdeps/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import _ "github.com/carolynvs/deptest-subpkg/subby"
+
+func main() {}
+
+
+
+--- File: cmd/dep/testdata/status/collect_constraints/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/boltdb/bolt"
+	_ "github.com/sdboyer/dep-test"
+	_ "github.com/sdboyer/deptest"
+	_ "github.com/sdboyer/deptestdos"
+)
+
+type FooBar int
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/case2/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/case3/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/case4/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/gvt/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+	"gopkg.in/yaml.v2"
+)
+
+func main() {
+	var a deptestdos.Bar
+	var b yaml.MapItem
+	var c deptest.Foo
+	fmt.Println(a, b, c)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/desync/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/vndr/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	_ "github.com/carolynvs/deptest-subpkg/subby"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/case2/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/case3/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/carolynvs/deptestglide"
+)
+
+func main() {
+	var x = deptestglide.MyFoo
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/case4/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glock/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/godep/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/case1/dot/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/desync/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/govend/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/case1/json/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/all-new/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/empty/case1/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/empty/case2/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/empty/case3/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/desync/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/case1/table/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/excess_inputs/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/hash_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/vendororphans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/noarg/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/case1/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/govendor/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/missing_inputs/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/unmet_override/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/desync/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/noarg/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hasheq/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/skip-hidden/initial/.foo/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/skip-hidden/initial/_foo/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/case1/template/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/unmet_constraint/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/exists/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/novendor/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/trans-trans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideCv010 deptestglideA.CversionAny
+type PointToDepTestGlideCv020 deptestglideB.Cversion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/old_constraints/initial/main.go ---
+// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/carolynvs/go-dep-test"
+	_ "github.com/sdboyer/deptest"
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/pruneopts_changed/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/all-new-spec/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/missing_and_excess/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/corrupt-glide/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+)
+
+type PointToDepTestGlideAv010 deptestglideA.Bversion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/all-new-double/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	type a deptest.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/exists-imports/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hasheq-dry/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/lockless/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/skip-hidden/initial/testdata/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/override_constraint/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/revision_constraint/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/hash_version_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/lockless/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/hash_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/vendororphans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/errs/specargs/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/trans-trans-trans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+)
+
+type PointToDepTestGlideAv010 deptestglideA.PointToDepTestGlideBv050
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/unmet_override/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/noverify/hash_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/noverify/vendororphans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/all-new-double-spec/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/self-add/case1/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/self-add/case2/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+func main() {}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hasheq-novendor/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/nonroot-arg/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/not-in-lock/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/relative_path/initial/project_dir/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/unmet_constraint/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/exists-manifest/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/trans-trans-conflict/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideCv010 deptestglideA.Cversion1
+type PointToDepTestGlideCv020 deptestglideB.Cversion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/double-diff-spec/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/direct-trans-conflict/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideAv010 deptestglideA.Bversion1
+type FooVersion2 deptestglideB.FooVersion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/missing_and_excess/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hashneq-vendoronly/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/missing_pkgs_lock_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hasheq-novendor-dry/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/pkg-ignored/wildcard-ignore/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/trans-trans-unspecified/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideCv010 deptestglideA.Cversion1
+type PointToDepTestGlideCv020 deptestglideB.CversionAny
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/spec-with-source/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/direct-trans-no-conflict/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideAv010 deptestglideA.Bversion2
+type FooVersion2 deptestglideB.FooVersion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/hash_version_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/exists-manifest-constraint/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/errs/lockless-vendoronly/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/pkg-ignored/wildcard-other-root/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/errs/lockless-vendoronly/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/spec-with-constraint/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: doc.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// Package dep is a prototype dependency management library.
+package dep
+
+
+
+--- File: AUTHORS ---
+# This source code refers to The Go Authors for copyright purposes.
+# The master list of authors is in the main Go distribution,
+# visible at http://tip.golang.org/AUTHORS.
+
+
+
+--- File: LICENSE ---
+Copyright (c) 2014 The Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+
+--- File: PATENTS ---
+Additional IP Rights Grant (Patents)
+
+"This implementation" means the copyrightable works distributed by
+Google as part of the Go project.
+
+Google hereby grants to You a perpetual, worldwide, non-exclusive,
+no-charge, royalty-free, irrevocable (except as stated in this section)
+patent license to make, have made, use, offer to sell, sell, import,
+transfer and otherwise run, modify and propagate the contents of this
+implementation of Go, where such license applies only to those patent
+claims, both currently owned or controlled by Google and acquired in
+the future, licensable by Google that are necessarily infringed by this
+implementation of Go.  This grant does not include claims that would be
+infringed only as a consequence of further modification of this
+implementation.  If you or your agent or exclusive licensee institute or
+order or agree to the institution of patent litigation against any
+entity (including a cross-claim or counterclaim in a lawsuit) alleging
+that this implementation of Go or any code incorporated within this
+implementation of Go constitutes direct or contributory patent
+infringement, or inducement of patent infringement, then any patent
+rights granted to you under this License for this implementation of Go
+shall terminate as of the date such litigation is filed.
+
+
+
+--- File: lock.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"bytes"
+	"io"
+	"sort"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/verify"
+	"github.com/pelletier/go-toml"
+	"github.com/pkg/errors"
+)
+
+// LockName is the lock file name used by dep.
+const LockName = "Gopkg.lock"
+
+// Lock holds lock file data and implements gps.Lock.
+type Lock struct {
+	SolveMeta SolveMeta
+	P         []gps.LockedProject
+}
+
+// SolveMeta holds metadata about the solving process that created the lock that
+// is not specific to any individual project.
+type SolveMeta struct {
+	AnalyzerName    string
+	AnalyzerVersion int
+	SolverName      string
+	SolverVersion   int
+	InputImports    []string
+}
+
+type rawLock struct {
+	SolveMeta solveMeta          `toml:"solve-meta"`
+	Projects  []rawLockedProject `toml:"projects"`
+}
+
+type solveMeta struct {
+	AnalyzerName    string   `toml:"analyzer-name"`
+	AnalyzerVersion int      `toml:"analyzer-version"`
+	SolverName      string   `toml:"solver-name"`
+	SolverVersion   int      `toml:"solver-version"`
+	InputImports    []string `toml:"input-imports"`
+}
+
+type rawLockedProject struct {
+	Name      string   `toml:"name"`
+	Branch    string   `toml:"branch,omitempty"`
+	Revision  string   `toml:"revision"`
+	Version   string   `toml:"version,omitempty"`
+	Source    string   `toml:"source,omitempty"`
+	Packages  []string `toml:"packages"`
+	PruneOpts string   `toml:"pruneopts"`
+	Digest    string   `toml:"digest"`
+}
+
+func readLock(r io.Reader) (*Lock, error) {
+	buf := &bytes.Buffer{}
+	_, err := buf.ReadFrom(r)
+	if err != nil {
+		return nil, errors.Wrap(err, "Unable to read byte stream")
+	}
+
+	raw := rawLock{}
+	err = toml.Unmarshal(buf.Bytes(), &raw)
+	if err != nil {
+		return nil, errors.Wrap(err, "Unable to parse the lock as TOML")
+	}
+
+	return fromRawLock(raw)
+}
+
+func fromRawLock(raw rawLock) (*Lock, error) {
+	l := &Lock{
+		P: make([]gps.LockedProject, 0, len(raw.Projects)),
+	}
+
+	l.SolveMeta.AnalyzerName = raw.SolveMeta.AnalyzerName
+	l.SolveMeta.AnalyzerVersion = raw.SolveMeta.AnalyzerVersion
+	l.SolveMeta.SolverName = raw.SolveMeta.SolverName
+	l.SolveMeta.SolverVersion = raw.SolveMeta.SolverVersion
+	l.SolveMeta.InputImports = raw.SolveMeta.InputImports
+
+	for _, ld := range raw.Projects {
+		r := gps.Revision(ld.Revision)
+
+		var v gps.Version = r
+		if ld.Version != "" {
+			if ld.Branch != "" {
+				return nil, errors.Errorf("lock file specified both a branch (%s) and version (%s) for %s", ld.Branch, ld.Version, ld.Name)
+			}
+			v = gps.NewVersion(ld.Version).Pair(r)
+		} else if ld.Branch != "" {
+			v = gps.NewBranch(ld.Branch).Pair(r)
+		} else if r == "" {
+			return nil, errors.Errorf("lock file has entry for %s, but specifies no branch or version", ld.Name)
+		}
+
+		id := gps.ProjectIdentifier{
+			ProjectRoot: gps.ProjectRoot(ld.Name),
+			Source:      ld.Source,
+		}
+
+		var err error
+		vp := verify.VerifiableProject{
+			LockedProject: gps.NewLockedProject(id, v, ld.Packages),
+		}
+		if ld.Digest != "" {
+			vp.Digest, err = verify.ParseVersionedDigest(ld.Digest)
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		po, err := gps.ParsePruneOptions(ld.PruneOpts)
+		if err != nil {
+			return nil, errors.Errorf("%s in prune options for %s", err.Error(), ld.Name)
+		}
+		// Add the vendor pruning bit so that gps doesn't get confused
+		vp.PruneOpts = po | gps.PruneNestedVendorDirs
+
+		l.P = append(l.P, vp)
+	}
+
+	return l, nil
+}
+
+// Projects returns the list of LockedProjects contained in the lock data.
+func (l *Lock) Projects() []gps.LockedProject {
+	if l == nil || l == (*Lock)(nil) {
+		return nil
+	}
+	return l.P
+}
+
+// InputImports reports the list of input imports that were used in generating
+// this Lock.
+func (l *Lock) InputImports() []string {
+	if l == nil || l == (*Lock)(nil) {
+		return nil
+	}
+	return l.SolveMeta.InputImports
+}
+
+// HasProjectWithRoot checks if the lock contains a project with the provided
+// ProjectRoot.
+//
+// This check is O(n) in the number of projects.
+func (l *Lock) HasProjectWithRoot(root gps.ProjectRoot) bool {
+	for _, p := range l.P {
+		if p.Ident().ProjectRoot == root {
+			return true
+		}
+	}
+
+	return false
+}
+
+func (l *Lock) dup() *Lock {
+	l2 := &Lock{
+		SolveMeta: l.SolveMeta,
+		P:         make([]gps.LockedProject, len(l.P)),
+	}
+
+	l2.SolveMeta.InputImports = make([]string, len(l.SolveMeta.InputImports))
+	copy(l2.SolveMeta.InputImports, l.SolveMeta.InputImports)
+	copy(l2.P, l.P)
+
+	return l2
+}
+
+// toRaw converts the manifest into a representation suitable to write to the lock file
+func (l *Lock) toRaw() rawLock {
+	raw := rawLock{
+		SolveMeta: solveMeta{
+			AnalyzerName:    l.SolveMeta.AnalyzerName,
+			AnalyzerVersion: l.SolveMeta.AnalyzerVersion,
+			InputImports:    l.SolveMeta.InputImports,
+			SolverName:      l.SolveMeta.SolverName,
+			SolverVersion:   l.SolveMeta.SolverVersion,
+		},
+		Projects: make([]rawLockedProject, 0, len(l.P)),
+	}
+
+	sort.Slice(l.P, func(i, j int) bool {
+		return l.P[i].Ident().Less(l.P[j].Ident())
+	})
+
+	for _, lp := range l.P {
+		id := lp.Ident()
+		ld := rawLockedProject{
+			Name:     string(id.ProjectRoot),
+			Source:   id.Source,
+			Packages: lp.Packages(),
+		}
+
+		v := lp.Version()
+		ld.Revision, ld.Branch, ld.Version = gps.VersionComponentStrings(v)
+
+		// This will panic if the lock isn't the expected dynamic type. We can
+		// relax this later if it turns out to create real problems, but there's
+		// no intended case in which this is untrue, so it's preferable to start
+		// by failing hard if those expectations aren't met.
+		vp := lp.(verify.VerifiableProject)
+		ld.Digest = vp.Digest.String()
+		ld.PruneOpts = (vp.PruneOpts & ^gps.PruneNestedVendorDirs).String()
+
+		raw.Projects = append(raw.Projects, ld)
+	}
+
+	return raw
+}
+
+// MarshalTOML serializes this lock into TOML via an intermediate raw form.
+func (l *Lock) MarshalTOML() ([]byte, error) {
+	raw := l.toRaw()
+	var buf bytes.Buffer
+	enc := toml.NewEncoder(&buf).ArraysWithOneElementPerLine(true)
+	err := enc.Encode(raw)
+	return buf.Bytes(), errors.Wrap(err, "Unable to marshal lock to TOML string")
+}
+
+// LockFromSolution converts a gps.Solution to dep's representation of a lock.
+// It makes sure that that the provided prune options are set correctly, as the
+// solver does not use VerifiableProjects for new selections it makes.
+//
+// Data is defensively copied wherever necessary to ensure the resulting *Lock
+// shares no memory with the input solution.
+func LockFromSolution(in gps.Solution, prune gps.CascadingPruneOptions) *Lock {
+	p := in.Projects()
+
+	l := &Lock{
+		SolveMeta: SolveMeta{
+			AnalyzerName:    in.AnalyzerName(),
+			AnalyzerVersion: in.AnalyzerVersion(),
+			InputImports:    in.InputImports(),
+			SolverName:      in.SolverName(),
+			SolverVersion:   in.SolverVersion(),
+		},
+		P: make([]gps.LockedProject, 0, len(p)),
+	}
+
+	for _, lp := range p {
+		if vp, ok := lp.(verify.VerifiableProject); ok {
+			l.P = append(l.P, vp)
+		} else {
+			l.P = append(l.P, verify.VerifiableProject{
+				LockedProject: lp,
+				PruneOpts:     prune.PruneOptionsFor(lp.Ident().ProjectRoot),
+			})
+		}
+	}
+
+	return l
+}
+
+
+
+--- File: Makefile ---
+SHELL := /bin/bash
+PLATFORM := $(shell go env GOOS)
+ARCH := $(shell go env GOARCH)
+GOPATH := $(shell go env GOPATH)
+GOBIN := $(GOPATH)/bin
+
+default: build validate test
+
+get-deps:
+	go get -u golang.org/x/lint/golint honnef.co/go/tools/cmd/staticcheck
+
+build:
+	go fmt ./...
+	DEP_BUILD_PLATFORMS=$(PLATFORM) DEP_BUILD_ARCHS=$(ARCH) ./hack/build-all.bash
+	cp ./release/dep-$(PLATFORM)-$(ARCH) dep
+
+licenseok:
+	go build -o licenseok ./hack/licenseok/main.go
+
+validate: build licenseok
+	./dep check
+	./hack/lint.bash
+	./hack/validate-licence.bash
+
+test: build
+	./hack/test.bash
+
+install: build
+	cp ./dep $(GOBIN)
+
+docusaurus:
+	docker run --rm -it -v `pwd`:/dep -p 3000:3000 \
+		-w /dep/website node \
+		bash -c "npm i --only=dev && npm start"
+
+.PHONY: build validate test install docusaurus
+
+
+
+--- File: Gopkg.toml ---
+[[constraint]]
+  name = "github.com/Masterminds/semver"
+  branch = "2.x"
+
+[[constraint]]
+  name = "github.com/Masterminds/vcs"
+  version = "1.11.0"
+
+[[constraint]]
+  name = "github.com/pelletier/go-toml"
+  version = "1.2.0"
+
+[[constraint]]
+  name = "github.com/pkg/errors"
+  version = "0.8.0"
+
+[[constraint]]
+  name = "github.com/boltdb/bolt"
+  version = "1.0.0"
+
+[[constraint]]
+  name = "github.com/jmank88/nuts"
+  version = "0.3.0"
+
+[prune]
+  non-go = true
+  go-tests = true
+  unused-packages = true
+
+
+
+--- File: context.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"log"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"time"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/paths"
+	"github.com/golang/dep/gps/pkgtree"
+	"github.com/golang/dep/gps/verify"
+	"github.com/golang/dep/internal/fs"
+	"github.com/pkg/errors"
+)
+
+// Ctx defines the supporting context of dep.
+//
+// A properly initialized Ctx has a GOPATH containing the project root and non-nil Loggers.
+//
+//	ctx := &dep.Ctx{
+//		WorkingDir: GOPATH + "/src/project/root",
+//		GOPATH: GOPATH,
+//		Out: log.New(os.Stdout, "", 0),
+//		Err: log.New(os.Stderr, "", 0),
+//	}
+//
+// Ctx.DetectProjectGOPATH() helps with setting the containing GOPATH.
+//
+//	ctx.GOPATH, err := Ctx.DetectProjectGOPATH(project)
+//	if err != nil {
+//		// Could not determine which GOPATH to use for the project.
+//	}
+//
+type Ctx struct {
+	WorkingDir     string        // Where to execute.
+	GOPATH         string        // Selected Go path, containing WorkingDir.
+	GOPATHs        []string      // Other Go paths.
+	ExplicitRoot   string        // An explicitly-set path to use as the project root.
+	Out, Err       *log.Logger   // Required loggers.
+	Verbose        bool          // Enables more verbose logging.
+	DisableLocking bool          // When set, no lock file will be created to protect against simultaneous dep processes.
+	Cachedir       string        // Cache directory loaded from environment.
+	CacheAge       time.Duration // Maximum valid age of cached source data. <=0: Don't cache.
+}
+
+// SetPaths sets the WorkingDir and GOPATHs fields. If GOPATHs is empty, then
+// the GOPATH environment variable (or the default GOPATH) is used instead.
+func (c *Ctx) SetPaths(wd string, GOPATHs ...string) error {
+	if wd == "" {
+		return errors.New("cannot set Ctx.WorkingDir to an empty path")
+	}
+	c.WorkingDir = wd
+
+	if len(GOPATHs) == 0 {
+		GOPATH := os.Getenv("GOPATH")
+		if GOPATH == "" {
+			GOPATH = defaultGOPATH()
+		}
+		GOPATHs = filepath.SplitList(GOPATH)
+	}
+
+	c.GOPATHs = append(c.GOPATHs, GOPATHs...)
+
+	c.ExplicitRoot = os.Getenv("DEPPROJECTROOT")
+
+	return nil
+}
+
+// defaultGOPATH gets the default GOPATH that was added in 1.8
+// copied from go/build/build.go
+func defaultGOPATH() string {
+	env := "HOME"
+	if runtime.GOOS == "windows" {
+		env = "USERPROFILE"
+	} else if runtime.GOOS == "plan9" {
+		env = "home"
+	}
+	if home := os.Getenv(env); home != "" {
+		def := filepath.Join(home, "go")
+		if def == runtime.GOROOT() {
+			// Don't set the default GOPATH to GOROOT,
+			// as that will trigger warnings from the go tool.
+			return ""
+		}
+		return def
+	}
+	return ""
+}
+
+// SourceManager produces an instance of gps's built-in SourceManager
+// initialized to log to the receiver's logger.
+func (c *Ctx) SourceManager() (*gps.SourceMgr, error) {
+	cachedir := c.Cachedir
+	if cachedir == "" {
+		// When `DEPCACHEDIR` isn't set in the env, use the default - `$GOPATH/pkg/dep`.
+		cachedir = filepath.Join(c.GOPATH, "pkg", "dep")
+		// Create the default cachedir if it does not exist.
+		if err := os.MkdirAll(cachedir, 0777); err != nil {
+			return nil, errors.Wrap(err, "failed to create default cache directory")
+		}
+	}
+
+	return gps.NewSourceManager(gps.SourceManagerConfig{
+		CacheAge:       c.CacheAge,
+		Cachedir:       cachedir,
+		Logger:         c.Out,
+		DisableLocking: c.DisableLocking,
+	})
+}
+
+// LoadProject starts from the current working directory and searches up the
+// directory tree for a project root.  The search stops when a file with the name
+// ManifestName (Gopkg.toml, by default) is located.
+//
+// The Project contains the parsed manifest as well as a parsed lock file, if
+// present.  The import path is calculated as the remaining path segment
+// below Ctx.GOPATH/src.
+func (c *Ctx) LoadProject() (*Project, error) {
+	root, err := findProjectRoot(c.WorkingDir)
+	if err != nil {
+		return nil, err
+	}
+
+	err = checkGopkgFilenames(root)
+	if err != nil {
+		return nil, err
+	}
+
+	p := new(Project)
+
+	if err = p.SetRoot(root); err != nil {
+		return nil, err
+	}
+
+	c.GOPATH, err = c.DetectProjectGOPATH(p)
+	if err != nil {
+		return nil, err
+	}
+
+	if c.ExplicitRoot != "" {
+		p.ImportRoot = gps.ProjectRoot(c.ExplicitRoot)
+	} else {
+		ip, err := c.ImportForAbs(p.AbsRoot)
+		if err != nil {
+			return nil, errors.Wrap(err, "root project import")
+		}
+		p.ImportRoot = gps.ProjectRoot(ip)
+	}
+
+	mp := filepath.Join(p.AbsRoot, ManifestName)
+	mf, err := os.Open(mp)
+	if err != nil {
+		if os.IsNotExist(err) {
+			// TODO: list possible solutions? (dep init, cd $project)
+			return nil, errors.Errorf("no %v found in project root %v", ManifestName, p.AbsRoot)
+		}
+		// Unable to read the manifest file
+		return nil, err
+	}
+	defer mf.Close()
+
+	var warns []error
+	p.Manifest, warns, err = readManifest(mf)
+	for _, warn := range warns {
+		c.Err.Printf("dep: WARNING: %v\n", warn)
+	}
+	if err != nil {
+		return nil, errors.Wrapf(err, "error while parsing %s", mp)
+	}
+
+	// Parse in the root package tree.
+	ptree, err := p.parseRootPackageTree()
+	if err != nil {
+		return nil, err
+	}
+
+	lp := filepath.Join(p.AbsRoot, LockName)
+	lf, err := os.Open(lp)
+	if err == nil {
+		defer lf.Close()
+
+		p.Lock, err = readLock(lf)
+		if err != nil {
+			return nil, errors.Wrapf(err, "error while parsing %s", lp)
+		}
+
+		// If there's a current Lock, apply the input and pruneopt changes that we
+		// can know without solving.
+		if p.Lock != nil {
+			p.ChangedLock = p.Lock.dup()
+			p.ChangedLock.SolveMeta.InputImports = externalImportList(ptree, p.Manifest)
+
+			for k, lp := range p.ChangedLock.Projects() {
+				vp := lp.(verify.VerifiableProject)
+				vp.PruneOpts = p.Manifest.PruneOptions.PruneOptionsFor(lp.Ident().ProjectRoot)
+				p.ChangedLock.P[k] = vp
+			}
+		}
+
+	} else if !os.IsNotExist(err) {
+		// It's fine for the lock not to exist, but if a file does exist and we
+		// can't open it, that's a problem.
+		return nil, errors.Wrapf(err, "could not open %s", lp)
+	}
+
+	return p, nil
+}
+
+func externalImportList(rpt pkgtree.PackageTree, m gps.RootManifest) []string {
+	rm, _ := rpt.ToReachMap(true, true, false, m.IgnoredPackages())
+	reach := rm.FlattenFn(paths.IsStandardImportPath)
+	req := m.RequiredPackages()
+
+	// If there are any requires, slide them into the reach list, as well.
+	if len(req) > 0 {
+		// Make a map of imports that are both in the import path list and the
+		// required list to avoid duplication.
+		skip := make(map[string]bool, len(req))
+		for _, r := range reach {
+			if req[r] {
+				skip[r] = true
+			}
+		}
+
+		for r := range req {
+			if !skip[r] {
+				reach = append(reach, r)
+			}
+		}
+	}
+
+	sort.Strings(reach)
+	return reach
+}
+
+// DetectProjectGOPATH attempt to find the GOPATH containing the project.
+//
+//  If p.AbsRoot is not a symlink and is within a GOPATH, the GOPATH containing p.AbsRoot is returned.
+//  If p.AbsRoot is a symlink and is not within any known GOPATH, the GOPATH containing p.ResolvedAbsRoot is returned.
+//
+// p.AbsRoot is assumed to be a symlink if it is not the same as p.ResolvedAbsRoot.
+//
+// DetectProjectGOPATH will return an error in the following cases:
+//
+//  If p.AbsRoot is not a symlink and is not within any known GOPATH.
+//  If neither p.AbsRoot nor p.ResolvedAbsRoot are within a known GOPATH.
+//  If both p.AbsRoot and p.ResolvedAbsRoot are within the same GOPATH.
+//  If p.AbsRoot and p.ResolvedAbsRoot are each within a different GOPATH.
+func (c *Ctx) DetectProjectGOPATH(p *Project) (string, error) {
+	if p.AbsRoot == "" || p.ResolvedAbsRoot == "" {
+		return "", errors.New("project AbsRoot and ResolvedAbsRoot must be set to detect GOPATH")
+	}
+
+	if c.ExplicitRoot != "" {
+		// If an explicit root is set, just use the first GOPATH in the list.
+		return c.GOPATHs[0], nil
+	}
+
+	pGOPATH, perr := c.detectGOPATH(p.AbsRoot)
+
+	// If p.AbsRoot is a not a symlink, attempt to detect GOPATH for p.AbsRoot only.
+	if equal, _ := fs.EquivalentPaths(p.AbsRoot, p.ResolvedAbsRoot); equal {
+		return pGOPATH, perr
+	}
+
+	rGOPATH, rerr := c.detectGOPATH(p.ResolvedAbsRoot)
+
+	// If detectGOPATH() failed for both p.AbsRoot and p.ResolvedAbsRoot, then both are not within any known GOPATHs.
+	if perr != nil && rerr != nil {
+		return "", errors.Errorf("both %s and %s are not within any known GOPATH", p.AbsRoot, p.ResolvedAbsRoot)
+	}
+
+	// If pGOPATH equals rGOPATH, then both are within the same GOPATH.
+	if equal, _ := fs.EquivalentPaths(pGOPATH, rGOPATH); equal {
+		return "", errors.Errorf("both %s and %s are in the same GOPATH %s", p.AbsRoot, p.ResolvedAbsRoot, pGOPATH)
+	}
+
+	if pGOPATH != "" && rGOPATH != "" {
+		return "", errors.Errorf("%s and %s are both in different GOPATHs", p.AbsRoot, p.ResolvedAbsRoot)
+	}
+
+	// Otherwise, either the p.AbsRoot or p.ResolvedAbsRoot is within a GOPATH.
+	if pGOPATH == "" {
+		return rGOPATH, nil
+	}
+
+	return pGOPATH, nil
+}
+
+// detectGOPATH detects the GOPATH for a given path from ctx.GOPATHs.
+func (c *Ctx) detectGOPATH(path string) (string, error) {
+	for _, gp := range c.GOPATHs {
+		isPrefix, err := fs.HasFilepathPrefix(path, gp)
+		if err != nil {
+			return "", errors.Wrap(err, "failed to detect GOPATH")
+		}
+		if isPrefix {
+			return filepath.Clean(gp), nil
+		}
+	}
+	return "", errors.Errorf("%s is not within a known GOPATH/src", path)
+}
+
+// ImportForAbs returns the import path for an absolute project path by trimming the
+// `$GOPATH/src/` prefix.  Returns an error for paths equal to, or without this prefix.
+func (c *Ctx) ImportForAbs(path string) (string, error) {
+	srcprefix := filepath.Join(c.GOPATH, "src") + string(filepath.Separator)
+	isPrefix, err := fs.HasFilepathPrefix(path, srcprefix)
+	if err != nil {
+		return "", errors.Wrap(err, "failed to find import path")
+	}
+	if isPrefix {
+		if len(path) <= len(srcprefix) {
+			return "", errors.New("dep does not currently support using GOPATH/src as the project root")
+		}
+
+		// filepath.ToSlash because we're dealing with an import path now,
+		// not an fs path
+		return filepath.ToSlash(path[len(srcprefix):]), nil
+	}
+
+	return "", errors.Errorf("%s is not within any GOPATH/src", path)
+}
+
+// AbsForImport returns the absolute path for the project root
+// including the $GOPATH. This will not work with stdlib packages and the
+// package directory needs to exist.
+func (c *Ctx) AbsForImport(path string) (string, error) {
+	posspath := filepath.Join(c.GOPATH, "src", path)
+	dirOK, err := fs.IsDir(posspath)
+	if err != nil {
+		return "", errors.Wrapf(err, "checking if %s is a directory", posspath)
+	}
+	if !dirOK {
+		return "", errors.Errorf("%s does not exist", posspath)
+	}
+	return posspath, nil
+}
+
+// ValidateParams ensure that solving can be completed with the specified params.
+func (c *Ctx) ValidateParams(sm gps.SourceManager, params gps.SolveParameters) error {
+	err := gps.ValidateParams(params, sm)
+	if err != nil {
+		if deduceErrs, ok := err.(gps.DeductionErrs); ok {
+			c.Err.Println("The following errors occurred while deducing packages:")
+			for ip, dErr := range deduceErrs {
+				c.Err.Printf("  * \"%s\": %s", ip, dErr)
+			}
+			c.Err.Println()
+		}
+	}
+
+	return errors.Wrap(err, "validateParams")
+}
+
+
+
+--- File: gps/cmd.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"os"
+)
+
+func (c cmd) Args() []string {
+	return c.Cmd.Args
+}
+
+func (c cmd) SetDir(dir string) {
+	c.Cmd.Dir = dir
+}
+
+func (c cmd) SetEnv(env []string) {
+	c.Cmd.Env = env
+}
+
+func init() {
+	// For our git repositories, we very much assume a "regular" topology.
+	// Therefore, no value for the following variables can be relevant to
+	// us. Unsetting globally properly propagates to libraries like
+	// github.com/Masterminds/vcs, which cannot make the same assumption in
+	// general.
+	parasiteGitVars := []string{"GIT_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_WORK_TREE"}
+	for _, e := range parasiteGitVars {
+		os.Unsetenv(e)
+	}
+}
+
+
+
+--- File: gps/doc.go ---
+// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// Package gps is a Go packaging solver library.
+package gps
+
+
+
+--- File: install.sh ---
+#!/bin/sh
+
+# This install script is intended to download and install the latest available
+# release of the dep dependency manager for Golang.
+#
+# It attempts to identify the current platform and an error will be thrown if
+# the platform is not supported.
+#
+# Environment variables:
+# - INSTALL_DIRECTORY (optional): defaults to $GOPATH/bin
+# - DEP_RELEASE_TAG (optional): defaults to fetching the latest release
+# - DEP_OS (optional): use a specific value for OS (mostly for testing)
+# - DEP_ARCH (optional): use a specific value for ARCH (mostly for testing)
+#
+# You can install using this script:
+# $ curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
+
+set -e
+
+RELEASES_URL="https://github.com/golang/dep/releases"
+
+downloadJSON() {
+    url="$2"
+
+    echo "Fetching $url.."
+    if test -x "$(command -v curl)"; then
+        response=$(curl -s -L -w 'HTTPSTATUS:%{http_code}' -H 'Accept: application/json' "$url")
+        body=$(echo "$response" | sed -e 's/HTTPSTATUS\:.*//g')
+        code=$(echo "$response" | tr -d '\n' | sed -e 's/.*HTTPSTATUS://')
+    elif test -x "$(command -v wget)"; then
+        temp=$(mktemp)
+        body=$(wget -q --header='Accept: application/json' -O - --server-response "$url" 2> "$temp")
+        code=$(awk '/^  HTTP/{print $2}' < "$temp" | tail -1)
+        rm "$temp"
+    else
+        echo "Neither curl nor wget was available to perform http requests."
+        exit 1
+    fi
+    if [ "$code" != 200 ]; then
+        echo "Request failed with code $code"
+        exit 1
+    fi
+
+    eval "$1='$body'"
+}
+
+downloadFile() {
+    url="$1"
+    destination="$2"
+
+    echo "Fetching $url.."
+    if test -x "$(command -v curl)"; then
+        code=$(curl -s -w '%{http_code}' -L "$url" -o "$destination")
+    elif test -x "$(command -v wget)"; then
+        code=$(wget -q -O "$destination" --server-response "$url" 2>&1 | awk '/^  HTTP/{print $2}' | tail -1)
+    else
+        echo "Neither curl nor wget was available to perform http requests."
+        exit 1
+    fi
+
+    if [ "$code" != 200 ]; then
+        echo "Request failed with code $code"
+        exit 1
+    fi
+}
+
+findGoBinDirectory() {
+    EFFECTIVE_GOPATH=$(go env GOPATH)
+    # CYGWIN: Convert Windows-style path into sh-compatible path
+    if [ "$OS_CYGWIN" = "1" ]; then
+	EFFECTIVE_GOPATH=$(cygpath "$EFFECTIVE_GOPATH")
+    fi
+    if [ -z "$EFFECTIVE_GOPATH" ]; then
+        echo "Installation could not determine your \$GOPATH."
+        exit 1
+    fi
+    if [ -z "$GOBIN" ]; then
+        GOBIN=$(echo "${EFFECTIVE_GOPATH%%:*}/bin" | sed s#//*#/#g)
+    fi
+    if [ ! -d "$GOBIN" ]; then
+        echo "Installation requires your GOBIN directory $GOBIN to exist. Please create it."
+        exit 1
+    fi
+    eval "$1='$GOBIN'"
+}
+
+initArch() {
+    ARCH=$(uname -m)
+    if [ -n "$DEP_ARCH" ]; then
+        echo "Using DEP_ARCH"
+        ARCH="$DEP_ARCH"
+    fi
+    case $ARCH in
+        amd64) ARCH="amd64";;
+        x86_64) ARCH="amd64";;
+        i386) ARCH="386";;
+        ppc64) ARCH="ppc64";;
+        ppc64le) ARCH="ppc64le";;
+        s390x) ARCH="s390x";;
+        armv6*) ARCH="arm";;
+        armv7*) ARCH="arm";;
+        aarch64) ARCH="arm64";;
+        *) echo "Architecture ${ARCH} is not supported by this installation script"; exit 1;;
+    esac
+    echo "ARCH = $ARCH"
+}
+
+initOS() {
+    OS=$(uname | tr '[:upper:]' '[:lower:]')
+    OS_CYGWIN=0
+    if [ -n "$DEP_OS" ]; then
+        echo "Using DEP_OS"
+        OS="$DEP_OS"
+    fi
+    case "$OS" in
+        darwin) OS='darwin';;
+        linux) OS='linux';;
+        freebsd) OS='freebsd';;
+        mingw*) OS='windows';;
+        msys*) OS='windows';;
+	cygwin*)
+	    OS='windows'
+	    OS_CYGWIN=1
+	    ;;
+        *) echo "OS ${OS} is not supported by this installation script"; exit 1;;
+    esac
+    echo "OS = $OS"
+}
+
+# identify platform based on uname output
+initArch
+initOS
+
+# determine install directory if required
+if [ -z "$INSTALL_DIRECTORY" ]; then
+    findGoBinDirectory INSTALL_DIRECTORY
+fi
+echo "Will install into $INSTALL_DIRECTORY"
+
+# assemble expected release artifact name
+if [ "${OS}" != "linux" ] && { [ "${ARCH}" = "ppc64" ] || [ "${ARCH}" = "ppc64le" ];}; then
+    # ppc64 and ppc64le are only supported on Linux.
+    echo "${OS}-${ARCH} is not supported by this instalation script"
+else
+    BINARY="dep-${OS}-${ARCH}"
+fi
+
+# add .exe if on windows
+if [ "$OS" = "windows" ]; then
+    BINARY="$BINARY.exe"
+fi
+
+# if DEP_RELEASE_TAG was not provided, assume latest
+if [ -z "$DEP_RELEASE_TAG" ]; then
+    downloadJSON LATEST_RELEASE "$RELEASES_URL/latest"
+    DEP_RELEASE_TAG=$(echo "${LATEST_RELEASE}" | tr -s '\n' ' ' | sed 's/.*"tag_name":"//' | sed 's/".*//' )
+fi
+echo "Release Tag = $DEP_RELEASE_TAG"
+
+# fetch the real release data to make sure it exists before we attempt a download
+downloadJSON RELEASE_DATA "$RELEASES_URL/tag/$DEP_RELEASE_TAG"
+
+BINARY_URL="$RELEASES_URL/download/$DEP_RELEASE_TAG/$BINARY"
+DOWNLOAD_FILE=$(mktemp)
+
+downloadFile "$BINARY_URL" "$DOWNLOAD_FILE"
+
+echo "Setting executable permissions."
+chmod +x "$DOWNLOAD_FILE"
+
+INSTALL_NAME="dep"
+
+if [ "$OS" = "windows" ]; then
+    INSTALL_NAME="$INSTALL_NAME.exe"
+fi
+
+echo "Moving executable to $INSTALL_DIRECTORY/$INSTALL_NAME"
+mv "$DOWNLOAD_FILE" "$INSTALL_DIRECTORY/$INSTALL_NAME"
+
+
+
+--- File: project.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"sync"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/pkgtree"
+	"github.com/golang/dep/gps/verify"
+	"github.com/golang/dep/internal/fs"
+	"github.com/pkg/errors"
+)
+
+var (
+	errProjectNotFound    = fmt.Errorf("could not find project %s, use dep init to initiate a manifest", ManifestName)
+	errVendorBackupFailed = fmt.Errorf("failed to create vendor backup. File with same name exists")
+)
+
+// findProjectRoot searches from the starting directory upwards looking for a
+// manifest file until we get to the root of the filesystem.
+func findProjectRoot(from string) (string, error) {
+	for {
+		mp := filepath.Join(from, ManifestName)
+
+		_, err := os.Stat(mp)
+		if err == nil {
+			return from, nil
+		}
+		if !os.IsNotExist(err) {
+			// Some err other than non-existence - return that out
+			return "", err
+		}
+
+		parent := filepath.Dir(from)
+		if parent == from {
+			return "", errProjectNotFound
+		}
+		from = parent
+	}
+}
+
+// checkGopkgFilenames validates filename case for the manifest and lock files.
+//
+// This is relevant on case-insensitive file systems like the defaults in Windows and
+// macOS.
+//
+// If manifest file is not found, it returns an error indicating the project could not be
+// found. If it is found but the case does not match, an error is returned. If a lock
+// file is not found, no error is returned as lock file is optional. If it is found but
+// the case does not match, an error is returned.
+func checkGopkgFilenames(projectRoot string) error {
+	// ReadActualFilenames is actually costly. Since the check to validate filename case
+	// for Gopkg filenames is not relevant to case-sensitive filesystems like
+	// ext4(linux), try for an early return.
+	caseSensitive, err := fs.IsCaseSensitiveFilesystem(projectRoot)
+	if err != nil {
+		return errors.Wrap(err, "could not check validity of configuration filenames")
+	}
+	if caseSensitive {
+		return nil
+	}
+
+	actualFilenames, err := fs.ReadActualFilenames(projectRoot, []string{ManifestName, LockName})
+
+	if err != nil {
+		return errors.Wrap(err, "could not check validity of configuration filenames")
+	}
+
+	actualMfName, found := actualFilenames[ManifestName]
+	if !found {
+		// Ideally this part of the code won't ever be executed if it is called after
+		// `findProjectRoot`. But be thorough and handle it anyway.
+		return errProjectNotFound
+	}
+	if actualMfName != ManifestName {
+		return fmt.Errorf("manifest filename %q does not match %q", actualMfName, ManifestName)
+	}
+
+	// If a file is not found, the string map returned by `fs.ReadActualFilenames` will
+	// not have an entry for the given filename. Since the lock file is optional, we
+	// should check for equality only if it was found.
+	actualLfName, found := actualFilenames[LockName]
+	if found && actualLfName != LockName {
+		return fmt.Errorf("lock filename %q does not match %q", actualLfName, LockName)
+	}
+
+	return nil
+}
+
+// A Project holds a Manifest and optional Lock for a project.
+type Project struct {
+	// AbsRoot is the absolute path to the root directory of the project.
+	AbsRoot string
+	// ResolvedAbsRoot is the resolved absolute path to the root directory of the project.
+	// If AbsRoot is not a symlink, then ResolvedAbsRoot should equal AbsRoot.
+	ResolvedAbsRoot string
+	// ImportRoot is the import path of the project's root directory.
+	ImportRoot gps.ProjectRoot
+	// The Manifest, as read from Gopkg.toml on disk.
+	Manifest *Manifest
+	// The Lock, as read from Gopkg.lock on disk.
+	Lock *Lock // Optional
+	// The above Lock, with changes applied to it. There are two possible classes of
+	// changes:
+	//  1. Changes to InputImports
+	//  2. Changes to per-project prune options
+	ChangedLock *Lock
+	// The PackageTree representing the project, with hidden and ignored
+	// packages already trimmed.
+	RootPackageTree pkgtree.PackageTree
+	// Oncer to manage access to initial check of vendor.
+	CheckVendor sync.Once
+	// The result of calling verify.CheckDepTree against the current lock and
+	// vendor dir.
+	VendorStatus map[string]verify.VendorStatus
+	// The error, if any, from checking vendor.
+	CheckVendorErr error
+}
+
+// VerifyVendor checks the vendor directory against the hash digests in
+// Gopkg.lock.
+//
+// This operation is overseen by the sync.Once in CheckVendor. This is intended
+// to facilitate running verification in the background while solving, then
+// having the results ready later.
+func (p *Project) VerifyVendor() (map[string]verify.VendorStatus, error) {
+	p.CheckVendor.Do(func() {
+		p.VendorStatus = make(map[string]verify.VendorStatus)
+		vendorDir := filepath.Join(p.AbsRoot, "vendor")
+
+		var lps []gps.LockedProject
+		if p.Lock != nil {
+			lps = p.Lock.Projects()
+		}
+
+		sums := make(map[string]verify.VersionedDigest)
+		for _, lp := range lps {
+			sums[string(lp.Ident().ProjectRoot)] = lp.(verify.VerifiableProject).Digest
+		}
+
+		p.VendorStatus, p.CheckVendorErr = verify.CheckDepTree(vendorDir, sums)
+	})
+
+	return p.VendorStatus, p.CheckVendorErr
+}
+
+// SetRoot sets the project AbsRoot and ResolvedAbsRoot. If root is not a symlink, ResolvedAbsRoot will be set to root.
+func (p *Project) SetRoot(root string) error {
+	rroot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return err
+	}
+
+	p.ResolvedAbsRoot, p.AbsRoot = rroot, root
+	return nil
+}
+
+// MakeParams is a simple helper to create a gps.SolveParameters without setting
+// any nils incorrectly.
+func (p *Project) MakeParams() gps.SolveParameters {
+	params := gps.SolveParameters{
+		RootDir:         p.AbsRoot,
+		ProjectAnalyzer: Analyzer{},
+		RootPackageTree: p.RootPackageTree,
+	}
+
+	if p.Manifest != nil {
+		params.Manifest = p.Manifest
+	}
+
+	// It should be impossible for p.ChangedLock to be nil if p.Lock is non-nil;
+	// we always want to use the former for solving.
+	if p.ChangedLock != nil {
+		params.Lock = p.ChangedLock
+	}
+
+	return params
+}
+
+// parseRootPackageTree analyzes the root project's disk contents to create a
+// PackageTree, trimming out packages that are not relevant for root projects
+// along the way.
+//
+// The resulting tree is cached internally at p.RootPackageTree.
+func (p *Project) parseRootPackageTree() (pkgtree.PackageTree, error) {
+	if p.RootPackageTree.Packages == nil {
+		ptree, err := pkgtree.ListPackages(p.ResolvedAbsRoot, string(p.ImportRoot))
+		if err != nil {
+			return pkgtree.PackageTree{}, errors.Wrap(err, "analysis of current project's packages failed")
+		}
+		// We don't care about (unreachable) hidden packages for the root project,
+		// so drop all of those.
+		var ig *pkgtree.IgnoredRuleset
+		if p.Manifest != nil {
+			ig = p.Manifest.IgnoredPackages()
+		}
+		p.RootPackageTree = ptree.TrimHiddenPackages(true, true, ig)
+	}
+	return p.RootPackageTree, nil
+}
+
+// GetDirectDependencyNames returns the set of unique Project Roots that are the
+// direct dependencies of this Project.
+//
+// A project is considered a direct dependency if at least one of its packages
+// is named in either this Project's required list, or if there is at least one
+// non-ignored import statement from a non-ignored package in the current
+// project's package tree.
+//
+// The returned map of Project Roots contains only boolean true values; this
+// makes a "false" value always indicate an absent key, which makes conditional
+// checks against the map more ergonomic.
+//
+// This function will correctly utilize ignores and requireds from an existing
+// manifest, if one is present, but will also do the right thing without a
+// manifest.
+func (p *Project) GetDirectDependencyNames(sm gps.SourceManager) (map[gps.ProjectRoot]bool, error) {
+	var reach []string
+	if p.ChangedLock != nil {
+		reach = p.ChangedLock.InputImports()
+	} else {
+		ptree, err := p.parseRootPackageTree()
+		if err != nil {
+			return nil, err
+		}
+		reach = externalImportList(ptree, p.Manifest)
+	}
+
+	directDeps := map[gps.ProjectRoot]bool{}
+	for _, ip := range reach {
+		pr, err := sm.DeduceProjectRoot(ip)
+		if err != nil {
+			return nil, err
+		}
+		directDeps[pr] = true
+	}
+
+	return directDeps, nil
+}
+
+// FindIneffectualConstraints looks for constraint rules expressed in the
+// manifest that will have no effect during solving, as they are specified for
+// projects that are not direct dependencies of the Project.
+//
+// "Direct dependency" here is as implemented by GetDirectDependencyNames();
+// it correctly incorporates all "ignored" and "required" rules.
+func (p *Project) FindIneffectualConstraints(sm gps.SourceManager) []gps.ProjectRoot {
+	if p.Manifest == nil {
+		return nil
+	}
+
+	dd, err := p.GetDirectDependencyNames(sm)
+	if err != nil {
+		return nil
+	}
+
+	var ineff []gps.ProjectRoot
+	for pr := range p.Manifest.DependencyConstraints() {
+		if !dd[pr] {
+			ineff = append(ineff, pr)
+		}
+	}
+
+	sort.Slice(ineff, func(i, j int) bool {
+		return ineff[i] < ineff[j]
+	})
+	return ineff
+}
+
+// BackupVendor looks for existing vendor directory and if it's not empty,
+// creates a backup of it to a new directory with the provided suffix.
+func BackupVendor(vpath, suffix string) (string, error) {
+	// Check if there's a non-empty vendor directory
+	vendorExists, err := fs.IsNonEmptyDir(vpath)
+	if err != nil && !os.IsNotExist(err) {
+		return "", err
+	}
+	if vendorExists {
+		// vpath is a full filepath. We need to split it to prefix the backup dir
+		// with an "_"
+		vpathDir, name := filepath.Split(vpath)
+		vendorbak := filepath.Join(vpathDir, "_"+name+"-"+suffix)
+		// Check if a directory with same name exists
+		if _, err = os.Stat(vendorbak); os.IsNotExist(err) {
+			// Copy existing vendor to vendor-{suffix}
+			if err := fs.CopyDir(vpath, vendorbak); err != nil {
+				return "", err
+			}
+			return vendorbak, nil
+		}
+		return "", errVendorBackupFailed
+	}
+
+	return "", nil
+}
+
+
+
+--- File: analyzer.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"os"
+	"path/filepath"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/internal/fs"
+)
+
+// Analyzer implements gps.ProjectAnalyzer.
+type Analyzer struct{}
+
+// HasDepMetadata determines if a dep manifest exists at the specified path.
+func (a Analyzer) HasDepMetadata(path string) bool {
+	mf := filepath.Join(path, ManifestName)
+	fileOK, err := fs.IsRegular(mf)
+	return err == nil && fileOK
+}
+
+// DeriveManifestAndLock reads and returns the manifest at path/ManifestName or nil if one is not found.
+// The Lock is always nil for now.
+func (a Analyzer) DeriveManifestAndLock(path string, n gps.ProjectRoot) (gps.Manifest, gps.Lock, error) {
+	if !a.HasDepMetadata(path) {
+		return nil, nil, nil
+	}
+
+	f, err := os.Open(filepath.Join(path, ManifestName))
+	if err != nil {
+		return nil, nil, err
+	}
+	defer f.Close()
+
+	// Ignore warnings irrelevant to user.
+	m, _, err := readManifest(f)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return m, nil, nil
+}
+
+// Info returns Analyzer's name and version info.
+func (a Analyzer) Info() gps.ProjectAnalyzerInfo {
+	return gps.ProjectAnalyzerInfo{
+		Name:    "dep",
+		Version: 1,
+	}
+}
+
+
+
+--- File: gps/lock.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"fmt"
+	"sort"
+)
+
+// Lock represents data from a lock file (or however the implementing tool
+// chooses to store it) at a particular version that is relevant to the
+// satisfiability solving process.
+//
+// In general, the information produced by gps on finding a successful
+// solution is all that would be necessary to constitute a lock file, though
+// tools can include whatever other information they want in their storage.
+type Lock interface {
+	// Projects returns the list of LockedProjects contained in the lock data.
+	Projects() []LockedProject
+
+	// The set of imports (and required statements) that were the inputs that
+	// generated this Lock. It is acceptable to return a nil slice from this
+	// method if the information cannot reasonably be made available.
+	InputImports() []string
+}
+
+// sortLockedProjects returns a sorted copy of lps, or itself if already sorted.
+func sortLockedProjects(lps []LockedProject) []LockedProject {
+	if len(lps) <= 1 || sort.SliceIsSorted(lps, func(i, j int) bool {
+		return lps[i].Ident().Less(lps[j].Ident())
+	}) {
+		return lps
+	}
+	cp := make([]LockedProject, len(lps))
+	copy(cp, lps)
+	sort.Slice(cp, func(i, j int) bool {
+		return cp[i].Ident().Less(cp[j].Ident())
+	})
+	return cp
+}
+
+// LockedProject is a single project entry from a lock file. It expresses the
+// project's name, one or both of version and underlying revision, the network
+// URI for accessing it, the path at which it should be placed within a vendor
+// directory, and the packages that are used in it.
+type LockedProject interface {
+	Ident() ProjectIdentifier
+	Version() Version
+	Packages() []string
+	Eq(LockedProject) bool
+	String() string
+}
+
+// lockedProject is the default implementation of LockedProject.
+type lockedProject struct {
+	pi   ProjectIdentifier
+	v    UnpairedVersion
+	r    Revision
+	pkgs []string
+}
+
+// SimpleLock is a helper for tools to easily describe lock data when they know
+// that input imports are unavailable.
+type SimpleLock []LockedProject
+
+var _ Lock = SimpleLock{}
+
+// Projects returns the entire contents of the SimpleLock.
+func (l SimpleLock) Projects() []LockedProject {
+	return l
+}
+
+// InputImports returns a nil string slice, as SimpleLock does not provide a way
+// of capturing string slices.
+func (l SimpleLock) InputImports() []string {
+	return nil
+}
+
+// NewLockedProject creates a new LockedProject struct with a given
+// ProjectIdentifier (name and optional upstream source URL), version. and list
+// of packages required from the project.
+//
+// Note that passing a nil version will cause a panic. This is a correctness
+// measure to ensure that the solver is never exposed to a version-less lock
+// entry. Such a case would be meaningless - the solver would have no choice but
+// to simply dismiss that project. By creating a hard failure case via panic
+// instead, we are trying to avoid inflicting the resulting pain on the user by
+// instead forcing a decision on the Analyzer implementation.
+func NewLockedProject(id ProjectIdentifier, v Version, pkgs []string) LockedProject {
+	if v == nil {
+		panic("must provide a non-nil version to create a LockedProject")
+	}
+
+	lp := lockedProject{
+		pi:   id,
+		pkgs: pkgs,
+	}
+
+	switch tv := v.(type) {
+	case Revision:
+		lp.r = tv
+	case branchVersion:
+		lp.v = tv
+	case semVersion:
+		lp.v = tv
+	case plainVersion:
+		lp.v = tv
+	case versionPair:
+		lp.r = tv.r
+		lp.v = tv.v
+	}
+
+	return lp
+}
+
+// Ident returns the identifier describing the project. This includes both the
+// local name (the root name by which the project is referenced in import paths)
+// and the network name, where the upstream source lives.
+func (lp lockedProject) Ident() ProjectIdentifier {
+	return lp.pi
+}
+
+// Version assembles together whatever version and/or revision data is
+// available into a single Version.
+func (lp lockedProject) Version() Version {
+	if lp.r == "" {
+		return lp.v
+	}
+
+	if lp.v == nil {
+		return lp.r
+	}
+
+	return lp.v.Pair(lp.r)
+}
+
+// Eq checks if two LockedProject instances are equal. The implementation
+// assumes both Packages lists are already sorted lexicographically.
+func (lp lockedProject) Eq(lp2 LockedProject) bool {
+	if lp.pi != lp2.Ident() {
+		return false
+	}
+
+	var uv UnpairedVersion
+	switch tv := lp2.Version().(type) {
+	case Revision:
+		if lp.r != tv {
+			return false
+		}
+	case versionPair:
+		if lp.r != tv.r {
+			return false
+		}
+		uv = tv.v
+	case branchVersion, semVersion, plainVersion:
+		// For now, we're going to say that revisions must be present in order
+		// to indicate equality. We may need to change this later, as it may be
+		// more appropriate to enforce elsewhere.
+		return false
+	}
+
+	v1n := lp.v == nil
+	v2n := uv == nil
+
+	if v1n != v2n {
+		return false
+	}
+
+	if !v1n && !lp.v.Matches(uv) {
+		return false
+	}
+
+	opkgs := lp2.Packages()
+	if len(lp.pkgs) != len(opkgs) {
+		return false
+	}
+
+	for k, v := range lp.pkgs {
+		if opkgs[k] != v {
+			return false
+		}
+	}
+
+	return true
+}
+
+// Packages returns the list of packages from within the LockedProject that are
+// actually used in the import graph. Some caveats:
+//
+//  * The names given are relative to the root import path for the project. If
+//    the root package itself is imported, it's represented as ".".
+//  * Just because a package path isn't included in this list doesn't mean it's
+//    safe to remove - it could contain C files, or other assets, that can't be
+//    safely removed.
+//  * The slice is not a copy. If you need to modify it, copy it first.
+func (lp lockedProject) Packages() []string {
+	return lp.pkgs
+}
+
+func (lp lockedProject) String() string {
+	return fmt.Sprintf("%s@%s with packages: %v",
+		lp.Ident(), lp.Version(), lp.pkgs)
+}
+
+type safeLock struct {
+	p []LockedProject
+	i []string
+}
+
+func (sl safeLock) InputImports() []string {
+	return sl.i
+}
+
+func (sl safeLock) Projects() []LockedProject {
+	return sl.p
+}
+
+// prepLock ensures a lock is prepared and safe for use by the solver. This is
+// mostly about defensively ensuring that no outside routine can modify the lock
+// while the solver is in-flight.
+//
+// This is achieved by copying the lock's data into a new safeLock.
+func prepLock(l Lock) safeLock {
+	pl := l.Projects()
+
+	rl := safeLock{
+		p: make([]LockedProject, len(pl)),
+	}
+	copy(rl.p, pl)
+
+	rl.i = make([]string, len(l.InputImports()))
+	copy(rl.i, l.InputImports())
+
+	return rl
+}
+
+
+
+--- File: manifest.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"reflect"
+	"regexp"
+	"sort"
+	"sync"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/pkgtree"
+	"github.com/pelletier/go-toml"
+	"github.com/pkg/errors"
+)
+
+// ManifestName is the manifest file name used by dep.
+const ManifestName = "Gopkg.toml"
+
+// Errors
+var (
+	errInvalidConstraint   = errors.Errorf("%q must be a TOML array of tables", "constraint")
+	errInvalidOverride     = errors.Errorf("%q must be a TOML array of tables", "override")
+	errInvalidRequired     = errors.Errorf("%q must be a TOML list of strings", "required")
+	errInvalidIgnored      = errors.Errorf("%q must be a TOML list of strings", "ignored")
+	errInvalidNoVerify     = errors.Errorf("%q must be a TOML list of strings", "noverify")
+	errInvalidPrune        = errors.Errorf("%q must be a TOML table of booleans", "prune")
+	errInvalidPruneProject = errors.Errorf("%q must be a TOML array of tables", "prune.project")
+	errInvalidMetadata     = errors.New("metadata should be a TOML table")
+
+	errInvalidProjectRoot = errors.New("ProjectRoot name validation failed")
+
+	errInvalidPruneValue = errors.New("prune options values must be booleans")
+	errPruneSubProject   = errors.New("prune projects should not contain sub projects")
+
+	errRootPruneContainsName   = errors.Errorf("%q should not include a name", "prune")
+	errInvalidRootPruneValue   = errors.New("root prune options must be omitted instead of being set to false")
+	errInvalidPruneProjectName = errors.Errorf("%q in %q must be a string", "name", "prune.project")
+	errNoName                  = errors.New("no name provided")
+)
+
+// Manifest holds manifest file data and implements gps.RootManifest.
+type Manifest struct {
+	Constraints gps.ProjectConstraints
+	Ovr         gps.ProjectConstraints
+
+	Ignored  []string
+	Required []string
+
+	NoVerify []string
+
+	PruneOptions gps.CascadingPruneOptions
+}
+
+type rawManifest struct {
+	Constraints  []rawProject    `toml:"constraint,omitempty"`
+	Overrides    []rawProject    `toml:"override,omitempty"`
+	Ignored      []string        `toml:"ignored,omitempty"`
+	Required     []string        `toml:"required,omitempty"`
+	NoVerify     []string        `toml:"noverify,omitempty"`
+	PruneOptions rawPruneOptions `toml:"prune,omitempty"`
+}
+
+type rawProject struct {
+	Name     string `toml:"name"`
+	Branch   string `toml:"branch,omitempty"`
+	Revision string `toml:"revision,omitempty"`
+	Version  string `toml:"version,omitempty"`
+	Source   string `toml:"source,omitempty"`
+}
+
+type rawPruneOptions struct {
+	UnusedPackages bool `toml:"unused-packages,omitempty"`
+	NonGoFiles     bool `toml:"non-go,omitempty"`
+	GoTests        bool `toml:"go-tests,omitempty"`
+
+	//Projects []map[string]interface{} `toml:"project,omitempty"`
+	Projects []map[string]interface{}
+}
+
+const (
+	pruneOptionUnusedPackages = "unused-packages"
+	pruneOptionGoTests        = "go-tests"
+	pruneOptionNonGo          = "non-go"
+)
+
+// Constants representing per-project prune uint8 values.
+const (
+	pvnone  uint8 = 0 // No per-project prune value was set in Gopkg.toml.
+	pvtrue  uint8 = 1 // Per-project prune value was explicitly set to true.
+	pvfalse uint8 = 2 // Per-project prune value was explicitly set to false.
+)
+
+// NewManifest instantites a new manifest.
+func NewManifest() *Manifest {
+	return &Manifest{
+		Constraints: make(gps.ProjectConstraints),
+		Ovr:         make(gps.ProjectConstraints),
+		PruneOptions: gps.CascadingPruneOptions{
+			DefaultOptions:    gps.PruneNestedVendorDirs,
+			PerProjectOptions: map[gps.ProjectRoot]gps.PruneOptionSet{},
+		},
+	}
+}
+
+func validateManifest(s string) ([]error, error) {
+	var warns []error
+	// Load the TomlTree from string
+	tree, err := toml.Load(s)
+	if err != nil {
+		return warns, errors.Wrap(err, "unable to load TomlTree from string")
+	}
+	// Convert tree to a map
+	manifest := tree.ToMap()
+
+	// match abbreviated git hash (7chars) or hg hash (12chars)
+	abbrevRevHash := regexp.MustCompile("^[a-f0-9]{7}([a-f0-9]{5})?$")
+	// Look for unknown fields and collect errors
+	for prop, val := range manifest {
+		switch prop {
+		case "metadata":
+			// Check if metadata is of Map type
+			if reflect.TypeOf(val).Kind() != reflect.Map {
+				warns = append(warns, errInvalidMetadata)
+			}
+		case "constraint", "override":
+			valid := true
+			// Invalid if type assertion fails. Not a TOML array of tables.
+			if rawProj, ok := val.([]interface{}); ok {
+				// Check element type. Must be a map. Checking one element would be
+				// enough because TOML doesn't allow mixing of types.
+				if reflect.TypeOf(rawProj[0]).Kind() != reflect.Map {
+					valid = false
+				}
+
+				if valid {
+					// Iterate through each array of tables
+					for _, v := range rawProj {
+						ruleProvided := false
+						props := v.(map[string]interface{})
+						// Check the individual field's key to be valid
+						for key, value := range props {
+							// Check if the key is valid
+							switch key {
+							case "name":
+							case "branch", "version", "source":
+								ruleProvided = true
+							case "revision":
+								ruleProvided = true
+								if valueStr, ok := value.(string); ok {
+									if abbrevRevHash.MatchString(valueStr) {
+										warns = append(warns, fmt.Errorf("revision %q should not be in abbreviated form", valueStr))
+									}
+								}
+							case "metadata":
+								// Check if metadata is of Map type
+								if reflect.TypeOf(value).Kind() != reflect.Map {
+									warns = append(warns, fmt.Errorf("metadata in %q should be a TOML table", prop))
+								}
+							default:
+								// unknown/invalid key
+								warns = append(warns, fmt.Errorf("invalid key %q in %q", key, prop))
+							}
+						}
+						if _, ok := props["name"]; !ok {
+							warns = append(warns, errNoName)
+						} else if !ruleProvided && prop == "constraint" {
+							warns = append(warns, fmt.Errorf("branch, version, revision, or source should be provided for %q", props["name"]))
+						}
+					}
+				}
+			} else {
+				valid = false
+			}
+
+			if !valid {
+				if prop == "constraint" {
+					return warns, errInvalidConstraint
+				}
+				if prop == "override" {
+					return warns, errInvalidOverride
+				}
+			}
+		case "ignored", "required", "noverify":
+			valid := true
+			if rawList, ok := val.([]interface{}); ok {
+				// Check element type of the array. TOML doesn't let mixing of types in
+				// array. Checking one element would be enough. Empty array is valid.
+				if len(rawList) > 0 && reflect.TypeOf(rawList[0]).Kind() != reflect.String {
+					valid = false
+				}
+			} else {
+				valid = false
+			}
+
+			if !valid {
+				if prop == "ignored" {
+					return warns, errInvalidIgnored
+				}
+				if prop == "required" {
+					return warns, errInvalidRequired
+				}
+				if prop == "noverify" {
+					return warns, errInvalidNoVerify
+				}
+			}
+		case "prune":
+			pruneWarns, err := validatePruneOptions(val, true)
+			warns = append(warns, pruneWarns...)
+			if err != nil {
+				return warns, err
+			}
+		default:
+			warns = append(warns, fmt.Errorf("unknown field in manifest: %v", prop))
+		}
+	}
+
+	return warns, nil
+}
+
+func validatePruneOptions(val interface{}, root bool) (warns []error, err error) {
+	if reflect.TypeOf(val).Kind() != reflect.Map {
+		return warns, errInvalidPrune
+	}
+
+	for key, value := range val.(map[string]interface{}) {
+		switch key {
+		case pruneOptionNonGo, pruneOptionGoTests, pruneOptionUnusedPackages:
+			if option, ok := value.(bool); !ok {
+				return warns, errInvalidPruneValue
+			} else if root && !option {
+				return warns, errInvalidRootPruneValue
+			}
+		case "name":
+			if root {
+				warns = append(warns, errRootPruneContainsName)
+			} else if _, ok := value.(string); !ok {
+				return warns, errInvalidPruneProjectName
+			}
+		case "project":
+			if !root {
+				return warns, errPruneSubProject
+			}
+			if reflect.TypeOf(value).Kind() != reflect.Slice {
+				return warns, errInvalidPruneProject
+			}
+
+			for _, project := range value.([]interface{}) {
+				projectWarns, err := validatePruneOptions(project, false)
+				warns = append(warns, projectWarns...)
+				if err != nil {
+					return nil, err
+				}
+			}
+
+		default:
+			if root {
+				warns = append(warns, errors.Errorf("unknown field %q in %q", key, "prune"))
+			} else {
+				warns = append(warns, errors.Errorf("unknown field %q in %q", key, "prune.project"))
+			}
+		}
+	}
+
+	return warns, err
+}
+
+func checkRedundantPruneOptions(co gps.CascadingPruneOptions) (warns []error) {
+	for name, project := range co.PerProjectOptions {
+		if project.UnusedPackages != pvnone {
+			if (co.DefaultOptions&gps.PruneUnusedPackages != 0) == (project.UnusedPackages == pvtrue) {
+				warns = append(warns, errors.Errorf("redundant prune option %q set for %q", pruneOptionUnusedPackages, name))
+			}
+		}
+
+		if project.NonGoFiles != pvnone {
+			if (co.DefaultOptions&gps.PruneNonGoFiles != 0) == (project.NonGoFiles == pvtrue) {
+				warns = append(warns, errors.Errorf("redundant prune option %q set for %q", pruneOptionNonGo, name))
+			}
+		}
+
+		if project.GoTests != pvnone {
+			if (co.DefaultOptions&gps.PruneGoTestFiles != 0) == (project.GoTests == pvtrue) {
+				warns = append(warns, errors.Errorf("redundant prune option %q set for %q", pruneOptionGoTests, name))
+			}
+		}
+	}
+
+	return warns
+}
+
+// ValidateProjectRoots validates the project roots present in manifest.
+func ValidateProjectRoots(c *Ctx, m *Manifest, sm gps.SourceManager) error {
+	// Channel to receive all the errors
+	errorCh := make(chan error, len(m.Constraints)+len(m.Ovr))
+
+	var wg sync.WaitGroup
+
+	validate := func(pr gps.ProjectRoot) {
+		defer wg.Done()
+		origPR, err := sm.DeduceProjectRoot(string(pr))
+		if err != nil {
+			errorCh <- err
+		} else if origPR != pr {
+			errorCh <- fmt.Errorf("the name for %q should be changed to %q", pr, origPR)
+		}
+	}
+
+	for pr := range m.Constraints {
+		wg.Add(1)
+		go validate(pr)
+	}
+	for pr := range m.Ovr {
+		wg.Add(1)
+		go validate(pr)
+	}
+	for pr := range m.PruneOptions.PerProjectOptions {
+		wg.Add(1)
+		go validate(pr)
+	}
+
+	wg.Wait()
+	close(errorCh)
+
+	var valErr error
+	if len(errorCh) > 0 {
+		valErr = errInvalidProjectRoot
+		c.Err.Printf("The following issues were found in Gopkg.toml:\n\n")
+		for err := range errorCh {
+			c.Err.Println("  ✗", err.Error())
+		}
+		c.Err.Println()
+	}
+
+	return valErr
+}
+
+// readManifest returns a Manifest read from r and a slice of validation warnings.
+func readManifest(r io.Reader) (*Manifest, []error, error) {
+	buf := &bytes.Buffer{}
+	_, err := buf.ReadFrom(r)
+	if err != nil {
+		return nil, nil, errors.Wrap(err, "unable to read byte stream")
+	}
+
+	warns, err := validateManifest(buf.String())
+	if err != nil {
+		return nil, warns, errors.Wrap(err, "manifest validation failed")
+	}
+
+	raw := rawManifest{}
+	err = toml.Unmarshal(buf.Bytes(), &raw)
+	if err != nil {
+		return nil, warns, errors.Wrap(err, "unable to parse the manifest as TOML")
+	}
+
+	m, err := fromRawManifest(raw, buf)
+	if err != nil {
+		return nil, warns, err
+	}
+
+	warns = append(warns, checkRedundantPruneOptions(m.PruneOptions)...)
+	return m, warns, nil
+}
+
+func fromRawManifest(raw rawManifest, buf *bytes.Buffer) (*Manifest, error) {
+	m := NewManifest()
+
+	m.Constraints = make(gps.ProjectConstraints, len(raw.Constraints))
+	m.Ovr = make(gps.ProjectConstraints, len(raw.Overrides))
+	m.Ignored = raw.Ignored
+	m.Required = raw.Required
+	m.NoVerify = raw.NoVerify
+
+	for i := 0; i < len(raw.Constraints); i++ {
+		name, prj, err := toProject(raw.Constraints[i])
+		if err != nil {
+			return nil, err
+		}
+		if _, exists := m.Constraints[name]; exists {
+			return nil, errors.Errorf("multiple dependencies specified for %s, can only specify one", name)
+		}
+		m.Constraints[name] = prj
+	}
+
+	for i := 0; i < len(raw.Overrides); i++ {
+		name, prj, err := toProject(raw.Overrides[i])
+		if err != nil {
+			return nil, err
+		}
+		if _, exists := m.Ovr[name]; exists {
+			return nil, errors.Errorf("multiple overrides specified for %s, can only specify one", name)
+		}
+		m.Ovr[name] = prj
+	}
+
+... [file ini memiliki total 656 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: CHANGELOG.md ---
+# v0.5.4
+
+Released on June 13, 2019. We are [looking for
+sponsors!](https://github.com/golang/dep/issues/2165)
+
+- Fix an error in the TOML example for the Gopkg.toml documentation.
+  ([#2174][2174])
+
+- Fix error when cleaning up git submodules with newer versions of git. Thanks
+  @geearu for the fix. ([#2168][2168], [#2176][2176])
+
+[2168]: https://github.com/golang/dep/pull/2168
+[2174]: https://github.com/golang/dep/pull/2174
+[2176]: https://github.com/golang/dep/pull/2176
+
+# v0.5.3
+
+Released on May 13, 2019
+
+0.5.2 was released without a "v" prefix on the tag. The contents of this release
+are identical to 0.5.2.
+
+# 0.5.2
+
+Released on May 8, 2019
+
+IMPROVEMENTS:
+
+* Dep will read a netrc file now, which should allow you to authenticate against
+  Gitlab and other private repositories that require basic auth. ([#2155][2155])
+
+* Ignore "mod" VCS type in parseMetaGoImports ([#2152][2152])
+
+* Use correct filename for ARM releases.
+
+# v0.5.1
+
+Released on February 16, 2019
+
+IMPROVEMENTS:
+
+* Add CI tests against go1.11.
+* Fix indefinite hang cloning Git repositories that failed fsck checks. ([#2070][2070])
+* The `noverify` field in `Gopkg.toml` allows for the preservation of excess files under `vendor`. ([#2002](https://github.com/golang/dep/issue/2002))
+* Add releases for `arm`, `armv6` ([#2102][2102]), `s390x` ([#2070][2070]), and `ppc` architectures.
+* Fix handling of cyclic import graphs ([#2003][2003]).
+* Fix error in preservation of vendor/.git ([#2000][2000]).
+* Fix an edge case in lockdiff where all the projects may be removed from the lock file ([#1972][1972]).
+* Fix panic related to projects. ([#1945][1945])
+
+[2102]: https://github.com/golang/dep/pull/2102
+[2070]: https://github.com/golang/dep/pull/2070
+[2000]: https://github.com/golang/dep/pull/2000
+[1981]: https://github.com/golang/dep/pull/1981
+[2003]: https://github.com/golang/dep/pull/2003
+[1972]: https://github.com/golang/dep/pull/1972
+[1945]: https://github.com/golang/dep/pull/1945
+
+BUG FIXES:
+
+* Correctly handle certain cases where `dep ensure` removed projects from Gopkg.lock. ([#1945](https://github.com/golang/dep/issue/1945)).
+
+# v0.5.0
+
+NEW FEATURES:
+
+* Add CI tests against go1.10. Drop support for go1.8. ([#1620](https://github.com/golang/dep/pull/1620)).
+* Added `install.sh` script. ([#1533](https://github.com/golang/dep/pull/1533)).
+* List out of date projects in dep status ([#1553](https://github.com/golang/dep/pull/1553)).
+* Enabled opt-in persistent caching via `DEPCACHEAGE` env var. ([#1711](https://github.com/golang/dep/pull/1711)).
+* Allow `DEPPROJECTROOT` [environment variable](https://golang.github.io/dep/docs/env-vars.html#depprojectroot) to supersede GOPATH deduction and explicitly set the current project's [root](https://golang.github.io/dep/docs/glossary.html#project-root) ([#1883](https://github.com/golang/dep/pull/1883)).
+* `dep ensure` now explains what changes to the code or Gopkg.toml have induced solving ([#1912](https://github.com/golang/dep/pull/1912)).
+* Hash digests of vendor contents are now stored in `Gopkg.lock`, and the contents of vendor are only rewritten on change or hash mismatch ([#1912](https://github.com/golang/dep/pull/1912)).
+* Added support for ppc64/ppc64le.
+* New subcommand `dep check` quickly reports if imports, Gopkg.toml, Gopkg.lock, and vendor are out of sync ([#1932](https://github.com/golang/dep/pull/1932)).
+
+BUG FIXES:
+
+* Excise certain git-related environment variables. ([#1872](https://github.com/golang/dep/pull/1872))
+
+IMPROVEMENTS:
+
+* Add template operations support in dep status template output ([#1549](https://github.com/golang/dep/pull/1549)).
+* Reduce network access by trusting local source information and only pulling from upstream when necessary ([#1250](https://github.com/golang/dep/pull/1250)).
+* Update our dependency on Masterminds/semver to follow upstream again now that [Masterminds/semver#67](https://github.com/Masterminds/semver/pull/67) is merged([#1792](https://github.com/golang/dep/pull/1792)).
+* `inputs-digest` was removed from `Gopkg.lock` ([#1912](https://github.com/golang/dep/pull/1912)).
+* Hash digests of vendor contents are now stored in `Gopkg.lock`, and the contents of vendor are only rewritten on change or hash mismatch ([#1912](https://github.com/golang/dep/pull/1912)).
+* Don't exclude `Godeps` folder ([#1822](https://github.com/golang/dep/issues/1822)).
+* Add project-package relationship graph support in graphviz ([#1588](https://github.com/golang/dep/pull/1588)).
+* Limit concurrency of `dep status` to avoid hitting open file limits ([#1923](https://github.com/golang/dep/issue/1923)).
+
+WIP:
+* Enable importing external configuration from dependencies during init (#1277). This is feature flagged and disabled by default.
+
+# v0.4.1
+
+NEW FEATURES:
+
+BUG FIXES:
+
+* Fix per-project prune option handling ([#1570](https://github.com/golang/dep/pull/1570))
+
+# v0.4.0
+
+NEW FEATURES:
+
+* Absorb `dep prune` into `dep ensure`. ([#944](https://github.com/golang/dep/issues/944))
+* Add support for importing from [glock](https://github.com/robfig/glock) based projects. ([#1422](https://github.com/golang/dep/pull/1422))
+* Add support for importing from [govendor](https://github.com/kardianos/govendor) based projects. ([#815](https://github.com/golang/dep/pull/815))
+* Allow override of cache directory location using environment variable `DEPCACHEDIR`. ([#1234](https://github.com/golang/dep/pull/1234))
+* Add support for template output in `dep status`. ([#1389](https://github.com/golang/dep/pull/1389))
+* Each element in a multi-item TOML array is output on its own line. ([#1461](https://github.com/golang/dep/pull/1461))
+
+BUG FIXES:
+
+* Releases targeting Windows now have a `.exe` suffix. ([#1291](https://github.com/golang/dep/pull/1291))
+* Adaptively recover from dirty and corrupted git repositories in cache. ([#1279](https://github.com/golang/dep/pull/1279))
+* Suppress git password prompts in more places. ([#1357](https://github.com/golang/dep/pull/1357))
+* Fix `-no-vendor` flag for `ensure -update`. ([#1361](https://github.com/golang/dep/pull/1361))
+* Validate `git ls-remote` output and ignore all malformed lines. ([#1379](https://github.com/golang/dep/pull/1379))
+* Support [gopkg.in version zero](http://labix.org/gopkg.in#VersionZero). ([#1243](https://github.com/golang/dep/pull/1243))
+* Fix how dep status print revision constraints. ([#1421](https://github.com/golang/dep/pull/1421))
+* Add optional `-v` flag to ensure sub command's syntax. ([#1458](https://github.com/golang/dep/pull/1458))
+* Allow URLs containing ports in `Gopkg.toml` `source` fields. ([#1509](https://github.com/golang/dep/pull/1509))
+
+IMPROVEMENTS:
+
+* Log as dependencies are pre-fetched during dep init. ([#1176](https://github.com/golang/dep/pull/1176))
+* Make the gps package importable. ([#1349](https://github.com/golang/dep/pull/1349))
+* Improve file copy performance by not forcing a file sync. ([#1408](https://github.com/golang/dep/pull/1408))
+* Skip empty constraints during import. ([#1414](https://github.com/golang/dep/pull/1349))
+* Handle errors when writing status output. ([#1420](https://github.com/golang/dep/pull/1420))
+* Add constraint for locked projects in `dep status`. ([#962](https://github.com/golang/dep/pull/962))
+* Make external config importers error tolerant. ([#1315](https://github.com/golang/dep/pull/1315))
+* Show LATEST and VERSION as the same type in status. ([#1515](https://github.com/golang/dep/pull/1515))
+* Warn when [[constraint]] rules that will have no effect. ([#1534](https://github.com/golang/dep/pull/1534))
+
+# v0.3.2
+
+NEW FEATURES:
+
+* Add support for importing from [gvt](https://github.com/FiloSottile/gvt)
+and [gb](https://godoc.org/github.com/constabulary/gb/cmd/gb-vendor).
+([#1149](https://github.com/golang/dep/pull/1149))
+* Wildcard ignore support. ([#1156](https://github.com/golang/dep/pull/1156))
+* Disable SourceManager lock by setting `DEPNOLOCK` environment variable.
+([#1206](https://github.com/golang/dep/pull/1206))
+* `dep ensure -no-vendor -dry-run` now exits with an error when changes would
+have to be made to `Gopkg.lock`. This is useful for CI. ([#1256](https://github.com/golang/dep/pull/1256))
+
+BUG FIXES:
+
+* gps: Fix case mismatch error with multiple dependers. ([#1233](https://github.com/golang/dep/pull/1233))
+* Skip broken `vendor` symlink rather than returning an error. ([#1191](https://github.com/golang/dep/pull/1191))
+* Fix `status` shows incorrect reason for lock mismatch when ignoring packages.
+([#1216](https://github.com/golang/dep/pull/1216))
+
+IMPROVEMENTS:
+
+* Allow `dep ensure -add` and `-update` when lock is out-of-sync. ([#1225](https://github.com/golang/dep/pull/1225))
+* gps: vcs: Dedupe git version list ([#1212](https://github.com/golang/dep/pull/1212))
+* gps: Add prune functions to gps. ([#1020](https://github.com/golang/dep/pull/1020))
+* gps: Skip broken vendor symlinks. ([#1191](https://github.com/golang/dep/pull/1191))
+* `dep ensure -add` now concurrently fetches the source and adds the projects.
+([#1218](https://github.com/golang/dep/pull/1218))
+* File name case check is now performed on `Gopkg.toml` and `Gopkg.lock`.
+([#1114](https://github.com/golang/dep/pull/1114))
+* gps: gps now supports pruning. ([#1020](https://github.com/golang/dep/pull/1020))
+* `dep ensure -update` now concurrently validates the passed project arguments.
+Improving performance when updating dependencies with `-update`. ([#1175](https://github.com/golang/dep/pull/1175))
+* `dep status` now concurrently fetches repo info. Improving status performance.
+([#1135](https://github.com/golang/dep/pull/1135))
+* gps: Add SourceURLsForPath() to SourceManager. ([#1166](https://github.com/golang/dep/pull/1166))
+* gps: Include output in error. ([#1180](https://github.com/golang/dep/pull/1180))
+
+WIP:
+
+* gps: Process canonical import paths. ([#1017](https://github.com/golang/dep/pull/1017))
+* gps: Persistent cache. ([#1127](https://github.com/golang/dep/pull/1127), [#1215](https://github.com/golang/dep/pull/1215))
+
+
+# v0.3.1
+
+* gps: Add satisfiability check for case variants ([#1079](https://github.com/golang/dep/pull/1079))
+* Validate Project Roots in manifest ([#1116](https://github.com/golang/dep/pull/1116))
+* gps: Properly separate sources for different gopkg.in versions & github
+([#1132](https://github.com/golang/dep/pull/1132))
+* gps: Add persistent BoltDB cache ([#1098](https://github.com/golang/dep/pull/1098))
+* gps: Increase default subcommand timeout to 30s ([#1087](https://github.com/golang/dep/pull/1087))
+* Fix importer [issue](https://github.com/golang/dep/issues/939) where the
+importer would drop the imported version of a project ([#1100](https://github.com/golang/dep/pull/1100))
+* Import analyzer now always uses the same name, fixing the lock mismatch
+immediately after dep init issue ([#1099](https://github.com/golang/dep/pull/1099))
+* Add support for importing from [govend](https://github.com/govend/govend)
+(#1040) and [LK4D4/vndr](https://github.com/LK4D4/vndr) ([#978](https://github.com/golang/dep/pull/978)) based projects
+* gps: gps no longer assumes that every git repo has a HEAD ([#1053](https://github.com/golang/dep/pull/1053))
+* `os.Chmod` failures on Windows due to long path length has been fixed ([#925](https://github.com/golang/dep/pull/925))
+* Add `version` command ([#996](https://github.com/golang/dep/pull/996))
+* Drop support for building with go1.7 ([#714](https://github.com/golang/dep/pull/714))
+* gps: Parse abbreviated git revisions ([#1027](https://github.com/golang/dep/pull/1027))
+* gps: Parallelize writing dep tree ([#1021](https://github.com/golang/dep/pull/1021))
+* `status` now shows the progress in verbose mode ([#1009](https://github.com/golang/dep/pull/1009), [#1037](https://github.com/golang/dep/pull/1037))
+* Fix empty `Constraint` and `Version` in `status` json output ([#976](https://github.com/golang/dep/pull/976))
+* `status` table output now shows override constraints ([#918](https://github.com/golang/dep/pull/918))
+* gps: Display warning message every 15 seconds when lockfile is busy ([#958](https://github.com/golang/dep/pull/958))
+* gps: Hashing directory tree and tree verification ([#959](https://github.com/golang/dep/pull/959))
+* `ensure` now has `-vendor-only` mode to populate vendor/ without updating
+Gopkg.lock ([#954](https://github.com/golang/dep/pull/954))
+* Use fork of Masterminds/semver until
+Masterminds/semver [issue#59](https://github.com/Masterminds/semver/issues/59)
+is fixed upstream ([#938](https://github.com/golang/dep/pull/938))
+* gps: Ensure packages are deducible before attempting to solve ([#697](https://github.com/golang/dep/pull/697))
+
+
+
+--- File: CONTRIBUTORS ---
+# This source code was written by the Go contributors.
+# The master list of contributors is in the main Go distribution,
+# visible at http://tip.golang.org/CONTRIBUTORS.
+
+
+
+--- File: appveyor.yml ---
+version: "{build}"
+
+# Source Config
+
+clone_folder: c:\gopath\src\github.com\golang\dep
+
+# Build host
+
+environment:
+  GOPATH: c:\gopath
+  DEPTESTBYPASS501: 1
+  GOVERSION: 1.9
+
+init:
+  - git config --global core.autocrlf input
+
+# Build
+
+install:
+  # Install the specific Go version.
+  - rmdir c:\go /s /q
+  - appveyor DownloadFile https://storage.googleapis.com/golang/go%GOVERSION%.windows-amd64.msi
+  - msiexec /i go%GOVERSION%.windows-amd64.msi /q
+  - choco install bzr
+  - set Path=c:\go\bin;c:\gopath\bin;C:\Program Files (x86)\Bazaar\;C:\Program Files\Mercurial\%Path%
+  - go version
+  - go env
+
+build: false
+deploy: false
+
+test_script:
+  - go build github.com/golang/dep/cmd/dep
+  - for /f "" %%G in ('go list github.com/golang/dep/...') do ( go test %%G & IF ERRORLEVEL == 1 EXIT 1)
+
+
+
+--- File: gps/error.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"bytes"
+	"fmt"
+)
+
+type errorSlice []error
+
+func (errs errorSlice) Error() string {
+	var buf bytes.Buffer
+	fmt.Fprintln(&buf)
+	for i, err := range errs {
+		fmt.Fprintf(&buf, "\t(%d) %s\n", i+1, err)
+	}
+	return buf.String()
+}
+
+func (errs errorSlice) Format(f fmt.State, c rune) {
+	fmt.Fprintln(f)
+	for i, err := range errs {
+		if ferr, ok := err.(fmt.Formatter); ok {
+			fmt.Fprintf(f, "\t(%d) ", i+1)
+			ferr.Format(f, c)
+			fmt.Fprint(f, "\n")
+		} else {
+			fmt.Fprintf(f, "\t(%d) %s\n", i+1, err)
+		}
+	}
+}
+
+
+
+--- File: gps/prune.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/golang/dep/internal/fs"
+	"github.com/pkg/errors"
+)
+
+// PruneOptions represents the pruning options used to write the dependecy tree.
+type PruneOptions uint8
+
+const (
+	// PruneNestedVendorDirs indicates if nested vendor directories should be pruned.
+	PruneNestedVendorDirs PruneOptions = 1 << iota
+	// PruneUnusedPackages indicates if unused Go packages should be pruned.
+	PruneUnusedPackages
+	// PruneNonGoFiles indicates if non-Go files should be pruned.
+	// Files matching licenseFilePrefixes and legalFileSubstrings are kept in
+	// an attempt to comply with legal requirements.
+	PruneNonGoFiles
+	// PruneGoTestFiles indicates if Go test files should be pruned.
+	PruneGoTestFiles
+)
+
+// PruneOptionSet represents trinary distinctions for each of the types of
+// prune rules (as expressed via PruneOptions): nested vendor directories,
+// unused packages, non-go files, and go test files.
+//
+// The three-way distinction is between "none", "true", and "false", represented
+// by uint8 values of 0, 1, and 2, respectively.
+//
+// This trinary distinction is necessary in order to record, with full fidelity,
+// a cascading tree of pruning values, as expressed in CascadingPruneOptions; a
+// simple boolean cannot delineate between "false" and "none".
+type PruneOptionSet struct {
+	NestedVendor   uint8
+	UnusedPackages uint8
+	NonGoFiles     uint8
+	GoTests        uint8
+}
+
+// CascadingPruneOptions is a set of rules for pruning a dependency tree.
+//
+// The DefaultOptions are the global default pruning rules, expressed as a
+// single PruneOptions bitfield. These global rules will cascade down to
+// individual project rules, unless superseded.
+type CascadingPruneOptions struct {
+	DefaultOptions    PruneOptions
+	PerProjectOptions map[ProjectRoot]PruneOptionSet
+}
+
+// ParsePruneOptions extracts PruneOptions from a string using the standard
+// encoding.
+func ParsePruneOptions(input string) (PruneOptions, error) {
+	var po PruneOptions
+	for _, char := range input {
+		switch char {
+		case 'T':
+			po |= PruneGoTestFiles
+		case 'U':
+			po |= PruneUnusedPackages
+		case 'N':
+			po |= PruneNonGoFiles
+		case 'V':
+			po |= PruneNestedVendorDirs
+		default:
+			return 0, errors.Errorf("unknown pruning code %q", char)
+		}
+	}
+
+	return po, nil
+}
+
+func (po PruneOptions) String() string {
+	var buf bytes.Buffer
+
+	if po&PruneNonGoFiles != 0 {
+		fmt.Fprintf(&buf, "N")
+	}
+	if po&PruneUnusedPackages != 0 {
+		fmt.Fprintf(&buf, "U")
+	}
+	if po&PruneGoTestFiles != 0 {
+		fmt.Fprintf(&buf, "T")
+	}
+	if po&PruneNestedVendorDirs != 0 {
+		fmt.Fprintf(&buf, "V")
+	}
+
+	return buf.String()
+}
+
+// PruneOptionsFor returns the PruneOptions bits for the given project,
+// indicating which pruning rules should be applied to the project's code.
+//
+// It computes the cascade from default to project-specific options (if any) on
+// the fly.
+func (o CascadingPruneOptions) PruneOptionsFor(pr ProjectRoot) PruneOptions {
+	po, has := o.PerProjectOptions[pr]
+	if !has {
+		return o.DefaultOptions
+	}
+
+	ops := o.DefaultOptions
+	if po.NestedVendor != 0 {
+		if po.NestedVendor == 1 {
+			ops |= PruneNestedVendorDirs
+		} else {
+			ops &^= PruneNestedVendorDirs
+		}
+	}
+
+	if po.UnusedPackages != 0 {
+		if po.UnusedPackages == 1 {
+			ops |= PruneUnusedPackages
+		} else {
+			ops &^= PruneUnusedPackages
+		}
+	}
+
+	if po.NonGoFiles != 0 {
+		if po.NonGoFiles == 1 {
+			ops |= PruneNonGoFiles
+		} else {
+			ops &^= PruneNonGoFiles
+		}
+	}
+
+	if po.GoTests != 0 {
+		if po.GoTests == 1 {
+			ops |= PruneGoTestFiles
+		} else {
+			ops &^= PruneGoTestFiles
+		}
+	}
+
+	return ops
+}
+
+func defaultCascadingPruneOptions() CascadingPruneOptions {
+	return CascadingPruneOptions{
+		DefaultOptions:    PruneNestedVendorDirs,
+		PerProjectOptions: map[ProjectRoot]PruneOptionSet{},
+	}
+}
+
+var (
+	// licenseFilePrefixes is a list of name prefixes for license files.
+	licenseFilePrefixes = []string{
+		"license",
+		"licence",
+		"copying",
+		"unlicense",
+		"copyright",
+		"copyleft",
+	}
+	// legalFileSubstrings contains substrings that are likey part of a legal
+	// declaration file.
+	legalFileSubstrings = []string{
+		"authors",
+		"contributors",
+		"legal",
+		"notice",
+		"disclaimer",
+		"patent",
+		"third-party",
+		"thirdparty",
+	}
+)
+
+// PruneProject remove excess files according to the options passed, from
+// the lp directory in baseDir.
+func PruneProject(baseDir string, lp LockedProject, options PruneOptions) error {
+	fsState, err := deriveFilesystemState(baseDir)
+
+	if err != nil {
+		return errors.Wrap(err, "could not derive filesystem state")
+	}
+
+	if (options & PruneNestedVendorDirs) != 0 {
+		if err := pruneVendorDirs(fsState); err != nil {
+			return errors.Wrapf(err, "failed to prune nested vendor directories")
+		}
+	}
+
+	if (options & PruneUnusedPackages) != 0 {
+		if _, err := pruneUnusedPackages(lp, fsState); err != nil {
+			return errors.Wrap(err, "failed to prune unused packages")
+		}
+	}
+
+	if (options & PruneNonGoFiles) != 0 {
+		if err := pruneNonGoFiles(fsState); err != nil {
+			return errors.Wrap(err, "failed to prune non-Go files")
+		}
+	}
+
+	if (options & PruneGoTestFiles) != 0 {
+		if err := pruneGoTestFiles(fsState); err != nil {
+			return errors.Wrap(err, "failed to prune Go test files")
+		}
+	}
+
+	if err := deleteEmptyDirs(fsState); err != nil {
+		return errors.Wrap(err, "could not delete empty dirs")
+	}
+
+	return nil
+}
+
+// pruneVendorDirs deletes all nested vendor directories within baseDir.
+func pruneVendorDirs(fsState filesystemState) error {
+	for _, dir := range fsState.dirs {
+		if filepath.Base(dir) == "vendor" {
+			err := os.RemoveAll(filepath.Join(fsState.root, dir))
+			if err != nil && !os.IsNotExist(err) {
+				return err
+			}
+		}
+	}
+
+	for _, link := range fsState.links {
+		if filepath.Base(link.path) == "vendor" {
+			err := os.Remove(filepath.Join(fsState.root, link.path))
+			if err != nil && !os.IsNotExist(err) {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// pruneUnusedPackages deletes unimported packages found in fsState.
+// Determining whether packages are imported or not is based on the passed LockedProject.
+func pruneUnusedPackages(lp LockedProject, fsState filesystemState) (map[string]interface{}, error) {
+	unusedPackages := calculateUnusedPackages(lp, fsState)
+	toDelete := collectUnusedPackagesFiles(fsState, unusedPackages)
+
+	for _, path := range toDelete {
+		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+			return nil, err
+		}
+	}
+
+	return unusedPackages, nil
+}
+
+// calculateUnusedPackages generates a list of unused packages in lp.
+func calculateUnusedPackages(lp LockedProject, fsState filesystemState) map[string]interface{} {
+	unused := make(map[string]interface{})
+	imported := make(map[string]interface{})
+
+	for _, pkg := range lp.Packages() {
+		imported[pkg] = nil
+	}
+
+	// Add the root package if it's not imported.
+	if _, ok := imported["."]; !ok {
+		unused["."] = nil
+	}
+
+	for _, dirPath := range fsState.dirs {
+		pkg := filepath.ToSlash(dirPath)
+
+		if _, ok := imported[pkg]; !ok {
+			unused[pkg] = nil
+		}
+	}
+
+	return unused
+}
+
+// collectUnusedPackagesFiles returns a slice of all files in the unused
+// packages based on fsState.
+func collectUnusedPackagesFiles(fsState filesystemState, unusedPackages map[string]interface{}) []string {
+	// TODO(ibrasho): is this useful?
+	files := make([]string, 0, len(unusedPackages))
+
+	for _, path := range fsState.files {
+		// Keep preserved files.
+		if isPreservedFile(filepath.Base(path)) {
+			continue
+		}
+
+		pkg := filepath.ToSlash(filepath.Dir(path))
+
+		if _, ok := unusedPackages[pkg]; ok {
+			files = append(files, filepath.Join(fsState.root, path))
+		}
+	}
+
+	return files
+}
+
+func isSourceFile(path string) bool {
+	ext := fileExt(path)
+
+	// Refer to: https://github.com/golang/go/blob/release-branch.go1.9/src/go/build/build.go#L750
+	switch ext {
+	case ".go":
+		return true
+	case ".c":
+		return true
+	case ".cc", ".cpp", ".cxx":
+		return true
+	case ".m":
+		return true
+	case ".h", ".hh", ".hpp", ".hxx":
+		return true
+	case ".f", ".F", ".for", ".f90":
+		return true
+	case ".s":
+		return true
+	case ".S":
+		return true
+	case ".swig":
+		return true
+	case ".swigcxx":
+		return true
+	case ".syso":
+		return true
+	}
+	return false
+}
+
+// pruneNonGoFiles delete all non-Go files existing in fsState.
+//
+// Files matching licenseFilePrefixes and legalFileSubstrings are not pruned.
+func pruneNonGoFiles(fsState filesystemState) error {
+	toDelete := make([]string, 0, len(fsState.files)/4)
+
+	for _, path := range fsState.files {
+		if isSourceFile(path) {
+			continue
+		}
+
+		// Ignore preserved files.
+		if isPreservedFile(filepath.Base(path)) {
+			continue
+		}
+
+		toDelete = append(toDelete, filepath.Join(fsState.root, path))
+	}
+
+	for _, path := range toDelete {
+		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// isPreservedFile checks if the file name indicates that the file should be
+// preserved based on licenseFilePrefixes or legalFileSubstrings.
+// This applies only to non-source files.
+func isPreservedFile(name string) bool {
+	if isSourceFile(name) {
+		return false
+	}
+
+	name = strings.ToLower(name)
+
+	for _, prefix := range licenseFilePrefixes {
+		if strings.HasPrefix(name, prefix) {
+			return true
+		}
+	}
+
+	for _, substring := range legalFileSubstrings {
+		if strings.Contains(name, substring) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// pruneGoTestFiles deletes all Go test files (*_test.go) in fsState.
+func pruneGoTestFiles(fsState filesystemState) error {
+	toDelete := make([]string, 0, len(fsState.files)/2)
+
+	for _, path := range fsState.files {
+		if strings.HasSuffix(path, "_test.go") {
+			toDelete = append(toDelete, filepath.Join(fsState.root, path))
+		}
+	}
+
+	for _, path := range toDelete {
+
+... [file ini memiliki total 436 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: gps/trace.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gps
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/golang/dep/gps/pkgtree"
+)
+
+const (
+	successChar   = "✓"
+	successCharSp = successChar + " "
+	failChar      = "✗"
+	failCharSp    = failChar + " "
+	backChar      = "←"
+	innerIndent   = "  "
+)
+
+func (s *solver) traceCheckPkgs(bmi bimodalIdentifier) {
+	if s.tl == nil {
+		return
+	}
+
+	prefix := getprei(len(s.vqs) + 1)
+	s.tl.Printf("%s\n", tracePrefix(fmt.Sprintf("? revisit %s to add %v pkgs", bmi.id, len(bmi.pl)), prefix, prefix))
+}
+
+func (s *solver) traceCheckQueue(q *versionQueue, bmi bimodalIdentifier, cont bool, offset int) {
+	if s.tl == nil {
+		return
+	}
+
+	prefix := getprei(len(s.vqs) + offset)
+	vlen := strconv.Itoa(len(q.pi))
+	if !q.allLoaded {
+		vlen = "at least " + vlen
+	}
+
+	// TODO(sdboyer) how...to list the packages in the limited space we have?
+	var verb string
+	indent := ""
+	if cont {
+		// Continue is an "inner" message.. indenting
+		verb = "continue"
+		vlen += " more"
+		indent = innerIndent
+	} else {
+		verb = "attempt"
+	}
+
+	s.tl.Printf("%s\n", tracePrefix(fmt.Sprintf("%s? %s %s with %v pkgs; %s versions to try", indent, verb, bmi.id, len(bmi.pl), vlen), prefix, prefix))
+}
+
+// traceStartBacktrack is called with the bmi that first failed, thus initiating
+// backtracking
+func (s *solver) traceStartBacktrack(bmi bimodalIdentifier, err error, pkgonly bool) {
+	if s.tl == nil {
+		return
+	}
+
+	var msg string
+	if pkgonly {
+		msg = fmt.Sprintf("%s%s could not add %v pkgs to %s; begin backtrack", innerIndent, backChar, len(bmi.pl), bmi.id)
+	} else {
+		msg = fmt.Sprintf("%s%s no more versions of %s to try; begin backtrack", innerIndent, backChar, bmi.id)
+	}
+
+	prefix := getprei(len(s.sel.projects))
+	s.tl.Printf("%s\n", tracePrefix(msg, prefix, prefix))
+}
+
+// traceBacktrack is called when a package or project is poppped off during
+// backtracking
+func (s *solver) traceBacktrack(bmi bimodalIdentifier, pkgonly bool) {
+	if s.tl == nil {
+		return
+	}
+
+	var msg string
+	if pkgonly {
+		msg = fmt.Sprintf("%s backtrack: popped %v pkgs from %s", backChar, len(bmi.pl), bmi.id)
+	} else {
+		msg = fmt.Sprintf("%s backtrack: no more versions of %s to try", backChar, bmi.id)
+	}
+
+	prefix := getprei(len(s.sel.projects))
+	s.tl.Printf("%s\n", tracePrefix(msg, prefix, prefix))
+}
+
+// Called just once after solving has finished, whether success or not
+func (s *solver) traceFinish(sol solution, err error) {
+	if s.tl == nil {
+		return
+	}
+
+	if err == nil {
+		var pkgcount int
+		for _, lp := range sol.Projects() {
+			pkgcount += len(lp.Packages())
+		}
+		s.tl.Printf("%s%s found solution with %v packages from %v projects", innerIndent, successChar, pkgcount, len(sol.Projects()))
+	} else {
+		s.tl.Printf("%s%s solving failed", innerIndent, failChar)
+	}
+}
+
+// traceSelectRoot is called just once, when the root project is selected
+func (s *solver) traceSelectRoot(ptree pkgtree.PackageTree, cdeps []completeDep) {
+	if s.tl == nil {
+		return
+	}
+
+	// This duplicates work a bit, but we're in trace mode and it's only once,
+	// so who cares
+	rm, _ := ptree.ToReachMap(true, true, false, s.rd.ir)
+
+	s.tl.Printf("Root project is %q", s.rd.rpt.ImportRoot)
+
+	var expkgs int
+	for _, cdep := range cdeps {
+		expkgs += len(cdep.pl)
+	}
+
+	// TODO(sdboyer) include info on ignored pkgs/imports, etc.
+	s.tl.Printf(" %v transitively valid internal packages", len(rm))
+	s.tl.Printf(" %v external packages imported from %v projects", expkgs, len(cdeps))
+	s.tl.Printf("(0)   " + successCharSp + "select (root)")
+}
+
+// traceSelect is called when an atom is successfully selected
+func (s *solver) traceSelect(awp atomWithPackages, pkgonly bool) {
+	if s.tl == nil {
+		return
+	}
+
+	var msg string
+	if pkgonly {
+		msg = fmt.Sprintf("%s%s include %v more pkgs from %s", innerIndent, successChar, len(awp.pl), a2vs(awp.a))
+	} else {
+		msg = fmt.Sprintf("%s select %s w/%v pkgs", successChar, a2vs(awp.a), len(awp.pl))
+	}
+
+	prefix := getprei(len(s.sel.projects) - 1)
+	s.tl.Printf("%s\n", tracePrefix(msg, prefix, prefix))
+}
+
+func (s *solver) traceInfo(args ...interface{}) {
+	if s.tl == nil {
+		return
+	}
+
+	if len(args) == 0 {
+		panic("must pass at least one param to traceInfo")
+	}
+
+	preflen := len(s.sel.projects)
+	var msg string
+	switch data := args[0].(type) {
+	case string:
+		msg = tracePrefix(innerIndent+fmt.Sprintf(data, args[1:]...), "  ", "  ")
+	case traceError:
+		preflen++
+		// We got a special traceError, use its custom method
+		msg = tracePrefix(innerIndent+data.traceString(), "  ", failCharSp)
+	case error:
+		// Regular error; still use the x leader but default Error() string
+		msg = tracePrefix(innerIndent+data.Error(), "  ", failCharSp)
+	default:
+		// panic here because this can *only* mean a stupid internal bug
+		panic(fmt.Sprintf("canary - unknown type passed as first param to traceInfo %T", data))
+	}
+
+	prefix := getprei(preflen)
+	s.tl.Printf("%s\n", tracePrefix(msg, prefix, prefix))
+}
+
+func getprei(i int) string {
+	var s string
+	if i < 10 {
+		s = fmt.Sprintf("(%d)	", i)
+	} else if i < 100 {
+		s = fmt.Sprintf("(%d)  ", i)
+	} else {
+		s = fmt.Sprintf("(%d) ", i)
+	}
+	return s
+}
+
+func tracePrefix(msg, sep, fsep string) string {
+	parts := strings.Split(strings.TrimSuffix(msg, "\n"), "\n")
+	for k, str := range parts {
+		if k == 0 {
+			parts[k] = fsep + str
+		} else {
+			parts[k] = sep + str
+		}
+	}
+
+	return strings.Join(parts, "\n")
+}
+
+
+
+--- File: lock_test.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/verify"
+	"github.com/golang/dep/internal/test"
+)
+
+func TestReadLock(t *testing.T) {
+	h := test.NewHelper(t)
+	defer h.Cleanup()
+
+	golden := "lock/golden0.toml"
+	g0f := h.GetTestFile(golden)
+	defer g0f.Close()
+	got, err := readLock(g0f)
+	if err != nil {
+		t.Fatalf("Should have read Lock correctly, but got err %q", err)
+	}
+
+	want := &Lock{
+		SolveMeta: SolveMeta{InputImports: []string{}},
+		P: []gps.LockedProject{
+			verify.VerifiableProject{
+				LockedProject: gps.NewLockedProject(
+					gps.ProjectIdentifier{ProjectRoot: gps.ProjectRoot("github.com/golang/dep")},
+					gps.NewBranch("master").Pair(gps.Revision("d05d5aca9f895d19e9265839bffeadd74a2d2ecb")),
+					[]string{"."},
+				),
+				PruneOpts: gps.PruneOptions(1),
+				Digest: verify.VersionedDigest{
+					HashVersion: verify.HashVersion,
+					Digest:      []byte("foo"),
+				},
+			},
+		},
+	}
+
+	if !reflect.DeepEqual(got, want) {
+		t.Error("Valid lock did not parse as expected")
+	}
+
+	golden = "lock/golden1.toml"
+	g1f := h.GetTestFile(golden)
+	defer g1f.Close()
+	got, err = readLock(g1f)
+	if err != nil {
+		t.Fatalf("Should have read Lock correctly, but got err %q", err)
+	}
+
+	want = &Lock{
+		SolveMeta: SolveMeta{InputImports: []string{}},
+		P: []gps.LockedProject{
+			verify.VerifiableProject{
+				LockedProject: gps.NewLockedProject(
+					gps.ProjectIdentifier{ProjectRoot: gps.ProjectRoot("github.com/golang/dep")},
+					gps.NewVersion("0.12.2").Pair(gps.Revision("d05d5aca9f895d19e9265839bffeadd74a2d2ecb")),
+					[]string{"."},
+				),
+				PruneOpts: gps.PruneOptions(15),
+				Digest: verify.VersionedDigest{
+					HashVersion: verify.HashVersion,
+					Digest:      []byte("foo"),
+				},
+			},
+		},
+	}
+
+	if !reflect.DeepEqual(got, want) {
+		t.Error("Valid lock did not parse as expected")
+	}
+}
+
+func TestWriteLock(t *testing.T) {
+	h := test.NewHelper(t)
+	defer h.Cleanup()
+
+	golden := "lock/golden0.toml"
+	want := h.GetTestFileString(golden)
+	l := &Lock{
+		P: []gps.LockedProject{
+			verify.VerifiableProject{
+				LockedProject: gps.NewLockedProject(
+					gps.ProjectIdentifier{ProjectRoot: gps.ProjectRoot("github.com/golang/dep")},
+					gps.NewBranch("master").Pair(gps.Revision("d05d5aca9f895d19e9265839bffeadd74a2d2ecb")),
+					[]string{"."},
+				),
+				PruneOpts: gps.PruneOptions(1),
+				Digest: verify.VersionedDigest{
+					HashVersion: verify.HashVersion,
+					Digest:      []byte("foo"),
+				},
+			},
+		},
+	}
+
+	got, err := l.MarshalTOML()
+	if err != nil {
+		t.Fatalf("Error while marshaling valid lock to TOML: %q", err)
+	}
+
+	if string(got) != want {
+		if *test.UpdateGolden {
+			if err = h.WriteTestFile(golden, string(got)); err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			t.Errorf("Valid lock did not marshal to TOML as expected:\n\t(GOT): %s\n\t(WNT): %s", string(got), want)
+		}
+	}
+
+	golden = "lock/golden1.toml"
+	want = h.GetTestFileString(golden)
+	l = &Lock{
+		P: []gps.LockedProject{
+			verify.VerifiableProject{
+				LockedProject: gps.NewLockedProject(
+					gps.ProjectIdentifier{ProjectRoot: gps.ProjectRoot("github.com/golang/dep")},
+					gps.NewVersion("0.12.2").Pair(gps.Revision("d05d5aca9f895d19e9265839bffeadd74a2d2ecb")),
+					[]string{"."},
+				),
+				PruneOpts: gps.PruneOptions(15),
+				Digest: verify.VersionedDigest{
+					HashVersion: verify.HashVersion,
+					Digest:      []byte("foo"),
+				},
+			},
+		},
+	}
+
+	got, err = l.MarshalTOML()
+	if err != nil {
+		t.Fatalf("Error while marshaling valid lock to TOML: %q", err)
+	}
+
+	if string(got) != want {
+		if *test.UpdateGolden {
+			if err = h.WriteTestFile(golden, string(got)); err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			t.Errorf("Valid lock did not marshal to TOML as expected:\n\t(GOT): %s\n\t(WNT): %s", string(got), want)
+		}
+	}
+}
+
+func TestReadLockErrors(t *testing.T) {
+	h := test.NewHelper(t)
+	defer h.Cleanup()
+	var err error
+
+	tests := []struct {
+		name string
+		file string
+	}{
+		{"specified both", "lock/error0.toml"},
+		{"odd length", "lock/error1.toml"},
+		{"no branch or version", "lock/error2.toml"},
+	}
+
+	for _, tst := range tests {
+		lf := h.GetTestFile(tst.file)
+		defer lf.Close()
+		_, err = readLock(lf)
+		if err == nil {
+			t.Errorf("Reading lock with %s should have caused error, but did not", tst.name)
+		} else if !strings.Contains(err.Error(), tst.name) {
+			t.Errorf("Unexpected error %q; expected %s error", err, tst.name)
+		}
+	}
+}
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

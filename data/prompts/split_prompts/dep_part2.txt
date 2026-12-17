@@ -1,0 +1,1224 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/novendor/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/trans-trans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideCv010 deptestglideA.CversionAny
+type PointToDepTestGlideCv020 deptestglideB.Cversion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/old_constraints/initial/main.go ---
+// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/carolynvs/go-dep-test"
+	_ "github.com/sdboyer/deptest"
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/pruneopts_changed/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/all-new-spec/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/missing_and_excess/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/corrupt-glide/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+)
+
+type PointToDepTestGlideAv010 deptestglideA.Bversion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/all-new-double/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	type a deptest.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/exists-imports/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hasheq-dry/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/lockless/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/skip-hidden/initial/testdata/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/override_constraint/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/revision_constraint/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/hash_version_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/lockless/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/hash_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/vendororphans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/errs/specargs/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/trans-trans-trans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+)
+
+type PointToDepTestGlideAv010 deptestglideA.PointToDepTestGlideBv050
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/unmet_override/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/noverify/hash_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/noverify/vendororphans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/all-new-double-spec/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/self-add/case1/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/self-add/case2/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+func main() {}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hasheq-novendor/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/nonroot-arg/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/not-in-lock/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/relative_path/initial/project_dir/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/unmet_constraint/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/exists-manifest/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/trans-trans-conflict/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideCv010 deptestglideA.Cversion1
+type PointToDepTestGlideCv020 deptestglideB.Cversion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/double-diff-spec/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/direct-trans-conflict/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideAv010 deptestglideA.Bversion1
+type FooVersion2 deptestglideB.FooVersion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/missing_and_excess/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hashneq-vendoronly/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/missing_pkgs_lock_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hasheq-novendor-dry/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/pkg-ignored/wildcard-ignore/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/trans-trans-unspecified/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideCv010 deptestglideA.Cversion1
+type PointToDepTestGlideCv020 deptestglideB.CversionAny
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/spec-with-source/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/direct-trans-no-conflict/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/ChinmayR/deptestglideA"
+	"github.com/ChinmayR/deptestglideB"
+)
+
+type PointToDepTestGlideAv010 deptestglideA.Bversion2
+type FooVersion2 deptestglideB.FooVersion2
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/noverify/hash_version_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/exists-manifest-constraint/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/errs/lockless-vendoronly/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/pkg-ignored/wildcard-other-root/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/errs/lockless-vendoronly/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/errs/spec-with-constraint/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+
+--- File: doc.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// Package dep is a prototype dependency management library.
+package dep
+
+
+
+--- File: AUTHORS ---
+# This source code refers to The Go Authors for copyright purposes.
+# The master list of authors is in the main Go distribution,
+# visible at http://tip.golang.org/AUTHORS.
+
+
+
+--- File: LICENSE ---
+Copyright (c) 2014 The Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+
+--- File: PATENTS ---
+Additional IP Rights Grant (Patents)
+
+"This implementation" means the copyrightable works distributed by
+Google as part of the Go project.
+
+Google hereby grants to You a perpetual, worldwide, non-exclusive,
+no-charge, royalty-free, irrevocable (except as stated in this section)
+patent license to make, have made, use, offer to sell, sell, import,
+transfer and otherwise run, modify and propagate the contents of this
+implementation of Go, where such license applies only to those patent
+claims, both currently owned or controlled by Google and acquired in
+the future, licensable by Google that are necessarily infringed by this
+implementation of Go.  This grant does not include claims that would be
+infringed only as a consequence of further modification of this
+implementation.  If you or your agent or exclusive licensee institute or
+order or agree to the institution of patent litigation against any
+entity (including a cross-claim or counterclaim in a lawsuit) alleging
+that this implementation of Go or any code incorporated within this
+implementation of Go constitutes direct or contributory patent
+infringement, or inducement of patent infringement, then any patent
+rights granted to you under this License for this implementation of Go
+shall terminate as of the date such litigation is filed.
+
+
+
+--- File: lock.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package dep
+
+import (
+	"bytes"
+	"io"
+	"sort"
+
+	"github.com/golang/dep/gps"
+	"github.com/golang/dep/gps/verify"
+	"github.com/pelletier/go-toml"
+	"github.com/pkg/errors"
+)
+
+// LockName is the lock file name used by dep.
+const LockName = "Gopkg.lock"
+
+// Lock holds lock file data and implements gps.Lock.
+type Lock struct {
+	SolveMeta SolveMeta
+	P         []gps.LockedProject
+}
+
+// SolveMeta holds metadata about the solving process that created the lock that
+// is not specific to any individual project.
+type SolveMeta struct {
+	AnalyzerName    string
+	AnalyzerVersion int
+	SolverName      string
+	SolverVersion   int
+	InputImports    []string
+}
+
+type rawLock struct {
+	SolveMeta solveMeta          `toml:"solve-meta"`
+	Projects  []rawLockedProject `toml:"projects"`
+}
+
+type solveMeta struct {
+	AnalyzerName    string   `toml:"analyzer-name"`
+	AnalyzerVersion int      `toml:"analyzer-version"`
+	SolverName      string   `toml:"solver-name"`
+	SolverVersion   int      `toml:"solver-version"`
+	InputImports    []string `toml:"input-imports"`
+}
+
+type rawLockedProject struct {
+	Name      string   `toml:"name"`
+	Branch    string   `toml:"branch,omitempty"`
+	Revision  string   `toml:"revision"`
+	Version   string   `toml:"version,omitempty"`
+	Source    string   `toml:"source,omitempty"`
+	Packages  []string `toml:"packages"`
+	PruneOpts string   `toml:"pruneopts"`
+	Digest    string   `toml:"digest"`
+}
+
+func readLock(r io.Reader) (*Lock, error) {
+	buf := &bytes.Buffer{}
+	_, err := buf.ReadFrom(r)
+	if err != nil {
+		return nil, errors.Wrap(err, "Unable to read byte stream")
+	}
+
+	raw := rawLock{}
+	err = toml.Unmarshal(buf.Bytes(), &raw)
+	if err != nil {
+		return nil, errors.Wrap(err, "Unable to parse the lock as TOML")
+	}
+
+	return fromRawLock(raw)
+}
+
+func fromRawLock(raw rawLock) (*Lock, error) {
+	l := &Lock{
+		P: make([]gps.LockedProject, 0, len(raw.Projects)),
+	}
+
+	l.SolveMeta.AnalyzerName = raw.SolveMeta.AnalyzerName
+	l.SolveMeta.AnalyzerVersion = raw.SolveMeta.AnalyzerVersion
+	l.SolveMeta.SolverName = raw.SolveMeta.SolverName
+	l.SolveMeta.SolverVersion = raw.SolveMeta.SolverVersion
+	l.SolveMeta.InputImports = raw.SolveMeta.InputImports
+
+	for _, ld := range raw.Projects {
+		r := gps.Revision(ld.Revision)
+
+		var v gps.Version = r
+		if ld.Version != "" {
+			if ld.Branch != "" {
+				return nil, errors.Errorf("lock file specified both a branch (%s) and version (%s) for %s", ld.Branch, ld.Version, ld.Name)
+			}
+			v = gps.NewVersion(ld.Version).Pair(r)
+		} else if ld.Branch != "" {
+			v = gps.NewBranch(ld.Branch).Pair(r)
+		} else if r == "" {
+			return nil, errors.Errorf("lock file has entry for %s, but specifies no branch or version", ld.Name)
+		}
+
+		id := gps.ProjectIdentifier{
+			ProjectRoot: gps.ProjectRoot(ld.Name),
+			Source:      ld.Source,
+		}
+
+		var err error
+		vp := verify.VerifiableProject{
+			LockedProject: gps.NewLockedProject(id, v, ld.Packages),
+		}
+		if ld.Digest != "" {
+			vp.Digest, err = verify.ParseVersionedDigest(ld.Digest)
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		po, err := gps.ParsePruneOptions(ld.PruneOpts)
+		if err != nil {
+			return nil, errors.Errorf("%s in prune options for %s", err.Error(), ld.Name)
+		}
+		// Add the vendor pruning bit so that gps doesn't get confused
+		vp.PruneOpts = po | gps.PruneNestedVendorDirs
+
+		l.P = append(l.P, vp)
+	}
+
+	return l, nil
+}
+
+// Projects returns the list of LockedProjects contained in the lock data.
+func (l *Lock) Projects() []gps.LockedProject {
+	if l == nil || l == (*Lock)(nil) {
+		return nil
+	}
+	return l.P
+}
+
+// InputImports reports the list of input imports that were used in generating
+// this Lock.
+func (l *Lock) InputImports() []string {
+	if l == nil || l == (*Lock)(nil) {
+		return nil
+	}
+	return l.SolveMeta.InputImports
+}
+
+// HasProjectWithRoot checks if the lock contains a project with the provided
+// ProjectRoot.
+//
+// This check is O(n) in the number of projects.
+func (l *Lock) HasProjectWithRoot(root gps.ProjectRoot) bool {
+	for _, p := range l.P {
+		if p.Ident().ProjectRoot == root {
+			return true
+		}
+	}
+
+	return false
+}
+
+func (l *Lock) dup() *Lock {
+	l2 := &Lock{
+		SolveMeta: l.SolveMeta,
+		P:         make([]gps.LockedProject, len(l.P)),
+	}
+
+	l2.SolveMeta.InputImports = make([]string, len(l.SolveMeta.InputImports))
+	copy(l2.SolveMeta.InputImports, l.SolveMeta.InputImports)
+	copy(l2.P, l.P)
+
+	return l2
+}
+
+// toRaw converts the manifest into a representation suitable to write to the lock file
+func (l *Lock) toRaw() rawLock {
+	raw := rawLock{
+		SolveMeta: solveMeta{
+			AnalyzerName:    l.SolveMeta.AnalyzerName,
+			AnalyzerVersion: l.SolveMeta.AnalyzerVersion,
+			InputImports:    l.SolveMeta.InputImports,
+			SolverName:      l.SolveMeta.SolverName,
+			SolverVersion:   l.SolveMeta.SolverVersion,
+		},
+		Projects: make([]rawLockedProject, 0, len(l.P)),
+	}
+
+	sort.Slice(l.P, func(i, j int) bool {
+		return l.P[i].Ident().Less(l.P[j].Ident())
+	})
+
+	for _, lp := range l.P {
+		id := lp.Ident()
+		ld := rawLockedProject{
+			Name:     string(id.ProjectRoot),
+			Source:   id.Source,
+			Packages: lp.Packages(),
+		}
+
+		v := lp.Version()
+		ld.Revision, ld.Branch, ld.Version = gps.VersionComponentStrings(v)
+
+		// This will panic if the lock isn't the expected dynamic type. We can
+		// relax this later if it turns out to create real problems, but there's
+		// no intended case in which this is untrue, so it's preferable to start
+		// by failing hard if those expectations aren't met.
+		vp := lp.(verify.VerifiableProject)
+		ld.Digest = vp.Digest.String()
+		ld.PruneOpts = (vp.PruneOpts & ^gps.PruneNestedVendorDirs).String()
+
+		raw.Projects = append(raw.Projects, ld)
+	}
+
+	return raw
+}
+
+// MarshalTOML serializes this lock into TOML via an intermediate raw form.
+func (l *Lock) MarshalTOML() ([]byte, error) {
+	raw := l.toRaw()
+	var buf bytes.Buffer
+	enc := toml.NewEncoder(&buf).ArraysWithOneElementPerLine(true)
+	err := enc.Encode(raw)
+	return buf.Bytes(), errors.Wrap(err, "Unable to marshal lock to TOML string")
+}
+
+// LockFromSolution converts a gps.Solution to dep's representation of a lock.
+// It makes sure that that the provided prune options are set correctly, as the
+// solver does not use VerifiableProjects for new selections it makes.
+//
+// Data is defensively copied wherever necessary to ensure the resulting *Lock
+// shares no memory with the input solution.
+func LockFromSolution(in gps.Solution, prune gps.CascadingPruneOptions) *Lock {
+	p := in.Projects()
+
+	l := &Lock{
+		SolveMeta: SolveMeta{
+			AnalyzerName:    in.AnalyzerName(),
+			AnalyzerVersion: in.AnalyzerVersion(),
+			InputImports:    in.InputImports(),
+			SolverName:      in.SolverName(),
+			SolverVersion:   in.SolverVersion(),
+		},
+		P: make([]gps.LockedProject, 0, len(p)),
+	}
+
+	for _, lp := range p {
+		if vp, ok := lp.(verify.VerifiableProject); ok {
+			l.P = append(l.P, vp)
+		} else {
+			l.P = append(l.P, verify.VerifiableProject{
+				LockedProject: lp,
+				PruneOpts:     prune.PruneOptionsFor(lp.Ident().ProjectRoot),
+			})
+		}
+	}
+
+	return l
+}
+
+
+
+--- File: Makefile ---
+SHELL := /bin/bash
+PLATFORM := $(shell go env GOOS)
+ARCH := $(shell go env GOARCH)
+GOPATH := $(shell go env GOPATH)
+GOBIN := $(GOPATH)/bin
+
+default: build validate test
+
+get-deps:
+	go get -u golang.org/x/lint/golint honnef.co/go/tools/cmd/staticcheck
+
+build:
+	go fmt ./...
+	DEP_BUILD_PLATFORMS=$(PLATFORM) DEP_BUILD_ARCHS=$(ARCH) ./hack/build-all.bash
+	cp ./release/dep-$(PLATFORM)-$(ARCH) dep
+
+licenseok:
+	go build -o licenseok ./hack/licenseok/main.go
+
+validate: build licenseok
+	./dep check
+	./hack/lint.bash
+	./hack/validate-licence.bash
+
+test: build
+	./hack/test.bash
+
+install: build
+	cp ./dep $(GOBIN)
+
+docusaurus:
+	docker run --rm -it -v `pwd`:/dep -p 3000:3000 \
+		-w /dep/website node \
+		bash -c "npm i --only=dev && npm start"
+
+.PHONY: build validate test install docusaurus
+
+
+
+--- File: Gopkg.toml ---
+[[constraint]]
+  name = "github.com/Masterminds/semver"
+  branch = "2.x"
+
+[[constraint]]
+  name = "github.com/Masterminds/vcs"
+  version = "1.11.0"
+
+[[constraint]]
+  name = "github.com/pelletier/go-toml"
+  version = "1.2.0"
+
+[[constraint]]
+  name = "github.com/pkg/errors"
+  version = "0.8.0"
+
+[[constraint]]
+  name = "github.com/boltdb/bolt"
+  version = "1.0.0"
+
+[[constraint]]
+  name = "github.com/jmank88/nuts"
+  version = "0.3.0"
+
+[prune]
+  non-go = true
+  go-tests = true
+  unused-packages = true
+
+
+

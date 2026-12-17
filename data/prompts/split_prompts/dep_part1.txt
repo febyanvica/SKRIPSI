@@ -1,0 +1,1837 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: dep
+- Ekosistem: Go
+
+STRUKTUR FOLDER:
+├── cmd
+│   └── dep
+│       ├── testdata
+│       ├── check.go
+│       ├── dep_test.go
+│       ├── doc.go
+│       ├── ensure.go
+│       ├── ensure_test.go
+│       ├── failures.go
+│       ├── feature_flags.go
+│       ├── gopath_scanner.go
+│       ├── gopath_scanner_test.go
+│       ├── graphviz.go
+│       ├── graphviz_test.go
+│       ├── init.go
+│       ├── integration_test.go
+│       ├── main.go
+│       ├── mkdoc.sh
+│       ├── prune.go
+│       ├── root_analyzer.go
+│       ├── status.go
+│       ├── status_test.go
+│       └── version.go
+├── gps
+│   ├── _testdata
+│   │   ├── badrepo
+│   │   ├── cmd
+│   │   ├── digest
+│   │   └── src
+│   ├── internal
+│   │   └── pb
+│   ├── paths
+│   │   ├── paths.go
+│   │   └── paths_test.go
+│   ├── pkgtree
+│   │   ├── ignored_ruleset.go
+│   │   ├── ignored_ruleset_test.go
+│   │   ├── pkgtree.go
+│   │   ├── pkgtree_test.go
+│   │   └── reachmap.go
+│   ├── verify
+│   │   ├── digest.go
+│   │   ├── digest_test.go
+│   │   ├── helper_types_test.go
+│   │   ├── lock.go
+│   │   ├── lockdiff.go
+│   │   ├── lockdiff_test.go
+│   │   ├── locksat.go
+│   │   └── locksat_test.go
+│   ├── bridge.go
+│   ├── cmd.go
+│   ├── cmd_unix.go
+│   ├── cmd_windows.go
+│   ├── constraint.go
+│   ├── constraint_test.go
+│   ├── deduce.go
+│   ├── deduce_test.go
+│   ├── discovery.go
+│   ├── doc.go
+│   ├── error.go
+│   ├── example.go
+│   ├── filesystem.go
+│   ├── filesystem_test.go
+│   ├── identifier.go
+│   ├── lock.go
+│   ├── lock_test.go
+│   ├── manager_test.go
+│   ├── manifest.go
+│   ├── manifest_test.go
+│   ├── maybe_source.go
+│   ├── maybe_source_test.go
+│   ├── metrics.go
+│   ├── prune.go
+│   ├── prune_test.go
+│   ├── rootdata.go
+│   ├── rootdata_test.go
+│   ├── satisfy.go
+│   ├── selection.go
+│   ├── selection_test.go
+│   ├── solution.go
+│   ├── solution_test.go
+│   ├── solve_basic_test.go
+│   ├── solve_bimodal_test.go
+│   ├── solve_failures.go
+│   ├── solve_test.go
+│   ├── solver.go
+│   ├── solver_inputs_test.go
+│   ├── source.go
+│   ├── source_cache.go
+│   ├── source_cache_bolt.go
+│   ├── source_cache_bolt_encode.go
+│   ├── source_cache_bolt_encode_test.go
+│   ├── source_cache_bolt_test.go
+│   ├── source_cache_multi.go
+│   ├── source_cache_test.go
+│   ├── source_errors.go
+│   ├── source_errors_test.go
+│   ├── source_manager.go
+│   ├── source_manager_test.go
+│   ├── source_test.go
+│   ├── strings.go
+│   ├── trace.go
+│   ├── typed_radix.go
+│   ├── typed_radix_test.go
+│   ├── vcs_repo.go
+│   ├── vcs_repo_test.go
+│   ├── vcs_source.go
+│   ├── vcs_source_test.go
+│   ├── vcs_version.go
+│   ├── vcs_version_test.go
+│   ├── version.go
+│   ├── version_queue.go
+│   ├── version_queue_test.go
+│   └── version_test.go
+├── hack
+│   ├── licenseok
+│   │   └── main.go
+│   ├── build-all.bash
+│   ├── coverage.bash
+│   ├── lint.bash
+│   ├── test.bash
+│   ├── validate-gofmt.bash
+│   └── validate-licence.bash
+├── internal
+│   ├── feedback
+│   │   ├── feedback.go
+│   │   ├── feedback_test.go
+│   │   ├── lockdiff.go
+│   │   └── lockdiff_test.go
+│   ├── fs
+│   │   ├── testdata
+│   │   ├── fs.go
+│   │   ├── fs_test.go
+│   │   ├── rename.go
+│   │   └── rename_windows.go
+│   └── importers
+│       ├── base
+│       ├── glide
+│       ├── glock
+│       ├── godep
+│       ├── govend
+│       ├── govendor
+│       ├── gvt
+│       ├── importertest
+│       ├── vndr
+│       └── importers.go
+├── testdata
+│   ├── analyzer
+│   │   └── Gopkg.toml
+│   ├── lock
+│   │   ├── error0.toml
+│   │   ├── error1.toml
+│   │   ├── error2.toml
+│   │   ├── golden0.toml
+│   │   └── golden1.toml
+│   ├── manifest
+│   │   ├── error1.toml
+│   │   ├── error2.toml
+│   │   ├── error3.toml
+│   │   └── golden.toml
+│   ├── rootfind
+│   │   ├── subdir
+│   │   └── Gopkg.toml
+│   └── txn_writer
+│       ├── badinput_fileroot
+│       ├── expected_diff_output.txt
+│       ├── expected_lock.toml
+│       └── expected_manifest.toml
+├── website
+│   ├── blog
+│   │   ├── 2018-01-23-announce-v0.4.0.md
+│   │   └── 2018-07-25-announce-v0.5.0.md
+│   ├── core
+│   │   └── Footer.js
+│   ├── i18n
+│   │   └── en.json
+│   ├── pages
+│   │   └── en
+│   ├── static
+│   │   └── css
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── sidebars.json
+│   └── siteConfig.js
+├── analyzer.go
+├── analyzer_notwindows_test.go
+├── analyzer_test.go
+├── analyzer_windows_test.go
+├── appveyor.yml
+├── AUTHORS
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── context.go
+├── context_test.go
+├── CONTRIBUTING.md
+├── CONTRIBUTORS
+├── doc.go
+├── Gopkg.toml
+├── install.sh
+├── LICENSE
+├── lock.go
+├── lock_test.go
+├── MAINTAINERS.md
+├── Makefile
+├── manifest.go
+├── manifest_test.go
+├── PATENTS
+├── project.go
+├── project_test.go
+├── test_project_context_test.go
+├── txn_writer.go
+└── txn_writer_test.go
+
+METADATA PAKET (jika ada):
+(Tidak ada file metadata yang ditemukan)
+
+KODE SUMBER:
+
+--- File: cmd/dep/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:generate ./mkdoc.sh
+
+package main
+
+import (
+	"bytes"
+	"flag"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"strings"
+	"text/tabwriter"
+	"time"
+
+	"github.com/golang/dep"
+	"github.com/golang/dep/internal/fs"
+)
+
+var (
+	successExitCode = 0
+	errorExitCode   = 1
+)
+
+type command interface {
+	Name() string           // "foobar"
+	Args() string           // "<baz> [quux...]"
+	ShortHelp() string      // "Foo the first bar"
+	LongHelp() string       // "Foo the first bar meeting the following conditions..."
+	Register(*flag.FlagSet) // command-specific flags
+	Hidden() bool           // indicates whether the command should be hidden from help output
+	Run(*dep.Ctx, []string) error
+}
+
+// Helper type so that commands can fail without generating any additional
+// ouptut.
+type silentfail struct{}
+
+func (silentfail) Error() string {
+	return ""
+}
+
+func main() {
+	p := &profile{}
+
+	// Redefining Usage() customizes the output of `dep -h`
+	flag.CommandLine.Usage = func() {
+		fprintUsage(os.Stderr)
+	}
+
+	flag.StringVar(&p.cpuProfile, "cpuprofile", "", "Writes a CPU profile to the specified file before exiting.")
+	flag.StringVar(&p.memProfile, "memprofile", "", "Writes a memory profile to the specified file before exiting.")
+	flag.IntVar(&p.memProfileRate, "memprofilerate", 0, "Enable more precise memory profiles by setting runtime.MemProfileRate.")
+	flag.StringVar(&p.mutexProfile, "mutexprofile", "", "Writes a mutex profile to the specified file before exiting.")
+	flag.IntVar(&p.mutexProfileFraction, "mutexprofilefraction", 0, "Enable more precise mutex profiles by runtime.SetMutexProfileFraction.")
+	flag.Parse()
+
+	wd, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "failed to get working directory", err)
+		os.Exit(1)
+	}
+
+	args := append([]string{os.Args[0]}, flag.Args()...)
+	c := &Config{
+		Args:       args,
+		Stdout:     os.Stdout,
+		Stderr:     os.Stderr,
+		WorkingDir: wd,
+		Env:        os.Environ(),
+	}
+
+	if err := p.start(); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to profile: %v\n", err)
+		os.Exit(1)
+	}
+	exit := c.Run()
+	if err := p.finish(); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to finish the profile: %v\n", err)
+		os.Exit(1)
+	}
+	os.Exit(exit)
+}
+
+// A Config specifies a full configuration for a dep execution.
+type Config struct {
+	WorkingDir     string    // Where to execute
+	Args           []string  // Command-line arguments, starting with the program name.
+	Env            []string  // Environment variables
+	Stdout, Stderr io.Writer // Log output
+}
+
+// Run executes a configuration and returns an exit code.
+func (c *Config) Run() int {
+	commands := commandList()
+
+	cmdName, printCommandHelp, exit := parseArgs(c.Args)
+	if exit {
+		fprintUsage(c.Stderr)
+		return errorExitCode
+	}
+
+	// 'dep help documentation' generates doc.go.
+	if printCommandHelp && cmdName == "documentation" {
+		fmt.Println("// Copyright 2017 The Go Authors. All rights reserved.")
+		fmt.Println("// Use of this source code is governed by a BSD-style")
+		fmt.Println("// license that can be found in the LICENSE file.")
+		fmt.Println()
+		fmt.Println("// DO NOT EDIT THIS FILE. GENERATED BY mkdoc.sh.")
+		fmt.Println("// Edit the documentation in other files and rerun mkdoc.sh to generate this one.")
+		fmt.Println()
+
+		var cw io.Writer = &commentWriter{W: c.Stdout}
+		fprintUsage(cw)
+		for _, cmd := range commands {
+			if !cmd.Hidden() {
+				fmt.Fprintln(cw)
+				short := cmd.ShortHelp()
+				fmt.Fprintln(cw, short)
+				fmt.Fprintln(cw)
+				fmt.Fprintln(cw, "Usage:")
+				fmt.Fprintln(cw)
+				fmt.Fprintln(cw, "", cmd.Name(), cmd.Args())
+				if long := cmd.LongHelp(); long != short {
+					fmt.Fprintln(cw, long)
+				}
+			}
+		}
+
+		fmt.Println("//")
+		fmt.Println("package main")
+		return successExitCode
+	}
+
+	outLogger := log.New(c.Stdout, "", 0)
+	errLogger := log.New(c.Stderr, "", 0)
+
+	for _, cmd := range commands {
+		if cmd.Name() == cmdName {
+			// Build flag set with global flags in there.
+			flags := flag.NewFlagSet(cmdName, flag.ContinueOnError)
+			flags.SetOutput(c.Stderr)
+
+			var verbose bool
+			// No verbose for verify
+			if cmdName != "check" {
+				flags.BoolVar(&verbose, "v", false, "enable verbose logging")
+			}
+
+			// Register the subcommand flags in there, too.
+			cmd.Register(flags)
+
+			// Override the usage text to something nicer.
+			resetUsage(errLogger, flags, cmdName, cmd.Args(), cmd.LongHelp())
+
+			if printCommandHelp {
+				flags.Usage()
+				return errorExitCode
+			}
+
+			// Parse the flags the user gave us.
+			// flag package automatically prints usage and error message in err != nil
+			// or if '-h' flag provided
+			if err := flags.Parse(c.Args[2:]); err != nil {
+				return errorExitCode
+			}
+
+			// Cachedir is loaded from env if present. `$GOPATH/pkg/dep` is used as the
+			// default cache location.
+			cachedir := getEnv(c.Env, "DEPCACHEDIR")
+			if cachedir != "" {
+				if err := fs.EnsureDir(cachedir, 0777); err != nil {
+					errLogger.Printf(
+						"dep: $DEPCACHEDIR set to an invalid or inaccessible path: %q\n", cachedir,
+					)
+					errLogger.Printf("dep: failed to ensure cache directory: %v\n", err)
+					return errorExitCode
+				}
+			}
+
+			var cacheAge time.Duration
+			if env := getEnv(c.Env, "DEPCACHEAGE"); env != "" {
+				var err error
+				cacheAge, err = time.ParseDuration(env)
+				if err != nil {
+					errLogger.Printf("dep: failed to parse $DEPCACHEAGE duration %q: %v\n", env, err)
+					return errorExitCode
+				}
+			}
+
+			// Set up dep context.
+			ctx := &dep.Ctx{
+				Out:            outLogger,
+				Err:            errLogger,
+				Verbose:        verbose,
+				DisableLocking: getEnv(c.Env, "DEPNOLOCK") != "",
+				Cachedir:       cachedir,
+				CacheAge:       cacheAge,
+			}
+
+			GOPATHS := filepath.SplitList(getEnv(c.Env, "GOPATH"))
+			ctx.SetPaths(c.WorkingDir, GOPATHS...)
+
+			// Run the command with the post-flag-processing args.
+			if err := cmd.Run(ctx, flags.Args()); err != nil {
+				if _, ok := err.(silentfail); !ok {
+					errLogger.Printf("%v\n", err)
+				}
+				return errorExitCode
+			}
+
+			// Easy peasy livin' breezy.
+			return successExitCode
+		}
+	}
+
+	errLogger.Printf("dep: %s: no such command\n", cmdName)
+	fprintUsage(c.Stderr)
+	return errorExitCode
+}
+
+// Build the list of available commands.
+//
+// Note that these commands are mutable, but parts of this file
+// use them for their immutable characteristics (help strings, etc).
+func commandList() []command {
+	return []command{
+		&initCommand{},
+		&statusCommand{},
+		&ensureCommand{},
+		&pruneCommand{},
+		&versionCommand{},
+		&checkCommand{},
+	}
+}
+
+var examples = [...][2]string{
+	{
+		"dep init",
+		"set up a new project",
+	},
+	{
+		"dep ensure",
+		"install the project's dependencies",
+	},
+	{
+		"dep ensure -update",
+		"update the locked versions of all dependencies",
+	},
+	{
+		"dep ensure -add github.com/pkg/errors",
+		"add a dependency to the project",
+	},
+}
+
+func fprintUsage(w io.Writer) {
+	fmt.Fprintln(w, "Dep is a tool for managing dependencies for Go projects")
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Usage: \"dep [command]\"")
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Commands:")
+	fmt.Fprintln(w)
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+
+	commands := commandList()
+	for _, cmd := range commands {
+		if !cmd.Hidden() {
+			fmt.Fprintf(tw, "\t%s\t%s\n", cmd.Name(), cmd.ShortHelp())
+		}
+	}
+	tw.Flush()
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Examples:")
+	for _, example := range examples {
+		fmt.Fprintf(tw, "\t%s\t%s\n", example[0], example[1])
+	}
+	tw.Flush()
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Use \"dep help [command]\" for more information about a command.")
+}
+
+func resetUsage(logger *log.Logger, fs *flag.FlagSet, name, args, longHelp string) {
+	var (
+		hasFlags   bool
+		flagBlock  bytes.Buffer
+		flagWriter = tabwriter.NewWriter(&flagBlock, 0, 4, 2, ' ', 0)
+	)
+	fs.VisitAll(func(f *flag.Flag) {
+		hasFlags = true
+		// Default-empty string vars should read "(default: <none>)"
+		// rather than the comparatively ugly "(default: )".
+		defValue := f.DefValue
+		if defValue == "" {
+			defValue = "<none>"
+		}
+		fmt.Fprintf(flagWriter, "\t-%s\t%s (default: %s)\n", f.Name, f.Usage, defValue)
+	})
+	flagWriter.Flush()
+	fs.Usage = func() {
+		logger.Printf("Usage: dep %s %s\n", name, args)
+		logger.Println()
+		logger.Println(strings.TrimSpace(longHelp))
+		logger.Println()
+		if hasFlags {
+			logger.Println("Flags:")
+			logger.Println()
+			logger.Println(flagBlock.String())
+		}
+	}
+}
+
+// parseArgs determines the name of the dep command and whether the user asked for
+// help to be printed.
+func parseArgs(args []string) (cmdName string, printCmdUsage bool, exit bool) {
+	isHelpArg := func() bool {
+		return strings.Contains(strings.ToLower(args[1]), "help") || strings.ToLower(args[1]) == "-h"
+	}
+
+	switch len(args) {
+	case 0, 1:
+		exit = true
+	case 2:
+		if isHelpArg() {
+			exit = true
+		} else {
+			cmdName = args[1]
+		}
+	default:
+		if isHelpArg() {
+			cmdName = args[2]
+			printCmdUsage = true
+		} else {
+			cmdName = args[1]
+		}
+	}
+	return cmdName, printCmdUsage, exit
+}
+
+// getEnv returns the last instance of an environment variable.
+func getEnv(env []string, key string) string {
+	for i := len(env) - 1; i >= 0; i-- {
+		v := env[i]
+		kv := strings.SplitN(v, "=", 2)
+		if kv[0] == key {
+			if len(kv) > 1 {
+				return kv[1]
+			}
+			return ""
+		}
+	}
+	return ""
+}
+
+// commentWriter writes a Go comment to the underlying io.Writer,
+// using line comment form (//).
+//
+// Copied from cmd/go/internal/help/help.go.
+type commentWriter struct {
+	W            io.Writer
+	wroteSlashes bool // Wrote "//" at the beginning of the current line.
+}
+
+func (c *commentWriter) Write(p []byte) (int, error) {
+	var n int
+	for i, b := range p {
+		if !c.wroteSlashes {
+			s := "//"
+			if b != '\n' {
+				s = "// "
+			}
+			if _, err := io.WriteString(c.W, s); err != nil {
+				return n, err
+			}
+			c.wroteSlashes = true
+		}
+		n0, err := c.W.Write(p[i : i+1])
+		n += n0
+		if err != nil {
+			return n, err
+		}
+		if b == '\n' {
+			c.wroteSlashes = false
+		}
+	}
+	return len(p), nil
+}
+
+type profile struct {
+	cpuProfile string
+
+	memProfile     string
+	memProfileRate int
+
+
+... [file ini memiliki total 456 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: website/package.json ---
+{
+  "scripts": {
+    "examples": "docusaurus-examples",
+    "start": "docusaurus-start",
+    "build": "docusaurus-build",
+    "publish-gh-pages": "docusaurus-publish",
+    "write-translations": "docusaurus-write-translations",
+    "version": "docusaurus-version",
+    "rename-version": "docusaurus-rename-version"
+  },
+  "devDependencies": {
+    "docusaurus": "^1.0.5",
+    "babel-preset-env": "^1.6.1",
+    "babel-preset-react": "^6.24.1",
+    "react": "^15.6.2"
+  }
+}
+
+
+
+--- File: hack/licenseok/main.go ---
+// +build ignore
+
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// Checks if all files have the license header, a lot of this is based off
+// https://github.com/google/addlicense.
+package main
+
+import (
+	"bytes"
+	"flag"
+	"fmt"
+	"io/ioutil"
+	"log"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
+const helpText = `Usage: licenseok [flags] pattern [pattern ...]
+This program ensures source code files have copyright license headers
+by scanning directory patterns recursively.
+The pattern argument can be provided multiple times, and may also refer
+to single files.
+Flags:
+`
+
+const tmpl = `The Go Authors. All rights reserved.
+Use of this source code is governed by a BSD-style
+license that can be found in the LICENSE file.`
+
+var (
+	update bool
+)
+
+type file struct {
+	path string
+	mode os.FileMode
+}
+
+func init() {
+	flag.BoolVar(&update, "u", false, "modifies all source files in place and avoids adding a license header to any file that already has one.")
+
+	flag.Usage = func() {
+		fmt.Fprintln(os.Stderr, helpText)
+		flag.PrintDefaults()
+	}
+
+	flag.Parse()
+
+	if flag.NArg() == 0 {
+		flag.Usage()
+		os.Exit(1)
+	}
+}
+
+func main() {
+	exitStatus := 0
+
+	// process at most 1000 files in parallel
+	ch := make(chan *file, 1000)
+	done := make(chan struct{})
+	go func() {
+		var wg sync.WaitGroup
+		for f := range ch {
+			wg.Add(1)
+			go func(f *file) {
+				b, err := ioutil.ReadFile(f.path)
+				if err != nil {
+					log.Printf("%s: %v", f.path, err)
+					exitStatus = 1
+				}
+
+				if !hasLicense(b) {
+					if !update {
+						fmt.Fprintln(os.Stderr, f.path)
+						exitStatus = 1
+					} else {
+						fmt.Fprintln(os.Stdout, f.path)
+						if err := addLicense(b, f.path, f.mode); err != nil {
+							log.Printf("%s: %v", f.path, err)
+							exitStatus = 1
+						}
+					}
+				}
+
+				wg.Done()
+			}(f)
+		}
+		wg.Wait()
+		close(done)
+	}()
+
+	for _, d := range flag.Args() {
+		walk(ch, d)
+	}
+	close(ch)
+	<-done
+	os.Exit(exitStatus)
+}
+
+func walk(ch chan<- *file, start string) {
+	filepath.Walk(start, func(path string, fi os.FileInfo, err error) error {
+		if err != nil {
+			log.Printf("%s error: %v", path, err)
+			return nil
+		}
+		if fi.IsDir() {
+			return nil
+		}
+		ch <- &file{path, fi.Mode()}
+		return nil
+	})
+}
+
+func addLicense(b []byte, path string, fmode os.FileMode) error {
+	var lic []byte
+	var err error
+	switch filepath.Ext(path) {
+	default:
+		return nil
+	case ".c", ".h":
+		lic, err = prefix("/*", " * ", " */")
+	case ".js", ".css":
+		lic, err = prefix("/**", " * ", " */")
+	case ".cc", ".cpp", ".cs", ".go", ".hh", ".hpp", ".java", ".m", ".mm", ".proto", ".rs", ".scala", ".swift", ".dart":
+		lic, err = prefix("", "// ", "")
+	case ".py", ".sh":
+		lic, err = prefix("", "# ", "")
+	case ".el", ".lisp":
+		lic, err = prefix("", ";; ", "")
+	case ".erl":
+		lic, err = prefix("", "% ", "")
+	case ".hs":
+		lic, err = prefix("", "-- ", "")
+	case ".html", ".xml":
+		lic, err = prefix("<!--", " ", "-->")
+	case ".php":
+		lic, err = prefix("<?php", "// ", "?>")
+	}
+	if err != nil || lic == nil {
+		return err
+	}
+
+	line := hashBang(b)
+	if len(line) > 0 {
+		b = b[len(line):]
+		if line[len(line)-1] != '\n' {
+			line = append(line, '\n')
+		}
+		lic = append(line, lic...)
+	}
+	b = append(lic, b...)
+	return ioutil.WriteFile(path, b, fmode)
+}
+
+func hashBang(b []byte) []byte {
+	var line = make([]byte, 0, len(b))
+	for _, c := range b {
+		line = append(line, c)
+		if c == '\n' {
+			break
+		}
+	}
+	if bytes.HasPrefix(line, []byte("#!")) {
+		return line
+	}
+	return nil
+}
+
+func hasLicense(b []byte) bool {
+	n := 100
+	if len(b) < 100 {
+		n = len(b)
+	}
+	return bytes.Contains(bytes.ToLower(b[:n]), []byte("copyright"))
+}
+
+// prefix will execute a license template and prefix the result with top, middle and bottom.
+func prefix(top, mid, bot string) ([]byte, error) {
+	buf := bytes.NewBufferString(fmt.Sprintf("Copyright %d %s", time.Now().Year(), tmpl))
+	var out bytes.Buffer
+	if top != "" {
+		out.WriteString(top)
+		out.WriteRune('\n')
+	}
+	out.WriteString(mid)
+	for _, c := range buf.Bytes() {
+		out.WriteByte(c)
+		if c == '\n' {
+			out.WriteString(mid)
+		}
+	}
+	if bot != "" {
+		out.WriteRune('\n')
+		out.WriteString(bot)
+	}
+	out.Write([]byte{'\n', '\n'})
+	return out.Bytes(), nil
+}
+
+
+
+--- File: website/pages/en/index.js ---
+const React = require('react');
+
+const CompLibrary = require('../../core/CompLibrary.js');
+const MarkdownBlock = CompLibrary.MarkdownBlock; /* Used to read markdown */
+const Container = CompLibrary.Container;
+const GridBlock = CompLibrary.GridBlock;
+
+const siteConfig = require(process.cwd() + '/siteConfig.js');
+
+class Button extends React.Component {
+  render() {
+    return (
+      <div className="pluginWrapper buttonWrapper">
+        <a className="button" href={this.props.href} target={this.props.target}>
+          {this.props.children}
+        </a>
+      </div>
+    );
+  }
+}
+
+function assetUrl(img) {
+  return siteConfig.baseUrl + 'docs/assets/' + img;
+}
+
+function docUrl(doc, language) {
+  return siteConfig.baseUrl + 'docs/' + (language ? language + '/' : '') + doc;
+}
+
+Button.defaultProps = {
+  target: '_self',
+};
+
+const SplashContainer = props => (
+  <div className="homeContainer">
+    <div className="homeSplashFade">
+      <div className="wrapper homeWrapper">{props.children}</div>
+    </div>
+  </div>
+);
+
+const Logo = props => (
+  <div className="projectLogo">
+    <img src={props.img_src} />
+  </div>
+);
+
+const ProjectTitle = props => (
+  <h2 className="projectTitle">
+    {siteConfig.title}
+    <small>{siteConfig.tagline}</small>
+  </h2>
+);
+
+const PromoSection = props => (
+  <div className="section promoSection">
+    <div className="promoRow">
+      <div className="pluginRowBlock">{props.children}</div>
+    </div>
+  </div>
+);
+
+class HomeSplash extends React.Component {
+  render() {
+    let language = this.props.language || '';
+    return (
+      <SplashContainer>
+        <Logo img_src={assetUrl('DigbyShadows.svg')} />
+        <div className="inner">
+          <ProjectTitle />
+          <PromoSection>
+            <Button href={docUrl('introduction.html', language)}>Docs</Button>
+            <Button href={siteConfig.baseUrl + 'blog'}>Blog</Button>
+            <Button href='https://github.com/golang/dep'>Code</Button>
+          </PromoSection>
+        </div>
+      </SplashContainer>
+    );
+  }
+}
+
+class Index extends React.Component {
+  render() {
+    let language = this.props.language || '';
+
+    return (
+        <HomeSplash language={language} />
+    );
+  }
+}
+
+module.exports = Index;
+
+
+
+--- File: gps/_testdata/src/varied/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"net/http"
+)
+
+var (
+	_ = http.Client
+)
+
+
+
+--- File: cmd/dep/testdata/cachedir/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: gps/_testdata/src/canonical/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package pkg // import "canonical"
+
+var (
+	A = "A"
+)
+
+
+
+--- File: gps/_testdata/src/varied_hidden/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"net/http"
+)
+
+var (
+	_ = http.Client
+)
+
+
+
+--- File: cmd/dep/testdata/init/directdeps/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import _ "github.com/carolynvs/deptest-subpkg/subby"
+
+func main() {}
+
+
+
+--- File: cmd/dep/testdata/status/collect_constraints/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/boltdb/bolt"
+	_ "github.com/sdboyer/dep-test"
+	_ "github.com/sdboyer/deptest"
+	_ "github.com/sdboyer/deptestdos"
+)
+
+type FooBar int
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/case2/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/case3/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/case4/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/gvt/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+	"gopkg.in/yaml.v2"
+)
+
+func main() {
+	var a deptestdos.Bar
+	var b yaml.MapItem
+	var c deptest.Foo
+	fmt.Println(a, b, c)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/desync/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/vndr/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	_ "github.com/carolynvs/deptest-subpkg/subby"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/case2/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/case3/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/carolynvs/deptestglide"
+)
+
+func main() {
+	var x = deptestglide.MyFoo
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glide/case4/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/glock/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/godep/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/case1/dot/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/desync/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/govend/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/case1/json/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/all-new/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptesttres"
+)
+
+func main() {
+	type a deptesttres.Bar
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/empty/case1/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/empty/case2/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/empty/case3/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/desync/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/case1/table/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/excess_inputs/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/hash_mismatch/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/vendororphans/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/noarg/final/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/case1/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/govendor/case1/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	fmt.Println(x)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/missing_inputs/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptestdos"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/unmet_override/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/update/desync/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/noarg/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/default/hasheq/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/skip-hidden/initial/.foo/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/init/skip-hidden/initial/_foo/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/golang/notexist/foo"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	var x deptestdos.Bar
+	y := foo.FooFunc()
+
+	fmt.Println(x, y)
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/status/case1/template/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+	"github.com/sdboyer/deptestdos"
+)
+
+func main() {
+	err := nil
+	if err != nil {
+		deptest.Map["yo yo!"]
+	}
+	deptestdos.diMeLo("whatev")
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/check/unmet_constraint/initial/main.go ---
+// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	_ "github.com/sdboyer/deptest"
+)
+
+func main() {
+}
+
+
+
+--- File: cmd/dep/testdata/harness_tests/ensure/add/errs/exists/initial/main.go ---
+// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package main
+
+import (
+	"github.com/sdboyer/deptest"
+)
+
+func main() {
+	_ := deptest.Map["yo yo!"]
+}
+
+
+

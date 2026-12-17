@@ -1,0 +1,1256 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: packages/python-sdk/e2b/sandbox/main.py ---
+import urllib.parse
+from typing import Optional, TypedDict
+
+from packaging.version import Version
+
+
+from e2b.connection_config import (
+    ClientFactory,
+    ConnectionConfig,
+    default_username,
+)
+from e2b.envd.api import ENVD_API_FILES_ROUTE
+from e2b.envd.versions import ENVD_DEFAULT_USER
+from e2b.exceptions import InvalidArgumentException
+from e2b.sandbox.signature import get_signature
+
+
+class SandboxOpts(TypedDict):
+    sandbox_id: str
+    sandbox_domain: Optional[str]
+    envd_version: Version
+    envd_access_token: Optional[str]
+    traffic_access_token: Optional[str]
+    connection_config: ConnectionConfig
+
+
+class SandboxBase(ClientFactory):
+    mcp_port = 50005
+
+    default_sandbox_timeout = 300
+
+    default_template = "base"
+    default_mcp_template = "mcp-gateway"
+
+    def __init__(
+        self,
+        sandbox_id: str,
+        envd_version: Version,
+        envd_access_token: Optional[str],
+        sandbox_domain: Optional[str],
+        connection_config: ConnectionConfig,
+        traffic_access_token: Optional[str] = None,
+    ):
+        self.__connection_config = connection_config
+        self.__sandbox_id = sandbox_id
+        self.__sandbox_domain = sandbox_domain or self.connection_config.domain
+        self.__envd_version = envd_version
+        self.__envd_access_token = envd_access_token
+        self.__traffic_access_token = traffic_access_token
+        self.__envd_api_url = self.connection_config.get_sandbox_url(
+            self.sandbox_id, self.sandbox_domain
+        )
+        self.__envd_direct_url = self.connection_config.get_sandbox_direct_url(
+            self.sandbox_id, self.sandbox_domain
+        )
+        self.__mcp_token: Optional[str] = None
+
+    @property
+    def _envd_access_token(self) -> Optional[str]:
+        """Private property to access the envd token"""
+        return self.__envd_access_token
+
+    @property
+    def _mcp_token(self) -> Optional[str]:
+        return self.__mcp_token
+
+    @_mcp_token.setter
+    def _mcp_token(self, token: str) -> None:
+        self.__mcp_token = token
+
+    @property
+    def connection_config(self) -> ConnectionConfig:
+        return self.__connection_config
+
+    @property
+    def _envd_version(self) -> Version:
+        return self.__envd_version
+
+    @property
+    def traffic_access_token(self) -> Optional[str]:
+        return self.__traffic_access_token
+
+    @property
+    def sandbox_domain(self) -> str:
+        return self.__sandbox_domain
+
+    @property
+    def envd_api_url(self) -> str:
+        return self.__envd_api_url
+
+    @property
+    def envd_direct_url(self) -> str:
+        return self.__envd_direct_url
+
+    @property
+    def sandbox_id(self) -> str:
+        """
+        Unique identifier of the sandbox.
+        """
+        return self.__sandbox_id
+
+    def _file_url(
+        self,
+        path: str,
+        user: Optional[str] = None,
+        signature: Optional[str] = None,
+        signature_expiration: Optional[int] = None,
+    ) -> str:
+        url = urllib.parse.urljoin(self.envd_direct_url, ENVD_API_FILES_ROUTE)
+        query = {"path": path} if path else {}
+
+        if user:
+            query["username"] = user
+
+        if signature:
+            query["signature"] = signature
+
+        if signature_expiration:
+            if signature is None:
+                raise ValueError("signature_expiration requires signature to be set")
+            query["signature_expiration"] = str(signature_expiration)
+
+        params = urllib.parse.urlencode(
+            query,
+            quote_via=urllib.parse.quote,
+        )
+        url = urllib.parse.urljoin(url, f"?{params}")
+
+        return url
+
+    def download_url(
+        self,
+        path: str,
+        user: Optional[str] = None,
+        use_signature_expiration: Optional[int] = None,
+    ) -> str:
+        """
+        Get the URL to download a file from the sandbox.
+
+        :param path: Path to the file to download
+        :param user: User to download the file as
+        :param use_signature_expiration: Expiration time for the signed URL in seconds
+
+        :return: URL for downloading file
+        """
+
+        use_signature = self._envd_access_token is not None
+        if not use_signature and use_signature_expiration is not None:
+            raise InvalidArgumentException(
+                "Signature expiration can be used only when sandbox is created as secured."
+            )
+
+        username = user
+        if username is None and self._envd_version < ENVD_DEFAULT_USER:
+            username = default_username
+
+        if use_signature:
+            signature = get_signature(
+                path,
+                "read",
+                username,
+                self._envd_access_token,
+                use_signature_expiration,
+            )
+            return self._file_url(
+                path, username, signature["signature"], signature["expiration"]
+            )
+        else:
+            return self._file_url(path, username)
+
+    def upload_url(
+        self,
+        path: str,
+        user: Optional[str] = None,
+        use_signature_expiration: Optional[int] = None,
+    ) -> str:
+        """
+        Get the URL to upload a file to the sandbox.
+
+        You have to send a POST request to this URL with the file as multipart/form-data.
+
+        :param path: Path to the file to upload
+        :param user: User to upload the file as
+        :param use_signature_expiration: Expiration time for the signed URL in seconds
+
+        :return: URL for uploading file
+        """
+
+        use_signature = self._envd_access_token is not None
+        if not use_signature and use_signature_expiration is not None:
+            raise InvalidArgumentException(
+                "Signature expiration can be used only when sandbox is created as secured."
+            )
+
+        username = user
+        if username is None and self._envd_version < ENVD_DEFAULT_USER:
+            username = default_username
+
+        if use_signature:
+            signature = get_signature(
+                path,
+                "write",
+                username,
+                self._envd_access_token,
+                use_signature_expiration,
+            )
+            return self._file_url(
+                path, username, signature["signature"], signature["expiration"]
+            )
+        else:
+            return self._file_url(path, username)
+
+    def get_host(self, port: int) -> str:
+        """
+        Get the host address to connect to the sandbox.
+        You can then use this address to connect to the sandbox port from outside the sandbox via HTTP or WebSocket.
+
+        :param port: Port to connect to
+
+        :return: Host address to connect to
+        """
+        return self.connection_config.get_host(
+            self.sandbox_id, self.sandbox_domain, port
+        )
+
+    def get_mcp_url(self) -> str:
+        """
+        Get the MCP URL for the sandbox.
+
+        :returns MCP URL for the sandbox.
+        """
+        return f"https://{self.get_host(self.mcp_port)}/mcp"
+
+
+
+--- File: packages/js-sdk/src/sandbox/git/index.ts ---
+import {
+  GitAuthError,
+  GitUpstreamError,
+  InvalidArgumentError,
+} from '../../errors'
+import { shellQuote } from '../../utils'
+import type { CommandStartOpts } from '../commands'
+import type { CommandResult } from '../commands/commandHandle'
+import { Commands } from '../commands'
+import {
+  buildAuthErrorMessage,
+  buildGitCommand,
+  buildPushArgs,
+  buildUpstreamErrorMessage,
+  GitBranches,
+  GitConfigScope,
+  GitStatus,
+  getRepoPathForScope,
+  getScopeFlag,
+  isAuthFailure,
+  isMissingUpstream,
+  parseGitBranches,
+  parseGitStatus,
+  stripCredentials,
+  deriveRepoDirFromUrl,
+  withCredentials,
+} from './utils'
+
+const DEFAULT_GIT_ENV: Record<string, string> = {
+  GIT_TERMINAL_PROMPT: '0',
+}
+
+/**
+ * Options for git operations in the sandbox.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitRequestOpts extends Partial<
+  Pick<
+    CommandStartOpts,
+    'envs' | 'user' | 'cwd' | 'timeoutMs' | 'requestTimeoutMs'
+  >
+> {}
+
+/**
+ * Options for cloning a repository.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitCloneOpts extends GitRequestOpts {
+  /**
+   * Destination path for the clone.
+   */
+  path?: string
+  /**
+   * Branch to check out.
+   */
+  branch?: string
+  /**
+   * If set, perform a shallow clone with this depth.
+   */
+  depth?: number
+  /**
+   * Username for HTTP(S) authentication.
+   */
+  username?: string
+  /**
+   * Password or token for HTTP(S) authentication.
+   */
+  password?: string
+  /**
+   * Store credentials in the cloned repository when `true`.
+   *
+   * @default false
+   */
+  dangerouslyStoreCredentials?: boolean
+}
+
+/**
+ * Options for initializing a repository.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitInitOpts extends GitRequestOpts {
+  /**
+   * Create a bare repository when `true`.
+   */
+  bare?: boolean
+  /**
+   * Initial branch name (for example, `"main"`).
+   */
+  initialBranch?: string
+}
+
+/**
+ * Options for adding a git remote.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitRemoteAddOpts extends GitRequestOpts {
+  /**
+   * Fetch the remote after adding it when `true`.
+   */
+  fetch?: boolean
+  /**
+   * Overwrite the remote URL if the remote already exists when `true`.
+   */
+  overwrite?: boolean
+}
+
+/**
+ * Options for creating a commit.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitCommitOpts extends GitRequestOpts {
+  /**
+   * Commit author name.
+   */
+  authorName?: string
+  /**
+   * Commit author email.
+   */
+  authorEmail?: string
+  /**
+   * Allow empty commits when `true`.
+   */
+  allowEmpty?: boolean
+}
+
+/**
+ * Options for staging files.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitAddOpts extends GitRequestOpts {
+  /**
+   * Files to add; when omitted, adds the current directory.
+   */
+  files?: string[]
+  /**
+   * When `true` and `files` is omitted, stage all changes.
+   */
+  all?: boolean
+}
+
+/**
+ * Supported reset modes.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export type GitResetMode = 'soft' | 'mixed' | 'hard' | 'merge' | 'keep'
+
+/**
+ * Options for resetting a repository.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitResetOpts extends GitRequestOpts {
+  /**
+   * Reset mode to use.
+   */
+  mode?: GitResetMode
+  /**
+   * Commit, branch, or ref to reset to (defaults to HEAD).
+   */
+  target?: string
+  /**
+   * Paths to reset.
+   */
+  paths?: string[]
+}
+
+/**
+ * Options for restoring files or unstaging changes.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitRestoreOpts extends GitRequestOpts {
+  /**
+   * Paths to restore (use `['.']` for all).
+   */
+  paths: string[]
+  /**
+   * Restore the index (unstage).
+   */
+  staged?: boolean
+  /**
+   * Restore working tree files.
+   */
+  worktree?: boolean
+  /**
+   * Restore from the given source (commit, branch, or ref).
+   */
+  source?: string
+}
+/**
+ * Options for deleting a branch.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitDeleteBranchOpts extends GitRequestOpts {
+  /**
+   * Force deletion with `-D` when `true`.
+   */
+  force?: boolean
+}
+
+/**
+ * Options for pushing commits.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitPushOpts extends GitRequestOpts {
+  /**
+   * Remote name (for example, `"origin"`).
+   */
+  remote?: string
+  /**
+   * Branch name to push.
+   */
+  branch?: string
+  /**
+   * Set upstream tracking when `true`.
+   */
+  setUpstream?: boolean
+  /**
+   * Username for HTTP(S) authentication.
+   */
+  username?: string
+  /**
+   * Password or token for HTTP(S) authentication.
+   */
+  password?: string
+}
+
+/**
+ * Options for pulling commits.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitPullOpts extends GitRequestOpts {
+  /**
+   * Remote name (for example, `"origin"`).
+   */
+  remote?: string
+  /**
+   * Branch name to pull.
+   */
+  branch?: string
+  /**
+   * Username for HTTP(S) authentication.
+   */
+  username?: string
+  /**
+   * Password or token for HTTP(S) authentication.
+   */
+  password?: string
+}
+
+/**
+ * Supported scopes for git config operations.
+ */
+/**
+ * Options for git config operations.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitConfigOpts extends GitRequestOpts {
+  /**
+   * Scope for the git config command.
+   *
+   * @default "global"
+   */
+  scope?: GitConfigScope
+  /**
+   * Repository path required when `scope` is `"local"`.
+   */
+  path?: string
+}
+
+/**
+ * Options for dangerously authenticating git globally via the credential helper.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export interface GitDangerouslyAuthenticateOpts extends GitRequestOpts {
+  /**
+   * Username for HTTP(S) authentication.
+   */
+  username: string
+  /**
+   * Password or token for HTTP(S) authentication.
+   */
+  password: string
+  /**
+   * Host to authenticate for.
+   *
+   * @default "github.com"
+   */
+  host?: string
+  /**
+   * Protocol to authenticate for.
+   *
+   * @default "https"
+   */
+  protocol?: string
+}
+
+/**
+ * Module for running git operations in the sandbox.
+ *
+ * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+ */
+export class Git {
+  constructor(private readonly commands: Commands) {}
+
+  /**
+   * Clone a git repository into the sandbox.
+   *
+   * @param url Git repository URL.
+   * @param opts Clone options.
+   * @returns Command result from the command runner.
+   *
+   * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+   */
+  async clone(url: string, opts?: GitCloneOpts): Promise<CommandResult> {
+    const {
+      username,
+      password,
+      branch,
+      depth,
+      path,
+      dangerouslyStoreCredentials,
+      ...rest
+    } = opts ?? {}
+
+    if (password && !username) {
+      throw new InvalidArgumentError(
+        'Username is required when using a password or token for git clone.'
+      )
+    }
+
+    const attemptClone = async (
+      authUsername?: string,
+      authPassword?: string
+    ): Promise<CommandResult> => {
+      const urlWithCreds =
+        authUsername && authPassword
+          ? withCredentials(url, authUsername, authPassword)
+          : url
+
+      const sanitizedUrl = stripCredentials(urlWithCreds)
+      const stripInlineCreds =
+        !dangerouslyStoreCredentials && sanitizedUrl !== urlWithCreds
+
+      const repoPath = stripInlineCreds
+        ? (path ?? deriveRepoDirFromUrl(url))
+        : path
+
+      if (stripInlineCreds && !repoPath) {
+        throw new InvalidArgumentError(
+          'A destination path is required when using credentials without storing them.'
+        )
+      }
+
+      const args = ['clone', urlWithCreds]
+
+      if (branch) args.push('--branch', branch, '--single-branch')
+      if (depth) args.push('--depth', depth.toString())
+      if (repoPath) args.push(repoPath)
+
+      const result = await this.runGit(args, undefined, rest)
+
+      if (stripInlineCreds) {
+        await this.runGit(
+          ['remote', 'set-url', 'origin', sanitizedUrl],
+          repoPath,
+          rest
+        )
+      }
+
+      return result
+    }
+
+    try {
+      return await attemptClone(username, password)
+    } catch (err) {
+      if (isAuthFailure(err)) {
+        throw new GitAuthError(
+          buildAuthErrorMessage('clone', Boolean(username) && !password)
+        )
+      }
+      throw err
+    }
+  }
+
+  /**
+   * Initialize a new git repository.
+   *
+
+... [file ini memiliki total 1122 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/python-sdk/e2b/template/main.py ---
+import json
+import shlex
+from typing import Dict, List, Optional, Union, Literal
+from pathlib import Path
+
+
+from e2b.connection_config import ClientFactory
+from e2b.exceptions import BuildException, InvalidArgumentException
+from e2b.template.consts import RESOLVE_SYMLINKS
+from e2b.template.dockerfile_parser import parse_dockerfile
+from e2b.template.readycmd import ReadyCmd, wait_for_file
+from e2b.template.types import (
+    CopyItem,
+    Instruction,
+    TemplateType,
+    RegistryConfig,
+    InstructionType,
+)
+from e2b.template.utils import (
+    calculate_files_hash,
+    get_caller_directory,
+    make_traceback,
+    pad_octal,
+    read_dockerignore,
+    read_gcp_service_account_json,
+    get_caller_frame,
+    validate_relative_path,
+)
+from types import TracebackType
+
+
+class TemplateBuilder:
+    """
+    Builder class for adding instructions to an E2B template.
+
+    All methods return self to allow method chaining.
+    """
+
+    def __init__(self, template: "TemplateBase"):
+        self._template = template
+
+    def copy(
+        self,
+        src: Union[Union[str, Path], List[Union[str, Path]]],
+        dest: Union[str, Path],
+        force_upload: Optional[Literal[True]] = None,
+        user: Optional[str] = None,
+        mode: Optional[int] = None,
+        resolve_symlinks: Optional[bool] = None,
+        gzip: Optional[bool] = None,
+    ) -> "TemplateBuilder":
+        """
+        Copy files or directories from the local filesystem into the template.
+
+        :param src: Source file(s) or directory path(s) to copy
+        :param dest: Destination path in the template
+        :param force_upload: Force upload even if files are cached
+        :param user: User and optionally group (user:group) to own the files
+        :param mode: File permissions in octal format (e.g., 0o755)
+        :param resolve_symlinks: Whether to resolve symlinks
+        :param gzip: Whether to gzip the files before upload (default: True)
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.copy('requirements.txt', '/home/user/')
+        template.copy(['app.py', 'config.py'], '/app/', mode=0o755)
+        ```
+        """
+        srcs = [src] if isinstance(src, (str, Path)) else src
+
+        # Get the caller frame for stack trace in validation errors
+        caller_frame = get_caller_frame()
+        stack_trace = make_traceback(caller_frame)
+
+        for src_item in srcs:
+            src_string = str(src_item)
+
+            # Validate that the source path is a relative path within the context directory
+            validate_relative_path(src_string, stack_trace)
+
+            args = [
+                src_string,
+                str(dest),
+                user or "",
+                pad_octal(mode) if mode is not None else "",
+            ]
+
+            instruction: Instruction = {
+                "type": InstructionType.COPY,
+                "args": args,
+                "force": force_upload or self._template._force_next_layer,
+                "forceUpload": force_upload,
+                "resolveSymlinks": resolve_symlinks,
+                "gzip": gzip,
+            }
+
+            self._template._instructions.append(instruction)
+
+            # Collect one stack trace per pushed instruction so build steps
+            # stay aligned with their stack traces when copying multiple
+            # sources
+            self._template._collect_stack_trace()
+
+        return self
+
+    def copy_items(self, items: List[CopyItem]) -> "TemplateBuilder":
+        """
+        Copy multiple files or directories using a list of copy items.
+
+        :param items: List of CopyItem dictionaries with src, dest, and optional parameters
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.copy_items([
+            {'src': 'app.py', 'dest': '/app/'},
+            {'src': 'config.py', 'dest': '/app/', 'mode': 0o644}
+        ])
+        ```
+        """
+        # Get the stack trace at the copy_items call site
+        caller_frame = get_caller_frame()
+        stack_trace = make_traceback(caller_frame)
+
+        def _copy_items():
+            for item in items:
+                try:
+                    self.copy(
+                        item["src"],
+                        item["dest"],
+                        item.get("forceUpload"),
+                        item.get("user"),
+                        item.get("mode"),
+                        item.get("resolveSymlinks"),
+                        item.get("gzip"),
+                    )
+                except Exception as error:
+                    # Re-raise the error with the captured stack trace
+                    if stack_trace is not None:
+                        raise error.with_traceback(stack_trace)
+                    raise
+
+        _copy_items()
+        return self
+
+    def remove(
+        self,
+        path: Union[Union[str, Path], List[Union[str, Path]]],
+        force: bool = False,
+        recursive: bool = False,
+        user: Optional[str] = None,
+    ) -> "TemplateBuilder":
+        """
+        Remove files or directories in the template.
+
+        :param path: File(s) or directory path(s) to remove
+        :param force: Force removal without prompting
+        :param recursive: Remove directories recursively
+        :param user: User to run the command as
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.remove('/tmp/cache', recursive=True, force=True)
+        template.remove('/tmp/cache', recursive=True, force=True, user='root')
+        ```
+        """
+        paths = [path] if isinstance(path, (str, Path)) else path
+        args = ["rm"]
+        if recursive:
+            args.append("-r")
+        if force:
+            args.append("-f")
+        args.extend([shlex.quote(str(p)) for p in paths])
+
+        return self.run_cmd(" ".join(args), user=user)
+
+    def rename(
+        self,
+        src: Union[str, Path],
+        dest: Union[str, Path],
+        force: bool = False,
+        user: Optional[str] = None,
+    ) -> "TemplateBuilder":
+        """
+        Rename or move a file or directory in the template.
+
+        :param src: Source path
+        :param dest: Destination path
+        :param force: Force rename without prompting
+        :param user: User to run the command as
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.rename('/tmp/old.txt', '/tmp/new.txt')
+        template.rename('/tmp/old.txt', '/tmp/new.txt', user='root')
+        ```
+        """
+        args = ["mv", shlex.quote(str(src)), shlex.quote(str(dest))]
+        if force:
+            args.append("-f")
+
+        return self.run_cmd(" ".join(args), user=user)
+
+    def make_dir(
+        self,
+        path: Union[Union[str, Path], List[Union[str, Path]]],
+        mode: Optional[int] = None,
+        user: Optional[str] = None,
+    ) -> "TemplateBuilder":
+        """
+        Create directory(ies) in the template.
+
+        :param path: Directory path(s) to create
+        :param mode: Directory permissions in octal format (e.g., 0o755)
+        :param user: User to run the command as
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.make_dir('/app/data', mode=0o755)
+        template.make_dir(['/app/logs', '/app/cache'])
+        template.make_dir('/app/data', mode=0o755, user='root')
+        ```
+        """
+        path_list = [path] if isinstance(path, (str, Path)) else path
+        args = ["mkdir", "-p"]
+        if mode is not None:
+            args.append(f"-m {pad_octal(mode)}")
+        args.extend([shlex.quote(str(p)) for p in path_list])
+
+        return self.run_cmd(" ".join(args), user=user)
+
+    def make_symlink(
+        self,
+        src: Union[str, Path],
+        dest: Union[str, Path],
+        user: Optional[str] = None,
+        force: bool = False,
+    ) -> "TemplateBuilder":
+        """
+        Create a symbolic link in the template.
+
+        :param src: Source path (target of the symlink)
+        :param dest: Destination path (location of the symlink)
+        :param user: User to run the command as
+        :param force: Force symlink without prompting
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.make_symlink('/usr/bin/python3', '/usr/bin/python')
+        template.make_symlink('/usr/bin/python3', '/usr/bin/python', user='root')
+        template.make_symlink('/usr/bin/python3', '/usr/bin/python', force=True)
+        ```
+        """
+        args = ["ln", "-s"]
+        if force:
+            args.append("-f")
+        args.extend([shlex.quote(str(src)), shlex.quote(str(dest))])
+        return self.run_cmd(" ".join(args), user=user)
+
+    def run_cmd(
+        self, command: Union[str, List[str]], user: Optional[str] = None
+    ) -> "TemplateBuilder":
+        """
+        Run a shell command during template build.
+
+        :param command: Command string or list of commands to run (joined with &&)
+        :param user: User to run the command as
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.run_cmd('apt-get update')
+        template.run_cmd(['pip install numpy', 'pip install pandas'])
+        template.run_cmd('apt-get install vim', user='root')
+        ```
+        """
+        commands = [command] if isinstance(command, str) else command
+        args = [" && ".join(commands)]
+
+        if user:
+            args.append(user)
+
+        instruction: Instruction = {
+            "type": InstructionType.RUN,
+            "args": args,
+            "force": self._template._force_next_layer,
+            "forceUpload": None,
+        }
+        self._template._instructions.append(instruction)
+        self._template._collect_stack_trace()
+        return self
+
+    def set_workdir(self, workdir: Union[str, Path]) -> "TemplateBuilder":
+        """
+        Set the working directory for subsequent commands in the template.
+
+        :param workdir: Path to set as the working directory
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.set_workdir('/app')
+        ```
+        """
+        instruction: Instruction = {
+            "type": InstructionType.WORKDIR,
+            "args": [str(workdir)],
+            "force": self._template._force_next_layer,
+            "forceUpload": None,
+        }
+        self._template._instructions.append(instruction)
+        self._template._collect_stack_trace()
+        return self
+
+    def set_user(self, user: str) -> "TemplateBuilder":
+        """
+        Set the user for subsequent commands in the template.
+
+        :param user: Username to set
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.set_user('root')
+        ```
+        """
+        instruction: Instruction = {
+            "type": InstructionType.USER,
+            "args": [user],
+            "force": self._template._force_next_layer,
+            "forceUpload": None,
+        }
+        self._template._instructions.append(instruction)
+        self._template._collect_stack_trace()
+        return self
+
+    def pip_install(
+        self, packages: Optional[Union[str, List[str]]] = None, g: bool = True
+    ) -> "TemplateBuilder":
+        """
+        Install Python packages using pip.
+
+        :param packages: Package name(s) to install. If None, runs 'pip install .' in the current directory
+        :param g: Install packages globally (default: True). If False, installs for user only
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.pip_install('numpy')
+        template.pip_install(['pandas', 'scikit-learn'])
+        template.pip_install('numpy', g=False)  # Install for user only
+        template.pip_install()  # Installs from current directory
+        ```
+        """
+        if isinstance(packages, str):
+            packages = [packages]
+
+        args = ["pip", "install"]
+        if not g:
+            args.append("--user")
+        if packages:
+            args.extend(packages)
+        else:
+            args.append(".")
+
+        return self.run_cmd(" ".join(args), user="root" if g else None)
+
+    def npm_install(
+        self,
+        packages: Optional[Union[str, List[str]]] = None,
+        g: Optional[bool] = False,
+        dev: Optional[bool] = False,
+    ) -> "TemplateBuilder":
+        """
+        Install Node.js packages using npm.
+
+        :param packages: Package name(s) to install. If None, installs from package.json
+        :param g: Install packages globally
+        :param dev: Install packages as dev dependencies
+
+        :return: `TemplateBuilder` class
+
+        Example
+        ```python
+        template.npm_install('express')
+
+... [file ini memiliki total 1315 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/code-interpreter-js/package.json ---
+{
+  "name": "@e2b/code-interpreter",
+  "version": "2.9.1",
+  "packageManager": "pnpm@10.34.5",
+  "description": "E2B Code Interpreter - Stateful code execution",
+  "homepage": "https://e2b.dev/?utm_source=npm&utm_medium=referral&utm_campaign=package_homepage&utm_content=e2b-code-interpreter",
+  "license": "MIT",
+  "author": {
+    "name": "FoundryLabs, Inc.",
+    "email": "hello@e2b.dev",
+    "url": "https://e2b.dev"
+  },
+  "bugs": "https://github.com/e2b-dev/e2b/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/e2b-dev/e2b",
+    "directory": "packages/code-interpreter-js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "prepublishOnly": "pnpm build",
+    "build": "tsc --noEmit && tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:bun": "bunx --bun vitest run",
+    "test:deno": "deno run -A ./node_modules/vitest/vitest.mjs run",
+    "test:cf": "vitest run --config tests/runtimes/cloudflare/vitest.config.mts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --config ../../.oxlintrc.json src tests",
+    "format": "prettier --write src/ tests/"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "dotenv": "^16.4.5",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "package.json"
+  ],
+  "keywords": [
+    "e2b",
+    "ai-agents",
+    "agents",
+    "ai",
+    "code-interpreter",
+    "stateful-sandbox",
+    "stateful-serverless",
+    "sandbox",
+    "code",
+    "runtime",
+    "vm"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "browserslist": [
+    "defaults"
+  ],
+  "dependencies": {
+    "e2b": "workspace:^"
+  }
+}
+
+
+
+--- File: packages/code-interpreter-js/src/index.ts ---
+export * from 'e2b'
+
+export { E2B } from './client'
+export type { E2BClientOpts } from './client'
+export { Sandbox } from './sandbox'
+export type {
+  Context,
+  RunCodeLanguage,
+  RunCodeOpts,
+  CreateCodeContextOpts,
+} from './sandbox'
+export type {
+  Logs,
+  ExecutionError,
+  Result,
+  Execution,
+  MIMEType,
+  RawData,
+  OutputMessage,
+} from './messaging'
+export type {
+  ScaleType,
+  ChartType,
+  ChartTypes,
+  Chart,
+  BarChart,
+  BarData,
+  LineChart,
+  ScatterChart,
+  BoxAndWhiskerChart,
+  BoxAndWhiskerData,
+  PieChart,
+  PieData,
+  SuperChart,
+  PointData,
+} from './charts'
+import { Sandbox } from './sandbox'
+
+export default Sandbox
+
+
+
+--- File: packages/dockerfile-utils-js/package.json ---
+{
+  "name": "@e2b/dockerfile-utils",
+  "version": "0.1.2",
+  "packageManager": "pnpm@10.34.5",
+  "description": "E2B Dockerfile utils - Dockerfile parser, shell lexer and .dockerignore matcher ported from BuildKit and Moby",
+  "homepage": "https://e2b.dev/?utm_source=npm&utm_medium=referral&utm_campaign=package_homepage&utm_content=e2b-dockerfile-utils",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "FoundryLabs, Inc.",
+    "email": "hello@e2b.dev",
+    "url": "https://e2b.dev"
+  },
+  "bugs": "https://github.com/e2b-dev/e2b/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/e2b-dev/e2b",
+    "directory": "packages/dockerfile-utils-js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "prepublishOnly": "pnpm build",
+    "build": "tsc --noEmit && tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --config ../../.oxlintrc.json src tests",
+    "format": "prettier --write src/ tests/"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "package.json"
+  ],
+  "keywords": [
+    "e2b",
+    "dockerfile",
+    "docker",
+    "parser",
+    "buildkit"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "browserslist": [
+    "defaults"
+  ]
+}
+
+
+
+--- File: packages/dockerfile-utils-js/src/index.ts ---
+export { ShellLex, isSpace } from './lexer'
+export type { ShellLexOptions } from './lexer'
+export {
+  DockerfileSyntaxError,
+  chompHeredocContent,
+  parseDockerfileAst,
+  parseHeredoc,
+  parseWords,
+} from './syntax'
+export type {
+  DockerfileAst,
+  DockerfileHeredoc,
+  DockerfileInstruction,
+  DockerfileWarning,
+} from './syntax'
+export { PatternMatcher } from './dockerignore'
+export type { PatternMatcherOptions } from './dockerignore'
+
+
+

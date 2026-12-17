@@ -1,0 +1,331 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: tmpl/category-index.tmpl.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+
+    <title>{{.Title}} - Awesome Go</title>
+    <meta name="description" content="{{.Description}} - Curated list of awesome Go {{.Title}} libraries and tools.">
+    <meta name="keywords" content="{{.Title}}, golang, go, awesome-go, go libraries">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{.Title}} - Awesome Go">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesome-go.com/{{.Slug}}/">
+    <meta property="og:image" content="https://awesome-go.com/assets/logo.png">
+    <meta property="og:description" content="{{.Description}} - Awesome Go">
+    <meta property="og:site_name" content="Awesome Go">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{.Title}} - Awesome Go">
+    <meta name="twitter:description" content="{{.Description}}">
+
+    <link rel="canonical" href="https://awesome-go.com/{{.Slug}}/">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/assets/awesome-go.css">
+
+    <!-- Icons -->
+    <link rel="icon" href="/assets/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/manifest.json">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "{{.Title}} - Awesome Go",
+        "description": "{{.Description}}",
+        "url": "https://awesome-go.com/{{.Slug}}/",
+        "isPartOf": {
+            "@type": "WebSite",
+            "name": "Awesome Go",
+            "url": "https://awesome-go.com/"
+        },
+        "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://awesome-go.com/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "{{.Title}}"
+                }
+            ]
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <header class="site-header" role="banner">
+        <div class="header-inner">
+            <a href="/" class="header-brand" aria-label="Awesome Go home">
+                <img src="/assets/logo.png" alt="" width="30" height="30">
+                Awesome Go
+            </a>
+            <nav class="header-nav" role="navigation" aria-label="Main navigation">
+                <a href="/#contents">Categories</a>
+                <a href="https://github.com/avelino/awesome-go" rel="noopener" class="github-link">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="category-hero">
+        <div class="category-hero-inner">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/">Home</a>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span aria-current="page">{{.Title}}</span>
+            </nav>
+
+            <div class="category-header">
+                <h1>{{.Title}}</h1>
+                <p>{{.Description}}</p>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div id="content">
+            <ul class="category-list">
+                {{range .Links}}
+                <li>
+                    {{if .ProjectSlug}}
+                    <a href="/{{$.Slug}}/{{.ProjectSlug}}/">{{.Description}}</a>
+                    {{else}}
+                    <a href="{{.URL}}?utm_campaign=awesomego&amp;utm_medium=referral&amp;utm_source=awesomego" rel="noopener nofollow">{{.Description}}</a>
+                    {{end}}
+                </li>
+                {{end}}
+            </ul>
+
+            <a href="/" class="back-link">&larr; All categories</a>
+        </div>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://github.com/avelino/awesome-go" rel="noopener">GitHub</a>
+                <a href="https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+                <a href="https://awesome-go.com/sitemap.xml">Sitemap</a>
+            </div>
+            <p class="footer-credit">Maintained by the <a href="https://github.com/avelino/awesome-go/graphs/contributors" rel="noopener">awesome-go community</a></p>
+        </div>
+    </footer>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DXZMLYYVYM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-DXZMLYYVYM');
+    </script>
+</body>
+</html>
+
+
+
+--- File: tmpl/assets/fonts/firasans.css ---
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans ExtraLight'),
+		local('FiraSans-ExtraLight'),
+		url('/assets/fonts/firasansextralight.woff2') format('woff2'),
+		url('/assets/fonts/firasansextralight.woff') format('woff'),
+		url('/assets/fonts/firasansextralight.ttf') format('truetype');
+    font-weight: 100;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans ExtraLight Italic'),
+		local('FiraSans-ExtraLightItalic'),
+		url('/assets/fonts/firasansextralightitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansextralightitalic.woff') format('woff'),
+		url('/assets/fonts/firasansextralightitalic.ttf') format('truetype');
+    font-weight: 100;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Light'),
+		local('FiraSans-Light'),
+		url('/assets/fonts/firasanslight.woff2') format('woff2'),
+		url('/assets/fonts/firasanslight.woff') format('woff'),
+		url('/assets/fonts/firasanslight.ttf') format('truetype');
+    font-weight: 200;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Light Italic'),
+		local('FiraSans-LightItalic'),
+		url('/assets/fonts/firasanslightitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasanslightitalic.woff') format('woff'),
+		url('/assets/fonts/firasanslightitalic.ttf') format('truetype');
+    font-weight: 200;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Book'),
+		local('FiraSans-Book'),
+		url('/assets/fonts/firasansbook.woff2') format('woff2'),
+		url('/assets/fonts/firasansbook.woff') format('woff'),
+		url('/assets/fonts/firasansbook.ttf') format('truetype');
+    font-weight: 300;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Book Italic'),
+		local('FiraSans-BookItalic'),
+		url('/assets/fonts/firasansbookitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansbookitalic.woff') format('woff'),
+		url('/assets/fonts/firasansbookitalic.ttf') format('truetype');
+    font-weight: 300;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans'),
+		local('FiraSans-Regular'),
+		url('/assets/fonts/firasans.woff2') format('woff2'),
+		url('/assets/fonts/firasans.woff') format('woff'),
+		url('/assets/fonts/firasans.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Italic'),
+		local('FiraSans-Italic'),
+		url('/assets/fonts/firasansitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansitalic.woff') format('woff'),
+		url('/assets/fonts/firasansitalic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Medium'),
+		local('FiraSans-Medium'),
+		url('/assets/fonts/firasansmedium.woff2') format('woff2'),
+		url('/assets/fonts/firasansmedium.woff') format('woff'),
+		url('/assets/fonts/firasansmedium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Medium Italic'),
+		local('FiraSans-MediumItalic'),
+		url('/assets/fonts/firasansmediumitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansmediumitalic.woff') format('woff'),
+		url('/assets/fonts/firasansmediumitalic.ttf') format('truetype');
+    font-weight: 500;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans SemiBold'),
+		local('FiraSans-SemiBold'),
+		url('/assets/fonts/firasanssemibold.woff2') format('woff2'),
+		url('/assets/fonts/firasanssemibold.woff') format('woff'),
+		url('/assets/fonts/firasanssemibold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans SemiBold Italic'),
+		local('FiraSans-SemiBoldItalic'),
+		url('/assets/fonts/firasanssemibolditalic.woff2') format('woff2'),
+		url('/assets/fonts/firasanssemibolditalic.woff') format('woff'),
+		url('/assets/fonts/firasanssemibolditalic.ttf') format('truetype');
+    font-weight: 600;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Bold'),
+		local('FiraSans-Bold'),
+		url('/assets/fonts/firasansbold.woff2') format('woff2'),
+		url('/assets/fonts/firasansbold.woff') format('woff'),
+		url('/assets/fonts/firasansbold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Bold Italic'),
+		local('FiraSans-BoldItalic'),
+		url('/assets/fonts/firasansbolditalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansbolditalic.woff') format('woff'),
+		url('/assets/fonts/firasansbolditalic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+}
+
+
+
+--- File: tmpl/assets/favicon/manifest.json ---
+{
+  "name": "Awesome Go",
+  "short_name": "Awesome-Go",
+  "icons": [
+    {
+      "src": "./android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "display": "standalone"
+}
+
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

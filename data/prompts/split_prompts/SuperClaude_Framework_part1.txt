@@ -1,0 +1,1392 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: SuperClaude_Framework
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── .claude
+│   ├── skills
+│   │   └── confidence-check
+│   └── settings.json
+├── plugins
+│   └── superclaude
+│       ├── .claude-plugin
+│       ├── agents
+│       ├── commands
+│       ├── core
+│       ├── hooks
+│       ├── mcp
+│       ├── modes
+│       ├── scripts
+│       └── skills
+├── scripts
+│   ├── ab_test_workflows.py
+│   ├── analyze_workflow_metrics.py
+│   ├── build_superclaude_plugin.py
+│   ├── cleanup.sh
+│   ├── publish.sh
+│   ├── sync_from_framework.py
+│   └── uninstall_legacy.sh
+├── skills
+│   └── confidence-check
+│       ├── confidence.ts
+│       └── SKILL.md
+├── src
+│   └── superclaude
+│       ├── agents
+│       ├── cli
+│       ├── commands
+│       ├── core
+│       ├── execution
+│       ├── hooks
+│       ├── mcp
+│       ├── modes
+│       ├── pm_agent
+│       ├── scripts
+│       ├── skills
+│       ├── __init__.py
+│       ├── __version__.py
+│       └── pytest_plugin.py
+├── .env.example
+├── AGENTS.md
+├── CHANGELOG.md
+├── CLAUDE.md
+├── CODE_OF_CONDUCT.md
+├── CODEOWNERS
+├── CONTRIBUTING.md
+├── DELETION_RATIONALE.md
+├── install.sh
+├── KNOWLEDGE.md
+├── LICENSE
+├── Makefile
+├── MANIFEST.in
+├── package.json
+├── PARALLEL_INDEXING_PLAN.md
+├── PLANNING.md
+├── PLUGIN_INSTALL.md
+├── PR_DOCUMENTATION.md
+├── PROJECT_INDEX.json
+├── PROJECT_INDEX.md
+├── pyproject.toml
+├── QUALITY_COMPARISON.md
+├── SECURITY.md
+├── setup.py
+├── TASK.md
+├── TEST_PLUGIN.md
+└── VERSION
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "@bifrost_inc/superclaude",
+  "version": "4.3.1",
+  "description": "SuperClaude Framework NPM wrapper - Official Node.js wrapper for the Python SuperClaude package. Enhances Claude Code with specialized commands and AI development tools.",
+  "scripts": {
+    "postinstall": "node ./bin/install.js",
+    "update": "node ./bin/update.js",
+    "lint": "eslint . --ext .js,.mjs,.cjs",
+    "test": "echo \"No tests defined yet\" && exit 0"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "author": {
+    "name": "SuperClaude Org",
+    "url": "https://github.com/SuperClaude-Org"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuperClaude-Org/SuperClaude_Framework.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SuperClaude-Org/SuperClaude_Framework/issues"
+  },
+  "homepage": "https://github.com/SuperClaude-Org/SuperClaude_Framework#readme",
+  "license": "MIT",
+  "keywords": [
+    "superclaude",
+    "ai",
+    "cli",
+    "pypi",
+    "python",
+    "wrapper",
+    "cross-platform",
+    "automation"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/NomenAK"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "preferGlobal": true,
+  "type": "commonjs"
+}
+
+```
+
+
+### pyproject.toml
+```
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "superclaude"
+version = "4.3.1"
+description = "AI-enhanced development framework for Claude Code - pytest plugin with optional skills"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Kazuki Nakai"},
+    {name = "NomenAK", email = "anton.knoery@gmail.com"},
+    {name = "Mithun Gowda B", email = "mithungowda.b7411@gmail.com"}
+]
+requires-python = ">=3.10"
+keywords = ["claude", "ai", "automation", "framework", "pytest", "plugin", "testing", "development"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Environment :: Console",
+]
+
+dependencies = [
+    "pytest>=7.0.0",
+    "click>=8.0.0",
+    "rich>=13.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest-cov>=4.0.0",
+    "pytest-benchmark>=4.0.0",
+    "scipy>=1.10.0",  # For A/B testing
+    "black>=22.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0",
+]
+test = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "scipy>=1.10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/SuperClaude-Org/SuperClaude_Framework"
+GitHub = "https://github.com/SuperClaude-Org/SuperClaude_Framework"
+"Bug Tracker" = "https://github.com/SuperClaude-Org/SuperClaude_Framework/issues"
+Documentation = "https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/main/README.md"
+
+# ⭐ CLI commands (hatchling format)
+[project.scripts]
+superclaude = "superclaude.cli.main:main"
+
+# ⭐ pytest plugin auto-discovery (most important!)
+[project.entry-points.pytest11]
+superclaude = "superclaude.pytest_plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/superclaude"]
+include = [
+    "src/**",
+    "plugins/**",
+]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src" = "superclaude/_src"
+"plugins" = "superclaude/_plugins"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/",
+    "plugins/",
+    "tests/",
+    "README.md",
+    "LICENSE",
+    "pyproject.toml",
+]
+exclude = [
+    "*.pyc",
+    "__pycache__",
+    ".git*",
+    ".venv*",
+    "*.egg-info",
+    ".DS_Store",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+... [file ini memiliki total 176 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+### setup.py
+```
+"""
+Setup.py for SuperClaude Framework
+
+This is a minimal setup.py that defers to pyproject.toml for configuration.
+Modern Python packaging uses pyproject.toml as the primary configuration file.
+"""
+
+from setuptools import setup
+
+# All configuration is now in pyproject.toml
+setup()
+
+```
+
+
+KODE SUMBER:
+
+--- File: setup.py ---
+"""
+Setup.py for SuperClaude Framework
+
+This is a minimal setup.py that defers to pyproject.toml for configuration.
+Modern Python packaging uses pyproject.toml as the primary configuration file.
+"""
+
+from setuptools import setup
+
+# All configuration is now in pyproject.toml
+setup()
+
+
+
+--- File: .env.example ---
+# SuperClaude Environment Variables
+# Copy this file to .env and fill in your actual values
+
+# PyPI API Tokens
+PYPI_API_TOKEN=pypi-your-production-token-here
+TEST_PYPI_API_TOKEN=pypi-your-test-token-here
+
+# GitHub Secrets (for CI/CD)
+# Add these to your GitHub repository settings:
+# Settings → Secrets and variables → Actions
+# PYPI_API_TOKEN=pypi-your-production-token-here
+# TEST_PYPI_API_TOKEN=pypi-your-test-token-here
+
+
+--- File: package.json ---
+{
+  "name": "@bifrost_inc/superclaude",
+  "version": "4.3.1",
+  "description": "SuperClaude Framework NPM wrapper - Official Node.js wrapper for the Python SuperClaude package. Enhances Claude Code with specialized commands and AI development tools.",
+  "scripts": {
+    "postinstall": "node ./bin/install.js",
+    "update": "node ./bin/update.js",
+    "lint": "eslint . --ext .js,.mjs,.cjs",
+    "test": "echo \"No tests defined yet\" && exit 0"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "author": {
+    "name": "SuperClaude Org",
+    "url": "https://github.com/SuperClaude-Org"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuperClaude-Org/SuperClaude_Framework.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SuperClaude-Org/SuperClaude_Framework/issues"
+  },
+  "homepage": "https://github.com/SuperClaude-Org/SuperClaude_Framework#readme",
+  "license": "MIT",
+  "keywords": [
+    "superclaude",
+    "ai",
+    "cli",
+    "pypi",
+    "python",
+    "wrapper",
+    "cross-platform",
+    "automation"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/NomenAK"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "preferGlobal": true,
+  "type": "commonjs"
+}
+
+
+
+--- File: pyproject.toml ---
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "superclaude"
+version = "4.3.1"
+description = "AI-enhanced development framework for Claude Code - pytest plugin with optional skills"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Kazuki Nakai"},
+    {name = "NomenAK", email = "anton.knoery@gmail.com"},
+    {name = "Mithun Gowda B", email = "mithungowda.b7411@gmail.com"}
+]
+requires-python = ">=3.10"
+keywords = ["claude", "ai", "automation", "framework", "pytest", "plugin", "testing", "development"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Environment :: Console",
+]
+
+dependencies = [
+    "pytest>=7.0.0",
+    "click>=8.0.0",
+    "rich>=13.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest-cov>=4.0.0",
+    "pytest-benchmark>=4.0.0",
+    "scipy>=1.10.0",  # For A/B testing
+    "black>=22.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0",
+]
+test = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "scipy>=1.10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/SuperClaude-Org/SuperClaude_Framework"
+GitHub = "https://github.com/SuperClaude-Org/SuperClaude_Framework"
+"Bug Tracker" = "https://github.com/SuperClaude-Org/SuperClaude_Framework/issues"
+Documentation = "https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/main/README.md"
+
+# ⭐ CLI commands (hatchling format)
+[project.scripts]
+superclaude = "superclaude.cli.main:main"
+
+# ⭐ pytest plugin auto-discovery (most important!)
+[project.entry-points.pytest11]
+superclaude = "superclaude.pytest_plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/superclaude"]
+include = [
+    "src/**",
+    "plugins/**",
+]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src" = "superclaude/_src"
+"plugins" = "superclaude/_plugins"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/",
+    "plugins/",
+    "tests/",
+    "README.md",
+    "LICENSE",
+    "pyproject.toml",
+]
+exclude = [
+    "*.pyc",
+    "__pycache__",
+    ".git*",
+    ".venv*",
+    "*.egg-info",
+    ".DS_Store",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--strict-markers",
+    "--tb=short",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "hallucination: Hallucination detection tests",
+    "performance: Performance benchmark tests",
+    "confidence_check: Pre-execution confidence assessment",
+    "self_check: Post-implementation validation",
+    "reflexion: Error learning and prevention",
+    "complexity: Task complexity level (simple, medium, complex)",
+]
+
+[tool.coverage.run]
+source = ["src/superclaude"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__pycache__/*",
+    "*/.*"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+show_missing = true
+
+[tool.black]
+line-length = 88
+target-version = ["py310", "py311", "py312"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+exclude = ["docs/"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]  # Line too long (handled by black)
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false  # Allow for gradual typing
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+
+
+
+--- File: src/superclaude/cli/main.py ---
+"""
+SuperClaude CLI Main Entry Point
+
+Provides command-line interface for SuperClaude operations.
+"""
+
+import sys
+from pathlib import Path
+
+import click
+
+from superclaude import __version__
+
+
+def _configure_console_encoding() -> None:
+    """
+    Ensure stdout and stderr streams handle UTF-8 and emoji characters without
+    crashing on legacy non-UTF-8 console encodings (e.g., Windows cp1252, cp437).
+    """
+    if sys.platform == "win32":
+        for stream in (sys.stdout, sys.stderr):
+            if stream is not None and hasattr(stream, "reconfigure"):
+                try:
+                    stream.reconfigure(encoding="utf-8", errors="replace")
+                except (AttributeError, OSError, ValueError):
+                    pass
+
+
+# Configure console encoding at module import time
+_configure_console_encoding()
+
+
+@click.group()
+@click.version_option(version=__version__, prog_name="SuperClaude")
+def main():
+    """
+    SuperClaude - AI-enhanced development framework for Claude Code
+
+    A pytest plugin providing PM Agent capabilities and optional skills system.
+    """
+    _configure_console_encoding()
+
+
+@main.command()
+@click.option(
+    "--target",
+    default="~/.claude/commands/sc",
+    help="Installation directory (default: ~/.claude/commands/sc)",
+)
+@click.option(
+    "--force",
+    is_flag=True,
+    help="Force reinstall if commands already exist",
+)
+@click.option(
+    "--list",
+    "list_only",
+    is_flag=True,
+    help="List available commands without installing",
+)
+def install(target: str, force: bool, list_only: bool):
+    """
+    Install SuperClaude commands to Claude Code
+
+    Installs all slash commands (/sc:research, /sc:index-repo, etc.) to your
+    ~/.claude/commands/sc directory so you can use them in Claude Code.
+
+    Examples:
+        superclaude install
+        superclaude install --force
+        superclaude install --list
+        superclaude install --target /custom/path
+    """
+    from .install_commands import (
+        install_agents,
+        install_commands,
+        list_available_agents,
+        list_available_commands,
+        list_installed_commands,
+    )
+
+    # List only mode
+    if list_only:
+        available = list_available_commands()
+        installed = list_installed_commands()
+
+        click.echo("📋 Available Commands:")
+        for cmd in available:
+            status = "✅ installed" if cmd in installed else "⬜ not installed"
+            click.echo(f"   /{cmd:20} {status}")
+
+        agents = list_available_agents()
+        click.echo(f"\n📋 Available Agents: {len(agents)}")
+        for agent in agents:
+            click.echo(f"   @{agent}")
+
+        click.echo(f"\nTotal: {len(available)} commands, {len(agents)} agents")
+        return
+
+    # Install commands
+    target_path = Path(target).expanduser()
+
+    click.echo(f"📦 Installing SuperClaude commands to {target_path}...")
+    click.echo()
+
+    success, message = install_commands(target_path=target_path, force=force)
+    click.echo(message)
+
+    # Also install agents to ~/.claude/agents/
+    click.echo()
+    click.echo("📦 Installing SuperClaude agents...")
+    click.echo()
+
+    agent_success, agent_message = install_agents(force=force)
+    click.echo(agent_message)
+
+    if not success or not agent_success:
+        sys.exit(1)
+
+
+@main.command()
+@click.option("--servers", "-s", multiple=True, help="Specific MCP servers to install")
+@click.option("--list", "list_only", is_flag=True, help="List available MCP servers")
+@click.option(
+    "--scope",
+    default="user",
+    type=click.Choice(["local", "project", "user"]),
+    help="Installation scope",
+)
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    help="Show what would be installed without actually installing",
+)
+def mcp(servers, list_only, scope, dry_run):
+    """
+    Install and manage MCP servers for Claude Code
+
+    Examples:
+        superclaude mcp --list
+        superclaude mcp --servers tavily --servers context7
+        superclaude mcp --scope project
+        superclaude mcp --dry-run
+    """
+    from .install_mcp import install_mcp_servers, list_available_servers
+
+    if list_only:
+        list_available_servers()
+        return
+
+    click.echo(f"🔌 Installing MCP servers (scope: {scope})...")
+    click.echo()
+
+    success, message = install_mcp_servers(
+        selected_servers=list(servers) if servers else None,
+        scope=scope,
+        dry_run=dry_run,
+    )
+
+    click.echo(message)
+
+    if not success:
+        sys.exit(1)
+
+
+@main.command()
+@click.option(
+    "--target",
+    default="~/.claude/commands/sc",
+    help="Installation directory (default: ~/.claude/commands/sc)",
+)
+def update(target: str):
+    """
+    Update SuperClaude commands to latest version
+
+    Re-installs all slash commands to match the current package version.
+    This is a convenience command equivalent to 'install --force'.
+
+    Example:
+        superclaude update
+        superclaude update --target /custom/path
+    """
+    from .install_commands import install_agents, install_commands
+
+    target_path = Path(target).expanduser()
+
+    click.echo(f"🔄 Updating SuperClaude commands to version {__version__}...")
+    click.echo()
+
+    success, message = install_commands(target_path=target_path, force=True)
+    click.echo(message)
+
+    click.echo()
+    agent_success, agent_message = install_agents(force=True)
+    click.echo(agent_message)
+
+    if not success or not agent_success:
+        sys.exit(1)
+
+
+@main.command()
+@click.argument("skill_name")
+@click.option(
+    "--target",
+    default="~/.claude/skills",
+    help="Installation directory (default: ~/.claude/skills)",
+)
+@click.option(
+    "--force",
+    is_flag=True,
+    help="Force reinstall if skill already exists",
+)
+def install_skill(skill_name: str, target: str, force: bool):
+    """
+    Install a SuperClaude skill to Claude Code
+
+    SKILL_NAME: Name of the skill to install (e.g., pm-agent)
+
+    Example:
+        superclaude install-skill pm-agent
+        superclaude install-skill pm-agent --target ~/.claude/skills --force
+    """
+    from .install_skill import install_skill_command
+
+    target_path = Path(target).expanduser()
+
+    click.echo(f"📦 Installing skill '{skill_name}' to {target_path}...")
+
+    success, message = install_skill_command(
+        skill_name=skill_name, target_path=target_path, force=force
+    )
+
+    if success:
+        click.echo(f"✅ {message}")
+    else:
+        click.echo(f"❌ {message}", err=True)
+        sys.exit(1)
+
+
+@main.command()
+@click.option(
+    "--verbose",
+    is_flag=True,
+    help="Show detailed diagnostic information",
+)
+def doctor(verbose: bool):
+    """
+    Check SuperClaude installation health
+
+    Verifies:
+        - pytest plugin loaded correctly
+        - Skills installed (if any)
+        - Configuration files present
+    """
+    from .doctor import run_doctor
+
+    click.echo("🔍 SuperClaude Doctor\n")
+
+    results = run_doctor(verbose=verbose)
+
+    # Display results
+    for check in results["checks"]:
+        status_symbol = "✅" if check["passed"] else "❌"
+        click.echo(f"{status_symbol} {check['name']}")
+
+        if verbose and check.get("details"):
+            for detail in check["details"]:
+                click.echo(f"    {detail}")
+
+    # Summary
+    click.echo()
+    total = len(results["checks"])
+    passed = sum(1 for check in results["checks"] if check["passed"])
+
+    if passed == total:
+        click.echo("✅ SuperClaude is healthy")
+    else:
+        click.echo(f"⚠️  {total - passed}/{total} checks failed")
+        sys.exit(1)
+
+
+@main.command()
+def version():
+    """Show SuperClaude version"""
+    click.echo(f"SuperClaude version {__version__}")
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+--- File: LICENSE ---
+MIT License
+
+Copyright (c) 2024 SuperClaude Framework Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+--- File: TASK.md ---
+# TASK.md
+
+**Current Tasks, Priorities, and Backlog for SuperClaude Framework**
+
+> This document tracks active development tasks, priorities, and the project backlog.
+> Read this file at the start of each development session to understand what needs to be done.
+
+**Last Updated**: 2025-11-12
+
+---
+
+## 🚨 **Critical Issues (Blocking Release)**
+
+### ✅ **COMPLETED**
+
+1. **[DONE]** Version inconsistency across files
+   - ✅ Fixed VERSION file, README files (commit bec0b0c)
+   - ✅ Updated package.json to 4.1.7
+   - ⚠️ Note: pyproject.toml intentionally uses 0.4.0 (Python package versioning)
+
+2. **[DONE]** Plugin system documentation misleading
+   - ✅ Added warnings to CLAUDE.md about v5.0 status
+   - ✅ Clarified README.md installation instructions
+   - ✅ Referenced issue #419 for tracking
+
+3. **[DONE]** Missing test directory
+   - ✅ Created tests/ directory structure
+   - ✅ Added comprehensive unit tests (confidence, self_check, reflexion, token_budget)
+   - ✅ Added integration tests for pytest plugin
+   - ✅ Added conftest.py with shared fixtures
+
+4. **[DONE]** Missing key documentation files
+   - ✅ Created PLANNING.md with architecture and rules
+   - ✅ Created TASK.md (this file)
+   - ✅ Created KNOWLEDGE.md with insights
+
+5. **[DONE]** UV dependency not installed
+   - ✅ UV installed by user
+   - 📝 TODO: Add UV installation docs to README
+
+---
+
+## 🔥 **High Priority (v4.1.7 Patch Release)**
+
+### 1. Complete Placeholder Implementations
+**Status**: TODO
+**File**: `src/superclaude/pm_agent/confidence.py`
+**Lines**: 144, 162, 180, 198
+
+**Issue**: Core confidence checker methods are placeholders:
+- `_no_duplicates()` - Should search codebase with Glob/Grep
+- `_architecture_compliant()` - Should read CLAUDE.md for tech stack
+- `_has_oss_reference()` - Should search GitHub for implementations
+- `_root_cause_identified()` - Should verify problem analysis
+
+**Impact**: Confidence checking not fully functional
+
+**Acceptance Criteria**:
+- [ ] Implement actual code search in `_no_duplicates()`
+- [ ] Read and parse CLAUDE.md in `_architecture_compliant()`
+- [ ] Integrate with web search for `_has_oss_reference()`
+- [ ] Add comprehensive validation in `_root_cause_identified()`
+- [ ] Add unit tests for each implementation
+- [ ] Update documentation with examples
+
+**Estimated Effort**: 4-6 hours
+**Priority**: HIGH
+
+---
+
+### 2. Fix .gitignore Contradictions
+**Status**: TODO
+**File**: `.gitignore`
+**Lines**: 102-106
+
+**Issue**: Contradictory patterns causing confusion:
+```gitignore
+.claude/           # Ignore directory
+!.claude/          # But don't ignore it?
+.claude/*          # Ignore contents
+!.claude/settings.json  # Except this file
+CLAUDE.md          # This file is tracked but listed here
+```
+
+**Solution**:
+- Remove `.claude/` from gitignore (it's project-specific)
+- Only ignore user-specific files: `.claude/history/`, `.claude/cache/`
+- Remove `CLAUDE.md` from gitignore (it's project documentation)
+
+**Acceptance Criteria**:
+- [ ] Update .gitignore with correct patterns
+- [ ] Verify tracked files remain tracked
+- [ ] Test on fresh clone
+
+**Estimated Effort**: 30 minutes
+**Priority**: MEDIUM
+
+---
+
+### 3. Add UV Installation Documentation
+**Status**: TODO
+**Files**: `README.md`, `CLAUDE.md`, `docs/getting-started/installation.md`
+
+**Issue**: CLAUDE.md requires UV but doesn't document installation
+
+**Solution**:
+- Add UV installation instructions to README
+- Add fallback commands for users without UV
+- Document UV benefits (virtual env management, speed)
+
+**Acceptance Criteria**:
+- [ ] Add UV installation section to README
+- [ ] Provide platform-specific install commands
+- [ ] Add fallback examples (python -m pytest vs uv run pytest)
+- [ ] Update CLAUDE.md with UV setup instructions
+
+**Estimated Effort**: 1-2 hours
+**Priority**: MEDIUM
+
+---
+
+### 4. Run Test Suite and Fix Issues
+**Status**: TODO
+
+**Tasks**:
+- [ ] Run `uv run pytest -v`
+- [ ] Fix any failing tests
+- [ ] Verify all fixtures work correctly
+- [ ] Check test coverage: `uv run pytest --cov=superclaude`
+- [ ] Aim for >80% coverage
+
+**Estimated Effort**: 2-4 hours
+**Priority**: HIGH
+
+---
+
+## 📋 **Medium Priority (v4.3.0 Minor Release)**
+
+### 5. Implement Mindbase Integration
+**Status**: TODO
+**File**: `src/superclaude/pm_agent/reflexion.py`
+**Line**: 173
+
+**Issue**: TODO comment for Mindbase MCP integration
+
+**Context**: Reflexion pattern should persist learned errors to Mindbase MCP for cross-session learning
+
+**Acceptance Criteria**:
+- [ ] Research Mindbase MCP API
+- [ ] Implement connection to Mindbase
+- [ ] Add error persistence to Mindbase
+- [ ] Add error retrieval from Mindbase
+- [ ] Make Mindbase optional (graceful degradation)
+- [ ] Add integration tests
+- [ ] Document usage
+
+**Estimated Effort**: 6-8 hours
+**Priority**: MEDIUM
+**Blocked by**: Mindbase MCP availability
+
+---
+
+### 6. Add Comprehensive Documentation
+**Status**: IN PROGRESS
+
+**Remaining tasks**:
+- [ ] Add API reference documentation
+- [ ] Create tutorial for PM Agent patterns
+- [ ] Add more examples to KNOWLEDGE.md
+- [ ] Document MCP server integration
+- [ ] Create video walkthrough (optional)
+
+**Estimated Effort**: 8-10 hours
+**Priority**: MEDIUM
+
+---
+
+### 7. Improve CLI Commands
+**Status**: TODO
+**File**: `src/superclaude/cli/main.py`
+
+**Enhancements**:
+- [ ] Add `superclaude init` command (initialize project)
+- [ ] Add `superclaude check` command (run confidence check)
+- [ ] Add `superclaude validate` command (run self-check)
+- [ ] Improve `superclaude doctor` output
+- [ ] Add progress indicators
+
+**Estimated Effort**: 4-6 hours
+**Priority**: MEDIUM
+
+---
+
+## 🔮 **Long-term Goals (v5.0 Major Release)**
+
+### 8. TypeScript Plugin System
+**Status**: PLANNED
+**Issue**: [#419](https://github.com/SuperClaude-Org/SuperClaude_Framework/issues/419)
+
+**Description**: Complete plugin system architecture allowing:
+- Project-local plugin detection via `.claude-plugin/plugin.json`
+- Plugin marketplace distribution
+- TypeScript-based plugin development
+- Auto-loading of agents, commands, hooks, skills
+
+**Milestones**:
+- [ ] Design plugin manifest schema
+- [ ] Implement plugin discovery mechanism
+- [ ] Create plugin SDK (TypeScript)
+- [ ] Build plugin marketplace backend
+- [ ] Migrate existing commands to plugin format
+- [ ] Add plugin CLI commands
+- [ ] Write plugin development guide
+
+**Estimated Effort**: 40-60 hours
+**Priority**: LOW (v5.0)
+**Status**: Proposal phase
+
+---
+
+### 9. Enhanced Parallel Execution
+**Status**: PLANNED
+
+**Description**: Advanced parallel execution patterns:
+- Automatic dependency detection
+- Parallel wave optimization
+- Resource pooling
+- Failure recovery strategies
+
+**Estimated Effort**: 20-30 hours
+**Priority**: LOW (v5.0)
+
+---
+
+### 10. Advanced MCP Integration
+**Status**: PLANNED
+
+**Description**: Deep integration with MCP servers:
+- Serena: Code understanding (2-3x faster)
+- Sequential: Token-efficient reasoning (30-50% reduction)
+- Tavily: Enhanced web research
+- Context7: Official docs integration
+- Mindbase: Cross-session memory
+
+**Estimated Effort**: 30-40 hours
+**Priority**: LOW (v5.0)
+
+---
+
+## 🐛 **Known Issues**
+
+### Non-Critical Bugs
+
+1. **Unused methods in confidence.py**
+   - `_has_existing_patterns()` and `_has_clear_path()` defined but never called
+   - Consider removing or integrating into assess()
+   - Priority: LOW
+
+2. **sys.path manipulation in cli/main.py**
+   - Line 12: `sys.path.insert(0, ...)` shouldn't be necessary
+   - Should rely on proper package installation
+   - Priority: LOW
+
+3. **package.json references deleted bin/ files**
+   - Lines 6-7: postinstall/update scripts reference non-existent files
+   - Need to update or remove these scripts
+   - Priority: MEDIUM
+
+---
+
+## 📊 **Metrics and Goals**
+
+### Test Coverage Goals
+- Current: 0% (tests just created)
+- Target v4.1.7: 50%
+- Target v4.3.0: 80%
+- Target v5.0: 90%
+
+### Documentation Goals
+- Current: 60% (good README, missing details)
+- Target v4.1.7: 70%
+- Target v4.3.0: 85%
+- Target v5.0: 95%
+
+### Performance Goals
+- Parallel execution: 3.5x speedup (already achieved)
+- Token efficiency: 30-50% reduction with proper budgeting
+- Confidence check ROI: 25-250x token savings
+
+---
+
+## 🔄 **Backlog (Unprioritized)**
+
+- [ ] Add pre-commit hooks
+- [ ] Set up CI/CD pipeline
+- [ ] Add benchmark suite
+- [ ] Create Docker image
+- [ ] Add telemetry (opt-in)
+- [ ] Create VS Code extension
+- [ ] Add interactive tutorials
+- [ ] Implement agent orchestration
+- [ ] Add workflow automation
+- [ ] Create plugin templates
+
+---
+
+## 📝 **Notes for Contributors**
+
+### How to Use This File
+
+1. **Starting work**: Pick a task from "High Priority" section
+2. **Completing a task**: Move to "Completed" and update status
+3. **Adding a task**: Add to appropriate priority section with:
+   - Clear description
+   - Acceptance criteria
+   - Estimated effort
+   - Priority level
+
+### Task Status Values
+- **TODO**: Not started
+- **IN PROGRESS**: Currently being worked on
+- **BLOCKED**: Waiting on external dependency
+- **REVIEW**: Awaiting code review
+- **DONE**: Completed and merged
+
+### Priority Levels
+- **CRITICAL**: Blocking release, must fix immediately
+- **HIGH**: Important for next release
+- **MEDIUM**: Nice to have, plan for upcoming release
+- **LOW**: Future enhancement, no immediate timeline
+
+---
+
+## 🤝 **Need Help?**
+
+- **Questions about tasks**: Open an issue on GitHub
+- **Want to pick up a task**: Comment on related issue or PR
+- **Stuck on implementation**: Check KNOWLEDGE.md for insights
+- **Architecture questions**: Review PLANNING.md
+
+---
+
+*This file is actively maintained and updated frequently. Check back often for new tasks and priorities.*
+
+**Next Review Date**: 2025-11-19 (weekly review)
+
+
+
+--- File: VERSION ---
+4.3.1
+
+
+
+--- File: Makefile ---
+.PHONY: install test test-plugin doctor verify clean lint format build-plugin sync-plugin-repo uninstall-legacy help
+
+# Installation (local source, editable) - RECOMMENDED
+install:
+	@echo "🔧 Installing SuperClaude Framework (development mode)..."
+	uv pip install -e ".[dev]"
+	@echo ""
+	@echo "✅ Installation complete!"
+	@echo "   Run 'make verify' to check installation"
+
+# Run tests
+test:
+	@echo "Running tests..."
+	uv run pytest
+
+# Test pytest plugin loading
+test-plugin:
+	@echo "Testing pytest plugin auto-discovery..."
+	@uv run python -m pytest --trace-config 2>&1 | grep -A2 "registered third-party plugins:" | grep superclaude && echo "✅ Plugin loaded successfully" || echo "❌ Plugin not loaded"
+
+# Run doctor command
+doctor:
+	@echo "Running SuperClaude health check..."
+	@uv run superclaude doctor
+
+# Verify Phase 1 installation
+verify:
+	@echo "🔍 Phase 1 Installation Verification"
+	@echo "======================================"
+	@echo ""
+	@echo "1. Package location:"
+	@uv run python -c "import superclaude; print(f'   {superclaude.__file__}')"
+	@echo ""
+	@echo "2. Package version:"
+	@uv run superclaude --version | sed 's/^/   /'
+	@echo ""
+	@echo "3. Pytest plugin:"
+	@uv run python -m pytest --trace-config 2>&1 | grep "registered third-party plugins:" -A2 | grep superclaude | sed 's/^/   /' && echo "   ✅ Plugin loaded" || echo "   ❌ Plugin not loaded"
+	@echo ""
+	@echo "4. Health check:"
+	@uv run superclaude doctor | grep "SuperClaude is healthy" > /dev/null && echo "   ✅ All checks passed" || echo "   ❌ Some checks failed"
+	@echo ""
+	@echo "======================================"
+	@echo "✅ Phase 1 verification complete"
+
+# Linting
+lint:
+	@echo "Running linter..."
+	uv run ruff check .
+
+# Format code
+format:
+	@echo "Formatting code..."
+	uv run ruff format .
+
+# Clean build artifacts
+clean:
+	@echo "Cleaning build artifacts..."
+	rm -rf build/ dist/ *.egg-info
+	find . -type d -name __pycache__ -exec rm -rf {} +
+	find . -type d -name .pytest_cache -exec rm -rf {} +
+	find . -type d -name .ruff_cache -exec rm -rf {} +
+
+PLUGIN_DIST := dist/plugins/superclaude
+PLUGIN_REPO ?= ../SuperClaude_Plugin
+
+.PHONY: build-plugin
+build-plugin: ## Build SuperClaude plugin artefacts into dist/
+	@echo "🛠️  Building SuperClaude plugin from unified sources..."
+	@uv run python scripts/build_superclaude_plugin.py
+
+.PHONY: sync-plugin-repo
+sync-plugin-repo: build-plugin ## Sync built plugin artefacts into ../SuperClaude_Plugin
+	@if [ ! -d "$(PLUGIN_REPO)" ]; then \
+		echo "❌ Target plugin repository not found at $(PLUGIN_REPO)"; \
+		echo "   Set PLUGIN_REPO=/path/to/SuperClaude_Plugin when running make."; \
+		exit 1; \
+	fi
+	@echo "📦 Syncing artefacts to $(PLUGIN_REPO)..."
+	@rsync -a --delete $(PLUGIN_DIST)/agents/ $(PLUGIN_REPO)/agents/
+	@rsync -a --delete $(PLUGIN_DIST)/commands/ $(PLUGIN_REPO)/commands/
+	@rsync -a --delete $(PLUGIN_DIST)/hooks/ $(PLUGIN_REPO)/hooks/
+	@rsync -a --delete $(PLUGIN_DIST)/scripts/ $(PLUGIN_REPO)/scripts/
+	@rsync -a --delete $(PLUGIN_DIST)/skills/ $(PLUGIN_REPO)/skills/
+	@rsync -a --delete $(PLUGIN_DIST)/.claude-plugin/ $(PLUGIN_REPO)/.claude-plugin/
+	@echo "✅ Sync complete."
+
+# Translate README to multiple languages using Neural CLI
+translate:
+	@echo "🌐 Translating README using Neural CLI (Ollama + qwen2.5:3b)..."
+	@if [ ! -f ~/.local/bin/neural-cli ]; then \
+		echo "📦 Installing neural-cli..."; \
+		mkdir -p ~/.local/bin; \
+		ln -sf ~/github/neural/src-tauri/target/release/neural-cli ~/.local/bin/neural-cli; \
+		echo "✅ neural-cli installed to ~/.local/bin/"; \
+	fi
+	@echo ""
+	@echo "🇨🇳 Translating to Simplified Chinese..."
+	@~/.local/bin/neural-cli translate README.md --from English --to "Simplified Chinese" --output README-zh.md
+	@echo ""
+	@echo "🇯🇵 Translating to Japanese..."
+	@~/.local/bin/neural-cli translate README.md --from English --to Japanese --output README-ja.md
+	@echo ""
+	@echo "✅ Translation complete!"
+	@echo "📝 Files updated: README-zh.md, README-ja.md"
+
+# Show help
+help:
+	@echo "SuperClaude Framework - Available commands:"
+	@echo ""
+	@echo "🚀 Quick Start:"
+	@echo "  make install         - Install in development mode (RECOMMENDED)"
+	@echo "  make verify          - Verify installation is working"
+	@echo ""
+	@echo "🔧 Development:"
+	@echo "  make test            - Run test suite"
+	@echo "  make test-plugin     - Test pytest plugin auto-discovery"
+	@echo "  make doctor          - Run health check"
+	@echo "  make lint            - Run linter (ruff check)"
+	@echo "  make format          - Format code (ruff format)"
+	@echo "  make clean           - Clean build artifacts"
+	@echo ""
+	@echo "🔌 Plugin Packaging:"
+	@echo "  make build-plugin    - Build SuperClaude plugin artefacts into dist/"
+	@echo "  make sync-plugin-repo - Sync artefacts into ../SuperClaude_Plugin"
+	@echo ""
+	@echo "📚 Documentation:"
+	@echo "  make translate       - Translate README to Chinese and Japanese"
+	@echo ""
+	@echo "🧹 Cleanup:"
+	@echo "  make uninstall-legacy - Remove old SuperClaude files from ~/.claude"
+	@echo "  make help            - Show this help message"
+
+# Remove legacy SuperClaude files from ~/.claude directory
+uninstall-legacy:
+	@echo "🧹 Cleaning up legacy SuperClaude files..."
+	@bash scripts/uninstall_legacy.sh
+	@echo ""
+
+
+
+--- File: AGENTS.md ---
+# Repository Guidelines
+
+## Project Structure & Module Organization
+- `src/superclaude/` holds the Python package and pytest plugin entrypoints.
+- `tests/` contains Python integration/unit suites; markers map to features in `pyproject.toml`.
+- `pm/`, `research/`, and `index/` house TypeScript agents with standalone `package.json`.
+- `skills/` holds runtime skills (e.g., `confidence-check`); `commands/` documents scripted Claude commands.
+- `docs/` provides reference packs; start with `docs/developer-guide` for workflow expectations.
+
+## Build, Test, and Development Commands
+- `make install` installs the framework editable via `uv pip install -e ".[dev]"`.
+- `make test` runs `uv run pytest` across `tests/`.
+- `make doctor` or `make verify` check CLI wiring and plugin health.
+- `make lint` and `make format` delegate to Ruff; run after significant edits.
+- TypeScript agents: inside `pm/`, run `npm install` once, then `npm test` or `npm run build`; repeat for `research/` and `index/`.
+
+## Coding Style & Naming Conventions
+- Python: 4-space indentation, Black line length 88, Ruff `E,F,I,N,W`; prefer snake_case for modules/functions and PascalCase for classes.
+- Keep pytest markers explicit (`@pytest.mark.unit`, etc.) and match file names `test_*.py`.
+- TypeScript: rely on project `tsconfig.json`; keep filenames kebab-case and exported classes PascalCase; align with existing PM agent modules.
+- Reserve docstrings or inline comments for non-obvious orchestration; let clear naming do the heavy lifting.
+
+## Testing Guidelines
+- Default to `make test`; add `uv run pytest -m unit` to scope runs during development.
+- When changes touch CLI or plugin startup, extend integration coverage in `tests/test_pytest_plugin.py`.
+- Respect coverage focus on `src/superclaude` (`tool.coverage.run`); adjust configuration instead of skipping logic.
+- For TypeScript agents, add Jest specs under `__tests__/*.test.ts` and keep coverage thresholds satisfied via `npm run test:coverage`.
+
+## Commit & Pull Request Guidelines
+- Follow Conventional Commits (`feat:`, `fix:`, `refactor:`) as seen in `git log`; keep present-tense summaries under ~72 chars.
+- Group related file updates per commit to simplify bisects and release notes.
+- Before opening a PR, run `make lint`, `make format`, and `make test`; include summaries of verification steps in the PR description.
+- Reference linked issues (`Closes #123`) and, for agent workflow changes, add brief reproduction notes; screenshots only when docs change.
+- Tag reviewers listed in `CODEOWNERS` when touching owned directories.
+
+## Plugin Deployment Tips
+- Use `make install-plugin` to mirror the development plugin into `~/.claude/plugins/pm-agent`; prefer `make reinstall-plugin` after local iterations.
+- Validate plugin detection with `make test-plugin` before sharing artifact links or release notes.
+
+
+

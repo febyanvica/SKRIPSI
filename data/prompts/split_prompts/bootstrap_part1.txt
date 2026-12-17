@@ -1,0 +1,963 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: bootstrap
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── .cursor
+│   └── skills
+│       └── bootstrap-release
+├── js
+│   └── src
+│       ├── dom
+│       ├── util
+│       ├── alert.ts
+│       ├── base-component.ts
+│       ├── button.ts
+│       ├── carousel.ts
+│       ├── collapse.ts
+│       ├── combobox.ts
+│       ├── datepicker.ts
+│       ├── dialog-base.ts
+│       ├── dialog.ts
+│       ├── drawer.ts
+│       ├── index.ts
+│       ├── menu.ts
+│       ├── nav-overflow.ts
+│       ├── otp-input.ts
+│       ├── popover.ts
+│       ├── range.ts
+│       ├── scrollspy.ts
+│       ├── strength.ts
+│       ├── tab.ts
+│       ├── toast.ts
+│       ├── toggler.ts
+│       └── tooltip.ts
+├── nuget
+│   ├── bootstrap.nuspec
+│   └── bootstrap.sass.nuspec
+├── scss
+│   ├── buttons
+│   │   ├── _button-group.scss
+│   │   ├── _button.scss
+│   │   ├── _close.scss
+│   │   └── index.scss
+│   ├── content
+│   │   ├── _blockquote.scss
+│   │   ├── _images.scss
+│   │   ├── _lists.scss
+│   │   ├── _prose.scss
+│   │   ├── _reboot.scss
+│   │   ├── _tables.scss
+│   │   └── index.scss
+│   ├── forms
+│   │   ├── _check.scss
+│   │   ├── _combobox-control.scss
+│   │   ├── _combobox.scss
+│   │   ├── _datepicker.scss
+│   │   ├── _floating-labels.scss
+│   │   ├── _form-adorn.scss
+│   │   ├── _form-control.scss
+│   │   ├── _form-field.scss
+│   │   ├── _form-range.scss
+│   │   ├── _form-text.scss
+│   │   ├── _input-group.scss
+│   │   ├── _labels.scss
+│   │   ├── _otp-input.scss
+│   │   ├── _radio.scss
+│   │   ├── _strength.scss
+│   │   ├── _switch.scss
+│   │   ├── _validation.scss
+│   │   └── index.scss
+│   ├── helpers
+│   │   ├── _focus-ring.scss
+│   │   ├── _hover-lift.scss
+│   │   ├── _icon-link.scss
+│   │   ├── _position.scss
+│   │   ├── _stacks.scss
+│   │   ├── _stretched-link.scss
+│   │   ├── _text-truncation.scss
+│   │   ├── _theme-colors.scss
+│   │   ├── _visually-hidden.scss
+│   │   ├── _vr.scss
+│   │   └── index.scss
+│   ├── layout
+│   │   ├── _breakpoints.scss
+│   │   ├── _containers.scss
+│   │   ├── _grid.scss
+│   │   └── index.scss
+│   ├── mixins
+│   │   ├── _backdrop.scss
+│   │   ├── _border-radius.scss
+│   │   ├── _box-shadow.scss
+│   │   ├── _color-mode.scss
+│   │   ├── _color-scheme.scss
+│   │   ├── _deprecate.scss
+│   │   ├── _dialog-shared.scss
+│   │   ├── _focus-ring.scss
+│   │   ├── _forced-colors.scss
+│   │   ├── _form-validation.scss
+│   │   ├── _gradients.scss
+│   │   ├── _grid.scss
+│   │   ├── _image.scss
+│   │   ├── _lists.scss
+│   │   ├── _mask-icon.scss
+│   │   ├── _reset-text.scss
+│   │   ├── _resize.scss
+│   │   ├── _text-truncate.scss
+│   │   ├── _tokens.scss
+│   │   ├── _transition.scss
+│   │   ├── _utilities.scss
+│   │   ├── _visually-hidden.scss
+│   │   └── index.scss
+│   ├── utilities
+│   │   └── _api.scss
+│   ├── _accordion.scss
+│   ├── _alert.scss
+│   ├── _avatar.scss
+│   ├── _badge.scss
+│   ├── _banner.scss
+│   ├── _breadcrumb.scss
+│   ├── _card.scss
+│   ├── _carousel.scss
+│   ├── _chip.scss
+│   ├── _colors.scss
+│   ├── _config.scss
+│   ├── _dialog.scss
+│   ├── _drawer.scss
+│   ├── _functions.scss
+│   ├── _list-group.scss
+│   ├── _menu.scss
+│   ├── _nav-overflow.scss
+│   ├── _nav.scss
+│   ├── _navbar.scss
+│   ├── _pagination.scss
+│   ├── _placeholder.scss
+│   ├── _popover.scss
+│   ├── _progress.scss
+│   ├── _root.scss
+│   ├── _spinner.scss
+│   ├── _stepper.scss
+│   ├── _theme.scss
+│   ├── _toasts.scss
+│   ├── _tooltip.scss
+│   ├── _transitions.scss
+│   ├── _utilities.scss
+│   ├── bootstrap-grid.scss
+│   ├── bootstrap-reboot.scss
+│   ├── bootstrap-utilities.scss
+│   └── bootstrap.scss
+├── site
+│   ├── data
+│   │   ├── breakpoints.yml
+│   │   ├── colors.yml
+│   │   ├── docs-versions.yml
+│   │   ├── examples.yml
+│   │   ├── icons.yml
+│   │   ├── plugins.yml
+│   │   ├── sidebar.yml
+│   │   └── theme-colors.yml
+│   ├── src
+│   │   ├── assets
+│   │   ├── components
+│   │   ├── content
+│   │   ├── layouts
+│   │   ├── libs
+│   │   ├── pages
+│   │   ├── plugins
+│   │   ├── scss
+│   │   ├── types
+│   │   ├── content.config.ts
+│   │   └── env.d.ts
+│   ├── static
+│   │   ├── CNAME
+│   │   └── sw.js
+│   ├── astro.config.ts
+│   ├── postcss.config.cjs
+│   └── tsconfig.json
+├── skills
+│   ├── bootstrap-color-system
+│   │   └── SKILL.md
+│   ├── bootstrap-component
+│   │   └── SKILL.md
+│   ├── bootstrap-component-js
+│   │   └── SKILL.md
+│   ├── bootstrap-npm
+│   │   └── SKILL.md
+│   ├── bootstrap-parcel
+│   │   └── SKILL.md
+│   ├── bootstrap-utility-api
+│   │   └── SKILL.md
+│   ├── bootstrap-v4-v6-migration
+│   │   └── SKILL.md
+│   ├── bootstrap-v5-v6-migration
+│   │   └── SKILL.md
+│   ├── bootstrap-v6-install
+│   │   └── SKILL.md
+│   ├── bootstrap-vite
+│   │   └── SKILL.md
+│   └── bootstrap-webpack
+│       └── SKILL.md
+├── AGENTS.md
+├── CODE_OF_CONDUCT.md
+├── composer.json
+├── config.yml
+├── eslint.config.js
+├── LICENSE
+├── package-lock.json
+├── package.js
+├── package.json
+├── pagefind.yml
+├── SECURITY.md
+├── stylelint.config.mjs
+└── tsconfig.json
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "bootstrap",
+  "description": "The most popular front-end framework for developing responsive, mobile first projects on the web.",
+  "version": "6.0.0-alpha.2",
+  "bootstrap": {
+    "versionShort": "6.0"
+  },
+  "keywords": [
+    "css",
+    "sass",
+    "mobile-first",
+    "responsive",
+    "front-end",
+    "framework",
+    "web"
+  ],
+  "homepage": "https://getbootstrap.com/",
+  "author": "The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twbs/bootstrap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/twbs/bootstrap/issues"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/twbs"
+    },
+    {
+      "type": "opencollective",
+      "url": "https://opencollective.com/bootstrap"
+    }
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./js/src/*.ts",
+    "./js/dist/*.js",
+    "./dist/js/*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./js/dist/index.d.ts",
+      "default": "./js/dist/index.js"
+    },
+    "./js/src/*.js": "./js/dist/*.js",
+    "./js/src/*": "./js/src/*",
+    "./js/dist/*": "./js/dist/*",
+    "./dist/js/*": "./dist/js/*",
+    "./dist/css/*": "./dist/css/*",
+    "./scss/*": "./scss/*"
+  },
+  "sass": "scss/bootstrap.scss",
+  "style": "dist/css/bootstrap.css",
+  "scripts": {
+    "start": "npm-run-all --parallel watch docs-serve",
+    "bundlewatch": "bundlewatch --config .bundlewatch.config.json",
+    "bundlewatch:fix": "node build/bundlewatch-fix.mjs",
+    "bundlewatch:table": "node build/bundlewatch-table.mjs",
+    "css": "npm-run-all css-compile css-prefix css-minify css-docs",
+    "css-compile": "sass --style expanded --source-map --embed-sources --no-error-css scss/bootstrap.scss:dist/css/bootstrap.css scss/bootstrap-grid.scss:dist/css/bootstrap-grid.css scss/bootstrap-reboot.scss:dist/css/bootstrap-reboot.css scss/bootstrap-utilities.scss:dist/css/bootstrap-utilities.css",
+    "css-docs": "node build/generate-utilities-json.mjs",
+    "css-lint": "npm-run-all --aggregate-output --continue-on-error --parallel css-lint-*",
+    "css-lint-stylelint": "stylelint \"**/*.{css,scss}\" --cache --cache-location .cache/.stylelintcache",
+    "css-lint-imports": "node build/check-unused-imports.mjs scss/ site/src/scss/",
+    "css-lint-vars": "fusv scss/ site/src/scss/",
+    "css-minify": "npm-run-all --aggregate-output --parallel css-minify-*",
+    "css-minify-main": "node build/css-minify.mjs",
+    "css-prefix": "npm-run-all --aggregate-output --parallel css-prefix-*",
+    "css-prefix-main": "postcss --config build/postcss.config.mjs --replace \"dist/css/*.css\" \"!dist/css/*.min.css\" \"!dist/css/*.tmp.css\"",
+    "css-prefix-examples": "postcss --config build/postcss.config.mjs --replace \"site/src/assets/examples/**/*.css\"",
+    "css-test": "jasmine --config=scss/tests/jasmine.cjs",
+    "css-test-grid": "node build/test-grid-layout.mjs",
+    "js": "npm-run-all --aggregate-output --parallel js-emit-types js-build",
+    "js-build": "npm-run-all js-compile js-minify",
+    "js-compile": "npm-run-all --aggregate-output --parallel js-compile-*",
+    "js-compile-standalone": "rolldown --environment BUNDLE:false --config build/rolldown.config.mjs --sourcemap",
+    "js-compile-bundle": "rolldown --environment BUNDLE:true --config build/rolldown.config.mjs --sourcemap",
+    "js-compile-plugins": "node build/build-plugins.mjs",
+    "js-emit-types": "tsc --project build/tsconfig.dts.json",
+    "js-lint": "eslint --cache --cache-location .cache/.eslintcache --report-unused-disable-directives .",
+    "js-typecheck": "tsc --noEmit",
+    "js-typecheck-dist": "tsc --project js/tests/types/tsconfig.consumer.json",
+    "js-minify": "npm-run-all --aggregate-output --parallel js-minify-*",
+    "js-minify-standalone": "terser --compress passes=2 --mangle --comments \"/^!/\" --source-map \"content=dist/js/bootstrap.js.map,includeSources,url=bootstrap.min.js.map\" --output dist/js/bootstrap.min.js dist/js/bootstrap.js",
+    "js-minify-bundle": "terser --compress passes=2 --mangle --comments \"/^!/\" --source-map \"content=dist/js/bootstrap.bundle.js.map,includeSources,url=bootstrap.bundle.min.js.map\" --output dist/js/bootstrap.bundle.min.js dist/js/bootstrap.bundle.js",
+    "js-test": "npm-run-all --aggregate-output --parallel js-test-unit js-test-integration-*",
+    "js-debug": "cross-env DEBUG=true vitest --config js/tests/vitest.config.mts",
+    "js-test-unit": "vitest run --config js/tests/vitest.config.mts --coverage",
+    "js-test-integration-bundle": "rolldown --config js/tests/integration/rolldown.bundle.mjs",
+    "js-test-integration-modularity": "rolldown --config js/tests/integration/rolldown.bundle-modularity.mjs",
+    "lint": "npm-run-all --aggregate-output --continue-on-error --parallel js-lint js-typecheck css-lint lockfile-lint docs-mdx docs-md docs-lint docs-typecheck",
+    "docs": "npm-run-all docs-build docs-lint",
+    "docs-build": "npm run astro-build",
+    "docs-compile": "npm run docs-build",
+    "docs-html-validate": "node build/html-validate.mjs",
+    "docs-mdx": "markdownlint \"site/src/content/**/*.mdx\"",
+    "docs-md": "markdownlint \"*.md\" \"skills/**/*.md\"",
+
+... [file ini memiliki total 213 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "name": "bootstrap",
+  "description": "The most popular front-end framework for developing responsive, mobile first projects on the web.",
+  "version": "6.0.0-alpha.2",
+  "bootstrap": {
+    "versionShort": "6.0"
+  },
+  "keywords": [
+    "css",
+    "sass",
+    "mobile-first",
+    "responsive",
+    "front-end",
+    "framework",
+    "web"
+  ],
+  "homepage": "https://getbootstrap.com/",
+  "author": "The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twbs/bootstrap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/twbs/bootstrap/issues"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/twbs"
+    },
+    {
+      "type": "opencollective",
+      "url": "https://opencollective.com/bootstrap"
+    }
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./js/src/*.ts",
+    "./js/dist/*.js",
+    "./dist/js/*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./js/dist/index.d.ts",
+      "default": "./js/dist/index.js"
+    },
+    "./js/src/*.js": "./js/dist/*.js",
+    "./js/src/*": "./js/src/*",
+    "./js/dist/*": "./js/dist/*",
+    "./dist/js/*": "./dist/js/*",
+    "./dist/css/*": "./dist/css/*",
+    "./scss/*": "./scss/*"
+  },
+  "sass": "scss/bootstrap.scss",
+  "style": "dist/css/bootstrap.css",
+  "scripts": {
+    "start": "npm-run-all --parallel watch docs-serve",
+    "bundlewatch": "bundlewatch --config .bundlewatch.config.json",
+    "bundlewatch:fix": "node build/bundlewatch-fix.mjs",
+    "bundlewatch:table": "node build/bundlewatch-table.mjs",
+    "css": "npm-run-all css-compile css-prefix css-minify css-docs",
+    "css-compile": "sass --style expanded --source-map --embed-sources --no-error-css scss/bootstrap.scss:dist/css/bootstrap.css scss/bootstrap-grid.scss:dist/css/bootstrap-grid.css scss/bootstrap-reboot.scss:dist/css/bootstrap-reboot.css scss/bootstrap-utilities.scss:dist/css/bootstrap-utilities.css",
+    "css-docs": "node build/generate-utilities-json.mjs",
+    "css-lint": "npm-run-all --aggregate-output --continue-on-error --parallel css-lint-*",
+    "css-lint-stylelint": "stylelint \"**/*.{css,scss}\" --cache --cache-location .cache/.stylelintcache",
+    "css-lint-imports": "node build/check-unused-imports.mjs scss/ site/src/scss/",
+    "css-lint-vars": "fusv scss/ site/src/scss/",
+    "css-minify": "npm-run-all --aggregate-output --parallel css-minify-*",
+    "css-minify-main": "node build/css-minify.mjs",
+    "css-prefix": "npm-run-all --aggregate-output --parallel css-prefix-*",
+    "css-prefix-main": "postcss --config build/postcss.config.mjs --replace \"dist/css/*.css\" \"!dist/css/*.min.css\" \"!dist/css/*.tmp.css\"",
+    "css-prefix-examples": "postcss --config build/postcss.config.mjs --replace \"site/src/assets/examples/**/*.css\"",
+    "css-test": "jasmine --config=scss/tests/jasmine.cjs",
+    "css-test-grid": "node build/test-grid-layout.mjs",
+    "js": "npm-run-all --aggregate-output --parallel js-emit-types js-build",
+    "js-build": "npm-run-all js-compile js-minify",
+    "js-compile": "npm-run-all --aggregate-output --parallel js-compile-*",
+    "js-compile-standalone": "rolldown --environment BUNDLE:false --config build/rolldown.config.mjs --sourcemap",
+    "js-compile-bundle": "rolldown --environment BUNDLE:true --config build/rolldown.config.mjs --sourcemap",
+    "js-compile-plugins": "node build/build-plugins.mjs",
+    "js-emit-types": "tsc --project build/tsconfig.dts.json",
+    "js-lint": "eslint --cache --cache-location .cache/.eslintcache --report-unused-disable-directives .",
+    "js-typecheck": "tsc --noEmit",
+    "js-typecheck-dist": "tsc --project js/tests/types/tsconfig.consumer.json",
+    "js-minify": "npm-run-all --aggregate-output --parallel js-minify-*",
+    "js-minify-standalone": "terser --compress passes=2 --mangle --comments \"/^!/\" --source-map \"content=dist/js/bootstrap.js.map,includeSources,url=bootstrap.min.js.map\" --output dist/js/bootstrap.min.js dist/js/bootstrap.js",
+    "js-minify-bundle": "terser --compress passes=2 --mangle --comments \"/^!/\" --source-map \"content=dist/js/bootstrap.bundle.js.map,includeSources,url=bootstrap.bundle.min.js.map\" --output dist/js/bootstrap.bundle.min.js dist/js/bootstrap.bundle.js",
+    "js-test": "npm-run-all --aggregate-output --parallel js-test-unit js-test-integration-*",
+    "js-debug": "cross-env DEBUG=true vitest --config js/tests/vitest.config.mts",
+    "js-test-unit": "vitest run --config js/tests/vitest.config.mts --coverage",
+    "js-test-integration-bundle": "rolldown --config js/tests/integration/rolldown.bundle.mjs",
+    "js-test-integration-modularity": "rolldown --config js/tests/integration/rolldown.bundle-modularity.mjs",
+    "lint": "npm-run-all --aggregate-output --continue-on-error --parallel js-lint js-typecheck css-lint lockfile-lint docs-mdx docs-md docs-lint docs-typecheck",
+    "docs": "npm-run-all docs-build docs-lint",
+    "docs-build": "npm run astro-build",
+    "docs-compile": "npm run docs-build",
+    "docs-html-validate": "node build/html-validate.mjs",
+    "docs-mdx": "markdownlint \"site/src/content/**/*.mdx\"",
+    "docs-md": "markdownlint \"*.md\" \"skills/**/*.md\"",
+    "docs-lint": "npm-run-all docs-prettier-check docs-html-validate",
+    "docs-typecheck": "astro check --root site",
+    "docs-prettier-check": "prettier --config site/.prettierrc.json -c --cache site",
+    "docs-prettier-format": "prettier --config site/.prettierrc.json --write --cache site",
+    "docs-serve": "npm run astro-dev -- --host",
+    "docs-serve-only": "npx sirv-cli _site --port 9001",
+    "screenshots": "rm -f site/static/docs/[version]/assets/img/examples/*.png && node build/screenshot-examples.mjs",
+    "lockfile-lint": "lockfile-lint --allowed-hosts npm --allowed-schemes https: --empty-hostname false --type npm --path package-lock.json",
+    "update-deps": "ncu -u",
+    "release": "npm-run-all dist release-sri docs-build release-zip*",
+    "release-sri": "node build/generate-sri.mjs",
+    "release-version": "node build/change-version.mjs",
+    "release-zip": "cross-env-shell \"rm -rf bootstrap-$npm_package_version-dist bootstrap-$npm_package_version-dist.zip && cp -r dist/ bootstrap-$npm_package_version-dist && zip -qr9 bootstrap-$npm_package_version-dist.zip bootstrap-$npm_package_version-dist -x \\\"*.DS_Store\\\" && rm -rf bootstrap-$npm_package_version-dist\"",
+    "release-zip-examples": "node build/zip-examples.mjs",
+    "dist": "npm-run-all --aggregate-output --parallel css js",
+    "test": "npm-run-all lint dist js-typecheck-dist js-test docs-build docs-lint",
+    "netlify": "npm-run-all dist release-sri astro-build",
+    "watch": "npm-run-all --parallel watch-*",
+    "watch-css-main": "nodemon --watch scss/ --ext scss --exec \"npm-run-all css-lint css-compile css-prefix\"",
+    "watch-css-docs": "nodemon --watch site/src/scss/ --ext scss --exec \"npm run css-lint\"",
+    "watch-css-test": "nodemon --watch scss/ --ext scss,js --exec \"npm run css-test\"",
+    "watch-js-main": "nodemon --watch js/src/ --ext js,ts --exec \"npm-run-all js-lint js-compile\"",
+    "watch-js-docs": "nodemon --watch site/src/assets/ --ext js --exec \"npm run js-lint\"",
+    "astro-clean": "node build/clean-astro.mjs",
+    "astro-dev": "astro dev --root site --port ${PORT:-9001}",
+    "astro-build": "astro build --root site && node build/copy-site.mjs && pagefind --site _site",
+    "astro-preview": "astro preview --root site --port 9001",
+    "spellcheck": "cspell --config .cspell.json \".gitignore\" \"**/*.{md,mdx,yml,yaml,json,js,cjs,mjs,ts}\""
+  },
+  "peerDependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "vanilla-calendar-pro": "^3.4.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.6",
+    "@eslint/markdown": "^9.0.0",
+    "@floating-ui/dom": "^1.8.0",
+    "@pagefind/component-ui": "^1.6.0",
+    "@stackblitz/sdk": "^1.11.1",
+    "@twbs/bui": "^0.1.15",
+    "@types/js-yaml": "^4.0.9",
+    "@types/mime": "^4.0.0",
+    "@vitest/browser": "^5.1.1",
+    "@vitest/browser-playwright": "^5.0.3",
+    "@vitest/coverage-istanbul": "^5.0.3",
+    "astro": "^7.4.13",
+    "astro-broken-links-checker": "^1.1.0",
+    "autoprefixer": "^10.7.0",
+    "bundlewatch": "^1.2.0",
+    "cross-env": "^10.1.0",
+    "cspell": "^10.5.2",
+    "eslint": "^10.15.0",
+    "eslint-config-xo": "^0.53.2",
+    "eslint-plugin-html": "^8.2.1",
+    "eslint-plugin-import-x": "^4.18.1",
+    "eslint-plugin-unicorn": "^68.0.0",
+    "find-unused-sass-variables": "^6.2.1",
+    "github-slugger": "^2.0.0",
+    "globals": "^17.14.0",
+    "globby": "^16.2.4",
+    "hammer-simulator": "0.0.1",
+    "html-validate": "^11.21.1",
+    "image-size": "^2.1.0",
+    "jasmine": "^7.0.0",
+    "js-yaml": "^5.5.0",
+    "lightningcss": "^1.33.0",
+    "lockfile-lint": "^5.1.0",
+    "markdownlint-cli": "^0.50.1",
+    "mime": "^4.1.2",
+    "nodemon": "^3.1.14",
+    "npm-run-all2": "^9.1.0",
+    "pagefind": "^1.6.0",
+    "playwright": "^1.65.1",
+    "postcss": "^8.5.33",
+    "postcss-cli": "^12.0.0",
+    "postcss-prefix-custom-properties": "^0.1.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "0.14.1",
+    "rehype-autolink-headings": "^7.1.0",
+    "remark": "^15.0.1",
+    "remark-html": "^16.0.1",
+    "rolldown": "1.2.0",
+    "sass": "^1.103.1",
+    "sass-true": "^10.1.0",
+    "sharp": "^0.35.5",
+    "shelljs": "^0.10.0",
+    "stylelint": "16.26.1",
+    "stylelint-config-twbs-bootstrap": "^16.1.0",
+    "stylelint-order": "^8.1.3",
+    "terser": "^5.51.4",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "unist-util-visit": "^5.2.0",
+    "vanilla-calendar-pro": "^3.4.2",
+    "vitest": "^5.0.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "files": [
+    "dist/{css,js}/*.{css,js,map}",
+    "js/{src,dist}/**/*.{js,map,ts}",
+    "scss/**/*.scss",
+    "!scss/tests/**",
+    ".browserslistrc"
+  ],
+  "overrides": {
+    "axios": "^1.16.0",
+    "re2js": "^2.8.7"
+  }
+}
+
+
+
+--- File: composer.json ---
+{
+  "name": "twbs/bootstrap",
+  "description": "The most popular front-end framework for developing responsive, mobile first projects on the web.",
+  "keywords": [
+    "css",
+    "js",
+    "sass",
+    "mobile-first",
+    "responsive",
+    "front-end",
+    "framework",
+    "web"
+  ],
+  "homepage": "https://getbootstrap.com/",
+  "authors": [
+    {
+      "name": "Mark Otto",
+      "email": "markdotto@gmail.com"
+    },
+    {
+      "name": "Jacob Thornton",
+      "email": "jacobthornton@gmail.com"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/twbs/bootstrap/issues"
+  },
+  "license": "MIT",
+  "replace": {
+    "twitter/bootstrap": "self.version"
+  }
+}
+
+
+
+--- File: js/src/index.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap index.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+export { default as Alert } from './alert.js'
+export { default as Button } from './button.js'
+export { default as Carousel } from './carousel.js'
+export { default as Collapse } from './collapse.js'
+export { default as Combobox } from './combobox.js'
+export { default as Datepicker } from './datepicker.js'
+export { default as Dialog } from './dialog.js'
+export { default as Menu } from './menu.js'
+export { default as NavOverflow } from './nav-overflow.js'
+export { default as Drawer } from './drawer.js'
+export { default as Strength } from './strength.js'
+export { default as OtpInput } from './otp-input.js'
+export { default as Popover } from './popover.js'
+export { default as Range } from './range.js'
+export { default as ScrollSpy } from './scrollspy.js'
+export { default as Tab } from './tab.js'
+export { default as Toast } from './toast.js'
+export { default as Toggler } from './toggler.js'
+export { default as Tooltip } from './tooltip.js'
+
+
+
+--- File: js/src/util/index.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap util/index.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+const MAX_UID = 1_000_000
+const MILLISECONDS_MULTIPLIER = 1000
+const TRANSITION_END = 'transitionend'
+
+/**
+ * Properly escapes ID selectors to handle special characters in IDs
+ * (e.g. forward slashes, periods) so that they work with `document.querySelector`.
+ *
+ * @param selector - The selector to escape
+ * @returns The escaped selector
+ */
+const parseSelector = (selector: string): string => {
+  // The `window.CSS` checks guard against ancient browsers, so check them as
+  // untyped values instead of letting tsc call them always-defined
+  if (selector && (window as any).CSS && (window as any).CSS.escape) {
+    // document.querySelector needs escaping to handle IDs (html5+) containing for instance /
+    selector = selector.replace(/#([^\s"#']+)/g, (match, id: string) => `#${CSS.escape(id)}`)
+  }
+
+  return selector
+}
+
+// Shout-out Angus Croll (https://goo.gl/pxwQGp)
+const toType = (object: unknown): string => {
+  if (object === null || object === undefined) {
+    return `${object}`
+  }
+
+  return Object.prototype.toString.call(object).match(/\s([a-z]+)/i)![1].toLowerCase()
+}
+
+/**
+ * Public Util API
+ */
+
+const getUID = (prefix: string): string => {
+  do {
+    prefix += Math.floor(Math.random() * MAX_UID)
+  } while (document.getElementById(prefix))
+
+  return prefix
+}
+
+const getTransitionDurationFromElement = (element: Element | null): number => {
+  if (!element) {
+    return 0
+  }
+
+  // Get transition-duration of the element
+  let { transitionDuration, transitionDelay } = window.getComputedStyle(element)
+
+  const floatTransitionDuration = Number.parseFloat(transitionDuration)
+  const floatTransitionDelay = Number.parseFloat(transitionDelay)
+
+  // Return 0 if element or transition duration is not found
+  if (!floatTransitionDuration && !floatTransitionDelay) {
+    return 0
+  }
+
+  // If multiple durations are defined, take the first
+  transitionDuration = transitionDuration.split(',')[0]
+  transitionDelay = transitionDelay.split(',')[0]
+
+  return (Number.parseFloat(transitionDuration) + Number.parseFloat(transitionDelay)) * MILLISECONDS_MULTIPLIER
+}
+
+const triggerTransitionEnd = (element: Element): void => {
+  element.dispatchEvent(new Event(TRANSITION_END))
+}
+
+const isElement = (object: unknown): object is Element => {
+  if (!object || typeof object !== 'object') {
+    return false
+  }
+
+  return typeof (object as Element).nodeType !== 'undefined'
+}
+
+const getElement = (object: unknown): HTMLElement | null => {
+  if (isElement(object)) {
+    return object as HTMLElement
+  }
+
+  if (typeof object === 'string' && object.length > 0) {
+    return document.querySelector<HTMLElement>(parseSelector(object))
+  }
+
+  return null
+}
+
+const isVisible = (element: unknown): boolean => {
+  if (!isElement(element) || element.getClientRects().length === 0) {
+    return false
+  }
+
+  const elementIsVisible = getComputedStyle(element).getPropertyValue('visibility') === 'visible'
+  // Handle `details` element as its content may falsely appear visible when it is closed
+  const closedDetails = element.closest('details:not([open])')
+
+  if (!closedDetails) {
+    return elementIsVisible
+  }
+
+  if (closedDetails !== element) {
+    const summary = element.closest('summary')
+    if (summary && summary.parentNode !== closedDetails) {
+      return false
+    }
+
+    if (summary === null) {
+      return false
+    }
+  }
+
+  return elementIsVisible
+}
+
+const isDisabled = (element: Element | null | undefined): boolean => {
+  if (!element || element.nodeType !== Node.ELEMENT_NODE) {
+    return true
+  }
+
+  if (element.classList.contains('disabled')) {
+    return true
+  }
+
+  const disableableElement = element as HTMLElement & { disabled?: boolean }
+
+  if (typeof disableableElement.disabled !== 'undefined') {
+    return disableableElement.disabled
+  }
+
+  return element.hasAttribute('disabled') && element.getAttribute('disabled') !== 'false'
+}
+
+// ARIA state attributes take the strings 'true' and 'false', but we track those
+// states as booleans. This keeps the conversion in one place, so callers do not
+// have to reach for a cast to satisfy `setAttribute`.
+const setAriaAttribute = (element: Element, name: string, value: boolean): void => {
+  element.setAttribute(name, String(value))
+}
+
+const findShadowRoot = (element: Node): ShadowRoot | null => {
+  if (!document.documentElement.attachShadow) {
+    return null
+  }
+
+  // Can find the shadow root otherwise it'll return the document
+  if (typeof element.getRootNode === 'function') {
+    const root = element.getRootNode()
+    return root instanceof ShadowRoot ? root : null
+  }
+
+  if (element instanceof ShadowRoot) {
+    return element
+  }
+
+  // when we don't find a shadow root
+  if (!element.parentNode) {
+    return null
+  }
+
+  return findShadowRoot(element.parentNode)
+}
+
+const noop = (): void => {}
+
+/**
+ * Trick to restart an element's animation by forcing a reflow.
+ *
+ * @param element - The element whose animation should be restarted
+ *
+ * @see https://www.harrytheo.com/blog/2021/02/restart-a-css-animation-with-javascript/#restarting-a-css-animation
+ */
+const reflow = (element: HTMLElement): void => {
+  element.offsetHeight // eslint-disable-line @typescript-eslint/no-unused-expressions
+}
+
+const DOMContentLoadedCallbacks: Array<() => void> = []
+
+const onDOMContentLoaded = (callback: () => void): void => {
+  if (document.readyState === 'loading') {
+    // add listener on the first call when the document is in loading state
+    if (!DOMContentLoadedCallbacks.length) {
+      document.addEventListener('DOMContentLoaded', () => {
+        for (const callback of DOMContentLoadedCallbacks) {
+          callback()
+        }
+      })
+    }
+
+    DOMContentLoadedCallbacks.push(callback)
+  } else {
+    callback()
+  }
+}
+
+const isRTL = (): boolean => document.documentElement.dir === 'rtl'
+
+const execute = <T = any>(possibleCallback: T | ((...functionArgs: any[]) => T), args: any[] = [], defaultValue: T | ((...functionArgs: any[]) => T) = possibleCallback): T => {
+  return typeof possibleCallback === 'function' ? (possibleCallback as any).call(...args) : (defaultValue as T)
+}
+
+const executeAfterTransition = (callback: () => void, transitionElement: Element, waitForTransition = true): (() => void) | undefined => {
+  if (!waitForTransition) {
+    execute(callback)
+    return
+  }
+
+  const durationPadding = 5
+  const emulatedDuration = getTransitionDurationFromElement(transitionElement) + durationPadding
+
+  const handler = ({ target }: Event): void => {
+    if (target !== transitionElement) {
+      return
+    }
+
+    cancel()
+    execute(callback)
+  }
+
+  transitionElement.addEventListener(TRANSITION_END, handler)
+  const timeout = setTimeout(() => triggerTransitionEnd(transitionElement), emulatedDuration)
+  const cancel = () => {
+    clearTimeout(timeout)
+    transitionElement.removeEventListener(TRANSITION_END, handler)
+  }
+
+  return cancel
+}
+
+/**
+ * Return the previous/next element of a list.
+ *
+ * @param list - The list of elements to traverse
+ * @param activeElement - The currently active element
+ * @param shouldGetNext - Whether to return the next element (`true`) or the previous one (`false`)
+ * @param isCycleAllowed - Whether to cycle back to the opposite end of the list when reaching the boundary
+ * @returns The appropriate previous/next element from the list
+ */
+const getNextActiveElement = <T>(list: T[], activeElement: T, shouldGetNext: boolean, isCycleAllowed: boolean): T => {
+  const listLength = list.length
+  let index = list.indexOf(activeElement)
+
+  // if the element does not exist in the list return an element
+  // depending on the direction and if cycle is allowed
+  if (index === -1) {
+    return !shouldGetNext && isCycleAllowed ? list[listLength - 1] : list[0]
+  }
+
+  index += shouldGetNext ? 1 : -1
+
+  if (isCycleAllowed) {
+    index = (index + listLength) % listLength
+  }
+
+  return list[Math.max(0, Math.min(index, listLength - 1))]
+}
+
+export {
+  execute,
+  executeAfterTransition,
+  findShadowRoot,
+  getElement,
+  getNextActiveElement,
+  getTransitionDurationFromElement,
+  getUID,
+  isDisabled,
+  isElement,
+  isRTL,
+  isVisible,
+  noop,
+  onDOMContentLoaded,
+  parseSelector,
+  reflow,
+  setAriaAttribute,
+  triggerTransitionEnd,
+  toType
+}
+
+
+
+--- File: site/src/components/shortcodes/index.ts ---
+export { default as BsTable } from './BsTable.astro'
+export { default as ButtonPlayground } from './ButtonPlayground.astro'
+export { default as CSSVariables } from './CSSVariables.astro'
+export { default as Callout } from './Callout.astro'
+export { default as CloseButton } from './CloseButton.astro'
+export { default as Code } from './Code.astro'
+export { default as CodeCopy } from './CodeCopy.astro'
+export { default as Details } from './Details.astro'
+export { default as Example } from './Example.astro'
+export { default as GuideFooter } from './GuideFooter.mdx'
+export { default as JsDataAttributes } from './JsDataAttributes.mdx'
+export { default as JsDependencies } from './JsDependencies.astro'
+export { default as JsDismiss } from './JsDismiss.astro'
+export { default as JsDocs } from './JsDocs.astro'
+export { default as MenuPlacementPlayground } from './MenuPlacementPlayground.astro'
+export { default as NavbarPlacementPlayground } from './NavbarPlacementPlayground.astro'
+export { default as Placeholder } from './Placeholder.astro'
+export { default as ResizableExample } from './ResizableExample.astro'
+export { default as ScrollspyDebug } from './ScrollspyDebug.astro'
+export { default as ScssDocs } from './ScssDocs.astro'
+export { default as SkillsTable } from './SkillsTable.astro'
+export { default as SpacingNotation } from './SpacingNotation.astro'
+export { default as SpacingResponsive } from './SpacingResponsive.astro'
+export { default as Swatch } from './Swatch.astro'
+export { default as Table } from './Table.astro'
+export { default as TableContent } from './TableContent.md'
+export { default as TokenPlayground } from './TokenPlayground.astro'
+export { default as ValidationPlayground } from './ValidationPlayground.astro'
+
+
+
+--- File: LICENSE ---
+The MIT License (MIT)
+
+Copyright (c) 2011-2026 The Bootstrap Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+

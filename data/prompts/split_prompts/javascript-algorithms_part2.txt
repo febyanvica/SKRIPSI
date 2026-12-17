@@ -1,0 +1,1561 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: src/data-structures/trie/Trie.js ---
+import TrieNode from './TrieNode';
+
+// Character that we will use for trie tree root.
+const HEAD_CHARACTER = '*';
+
+export default class Trie {
+  constructor() {
+    this.head = new TrieNode(HEAD_CHARACTER);
+  }
+
+  /**
+   * @param {string} word
+   * @return {Trie}
+   */
+  addWord(word) {
+    const characters = Array.from(word);
+    let currentNode = this.head;
+
+    for (let charIndex = 0; charIndex < characters.length; charIndex += 1) {
+      const isComplete = charIndex === characters.length - 1;
+      currentNode = currentNode.addChild(characters[charIndex], isComplete);
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {string} word
+   * @return {Trie}
+   */
+  deleteWord(word) {
+    const depthFirstDelete = (currentNode, charIndex = 0) => {
+      if (charIndex >= word.length) {
+        // Return if we're trying to delete the character that is out of word's scope.
+        return;
+      }
+
+      const character = word[charIndex];
+      const nextNode = currentNode.getChild(character);
+
+      if (nextNode == null) {
+        // Return if we're trying to delete a word that has not been added to the Trie.
+        return;
+      }
+
+      // Go deeper.
+      depthFirstDelete(nextNode, charIndex + 1);
+
+      // Since we're going to delete a word let's un-mark its last character isCompleteWord flag.
+      if (charIndex === (word.length - 1)) {
+        nextNode.isCompleteWord = false;
+      }
+
+      // childNode is deleted only if:
+      // - childNode has NO children
+      // - childNode.isCompleteWord === false
+      currentNode.removeChild(character);
+    };
+
+    // Start depth-first deletion from the head node.
+    depthFirstDelete(this.head);
+
+    return this;
+  }
+
+  /**
+   * @param {string} word
+   * @return {string[]}
+   */
+  suggestNextCharacters(word) {
+    const lastCharacter = this.getLastCharacterNode(word);
+
+    if (!lastCharacter) {
+      return null;
+    }
+
+    return lastCharacter.suggestChildren();
+  }
+
+  /**
+   * Check if complete word exists in Trie.
+   *
+   * @param {string} word
+   * @return {boolean}
+   */
+  doesWordExist(word) {
+    const lastCharacter = this.getLastCharacterNode(word);
+
+    return !!lastCharacter && lastCharacter.isCompleteWord;
+  }
+
+  /**
+   * @param {string} word
+   * @return {TrieNode}
+   */
+  getLastCharacterNode(word) {
+    const characters = Array.from(word);
+    let currentNode = this.head;
+
+    for (let charIndex = 0; charIndex < characters.length; charIndex += 1) {
+      if (!currentNode.hasChild(characters[charIndex])) {
+        return null;
+      }
+
+      currentNode = currentNode.getChild(characters[charIndex]);
+    }
+
+    return currentNode;
+  }
+}
+
+
+
+--- File: src/algorithms/graph/prim/prim.js ---
+import Graph from '../../../data-structures/graph/Graph';
+import PriorityQueue from '../../../data-structures/priority-queue/PriorityQueue';
+
+/**
+ * @param {Graph} graph
+ * @return {Graph}
+ */
+export default function prim(graph) {
+  // It should fire error if graph is directed since the algorithm works only
+  // for undirected graphs.
+  if (graph.isDirected) {
+    throw new Error('Prim\'s algorithms works only for undirected graphs');
+  }
+
+  // Init new graph that will contain minimum spanning tree of original graph.
+  const minimumSpanningTree = new Graph();
+
+  // This priority queue will contain all the edges that are starting from
+  // visited nodes and they will be ranked by edge weight - so that on each step
+  // we would always pick the edge with minimal edge weight.
+  const edgesQueue = new PriorityQueue();
+
+  // Set of vertices that has been already visited.
+  const visitedVertices = {};
+
+  // Vertex from which we will start graph traversal.
+  const startVertex = graph.getAllVertices()[0];
+
+  // Add start vertex to the set of visited ones.
+  visitedVertices[startVertex.getKey()] = startVertex;
+
+  // Add all edges of start vertex to the queue.
+  startVertex.getEdges().forEach((graphEdge) => {
+    edgesQueue.add(graphEdge, graphEdge.weight);
+  });
+
+  // Now let's explore all queued edges.
+  while (!edgesQueue.isEmpty()) {
+    // Fetch next queued edge with minimal weight.
+    /** @var {GraphEdge} currentEdge */
+    const currentMinEdge = edgesQueue.poll();
+
+    // Find out the next unvisited minimal vertex to traverse.
+    let nextMinVertex = null;
+    if (!visitedVertices[currentMinEdge.startVertex.getKey()]) {
+      nextMinVertex = currentMinEdge.startVertex;
+    } else if (!visitedVertices[currentMinEdge.endVertex.getKey()]) {
+      nextMinVertex = currentMinEdge.endVertex;
+    }
+
+    // If all vertices of current edge has been already visited then skip this round.
+    if (nextMinVertex) {
+      // Add current min edge to MST.
+      minimumSpanningTree.addEdge(currentMinEdge);
+
+      // Add vertex to the set of visited ones.
+      visitedVertices[nextMinVertex.getKey()] = nextMinVertex;
+
+      // Add all current vertex's edges to the queue.
+      nextMinVertex.getEdges().forEach((graphEdge) => {
+        // Add only vertices that link to unvisited nodes.
+        if (
+          !visitedVertices[graphEdge.startVertex.getKey()]
+          || !visitedVertices[graphEdge.endVertex.getKey()]
+        ) {
+          edgesQueue.add(graphEdge, graphEdge.weight);
+        }
+      });
+    }
+  }
+
+  return minimumSpanningTree;
+}
+
+
+
+--- File: src/algorithms/math/bits/getBit.js ---
+/**
+ * @param {number} number
+ * @param {number} bitPosition - zero based.
+ * @return {number}
+ */
+export default function getBit(number, bitPosition) {
+  return (number >> bitPosition) & 1;
+}
+
+
+
+--- File: src/algorithms/math/bits/isEven.js ---
+/**
+ * @param {number} number
+ * @return {boolean}
+ */
+export default function isEven(number) {
+  return (number & 1) === 0;
+}
+
+
+
+--- File: src/algorithms/math/bits/setBit.js ---
+/**
+ * @param {number} number
+ * @param {number} bitPosition - zero based.
+ * @return {number}
+ */
+export default function setBit(number, bitPosition) {
+  return number | (1 << bitPosition);
+}
+
+
+
+--- File: src/data-structures/deque/Deque.js ---
+import DoublyLinkedList from '../doubly-linked-list/DoublyLinkedList';
+
+export default class Deque {
+  constructor() {
+    // We use a doubly linked list internally so that both front and back
+    // operations (add, remove and peek) run in O(1) time.
+    this.linkedList = new DoublyLinkedList();
+
+    // Keep a running element count so that `size` stays O(1).
+    this.length = 0;
+  }
+
+  /**
+   * Check if the deque is empty.
+   * @return {boolean}
+   */
+  isEmpty() {
+    return !this.linkedList.head;
+  }
+
+  /**
+   * Read the element at the front of the deque without removing it.
+   * @return {*}
+   */
+  peekFront() {
+    if (!this.linkedList.head) {
+      return null;
+    }
+    return this.linkedList.head.value;
+  }
+
+  /**
+   * Read the element at the back of the deque without removing it.
+   * @return {*}
+   */
+  peekBack() {
+    if (!this.linkedList.tail) {
+      return null;
+    }
+    return this.linkedList.tail.value;
+  }
+
+  /**
+   * Add a new element to the front (head) of the deque.
+   * @param {*} value
+   */
+  addFront(value) {
+    this.linkedList.prepend(value);
+    this.length += 1;
+  }
+
+  /**
+   * Add a new element to the back (tail) of the deque.
+   * @param {*} value
+   */
+  addBack(value) {
+    this.linkedList.append(value);
+    this.length += 1;
+  }
+
+  /**
+   * Remove the element from the front (head) of the deque.
+   * @return {*}
+   */
+  removeFront() {
+    const removedHead = this.linkedList.deleteHead();
+    if (!removedHead) {
+      return null;
+    }
+    this.length -= 1;
+    return removedHead.value;
+  }
+
+  /**
+   * Remove the element from the back (tail) of the deque.
+   * @return {*}
+   */
+  removeBack() {
+    const removedTail = this.linkedList.deleteTail();
+    if (!removedTail) {
+      return null;
+    }
+    this.length -= 1;
+    return removedTail.value;
+  }
+
+  /**
+   * Return the number of elements in the deque.
+   * @return {number}
+   */
+  get size() {
+    return this.length;
+  }
+
+  /**
+   * Convert the deque to an array (front to back).
+   * @return {*[]}
+   */
+  toArray() {
+    return this.linkedList
+      .toArray()
+      .map((linkedListNode) => linkedListNode.value);
+  }
+
+  /**
+   * Return a string representation of the deque.
+   * @param {function} [callback]
+   * @return {string}
+   */
+  toString(callback) {
+    return this.linkedList.toString(callback);
+  }
+}
+
+
+
+--- File: src/data-structures/graph/Graph.js ---
+export default class Graph {
+  /**
+   * @param {boolean} isDirected
+   */
+  constructor(isDirected = false) {
+    this.vertices = {};
+    this.edges = {};
+    this.isDirected = isDirected;
+  }
+
+  /**
+   * @param {GraphVertex} newVertex
+   * @returns {Graph}
+   */
+  addVertex(newVertex) {
+    const key = newVertex.getKey();
+
+    if (this.vertices[key]) {
+      throw new Error('Vertex has already been added before');
+    }
+
+    this.vertices[key] = newVertex;
+
+    return this;
+  }
+
+  /**
+   * @param {string} vertexKey
+   * @returns GraphVertex
+   */
+  getVertexByKey(vertexKey) {
+    return this.vertices[vertexKey];
+  }
+
+  /**
+   * @param {GraphVertex} vertex
+   * @returns {GraphVertex[]}
+   */
+  getNeighbors(vertex) {
+    return vertex.getNeighbors();
+  }
+
+  /**
+   * @return {GraphVertex[]}
+   */
+  getAllVertices() {
+    return Object.values(this.vertices);
+  }
+
+  /**
+   * @return {GraphEdge[]}
+   */
+  getAllEdges() {
+    return Object.values(this.edges);
+  }
+
+  /**
+   * @param {GraphEdge} edge
+   * @returns {Graph}
+   */
+  addEdge(edge) {
+    // Try to find and end start vertices.
+    let startVertex = this.getVertexByKey(edge.startVertex.getKey());
+    let endVertex = this.getVertexByKey(edge.endVertex.getKey());
+
+    // Insert start vertex if it wasn't inserted.
+    if (!startVertex) {
+      this.addVertex(edge.startVertex);
+      startVertex = this.getVertexByKey(edge.startVertex.getKey());
+    }
+
+    // Insert end vertex if it wasn't inserted.
+    if (!endVertex) {
+      this.addVertex(edge.endVertex);
+      endVertex = this.getVertexByKey(edge.endVertex.getKey());
+    }
+
+    // Check if edge has been already added.
+    if (this.edges[edge.getKey()]) {
+      throw new Error('Edge has already been added before');
+    } else {
+      this.edges[edge.getKey()] = edge;
+    }
+
+    // Add edge to the vertices.
+    if (this.isDirected) {
+      // If graph IS directed then add the edge only to start vertex.
+      startVertex.addEdge(edge);
+    } else {
+      // If graph ISN'T directed then add the edge to both vertices.
+      startVertex.addEdge(edge);
+      endVertex.addEdge(edge);
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {GraphEdge} edge
+   */
+  deleteEdge(edge) {
+    // Delete edge from the list of edges.
+    if (this.edges[edge.getKey()]) {
+      delete this.edges[edge.getKey()];
+    } else {
+      throw new Error('Edge not found in graph');
+    }
+
+    // Try to find and end start vertices and delete edge from them.
+    const startVertex = this.getVertexByKey(edge.startVertex.getKey());
+    const endVertex = this.getVertexByKey(edge.endVertex.getKey());
+
+    startVertex.deleteEdge(edge);
+    endVertex.deleteEdge(edge);
+  }
+
+  /**
+   * @param {GraphVertex} startVertex
+   * @param {GraphVertex} endVertex
+   * @return {(GraphEdge|null)}
+   */
+  findEdge(startVertex, endVertex) {
+    const vertex = this.getVertexByKey(startVertex.getKey());
+
+    if (!vertex) {
+      return null;
+    }
+
+    return vertex.findEdge(endVertex);
+  }
+
+  /**
+   * @return {number}
+   */
+  getWeight() {
+    return this.getAllEdges().reduce((weight, graphEdge) => {
+      return weight + graphEdge.weight;
+    }, 0);
+  }
+
+  /**
+   * Reverse all the edges in directed graph.
+   * @return {Graph}
+   */
+  reverse() {
+    /** @param {GraphEdge} edge */
+    const reversedEdges = [];
+    this.getAllEdges().forEach((edge) => {
+      // Delete straight edge from graph and from vertices.
+      this.deleteEdge(edge);
+
+      // Reverse the edge.
+      edge.reverse();
+
+      // Add reversed edge to the list of reversed edges.
+      reversedEdges.push(edge);
+    });
+    reversedEdges.forEach((edge) => {
+      // Add reversed edge to the graph.
+      this.addEdge(edge);
+    });
+
+    return this;
+  }
+
+  /**
+   * @return {object}
+   */
+  getVerticesIndices() {
+    const verticesIndices = {};
+    this.getAllVertices().forEach((vertex, index) => {
+      verticesIndices[vertex.getKey()] = index;
+    });
+
+    return verticesIndices;
+  }
+
+  /**
+   * @return {*[][]}
+   */
+  getAdjacencyMatrix() {
+    const vertices = this.getAllVertices();
+    const verticesIndices = this.getVerticesIndices();
+
+    // Init matrix with infinities meaning that there is no ways of
+    // getting from one vertex to another yet.
+    const adjacencyMatrix = Array(vertices.length).fill(null).map(() => {
+      return Array(vertices.length).fill(Infinity);
+    });
+
+    // Fill the columns.
+    vertices.forEach((vertex, vertexIndex) => {
+      vertex.getNeighbors().forEach((neighbor) => {
+        const neighborIndex = verticesIndices[neighbor.getKey()];
+        adjacencyMatrix[vertexIndex][neighborIndex] = this.findEdge(vertex, neighbor).weight;
+      });
+    });
+
+    return adjacencyMatrix;
+  }
+
+  /**
+   * @return {string}
+   */
+  toString() {
+    return Object.keys(this.vertices).toString();
+  }
+}
+
+
+
+--- File: src/data-structures/queue/Queue.js ---
+import LinkedList from '../linked-list/LinkedList';
+
+export default class Queue {
+  constructor() {
+    // We're going to implement Queue based on LinkedList since the two
+    // structures are quite similar. Namely, they both operate mostly on
+    // the elements at the beginning and the end. Compare enqueue/dequeue
+    // operations of Queue with append/deleteHead operations of LinkedList.
+    this.linkedList = new LinkedList();
+  }
+
+  /**
+   * @return {boolean}
+   */
+  isEmpty() {
+    return !this.linkedList.head;
+  }
+
+  /**
+   * Read the element at the front of the queue without removing it.
+   * @return {*}
+   */
+  peek() {
+    if (this.isEmpty()) {
+      return null;
+    }
+
+    return this.linkedList.head.value;
+  }
+
+  /**
+   * Add a new element to the end of the queue (the tail of the linked list).
+   * This element will be processed after all elements ahead of it.
+   * @param {*} value
+   */
+  enqueue(value) {
+    this.linkedList.append(value);
+  }
+
+  /**
+   * Remove the element at the front of the queue (the head of the linked list).
+   * If the queue is empty, return null.
+   * @return {*}
+   */
+  dequeue() {
+    const removedHead = this.linkedList.deleteHead();
+    return removedHead ? removedHead.value : null;
+  }
+
+  /**
+   * @param [callback]
+   * @return {string}
+   */
+  toString(callback) {
+    // Return string representation of the queue's linked list.
+    return this.linkedList.toString(callback);
+  }
+}
+
+
+
+--- File: src/data-structures/stack/Stack.js ---
+import LinkedList from '../linked-list/LinkedList';
+
+export default class Stack {
+  constructor() {
+    // We're going to implement Stack based on LinkedList since these
+    // structures are quite similar. Compare push/pop operations of the Stack
+    // with prepend/deleteHead operations of LinkedList.
+    this.linkedList = new LinkedList();
+  }
+
+  /**
+   * @return {boolean}
+   */
+  isEmpty() {
+    // The stack is empty if its linked list doesn't have a head.
+    return !this.linkedList.head;
+  }
+
+  /**
+   * @return {*}
+   */
+  peek() {
+    if (this.isEmpty()) {
+      // If the linked list is empty then there is nothing to peek from.
+      return null;
+    }
+
+    // Just read the value from the start of linked list without deleting it.
+    return this.linkedList.head.value;
+  }
+
+  /**
+   * @param {*} value
+   */
+  push(value) {
+    // Pushing means to lay the value on top of the stack. Therefore let's just add
+    // the new value at the start of the linked list.
+    this.linkedList.prepend(value);
+  }
+
+  /**
+   * @return {*}
+   */
+  pop() {
+    // Let's try to delete the first node (the head) from the linked list.
+    // If there is no head (the linked list is empty) just return null.
+    const removedHead = this.linkedList.deleteHead();
+    return removedHead ? removedHead.value : null;
+  }
+
+  /**
+   * @return {*[]}
+   */
+  toArray() {
+    return this.linkedList
+      .toArray()
+      .map((linkedListNode) => linkedListNode.value);
+  }
+
+  /**
+   * @param {function} [callback]
+   * @return {string}
+   */
+  toString(callback) {
+    return this.linkedList.toString(callback);
+  }
+}
+
+
+
+--- File: src/utils/comparator/Comparator.js ---
+export default class Comparator {
+  /**
+   * Constructor.
+   * @param {function(a: *, b: *)} [compareFunction] - It may be custom compare function that, let's
+   * say may compare custom objects together.
+   */
+  constructor(compareFunction) {
+    this.compare = compareFunction || Comparator.defaultCompareFunction;
+  }
+
+  /**
+   * Default comparison function. It just assumes that "a" and "b" are strings or numbers.
+   * @param {(string|number)} a
+   * @param {(string|number)} b
+   * @returns {number}
+   */
+  static defaultCompareFunction(a, b) {
+    if (a === b) {
+      return 0;
+    }
+
+    return a < b ? -1 : 1;
+  }
+
+  /**
+   * Checks if two variables are equal.
+   * @param {*} a
+   * @param {*} b
+   * @return {boolean}
+   */
+  equal(a, b) {
+    return this.compare(a, b) === 0;
+  }
+
+  /**
+   * Checks if variable "a" is less than "b".
+   * @param {*} a
+   * @param {*} b
+   * @return {boolean}
+   */
+  lessThan(a, b) {
+    return this.compare(a, b) < 0;
+  }
+
+  /**
+   * Checks if variable "a" is greater than "b".
+   * @param {*} a
+   * @param {*} b
+   * @return {boolean}
+   */
+  greaterThan(a, b) {
+    return this.compare(a, b) > 0;
+  }
+
+  /**
+   * Checks if variable "a" is less than or equal to "b".
+   * @param {*} a
+   * @param {*} b
+   * @return {boolean}
+   */
+  lessThanOrEqual(a, b) {
+    return this.lessThan(a, b) || this.equal(a, b);
+  }
+
+  /**
+   * Checks if variable "a" is greater than or equal to "b".
+   * @param {*} a
+   * @param {*} b
+   * @return {boolean}
+   */
+  greaterThanOrEqual(a, b) {
+    return this.greaterThan(a, b) || this.equal(a, b);
+  }
+
+  /**
+   * Reverses the comparison order.
+   */
+  reverse() {
+    const compareOriginal = this.compare;
+    this.compare = (a, b) => compareOriginal(b, a);
+  }
+}
+
+
+
+--- File: src/algorithms/ml/k-means/kMeans.js ---
+import * as mtrx from '../../math/matrix/Matrix';
+import euclideanDistance from '../../math/euclidean-distance/euclideanDistance';
+
+/**
+ * Classifies the point in space based on k-Means algorithm.
+ *
+ * @param {number[][]} data - array of dataSet points, i.e. [[0, 1], [3, 4], [5, 7]]
+ * @param {number} k - number of clusters
+ * @return {number[]} - the class of the point
+ */
+export default function KMeans(
+  data,
+  k = 1,
+) {
+  if (!data) {
+    throw new Error('The data is empty');
+  }
+
+  // Assign k clusters locations equal to the location of initial k points.
+  const dataDim = data[0].length;
+  const clusterCenters = data.slice(0, k);
+
+  // Continue optimization till convergence.
+  // Centroids should not be moving once optimized.
+  // Calculate distance of each candidate vector from each cluster center.
+  // Assign cluster number to each data vector according to minimum distance.
+
+  // Matrix of distance from each data point to each cluster centroid.
+  const distances = mtrx.zeros([data.length, k]);
+
+  // Vector data points' classes. The value of -1 means that no class has bee assigned yet.
+  const classes = Array(data.length).fill(-1);
+
+  let iterate = true;
+  while (iterate) {
+    iterate = false;
+
+    // Calculate and store the distance of each data point from each cluster.
+    for (let dataIndex = 0; dataIndex < data.length; dataIndex += 1) {
+      for (let clusterIndex = 0; clusterIndex < k; clusterIndex += 1) {
+        distances[dataIndex][clusterIndex] = euclideanDistance(
+          [clusterCenters[clusterIndex]],
+          [data[dataIndex]],
+        );
+      }
+      // Assign the closest cluster number to each dataSet point.
+      const closestClusterIdx = distances[dataIndex].indexOf(
+        Math.min(...distances[dataIndex]),
+      );
+
+      // Check if data point class has been changed and we still need to re-iterate.
+      if (classes[dataIndex] !== closestClusterIdx) {
+        iterate = true;
+      }
+
+      classes[dataIndex] = closestClusterIdx;
+    }
+
+    // Recalculate cluster centroid values via all dimensions of the points under it.
+    for (let clusterIndex = 0; clusterIndex < k; clusterIndex += 1) {
+      // Reset cluster center coordinates since we need to recalculate them.
+      clusterCenters[clusterIndex] = Array(dataDim).fill(0);
+      let clusterSize = 0;
+      for (let dataIndex = 0; dataIndex < data.length; dataIndex += 1) {
+        if (classes[dataIndex] === clusterIndex) {
+          // Register one more data point of current cluster.
+          clusterSize += 1;
+          for (let dimensionIndex = 0; dimensionIndex < dataDim; dimensionIndex += 1) {
+            // Add data point coordinates to the cluster center coordinates.
+            clusterCenters[clusterIndex][dimensionIndex] += data[dataIndex][dimensionIndex];
+          }
+        }
+      }
+      // Calculate the average for each cluster center coordinate.
+      for (let dimensionIndex = 0; dimensionIndex < dataDim; dimensionIndex += 1) {
+        clusterCenters[clusterIndex][dimensionIndex] = parseFloat(Number(
+          clusterCenters[clusterIndex][dimensionIndex] / clusterSize,
+        ).toFixed(2));
+      }
+    }
+  }
+
+  // Return the clusters assigned.
+  return classes;
+}
+
+
+
+--- File: src/data-structures/heap/MaxHeap.js ---
+import Heap from './Heap';
+
+export default class MaxHeap extends Heap {
+  /**
+   * Checks if pair of heap elements is in correct order.
+   * For MinHeap the first element must be always smaller or equal.
+   * For MaxHeap the first element must be always bigger or equal.
+   *
+   * @param {*} firstElement
+   * @param {*} secondElement
+   * @return {boolean}
+   */
+  pairIsInCorrectOrder(firstElement, secondElement) {
+    return this.compare.greaterThanOrEqual(firstElement, secondElement);
+  }
+}
+
+
+
+--- File: src/data-structures/heap/MinHeap.js ---
+import Heap from './Heap';
+
+export default class MinHeap extends Heap {
+  /**
+   * Checks if pair of heap elements is in correct order.
+   * For MinHeap the first element must be always smaller or equal.
+   * For MaxHeap the first element must be always bigger or equal.
+   *
+   * @param {*} firstElement
+   * @param {*} secondElement
+   * @return {boolean}
+   */
+  pairIsInCorrectOrder(firstElement, secondElement) {
+    return this.compare.lessThanOrEqual(firstElement, secondElement);
+  }
+}
+
+
+
+--- File: src/algorithms/math/bits/bitsDiff.js ---
+import countSetBits from './countSetBits';
+
+/**
+ * Counts the number of bits that need to be change in order
+ * to convert numberA to numberB.
+ *
+ * @param {number} numberA
+ * @param {number} numberB
+ * @return {number}
+ */
+export default function bitsDiff(numberA, numberB) {
+  return countSetBits(numberA ^ numberB);
+}
+
+
+
+--- File: src/algorithms/math/bits/clearBit.js ---
+/**
+ * @param {number} number
+ * @param {number} bitPosition - zero based.
+ * @return {number}
+ */
+export default function clearBit(number, bitPosition) {
+  const mask = ~(1 << bitPosition);
+
+  return number & mask;
+}
+
+
+
+--- File: src/algorithms/math/bits/multiply.js ---
+import multiplyByTwo from './multiplyByTwo';
+import divideByTwo from './divideByTwo';
+import isEven from './isEven';
+import isPositive from './isPositive';
+
+/**
+ * Multiply two signed numbers using bitwise operations.
+ *
+ * If a is zero or b is zero or if both a and b are zeros:
+ * multiply(a, b) = 0
+ *
+ * If b is even:
+ * multiply(a, b) = multiply(2a, b/2)
+ *
+ * If b is odd and b is positive:
+ * multiply(a, b) = multiply(2a, (b-1)/2) + a
+ *
+ * If b is odd and b is negative:
+ * multiply(a, b) = multiply(2a, (b+1)/2) - a
+ *
+ * Time complexity: O(log b)
+ *
+ * @param {number} a
+ * @param {number} b
+ * @return {number}
+ */
+export default function multiply(a, b) {
+  // If a is zero or b is zero or if both a and b are zeros then the production is also zero.
+  if (b === 0 || a === 0) {
+    return 0;
+  }
+
+  // Otherwise we will have four different cases that are described above.
+  const multiplyByOddPositive = () => multiply(multiplyByTwo(a), divideByTwo(b - 1)) + a;
+  const multiplyByOddNegative = () => multiply(multiplyByTwo(a), divideByTwo(b + 1)) - a;
+
+  const multiplyByEven = () => multiply(multiplyByTwo(a), divideByTwo(b));
+  const multiplyByOdd = () => (isPositive(b) ? multiplyByOddPositive() : multiplyByOddNegative());
+
+  return isEven(b) ? multiplyByEven() : multiplyByOdd();
+}
+
+
+
+--- File: src/algorithms/math/matrix/Matrix.js ---
+/**
+ * @typedef {number} Cell
+ * @typedef {Cell[][]|Cell[][][]} Matrix
+ * @typedef {number[]} Shape
+ * @typedef {number[]} CellIndices
+ */
+
+/**
+ * Gets the matrix's shape.
+ *
+ * @param {Matrix} m
+ * @returns {Shape}
+ */
+export const shape = (m) => {
+  const shapes = [];
+  let dimension = m;
+  while (dimension && Array.isArray(dimension)) {
+    shapes.push(dimension.length);
+    dimension = (dimension.length && [...dimension][0]) || null;
+  }
+  return shapes;
+};
+
+/**
+ * Checks if matrix has a correct type.
+ *
+ * @param {Matrix} m
+ * @throws {Error}
+ */
+const validateType = (m) => {
+  if (
+    !m
+    || !Array.isArray(m)
+    || !Array.isArray(m[0])
+  ) {
+    throw new Error('Invalid matrix format');
+  }
+};
+
+/**
+ * Checks if matrix is two dimensional.
+ *
+ * @param {Matrix} m
+ * @throws {Error}
+ */
+const validate2D = (m) => {
+  validateType(m);
+  const aShape = shape(m);
+  if (aShape.length !== 2) {
+    throw new Error('Matrix is not of 2D shape');
+  }
+};
+
+/**
+ * Validates that matrices are of the same shape.
+ *
+ * @param {Matrix} a
+ * @param {Matrix} b
+ * @trows {Error}
+ */
+export const validateSameShape = (a, b) => {
+  validateType(a);
+  validateType(b);
+
+  const aShape = shape(a);
+  const bShape = shape(b);
+
+  if (aShape.length !== bShape.length) {
+    throw new Error('Matrices have different dimensions');
+  }
+
+  while (aShape.length && bShape.length) {
+    if (aShape.pop() !== bShape.pop()) {
+      throw new Error('Matrices have different shapes');
+    }
+  }
+};
+
+/**
+ * Generates the matrix of specific shape with specific values.
+ *
+ * @param {Shape} mShape - the shape of the matrix to generate
+ * @param {function({CellIndex}): Cell} fill - cell values of a generated matrix.
+ * @returns {Matrix}
+ */
+export const generate = (mShape, fill) => {
+  /**
+   * Generates the matrix recursively.
+   *
+   * @param {Shape} recShape - the shape of the matrix to generate
+   * @param {CellIndices} recIndices
+   * @returns {Matrix}
+   */
+  const generateRecursively = (recShape, recIndices) => {
+    if (recShape.length === 1) {
+      return Array(recShape[0])
+        .fill(null)
+        .map((cellValue, cellIndex) => fill([...recIndices, cellIndex]));
+    }
+    const m = [];
+    for (let i = 0; i < recShape[0]; i += 1) {
+      m.push(generateRecursively(recShape.slice(1), [...recIndices, i]));
+    }
+    return m;
+  };
+
+  return generateRecursively(mShape, []);
+};
+
+/**
+ * Generates the matrix of zeros of specified shape.
+ *
+ * @param {Shape} mShape - shape of the matrix
+ * @returns {Matrix}
+ */
+export const zeros = (mShape) => {
+  return generate(mShape, () => 0);
+};
+
+/**
+ * @param {Matrix} a
+ * @param {Matrix} b
+ * @return Matrix
+ * @throws {Error}
+ */
+export const dot = (a, b) => {
+  // Validate inputs.
+  validate2D(a);
+  validate2D(b);
+
+  // Check dimensions.
+  const aShape = shape(a);
+  const bShape = shape(b);
+  if (aShape[1] !== bShape[0]) {
+    throw new Error('Matrices have incompatible shape for multiplication');
+  }
+
+  // Perform matrix multiplication.
+  const outputShape = [aShape[0], bShape[1]];
+  const c = zeros(outputShape);
+
+  for (let bCol = 0; bCol < b[0].length; bCol += 1) {
+    for (let aRow = 0; aRow < a.length; aRow += 1) {
+      let cellSum = 0;
+      for (let aCol = 0; aCol < a[aRow].length; aCol += 1) {
+        cellSum += a[aRow][aCol] * b[aCol][bCol];
+      }
+      c[aRow][bCol] = cellSum;
+    }
+  }
+
+  return c;
+};
+
+/**
+ * Transposes the matrix.
+ *
+ * @param {Matrix} m
+ * @returns Matrix
+ * @throws {Error}
+ */
+export const t = (m) => {
+  validate2D(m);
+  const mShape = shape(m);
+  const transposed = zeros([mShape[1], mShape[0]]);
+  for (let row = 0; row < m.length; row += 1) {
+    for (let col = 0; col < m[0].length; col += 1) {
+      transposed[col][row] = m[row][col];
+    }
+  }
+  return transposed;
+};
+
+/**
+ * Traverses the matrix.
+ *
+ * @param {Matrix} m
+ * @param {function(indices: CellIndices, c: Cell)} visit
+ */
+export const walk = (m, visit) => {
+  /**
+   * Traverses the matrix recursively.
+   *
+   * @param {Matrix} recM
+   * @param {CellIndices} cellIndices
+   * @return {Matrix}
+   */
+  const recWalk = (recM, cellIndices) => {
+    const recMShape = shape(recM);
+
+    if (recMShape.length === 1) {
+      for (let i = 0; i < recM.length; i += 1) {
+        visit([...cellIndices, i], recM[i]);
+      }
+    }
+    for (let i = 0; i < recM.length; i += 1) {
+      recWalk(recM[i], [...cellIndices, i]);
+    }
+  };
+
+  recWalk(m, []);
+};
+
+/**
+ * Gets the matrix cell value at specific index.
+ *
+ * @param {Matrix} m - Matrix that contains the cell that needs to be updated
+ * @param {CellIndices} cellIndices - Array of cell indices
+ * @return {Cell}
+ */
+export const getCellAtIndex = (m, cellIndices) => {
+  // We start from the row at specific index.
+  let cell = m[cellIndices[0]];
+  // Going deeper into the next dimensions but not to the last one to preserve
+  // the pointer to the last dimension array.
+  for (let dimIdx = 1; dimIdx < cellIndices.length - 1; dimIdx += 1) {
+    cell = cell[cellIndices[dimIdx]];
+  }
+  // At this moment the cell variable points to the array at the last needed dimension.
+  return cell[cellIndices[cellIndices.length - 1]];
+};
+
+/**
+ * Update the matrix cell at specific index.
+ *
+ * @param {Matrix} m - Matrix that contains the cell that needs to be updated
+ * @param {CellIndices} cellIndices - Array of cell indices
+ * @param {Cell} cellValue - New cell value
+ */
+export const updateCellAtIndex = (m, cellIndices, cellValue) => {
+  // We start from the row at specific index.
+  let cell = m[cellIndices[0]];
+  // Going deeper into the next dimensions but not to the last one to preserve
+  // the pointer to the last dimension array.
+  for (let dimIdx = 1; dimIdx < cellIndices.length - 1; dimIdx += 1) {
+    cell = cell[cellIndices[dimIdx]];
+  }
+  // At this moment the cell variable points to the array at the last needed dimension.
+  cell[cellIndices[cellIndices.length - 1]] = cellValue;
+};
+
+/**
+ * Adds two matrices element-wise.
+ *
+ * @param {Matrix} a
+ * @param {Matrix} b
+ * @return {Matrix}
+ */
+export const add = (a, b) => {
+  validateSameShape(a, b);
+  const result = zeros(shape(a));
+
+  walk(a, (cellIndices, cellValue) => {
+    updateCellAtIndex(result, cellIndices, cellValue);
+  });
+
+  walk(b, (cellIndices, cellValue) => {
+    const currentCellValue = getCellAtIndex(result, cellIndices);
+    updateCellAtIndex(result, cellIndices, currentCellValue + cellValue);
+  });
+
+  return result;
+};
+
+/**
+ * Multiplies two matrices element-wise.
+ *
+ * @param {Matrix} a
+ * @param {Matrix} b
+ * @return {Matrix}
+ */
+export const mul = (a, b) => {
+  validateSameShape(a, b);
+  const result = zeros(shape(a));
+
+  walk(a, (cellIndices, cellValue) => {
+    updateCellAtIndex(result, cellIndices, cellValue);
+  });
+
+  walk(b, (cellIndices, cellValue) => {
+    const currentCellValue = getCellAtIndex(result, cellIndices);
+    updateCellAtIndex(result, cellIndices, currentCellValue * cellValue);
+  });
+
+  return result;
+};
+
+/**
+ * Subtract two matrices element-wise.
+ *
+ * @param {Matrix} a
+ * @param {Matrix} b
+ * @return {Matrix}
+ */
+export const sub = (a, b) => {
+  validateSameShape(a, b);
+  const result = zeros(shape(a));
+
+  walk(a, (cellIndices, cellValue) => {
+    updateCellAtIndex(result, cellIndices, cellValue);
+  });
+
+  walk(b, (cellIndices, cellValue) => {
+    const currentCellValue = getCellAtIndex(result, cellIndices);
+    updateCellAtIndex(result, cellIndices, currentCellValue - cellValue);
+  });
+
+  return result;
+};
+
+
+
+--- File: src/algorithms/sorting/SortTester.js ---
+export const sortedArr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+export const reverseArr = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+export const notSortedArr = [15, 8, 5, 12, 10, 1, 16, 9, 11, 7, 20, 3, 2, 6, 17, 18, 4, 13, 14, 19];
+export const equalArr = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+export const negativeArr = [-1, 0, 5, -10, 20, 13, -7, 3, 2, -3];
+export const negativeArrSorted = [-10, -7, -3, -1, 0, 2, 3, 5, 13, 20];
+
+export class SortTester {
+  static testSort(SortingClass) {
+    const sorter = new SortingClass();
+
+    expect(sorter.sort([])).toEqual([]);
+    expect(sorter.sort([1])).toEqual([1]);
+    expect(sorter.sort([1, 2])).toEqual([1, 2]);
+    expect(sorter.sort([2, 1])).toEqual([1, 2]);
+    expect(sorter.sort([3, 4, 2, 1, 0, 0, 4, 3, 4, 2])).toEqual([0, 0, 1, 2, 2, 3, 3, 4, 4, 4]);
+    expect(sorter.sort(sortedArr)).toEqual(sortedArr);
+    expect(sorter.sort(reverseArr)).toEqual(sortedArr);
+    expect(sorter.sort(notSortedArr)).toEqual(sortedArr);
+    expect(sorter.sort(equalArr)).toEqual(equalArr);
+  }
+
+  static testNegativeNumbersSort(SortingClass) {
+    const sorter = new SortingClass();
+    expect(sorter.sort(negativeArr)).toEqual(negativeArrSorted);
+  }
+
+  static testSortWithCustomComparator(SortingClass) {
+    const callbacks = {
+      compareCallback: (a, b) => {
+        if (a.length === b.length) {
+          return 0;
+        }
+        return a.length < b.length ? -1 : 1;
+      },
+    };
+
+    const sorter = new SortingClass(callbacks);
+
+    expect(sorter.sort([''])).toEqual(['']);
+    expect(sorter.sort(['a'])).toEqual(['a']);
+    expect(sorter.sort(['aa', 'a'])).toEqual(['a', 'aa']);
+    expect(sorter.sort(['aa', 'q', 'bbbb', 'ccc'])).toEqual(['q', 'aa', 'ccc', 'bbbb']);
+    expect(sorter.sort(['aa', 'aa'])).toEqual(['aa', 'aa']);
+  }
+
+  static testSortStability(SortingClass) {
+    const callbacks = {
+      compareCallback: (a, b) => {
+        if (a.length === b.length) {
+          return 0;
+        }
+        return a.length < b.length ? -1 : 1;
+      },
+    };
+
+    const sorter = new SortingClass(callbacks);
+
+    expect(sorter.sort(['bb', 'aa', 'c'])).toEqual(['c', 'bb', 'aa']);
+    expect(sorter.sort(['aa', 'q', 'a', 'bbbb', 'ccc'])).toEqual(['q', 'a', 'aa', 'ccc', 'bbbb']);
+  }
+
+  static testAlgorithmTimeComplexity(SortingClass, arrayToBeSorted, numberOfVisits) {
+    const visitingCallback = jest.fn();
+    const callbacks = { visitingCallback };
+    const sorter = new SortingClass(callbacks);
+
+    sorter.sort(arrayToBeSorted);
+
+    expect(visitingCallback).toHaveBeenCalledTimes(numberOfVisits);
+  }
+}
+
+
+
+--- File: src/data-structures/trie/TrieNode.js ---
+import HashTable from '../hash-table/HashTable';
+
+export default class TrieNode {
+  /**
+   * @param {string} character
+   * @param {boolean} isCompleteWord
+   */
+  constructor(character, isCompleteWord = false) {
+    this.character = character;
+    this.isCompleteWord = isCompleteWord;
+    this.children = new HashTable();
+  }
+
+  /**
+   * @param {string} character
+   * @return {TrieNode}
+   */
+  getChild(character) {
+    return this.children.get(character);
+  }
+
+  /**
+   * @param {string} character
+   * @param {boolean} isCompleteWord
+   * @return {TrieNode}
+   */
+  addChild(character, isCompleteWord = false) {
+    if (!this.children.has(character)) {
+      this.children.set(character, new TrieNode(character, isCompleteWord));
+    }
+
+    const childNode = this.children.get(character);
+
+    // In cases similar to adding "car" after "carpet" we need to mark "r" character as complete.
+    childNode.isCompleteWord = childNode.isCompleteWord || isCompleteWord;
+
+    return childNode;
+  }
+
+  /**
+   * @param {string} character
+   * @return {TrieNode}
+   */
+  removeChild(character) {
+    const childNode = this.getChild(character);
+
+    // Delete childNode only if:
+    // - childNode has NO children,
+    // - childNode.isCompleteWord === false.
+    if (
+      childNode
+      && !childNode.isCompleteWord
+      && !childNode.hasChildren()
+    ) {
+      this.children.delete(character);
+    }
+
+    return this;
+  }
+
+  /**
+   * @param {string} character
+   * @return {boolean}
+   */
+  hasChild(character) {
+    return this.children.has(character);
+  }
+
+  /**
+   * Check whether current TrieNode has children or not.
+   * @return {boolean}
+   */
+  hasChildren() {
+    return this.children.getKeys().length !== 0;
+  }
+
+  /**
+   * @return {string[]}
+   */
+  suggestChildren() {
+    return [...this.children.getKeys()];
+  }
+
+  /**
+   * @return {string}
+   */
+  toString() {
+    let childrenAsString = this.suggestChildren().toString();
+    childrenAsString = childrenAsString ? `:${childrenAsString}` : '';
+    const isCompleteString = this.isCompleteWord ? '*' : '';
+
+    return `${this.character}${isCompleteString}${childrenAsString}`;
+  }
+}
+
+
+
+--- File: src/algorithms/math/bits/bitLength.js ---
+/**
+ * Return the number of bits used in the binary representation of the number.
+ *
+ * @param {number} number
+ * @return {number}
+ */
+export default function bitLength(number) {
+  let bitsCounter = 0;
+
+  while ((1 << bitsCounter) <= number) {
+    bitsCounter += 1;
+  }
+
+  return bitsCounter;
+}
+
+
+
+--- File: src/algorithms/math/bits/fullAdder.js ---
+import getBit from './getBit';
+
+/**
+ * Add two numbers using only binary operators.
+ *
+ * This is an implementation of full adders logic circuit.
+ * https://en.wikipedia.org/wiki/Adder_(electronics)
+ * Inspired by: https://www.youtube.com/watch?v=wvJc9CZcvBc
+ *
+ * Table(1)
+ *  INPUT  | OUT
+ *  C Ai Bi | C Si | Row
+ * -------- | -----| ---
+ *  0  0  0 | 0  0 | 1
+ *  0  0  1 | 0  1 | 2
+ *  0  1  0 | 0  1 | 3
+ *  0  1  1 | 1  0 | 4
+ * -------- | ---- | --
+ *  1  0  0 | 0  1 | 5
+ *  1  0  1 | 1  0 | 6
+ *  1  1  0 | 1  0 | 7
+ *  1  1  1 | 1  1 | 8
+ * ---------------------
+ *
+ * Legend:
+ * INPUT C = Carry in, from the previous less-significant stage
+ * INPUT Ai = ith bit of Number A
+ * INPUT Bi = ith bit of Number B
+ * OUT C = Carry out to the next most-significant stage
+ * OUT Si = Bit Sum, ith least significant bit of the result
+ *
+ *
+ * @param {number} a
+ * @param {number} b
+ * @return {number}
+ */
+export default function fullAdder(a, b) {
+  let result = 0;
+  let carry = 0;
+
+  // The operands of all bitwise operators are converted to signed
+  // 32-bit integers in two's complement format.
+  // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_Operators#Signed_32-bit_integers
+  for (let i = 0; i < 32; i += 1) {
+    const ai = getBit(a, i);
+    const bi = getBit(b, i);
+    const carryIn = carry;
+
+    // Calculate binary Ai + Bi without carry (half adder)
+    // See Table(1) rows 1 - 4: Si = Ai ^ Bi
+    const aiPlusBi = ai ^ bi;
+
+    // Calculate ith bit of the result by adding the carry bit to Ai + Bi
+    // For Table(1) rows 5 - 8 carryIn = 1: Si = Ai ^ Bi ^ 1, flip the bit
+    // Fpr Table(1) rows 1 - 4 carryIn = 0: Si = Ai ^ Bi ^ 0, a no-op.
+    const bitSum = aiPlusBi ^ carryIn;
+
+    // Carry out one to the next most-significant stage
+    // when at least one of these is true:
+    // 1) Table(1) rows 6, 7: one of Ai OR Bi is 1 AND carryIn = 1
+    // 2) Table(1) rows 4, 8: Both Ai AND Bi are 1
+    const carryOut = (aiPlusBi & carryIn) | (ai & bi);
+    carry = carryOut;
+
+    // Set ith least significant bit of the result to bitSum.
+    result |= bitSum << i;
+  }
+
+  return result;
+}
+
+
+

@@ -1,0 +1,1104 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: SECURITY.md ---
+# Security Policy
+
+## 🔒 Reporting Security Vulnerabilities
+
+SuperClaude Framework prioritizes security through secure-by-design principles, comprehensive input validation, and responsible vulnerability management. We are committed to maintaining a secure development platform while enabling powerful AI-assisted workflows.
+
+**Security Commitment:**
+- Timely response to security reports (48-72 hours)
+- Transparent communication about security issues
+- Regular security audits and dependency updates
+- Community-driven security improvement
+
+### Responsible Disclosure
+
+**Primary Contact:** anton.knoery@gmail.com (monitored by maintainers)
+
+**Process:**
+1. **Report**: Send detailed vulnerability report to anton.knoery@gmail.com
+2. **Acknowledgment**: We'll confirm receipt within 48 hours
+3. **Investigation**: Initial assessment within 72 hours
+4. **Coordination**: Work together on fix development and testing
+5. **Disclosure**: Coordinated public disclosure after fix deployment
+
+**Alternative Channels:**
+- GitHub Security Advisories (for GitHub-hosted issues)
+- Direct contact to maintainers for critical vulnerabilities
+- Encrypted communication available upon request
+
+**Please Do:**
+- Provide detailed technical description and reproduction steps
+- Allow reasonable time for investigation and fix development
+- Maintain confidentiality until coordinated disclosure
+
+**Please Don't:**
+- Publicly disclose vulnerabilities before coordination
+- Test vulnerabilities on systems you don't own
+- Access or modify data beyond proof-of-concept demonstration
+
+### What to Include
+
+**Essential Information:**
+- SuperClaude version: `SuperClaude --version`
+- Operating system and version
+- Python version: `python3 --version`
+- Claude Code version: `claude --version`
+- Vulnerability description and potential impact
+- Detailed reproduction steps with minimal test case
+- Proof-of-concept code or commands (if applicable)
+
+**Helpful Additional Details:**
+- MCP server configurations involved (if applicable)
+- Network environment and proxy configurations
+- Custom behavioral modes or agent configurations
+- Log files or error messages (sanitized of personal data)
+- Screenshots or recordings of the vulnerability demonstration
+
+**Vulnerability Report Template:**
+```
+**SuperClaude Version:** [version]
+**Environment:** [OS, Python version, Claude Code version]
+
+**Vulnerability Summary:**
+[Brief description of the security issue]
+
+**Impact Assessment:**
+[Potential security impact and affected components]
+
+**Reproduction Steps:**
+1. [Step-by-step instructions]
+2. [Include exact commands or configuration]
+3. [Show expected vs actual behavior]
+
+**Proof of Concept:**
+[Minimal code or commands demonstrating the issue]
+
+**Suggested Fix:**
+[Optional: your thoughts on remediation approach]
+```
+
+### Response Timeline
+
+**Response Timeline:**
+
+**Initial Response: 48 hours**
+- Acknowledge receipt of vulnerability report
+- Assign internal tracking identifier
+- Provide initial impact assessment
+
+**Investigation: 72 hours**
+- Confirm vulnerability and assess severity
+- Identify affected versions and components
+- Begin fix development planning
+
+**Status Updates: Weekly**
+- Regular progress updates during investigation
+- Timeline adjustments if complexity requires extension
+- Coordination on disclosure timeline
+
+**Fix Development: Severity-dependent**
+- **Critical**: 7-14 days for patch development
+- **High**: 14-30 days for comprehensive fix
+- **Medium**: 30-60 days for thorough resolution
+- **Low**: Next regular release cycle
+
+**Disclosure Coordination:**
+- Advance notice to reporter before public disclosure
+- Security advisory preparation and review
+- Coordinated release with fix deployment
+- Public acknowledgment of responsible disclosure
+
+**Emergency Response:**
+For actively exploited vulnerabilities or critical security issues:
+- Immediate response within 12 hours
+- Emergency patch development and testing
+- Expedited disclosure process with community notification
+
+## 🚨 Severity Levels
+
+**Critical (CVSS 9.0-10.0)**
+- **Examples**: Remote code execution, arbitrary file system access, credential theft
+- **Response**: 12-hour acknowledgment, 7-day fix target
+- **Impact**: Complete system compromise or data breach potential
+
+**High (CVSS 7.0-8.9)**
+- **Examples**: Privilege escalation, sensitive data exposure, authentication bypass
+- **Response**: 24-hour acknowledgment, 14-day fix target  
+- **Impact**: Significant security control bypass or data access
+
+**Medium (CVSS 4.0-6.9)**
+- **Examples**: Information disclosure, denial of service, configuration manipulation
+- **Response**: 48-hour acknowledgment, 30-day fix target
+- **Impact**: Limited security impact or specific attack scenarios
+
+**Low (CVSS 0.1-3.9)**
+- **Examples**: Minor information leaks, rate limiting bypass, non-critical validation errors
+- **Response**: 72-hour acknowledgment, next release cycle
+- **Impact**: Minimal security impact requiring specific conditions
+
+**Severity Assessment Factors:**
+- **Attack Vector**: Network accessible vs local access required
+- **Attack Complexity**: Simple vs complex exploitation requirements  
+- **Privileges Required**: None vs authenticated access needed
+- **User Interaction**: Automatic vs user action required
+- **Scope**: Framework core vs specific component impact
+- **Confidentiality/Integrity/Availability Impact**: Complete vs partial vs none
+
+**Special Considerations:**
+- MCP server vulnerabilities assessed based on worst-case configuration
+- Agent coordination issues evaluated for privilege escalation potential
+- Configuration file vulnerabilities considered for credential exposure risk
+
+## 🔐 Supported Versions
+
+**Currently Supported Versions:**
+
+| Version | Security Support | End of Support |
+|---------|------------------|----------------|
+| 4.1.x   | ✅ Full support  | TBD (current) |
+| 3.x.x   | ⚠️ Critical only | June 2025 |
+| 2.x.x   | ❌ No support   | December 2024 |
+| 1.x.x   | ❌ No support   | June 2024 |
+
+**Support Policy:**
+- **Full Support**: All security issues addressed with regular patches
+- **Critical Only**: Only critical vulnerabilities (CVSS 9.0+) receive patches
+- **No Support**: No security patches; users should upgrade immediately
+
+**Version Support Lifecycle:**
+- **Current Major**: Full security support for entire lifecycle
+- **Previous Major**: Critical security support for 12 months after new major release
+- **Legacy Versions**: No support; upgrade required for security fixes
+
+**Security Update Distribution:**
+- Critical patches: Immediate release with emergency notification
+- High severity: Coordinated release with regular update cycle
+- Medium/Low: Included in next scheduled release
+
+**Upgrade Recommendations:**
+- Always use the latest stable version for best security posture
+- Subscribe to security notifications for timely update information
+- Test updates in development environment before production deployment
+- Review security advisories for impact assessment
+
+**Enterprise Support:**
+For organizations requiring extended security support:
+- Contact maintainers for custom support arrangements
+- Consider contributing to development for priority handling
+- Implement additional security controls for unsupported versions
+
+## 🛡️ Security Features
+
+### Framework Component Security (V4 Enhanced)
+**Input Validation & Sanitization:**
+- Command parameter validation and type checking
+- File path sanitization and directory traversal prevention
+- Agent activation logic with controlled permissions
+- Configuration parsing with strict schema validation
+
+**Behavioral Mode Security:**
+- Mode switching validation and access controls
+- Isolation between different behavioral contexts
+- Safe mode operation with restricted capabilities
+- Automatic fallback to secure defaults on errors
+
+**Agent Coordination Security:**
+- Agent privilege separation and limited scope
+- Secure inter-agent communication protocols
+- Resource usage monitoring and limits
+- Fail-safe agent deactivation on security violations
+
+**Session Management:**
+- Secure session persistence with data integrity validation
+- Memory isolation between different projects and users
+- Automatic session cleanup and resource deallocation
+- Encrypted storage for sensitive session data
+
+**Quality Gates:**
+- Pre-execution security validation for all commands
+- Runtime monitoring for suspicious activity patterns
+- Post-execution verification and rollback capabilities
+- Automated security scanning for generated code
+
+**Dependency Management:**
+- Regular dependency updates and vulnerability scanning
+- Minimal privilege principle for external library usage
+- Supply chain security validation for framework components
+- Isolated execution environments for external tool integration
+
+### File System Protection
+**Path Validation:**
+- Absolute path requirement for all file operations
+- Directory traversal attack prevention (`../` sequences blocked)
+- Symbolic link resolution with safety checks
+- Whitelist-based path validation for sensitive operations
+
+**File Access Controls:**
+- User permission respect and validation
+- Read-only mode enforcement where appropriate
+- Temporary file cleanup and secure deletion
+- Configuration file integrity validation
+
+**Configuration Security:**
+- ~/.claude directory permission validation (user-only access)
+- Configuration file schema validation and sanitization
+- Backup creation before configuration changes
+- Rollback capabilities for configuration corruption
+
+**Workspace Isolation:**
+- Project-specific workspace boundaries
+- Prevent cross-project data leakage
+- Secure temporary file management within project scope
+- Automatic cleanup of generated artifacts
+
+**File Content Security:**
+- Binary file detection and safe handling
+- Text encoding validation and normalization
+- Size limits for file operations to prevent resource exhaustion
+- Content scanning for potential security indicators
+
+**Backup and Recovery:**
+- Automatic backup creation before destructive operations
+- Secure backup storage with integrity verification
+- Point-in-time recovery for configuration corruption
+- User data preservation during framework updates
+
+### MCP Server Security (6 Servers in V4)
+**MCP Server Communication:**
+- Secure protocol validation for all MCP server connections
+- Request/response integrity verification
+- Connection timeout and retry limits to prevent resource exhaustion
+- Error handling that doesn't leak sensitive information
+
+**Server Configuration Security:**
+- Configuration file validation and schema enforcement
+- Secure credential management for authenticated MCP servers
+- Server capability verification and permission boundaries
+- Isolation between different MCP server contexts
+
+**Individual Server Security:**
+
+**Context7**: Documentation lookup with request sanitization and rate limiting
+**Sequential**: Reasoning engine with controlled execution scope and resource limits
+**Magic**: UI generation with output validation and XSS prevention
+**Playwright**: Browser automation with sandboxed execution environment
+**Morphllm**: Code transformation with input validation and safety checks
+**Serena**: Memory management with secure data persistence and access controls
+
+**Network Security:**
+- HTTPS enforcement for external MCP server connections
+- Certificate validation and pinning where applicable
+- Network timeout configuration to prevent hanging connections
+- Request rate limiting and abuse prevention
+
+**Data Protection:**
+- No persistent storage of sensitive data in MCP communications
+- Memory cleanup after MCP server interactions
+- Audit logging for security-relevant MCP operations
+- Data minimization in server requests and responses
+
+**Failure Handling:**
+- Graceful degradation when MCP servers are unavailable
+- Secure fallback to native capabilities without data loss
+- Error isolation to prevent MCP failures from affecting framework security
+- Monitoring for suspicious MCP server behavior patterns
+
+### Configuration Security
+**Configuration File Security:**
+- ~/.claude directory with user-only permissions (700)
+- Configuration files with restricted access (600)
+- Schema validation for all configuration content
+- Atomic configuration updates to prevent corruption
+
+**Secrets Management:**
+- No hardcoded secrets or API keys in framework code
+- Environment variable preference for sensitive configuration
+- Clear documentation about credential handling best practices
+- Automatic redaction of sensitive data from logs and error messages
+
+**API Key Handling:**
+- User-managed API keys stored in secure system credential stores
+- No framework storage of Claude API credentials
+- Clear separation between framework configuration and user credentials
+- Guidance for secure credential rotation
+
+**MCP Server Credentials:**
+- Individual MCP server authentication handled securely
+- No cross-server credential sharing
+- User control over MCP server authentication configuration
+- Clear documentation for secure MCP server setup
+
+**Configuration Validation:**
+- JSON schema validation for all configuration files
+- Type checking and range validation for configuration values
+- Detection and rejection of malicious configuration attempts
+- Automatic configuration repair for common corruption scenarios
+
+**Default Security:**
+- Secure-by-default configuration with minimal permissions
+- Explicit opt-in for potentially risky features
+- Regular review of default settings for security implications
+- Clear warnings for configuration changes that reduce security
+
+## 🔧 Security Best Practices
+
+### For Users
+
+**Installation Security:**
+- Download SuperClaude only from official sources (PyPI, npm, GitHub releases)
+- Verify package signatures and checksums when available
+- Use virtual environments to isolate dependencies
+- Keep Python, Node.js, and system packages updated
+
+**Configuration Security:**
+- Use secure file permissions for ~/.claude directory (user-only access)
+- Store API credentials in system credential managers, not configuration files
+- Regularly review and audit MCP server configurations
+- Enable only needed MCP servers to minimize attack surface
+
+**Project Security:**
+- Never run SuperClaude with elevated privileges unless absolutely necessary
+- Review generated code before execution, especially for external API calls
+- Use version control to track all SuperClaude-generated changes
+- Regularly backup project configurations and important data
+
+**Network Security:**
+- Use HTTPS for all external MCP server connections
+- Be cautious when using MCP servers that access external APIs
+- Consider network firewalls for restrictive environments
+- Monitor network traffic for unexpected external connections
+
+**Data Privacy:**
+- Be mindful of sensitive data in project files when using cloud-based MCP servers
+- Review MCP server privacy policies and data handling practices
+- Use local-only MCP servers for sensitive projects when possible
+- Regularly clean up temporary files and session data
+
+**Command Usage:**
+- Use `--dry-run` flags to preview potentially destructive operations
+- Understand command scope and permissions before execution
+- Be cautious with commands that modify multiple files or system configurations
+- Verify command output and results before proceeding with dependent operations
+
+### For Developers
+
+**Secure Coding Standards:**
+- Input validation for all user-provided data and configuration
+- Use parameterized queries and prepared statements for database operations
+- Implement proper error handling that doesn't leak sensitive information
+- Follow principle of least privilege for all component interactions
+
+**Agent Development Security:**
+- Validate all agent activation triggers and parameters
+- Implement secure inter-agent communication protocols
+- Use controlled execution environments for agent operations
+- Include security-focused testing for all agent capabilities
+
+**MCP Integration Security:**
+- Validate all MCP server responses and data integrity
+- Implement secure credential handling for authenticated servers
+- Use sandboxed execution for external MCP server interactions
+
+... [file ini memiliki total 760 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: CHANGELOG.md ---
+# Changelog
+
+All notable changes to SuperClaude will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [4.3.1] - 2026-11-27
+### Fixed
+- **AIRIS MCP Gateway compose URL & volume mount provisioning** - Updated stale `docker_compose_url` to `compose.yaml` (fixing 404 error) and provisioned required bind-mount directories and files to prevent Docker daemon from creating them as root-owned directories (#564, #584)
+
+## [4.3.0] - 2026-03-22
+### Added
+- **Agent installation** - `superclaude install` now deploys 20 agent files to `~/.claude/agents/` (#531)
+- **SHA-256 integrity verification** - Downloaded docker-compose and mcp-config files are verified against expected hashes (#537)
+- **Comprehensive execution tests** - 62 new tests for ParallelExecutor, ReflectionEngine, SelfCorrectionEngine, and orchestrator (136 total)
+- **Claude Code integration guide** - New `docs/user-guide/claude-code-integration.md` mapping all SuperClaude features to Claude Code's native extension points with gap analysis
+- **Claude Code gap analysis** - Documented in KNOWLEDGE.md: skills migration (critical), hooks integration (high), plan mode (medium), settings profiles (medium)
+
+### Fixed
+- **SECURITY: shell=True removal** - Replaced `shell=True` with user-controlled `$SHELL` in `_run_command()` with direct list-based `subprocess.run` (#536)
+- **ConfidenceChecker placeholders** - Replaced 4 stub methods with real implementations: codebase search, architecture doc checks, research reference validation, root cause specificity checks
+- **intelligent_execute() error capture** - Collect actual errors from failed tasks instead of hardcoded None; fixed critical variable shadowing bug where loop var overwrote task parameter
+- **MCP env var flag** - Fixed `--env` to `-e` matching Claude CLI's expected format (#517)
+- **ReflexionPattern mindbase** - Implemented HTTP API integration with graceful fallback when service unavailable
+- **.gitignore contradictions** - Removed duplicate entries, added explicit rules for `.claude/settings.json` and `.claude/skills/`
+- **FailureEntry.from_dict** - Fixed input dict mutation via shallow copy
+- **sys.path hack** - Removed unnecessary `sys.path.insert` from cli/main.py
+- **__version__.py mismatch** - Synced from 0.4.0 to match package version
+
+### Changed
+- **Japanese triggers → English** - Replaced Japanese trigger phrases and labels in pm-agent.md and pm.md with English equivalents (#534)
+- **Version consistency** - All version references across 15 files now synchronized
+- **Feature counts** - Corrected across all docs: Commands 21→30, Agents 14/16→20, Modes 6→7, MCP 6→8
+- **CLAUDE.md** - Complete project structure with agents, modes, commands, skills, hooks, MCP directories
+- **PLANNING.md, TASK.md, KNOWLEDGE.md** - Updated to reflect current architecture and Claude Code integration gaps
+
+## [4.2.0] - 2026-01-18
+### Added
+- **AIRIS MCP Gateway** - Optional unified MCP solution with 60+ tools (#509)
+  - Single SSE endpoint at `localhost:9400`
+  - 98% token reduction through HOT/COLD tool management
+  - Requires Docker (optional - individual servers still supported)
+- **Airis Agent and MindBase MCP servers** - New individual server options (#497)
+- **Explicit command boundaries and handoff instructions** - All 30 commands now have clear scope definitions (#513)
+- **Complete command reference documentation** - Comprehensive docs for all slash commands (#512)
+
+### Fixed
+- UTF-8 encoding handling for MCP command output on all platforms (#507)
+
+### Changed
+- MCP installer now offers AIRIS Gateway as recommended option (with Docker)
+- Individual MCP servers remain fully supported for users without Docker
+- Command documentation improved with boundaries, triggers, and next-step guidance
+
+## [4.1.9] - 2026-01-15
+### Added
+- **Framework Restoration** - Complete SuperClaude framework restored from commit d4a17fc
+- **30 Slash Commands** - All slash commands restored with comprehensive documentation
+- **install.sh Script** - Missing installation script added (#483)
+- **MCP Command** - New `superclaude mcp` command for MCP server management
+- **Tavily MCP Server** - Web search integration for deep research capabilities
+- **Chrome DevTools MCP** - Browser debugging and performance analysis
+
+### Fixed
+- Package distribution now includes all plugin resources
+- Commands path resolution prioritizes package location
+- Commands and skills properly included in MANIFEST.in
+
+### Changed
+- Synchronized translated READMEs with main README structure
+- Added `__init__.py` to all packages for proper module resolution
+
+## [4.1.5] - 2025-09-26
+### Added
+- Comprehensive flag documentation integrated into `/sc:help` command
+- All 25 SuperClaude framework flags now discoverable from help system
+- Practical usage examples and flag priority rules
+
+### Fixed
+- MCP incremental installation and auto-detection system
+- Auto-detection of existing MCP servers from .claude.json and claude_desktop_config.json
+- Smart server merging (existing + selected + previously installed)
+- Documentation cleanup: removed non-existent commands (sc:fix, sc:simple-pix, sc:update, sc:develop, sc:modernize, sc:simple-fix)
+- CLI logic to allow mcp_docs installation without server selection
+### Changed
+- MCP component now supports true incremental installation
+- mcp_docs component auto-detects and installs documentation for all detected servers
+- Improved error handling and graceful fallback for corrupted config files
+- Enhanced user experience with single-source reference for all SuperClaude capabilities
+
+## [4.1.0] - 2025-09-13
+### Added
+- Display author names and emails in the installer UI header.
+- `is_reinstallable` flag for components to allow re-running installation.
+
+### Fixed
+- Installer now correctly installs only selected MCP servers on subsequent runs.
+- Corrected validation logic for `mcp` and `mcp_docs` components to prevent incorrect failures.
+- Ensured empty backup archives are created as valid tar files.
+- Addressed an issue where only selected MCPs were being installed.
+- Added Mithun Gowda B as an author.
+- **MCP Installer:** Addressed several critical bugs in the MCP installation and update process to improve reliability.
+  - Corrected the npm package name for the `morphllm` server in `setup/components/mcp.py`.
+  - Implemented a custom installation method for the `serena` server using `uv`, as it is not an npm package.
+  - Resolved a `NameError` in the `update` command within `setup/cli/commands/install.py`.
+  - Patched a recurring "Unknown component: core" error by ensuring the component registry is initialized only once.
+  - Added the `claude` CLI as a formal prerequisite for MCP server management, which was previously undocumented.
+
+### Changed
+
+### Technical
+- Prepared package for PyPI distribution
+- Validated package structure and dependencies
+
+## [4.0.7] - 2025-01-23
+
+### Added
+- Automatic update checking for PyPI and NPM packages
+- `--no-update-check` flag to skip update checks
+- `--auto-update` flag for automatic updates without prompting
+- Environment variable `SUPERCLAUDE_AUTO_UPDATE` support
+- Update notifications with colored banners showing available version
+- Rate limiting to check updates once per 24 hours
+- Smart installation method detection (pip/pipx/npm/yarn)
+- Cache files for update check timestamps (~/.claude/.update_check and .npm_update_check)
+
+### Fixed
+- Component validation now correctly uses pipx-installed version instead of source code
+
+### Technical
+- Added `setup/utils/updater.py` for PyPI update checking logic
+- Added `bin/checkUpdate.js` for NPM update checking logic
+- Integrated update checks into main entry points (superclaude/__main__.py and bin/cli.js)
+- Non-blocking update checks with 2-second timeout to avoid delays
+
+### Changed
+- **BREAKING**: Agent system restructured to 14 specialized agents
+- **BREAKING**: Commands now use `/sc:` namespace to avoid conflicts with user custom commands
+- Commands are now installed in `~/.claude/commands/sc/` subdirectory
+- All 21 commands updated: `/analyze` → `/sc:analyze`, `/build` → `/sc:build`, etc.
+- Automatic migration from old command locations to new `sc/` subdirectory
+- **BREAKING**: Documentation reorganization - docs/ directory renamed to Guides/
+
+### Added
+- **NEW AGENTS**: 14 specialized domain agents with enhanced capabilities
+  - backend-architect.md, devops-architect.md, frontend-architect.md
+  - learning-guide.md, performance-engineer.md, python-expert.md
+  - quality-engineer.md, refactoring-expert.md, requirements-analyst.md
+  - root-cause-analyst.md, security-engineer.md, socratic-mentor.md
+- **NEW MODE**: MODE_Orchestration.md for intelligent tool selection mindset (5 total behavioral modes)
+- **NEW COMMAND**: `/sc:implement` for feature and code implementation (addresses v2 user feedback)
+- **NEW FILE**: CLAUDE.md for project-specific Claude Code instructions
+- Migration logic to move existing commands to new namespace automatically
+- Enhanced uninstaller to handle both old and new command locations
+- Improved command conflict prevention
+- Better command organization and discoverability
+- Comprehensive PyPI publishing infrastructure
+- API key management during SuperClaude MCP setup
+
+### Removed
+- **BREAKING**: Removed Templates/ directory (legacy templates no longer needed)
+- **BREAKING**: Removed legacy agents and replaced with enhanced 14-agent system
+
+### Improved
+- Refactored Modes and MCP documentation for concise behavioral guidance
+- Enhanced project cleanup and gitignore for PyPI publishing
+- Implemented uninstall and update safety enhancements
+- Better agent specialization and domain expertise focus
+
+### Technical Details
+- Commands now accessible as `/sc:analyze`, `/sc:build`, `/sc:improve`, etc.
+- Migration preserves existing functionality while preventing naming conflicts
+- Installation process detects and migrates existing commands automatically
+- Tab completion support for `/sc:` prefix to discover all SuperClaude commands
+- Guides/ directory replaces docs/ for improved organization
+
+## [4.0.6] - 2025-08-23
+
+### Fixed
+- Component validation now correctly checks .superclaude-metadata.json instead of settings.json (#291)
+- Standardized version numbers across all components to 4.0.6
+- Fixed agent validation to check for correct filenames (architect vs specialist/engineer)
+- Fixed package.json version inconsistency (was 4.0.5)
+
+### Changed  
+- Bumped version from 4.0.4 to 4.0.6 across entire project
+- All component versions now synchronized at 4.0.6
+- Cleaned up metadata file structure for consistency
+
+## [4.0.4] - 2025-08-22
+
+### Added
+- **Agent System**: 13 specialized domain experts replacing personas
+- **Behavioral Modes**: 4 intelligent modes for different workflows (Brainstorming, Introspection, Task Management, Token Efficiency)
+- **Session Lifecycle**: /sc:load and /sc:save for cross-session persistence with Serena MCP
+- **New Commands**: /sc:brainstorm, /sc:reflect, /sc:save, /sc:select-tool (21 total commands)
+- **Serena MCP**: Semantic code analysis and memory management
+- **Morphllm MCP**: Intelligent file editing with Fast Apply capability
+- **Core Components**: Python-based framework integration (completely redesigned and implemented)
+- **Templates**: Comprehensive templates for creating new components
+- **Python-Ultimate-Expert Agent**: Master Python architect for production-ready code
+
+### Changed
+- Commands expanded from 16 to 21 specialized commands
+- Personas replaced with 13 specialized Agents
+- Enhanced MCP integration (6 servers total)
+- Improved token efficiency (30-50% reduction with Token Efficiency Mode)
+- Session management now uses Serena integration for persistence
+- Framework structure reorganized for better modularity
+
+### Improved
+- Task management with multi-layer orchestration (TodoWrite, /task, /spawn, /loop)
+- Quality gates with 8-step validation cycle
+- Performance monitoring and optimization
+- Cross-session context preservation
+- Intelligent routing with ORCHESTRATOR.md enhancements
+
+## [3.0.0] - 2025-07-14
+
+### Added
+- Initial release of SuperClaude v3.0
+- 15 specialized slash commands for development tasks
+- Smart persona auto-activation system
+- MCP server integration (Context7, Sequential, Magic, Playwright)
+- Unified CLI installer with multiple installation profiles
+- Comprehensive documentation and user guides
+- Token optimization framework
+- Task management system
+
+### Features
+- **Commands**: analyze, build, cleanup, design, document, estimate, explain, git, improve, index, load, spawn, task, test, troubleshoot
+- **Personas**: architect, frontend, backend, analyzer, security, mentor, refactorer, performance, qa, devops, scribe
+- **MCP Servers**: Official library documentation, complex analysis, UI components, browser automation
+- **Installation**: Quick, minimal, and developer profiles with component selection
+
+
+
+--- File: KNOWLEDGE.md ---
+# KNOWLEDGE.md
+
+**Accumulated Insights, Best Practices, and Troubleshooting for SuperClaude Framework**
+
+> This document captures lessons learned, common pitfalls, and solutions discovered during development.
+> Consult this when encountering issues or learning project patterns.
+
+**Last Updated**: 2025-11-12
+
+---
+
+## 🧠 **Core Insights**
+
+### **PM Agent ROI: 25-250x Token Savings**
+
+**Finding**: Pre-execution confidence checking has exceptional ROI.
+
+**Evidence**:
+- Spending 100-200 tokens on confidence check saves 5,000-50,000 tokens on wrong-direction work
+- Real example: Checking for duplicate implementations before coding (2min research) vs implementing duplicate feature (2hr work)
+
+**When it works best**:
+- Unclear requirements → Ask questions first
+- New codebase → Search for existing patterns
+- Complex features → Verify architecture compliance
+- Bug fixes → Identify root cause before coding
+
+**When to skip**:
+- Trivial changes (typo fixes)
+- Well-understood tasks with clear path
+- Emergency hotfixes (but document learnings after)
+
+---
+
+### **Hallucination Detection: 94% Accuracy**
+
+**Finding**: The Four Questions catch most AI hallucinations.
+
+**The Four Questions**:
+1. Are all tests passing? → REQUIRE actual output
+2. Are all requirements met? → LIST each requirement
+3. No assumptions without verification? → SHOW documentation
+4. Is there evidence? → PROVIDE test results, code changes, validation
+
+**Red flags that indicate hallucination**:
+- "Tests pass" (without showing output) 🚩
+- "Everything works" (without evidence) 🚩
+- "Implementation complete" (with failing tests) 🚩
+- Skipping error messages 🚩
+- Ignoring warnings 🚩
+- "Probably works" language 🚩
+
+**Real example**:
+```
+❌ BAD: "The API integration is complete and working correctly."
+✅ GOOD: "The API integration is complete. Test output:
+         ✅ test_api_connection: PASSED
+         ✅ test_api_authentication: PASSED
+         ✅ test_api_data_fetch: PASSED
+         All 3 tests passed in 1.2s"
+```
+
+---
+
+### **Parallel Execution: 3.5x Speedup**
+
+**Finding**: Wave → Checkpoint → Wave pattern dramatically improves performance.
+
+**Pattern**:
+```python
+# Wave 1: Independent reads (parallel)
+files = [Read(f1), Read(f2), Read(f3)]
+
+# Checkpoint: Analyze together (sequential)
+analysis = analyze_files(files)
+
+# Wave 2: Independent edits (parallel)
+edits = [Edit(f1), Edit(f2), Edit(f3)]
+```
+
+**When to use**:
+- ✅ Reading multiple independent files
+- ✅ Editing multiple unrelated files
+- ✅ Running multiple independent searches
+- ✅ Parallel test execution
+
+**When NOT to use**:
+- ❌ Operations with dependencies (file2 needs data from file1)
+- ❌ Sequential analysis (building context step-by-step)
+- ❌ Operations that modify shared state
+
+**Performance data**:
+- Sequential: 10 file reads = 10 API calls = ~30 seconds
+- Parallel: 10 file reads = 1 API call = ~3 seconds
+- Speedup: 3.5x average, up to 10x for large batches
+
+---
+
+## 🛠️ **Common Pitfalls and Solutions**
+
+### **Pitfall 1: Implementing Before Checking for Duplicates**
+
+**Problem**: Spent hours implementing feature that already exists in codebase.
+
+**Solution**: ALWAYS use Glob/Grep before implementing:
+```bash
+# Search for similar functions
+uv run python -c "from pathlib import Path; print([f for f in Path('src').rglob('*.py') if 'feature_name' in f.read_text()])"
+
+# Or use grep
+grep -r "def feature_name" src/
+```
+
+**Prevention**: Run confidence check, ensure duplicate_check_complete=True
+
+---
+
+### **Pitfall 2: Assuming Architecture Without Verification**
+
+**Problem**: Implemented custom API when project uses Supabase.
+
+**Solution**: READ CLAUDE.md and PLANNING.md before implementing:
+```python
+# Check project tech stack
+with open('CLAUDE.md') as f:
+    claude_md = f.read()
+
+if 'Supabase' in claude_md:
+    # Use Supabase APIs, not custom implementation
+```
+
+**Prevention**: Run confidence check, ensure architecture_check_complete=True
+
+---
+
+### **Pitfall 3: Skipping Test Output**
+
+**Problem**: Claimed tests passed but they were actually failing.
+
+**Solution**: ALWAYS show actual test output:
+```bash
+# Run tests and capture output
+uv run pytest -v > test_output.txt
+
+# Show in validation
+echo "Test Results:"
+cat test_output.txt
+```
+
+**Prevention**: Use SelfCheckProtocol, require evidence
+
+---
+
+### **Pitfall 4: Version Inconsistency**
+
+**Problem**: VERSION file says 4.1.9, but package.json says 4.1.5, pyproject.toml says 0.4.0.
+
+**Solution**: Understand versioning strategy:
+- **Framework version** (VERSION file): User-facing version (4.1.9)
+- **Python package** (pyproject.toml): Library semantic version (0.4.0)
+- **NPM package** (package.json): Should match framework version (4.1.9)
+
+**When updating versions**:
+1. Update VERSION file first
+2. Update package.json to match
+3. Update README badges
+4. Consider if pyproject.toml needs bump (breaking changes?)
+5. Update CHANGELOG.md
+
+**Prevention**: Create release checklist
+
+---
+
+### **Pitfall 5: UV Not Installed**
+
+**Problem**: Makefile requires `uv` but users don't have it.
+
+**Solution**: Install UV:
+```bash
+# macOS/Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+# With pip
+pip install uv
+```
+
+**Alternative**: Provide fallback commands:
+```bash
+# With UV (preferred)
+uv run pytest
+
+# Without UV (fallback)
+python -m pytest
+```
+
+**Prevention**: Document UV requirement in README
+
+---
+
+## 📚 **Best Practices**
+
+### **Testing Best Practices**
+
+**1. Use pytest markers for organization**:
+```python
+@pytest.mark.unit
+def test_individual_function():
+    pass
+
+@pytest.mark.integration
+def test_component_interaction():
+    pass
+
+@pytest.mark.confidence_check
+def test_with_pre_check(confidence_checker):
+    pass
+```
+
+**2. Use fixtures for shared setup**:
+```python
+# conftest.py
+@pytest.fixture
+def sample_context():
+    return {...}
+
+# test_file.py
+def test_feature(sample_context):
+    # Use sample_context
+```
+
+**3. Test both happy path and edge cases**:
+```python
+def test_feature_success():
+    # Normal operation
+
+def test_feature_with_empty_input():
+    # Edge case
+
+def test_feature_with_invalid_data():
+    # Error handling
+```
+
+---
+
+### **Git Workflow Best Practices**
+
+**1. Conventional commits**:
+```bash
+git commit -m "feat: add confidence checking to PM Agent"
+git commit -m "fix: resolve version inconsistency"
+git commit -m "docs: update CLAUDE.md with plugin warnings"
+git commit -m "test: add unit tests for reflexion pattern"
+```
+
+**2. Small, focused commits**:
+- Each commit should do ONE thing
+- Commit message should explain WHY, not WHAT
+- Code changes should be reviewable in <500 lines
+
+**3. Branch naming**:
+```bash
+feature/add-confidence-check
+fix/version-inconsistency
+docs/update-readme
+refactor/simplify-cli
+test/add-unit-tests
+```
+
+---
+
+### **Documentation Best Practices**
+
+**1. Code documentation**:
+```python
+def assess(self, context: Dict[str, Any]) -> float:
+    """
+    Assess confidence level (0.0 - 1.0)
+
+    Investigation Phase Checks:
+    1. No duplicate implementations? (25%)
+    2. Architecture compliance? (25%)
+    3. Official documentation verified? (20%)
+    4. Working OSS implementations referenced? (15%)
+    5. Root cause identified? (15%)
+
+    Args:
+        context: Context dict with task details
+
+    Returns:
+        float: Confidence score (0.0 = no confidence, 1.0 = absolute certainty)
+
+    Example:
+        >>> checker = ConfidenceChecker()
+        >>> confidence = checker.assess(context)
+        >>> if confidence >= 0.9:
+        ...     proceed_with_implementation()
+    """
+```
+
+**2. README structure**:
+- Start with clear value proposition
+- Quick installation instructions
+- Usage examples
+- Link to detailed docs
+- Contribution guidelines
+- License
+
+**3. Keep docs synchronized with code**:
+- Update docs in same PR as code changes
+- Review docs during code review
+- Use automated doc generation where possible
+
+---
+
+## 🔧 **Troubleshooting Guide**
+
+### **Issue: Tests Not Found**
+
+**Symptoms**:
+```
+$ uv run pytest
+ERROR: file or directory not found: tests/
+```
+
+**Cause**: tests/ directory doesn't exist
+
+**Solution**:
+```bash
+# Create tests structure
+mkdir -p tests/unit tests/integration
+
+# Add __init__.py files
+touch tests/__init__.py
+touch tests/unit/__init__.py
+touch tests/integration/__init__.py
+
+# Add conftest.py
+touch tests/conftest.py
+```
+
+---
+
+### **Issue: Plugin Not Loaded**
+
+**Symptoms**:
+```
+$ uv run pytest --trace-config
+# superclaude not listed in plugins
+```
+
+**Cause**: Package not installed or entry point not configured
+
+**Solution**:
+```bash
+# Reinstall in editable mode
+uv pip install -e ".[dev]"
+
+# Verify entry point in pyproject.toml
+# Should have:
+# [project.entry-points.pytest11]
+# superclaude = "superclaude.pytest_plugin"
+
+# Test plugin loaded
+uv run pytest --trace-config 2>&1 | grep superclaude
+```
+
+---
+
+### **Issue: ImportError in Tests**
+
+**Symptoms**:
+```python
+ImportError: No module named 'superclaude'
+```
+
+**Cause**: Package not installed in test environment
+
+**Solution**:
+```bash
+# Install package in editable mode
+uv pip install -e .
+
+# Or use uv run (creates venv automatically)
+uv run pytest
+```
+
+---
+
+### **Issue: Fixtures Not Available**
+
+**Symptoms**:
+```python
+fixture 'confidence_checker' not found
+```
+
+**Cause**: pytest plugin not loaded or fixture not defined
+
+
+... [file ini memiliki total 644 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: TEST_PLUGIN.md ---
+# PM Agent Plugin Performance Test
+
+## Test Commands (Run in New Session)
+
+```bash
+/plugin marketplace add superclaude-local file:///Users/kazuki/github/superclaude/.claude-plugin
+/plugin install pm-agent@superclaude-local
+/context
+/pm
+/context
+```
+
+## Expected Results
+
+### Token Usage Before Plugin
+- System prompt: ~2.5k tokens
+- Memory files: ~9k tokens
+- Total: ~27k tokens
+
+### Token Usage After Plugin Install
+- Plugin metadata: ~50 tokens (plugin.json only)
+- Skills NOT loaded until invoked
+- Expected: Minimal increase
+
+### Token Usage After /pm Execution
+- Command definition: ~324 tokens
+- Skills loaded on-demand: ~1,308 tokens
+- Expected total increase: ~1,632 tokens
+
+## Comparison with Old Implementation
+
+### Old (/sc:pm slash command)
+- Always loaded: ~324 tokens (command)
+- Module references (@pm/modules/*): ~1,600 tokens
+- Total overhead: ~1,924 tokens (always in memory)
+
+### New (plugin)
+- Lazy loading: 0 tokens until /pm invoked
+- On-demand skills: ~1,632 tokens (only when needed)
+- Savings: ~292 tokens + zero-footprint when not in use
+
+## Success Criteria
+
+✅ Plugin installs successfully
+✅ /pm command available after installation
+✅ Token usage increase <2k tokens on /pm invocation
+✅ Skills load on-demand (not at session start)
+
+
+

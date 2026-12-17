@@ -1,0 +1,1329 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: src/lib/isURL.js ---
+import assertString from './util/assertString';
+import checkHost from './util/checkHost';
+import includes from './util/includesString';
+
+import isFQDN from './isFQDN';
+import isIP from './isIP';
+import merge from './util/merge';
+
+/*
+options for isURL method
+
+protocols - valid protocols can be modified with this option.
+require_tld - If set to false isURL will not check if the URL's host includes a top-level domain.
+require_protocol - if set to true isURL will return false if protocol is not present in the URL.
+require_host - if set to false isURL will not check if host is present in the URL.
+require_port - if set to true isURL will check if port is present in the URL.
+require_valid_protocol - isURL will check if the URL's protocol is present in the protocols option.
+allow_underscores - if set to true, the validator will allow underscores in the URL.
+host_whitelist - if set to an array of strings or regexp, and the domain matches none of the strings
+                 defined in it, the validation fails.
+host_blacklist - if set to an array of strings or regexp, and the domain matches any of the strings
+                 defined in it, the validation fails.
+allow_trailing_dot - if set to true, the validator will allow the domain to end with
+                     a `.` character.
+allow_protocol_relative_urls - if set to true protocol relative URLs will be allowed.
+allow_fragments - if set to false isURL will return false if fragments are present.
+allow_query_components - if set to false isURL will return false if query components are present.
+disallow_auth - if set to true, the validator will fail if the URL contains an authentication
+                component, e.g. `http://username:password@example.com`
+validate_length - if set to false isURL will skip string length validation. `max_allowed_length`
+                  will be ignored if this is set as `false`.
+max_allowed_length - if set, isURL will not allow URLs longer than the specified value (default is
+                     2084 that IE maximum URL length).
+
+*/
+
+
+const default_url_options = {
+  protocols: ['http', 'https', 'ftp'],
+  require_tld: true,
+  require_protocol: false,
+  require_host: true,
+  require_port: false,
+  require_valid_protocol: true,
+  allow_underscores: false,
+  allow_trailing_dot: false,
+  allow_protocol_relative_urls: false,
+  allow_fragments: true,
+  allow_query_components: true,
+  validate_length: true,
+  max_allowed_length: 2084,
+};
+
+const wrapped_ipv6 = /^\[([^\]]+)\](?::([0-9]+))?$/;
+
+export default function isURL(url, options) {
+  assertString(url);
+  if (!url || /[\s<>]/.test(url)) {
+    return false;
+  }
+  if (url.indexOf('mailto:') === 0) {
+    return false;
+  }
+  options = merge(options, default_url_options);
+
+  if (options.validate_length && url.length > options.max_allowed_length) {
+    return false;
+  }
+
+  if (!options.allow_fragments && includes(url, '#')) {
+    return false;
+  }
+
+  if (!options.allow_query_components && (includes(url, '?') || includes(url, '&'))) {
+    return false;
+  }
+
+  let protocol, auth, host, hostname, port, port_str, split, ipv6;
+
+  split = url.split('#');
+  url = split.shift();
+
+  split = url.split('?');
+  url = split.shift();
+
+  // Replaced the 'split("://")' logic with a regex to match the protocol.
+  // This correctly identifies schemes like `javascript:` which don't use `//`.
+  // However, we need to be careful not to confuse authentication credentials (user:password@host)
+  // with protocols. A colon before an @ symbol might be part of auth, not a protocol separator.
+  const protocol_match = url.match(/^([a-z][a-z0-9+\-.]*):/i);
+  let had_explicit_protocol = false;
+
+  const cleanUpProtocol = (potential_protocol) => {
+    had_explicit_protocol = true;
+    protocol = potential_protocol.toLowerCase();
+
+    if (options.require_valid_protocol && options.protocols.indexOf(protocol) === -1) {
+      // The identified protocol is not in the allowed list.
+      return false;
+    }
+
+    // Remove the protocol from the URL string.
+    return url.substring(protocol_match[0].length);
+  };
+
+  if (protocol_match) {
+    const potential_protocol = protocol_match[1];
+    const after_colon = url.substring(protocol_match[0].length);
+
+    // Check if what follows looks like authentication credentials (user:password@host)
+    // rather than a protocol. This happens when:
+    // 1. There's no `//` after the colon (protocols like `http://` have this)
+    // 2. There's an `@` symbol before any `/`
+    // 3. The part before `@` contains only valid auth characters (alphanumeric, -, _, ., %, :)
+    const starts_with_slashes = after_colon.slice(0, 2) === '//';
+
+    if (!starts_with_slashes) {
+      const first_slash_position = after_colon.indexOf('/');
+      const before_slash = first_slash_position === -1
+        ? after_colon
+        : after_colon.substring(0, first_slash_position);
+      const at_position = before_slash.indexOf('@');
+
+      if (at_position !== -1) {
+        const before_at = before_slash.substring(0, at_position);
+        const valid_auth_regex = /^[a-zA-Z0-9\-_.%:]*$/;
+        const is_valid_auth = valid_auth_regex.test(before_at);
+
+        // Check if this contains URL-encoded content that could be malicious
+        // For example: javascript:%61%6c%65%72%74%28%31%29@example.com
+        // The encoded part decodes to: alert(1)
+        const has_encoded_content = /%[0-9a-fA-F]{2}/.test(before_at);
+
+        if (is_valid_auth && !has_encoded_content) {
+          // This looks like authentication (e.g., user:password@host), not a protocol
+          if (options.require_protocol) {
+            return false;
+          }
+
+          // Don't consume the colon; let the auth parsing handle it later
+        } else {
+          // This looks like a malicious protocol (e.g., javascript:alert();@host)
+          // or URL-encoded protocol handler (e.g., javascript:%61%6c%65%72%74%28%31%29@host)
+          url = cleanUpProtocol(potential_protocol);
+
+          if (url === false) {
+            return false;
+          }
+        }
+      } else {
+        // No @ symbol found. Check if this could be a port number instead of a protocol.
+        // If what's after the colon is numeric (or starts with a digit and contains only
+        // valid port characters until a path separator), it's likely hostname:port, not a protocol.
+        const looks_like_port = /^[0-9]/.test(after_colon);
+
+        if (looks_like_port) {
+          // This looks like hostname:port, not a protocol
+          if (options.require_protocol) {
+            return false;
+          }
+          // Don't consume anything; let it be parsed as hostname:port
+        } else {
+          // This is definitely a protocol
+          url = cleanUpProtocol(potential_protocol);
+
+          if (url === false) {
+            return false;
+          }
+        }
+      }
+    } else {
+      // Starts with '//', this is definitely a protocol like http://
+      url = cleanUpProtocol(potential_protocol);
+
+      if (url === false) {
+        return false;
+      }
+    }
+  } else if (options.require_protocol) {
+    return false;
+  }
+
+  // Handle leading '//' only as protocol-relative when there was NO explicit protocol.
+  // If there was an explicit protocol, '//' is the normal separator
+  // and should be stripped unconditionally.
+  if (url.slice(0, 2) === '//') {
+    if (!had_explicit_protocol && !options.allow_protocol_relative_urls) {
+      return false;
+    }
+
+    url = url.slice(2);
+  }
+
+  if (url === '') {
+    return false;
+  }
+
+  split = url.split('/');
+  url = split.shift();
+
+  if (url === '' && !options.require_host) {
+    return true;
+  }
+
+  split = url.split('@');
+  if (split.length > 1) {
+    if (options.disallow_auth) {
+      return false;
+    }
+    if (split[0] === '') {
+      return false;
+    }
+    auth = split.shift();
+    if (auth.indexOf(':') >= 0 && auth.split(':').length > 2) {
+      return false;
+    }
+    const [user, password] = auth.split(':');
+    if (user === '' && password === '') {
+      return false;
+    }
+  }
+  hostname = split.join('@');
+
+  port_str = null;
+  ipv6 = null;
+  const ipv6_match = hostname.match(wrapped_ipv6);
+  if (ipv6_match) {
+    host = '';
+    ipv6 = ipv6_match[1];
+    port_str = ipv6_match[2] || null;
+  } else {
+    split = hostname.split(':');
+    host = split.shift();
+    if (split.length) {
+      port_str = split.join(':');
+    }
+  }
+
+  if (port_str !== null && port_str.length > 0) {
+    port = parseInt(port_str, 10);
+    if (!/^[0-9]+$/.test(port_str) || port <= 0 || port > 65535) {
+      return false;
+    }
+  } else if (options.require_port) {
+    return false;
+  }
+
+  if (options.host_whitelist) {
+    return checkHost(host, options.host_whitelist);
+  }
+
+  if (host === '' && !options.require_host) {
+    return true;
+  }
+
+  if (!isIP(host) && !isFQDN(host, options) && (!ipv6 || !isIP(ipv6, 6))) {
+    return false;
+  }
+
+  host = host || ipv6;
+
+  if (options.host_blacklist && checkHost(host, options.host_blacklist)) {
+    return false;
+  }
+
+  return true;
+}
+
+
+
+--- File: src/lib/isVAT.js ---
+import assertString from './util/assertString';
+import * as algorithms from './util/algorithms';
+
+const AU = (str) => {
+  const match = str.match(/^(AU)?(\d{11})$/);
+  if (!match) {
+    return false;
+  }
+  // @see {@link https://abr.business.gov.au/Help/AbnFormat}
+  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  str = str.replace(/^AU/, '');
+  const ABN = (parseInt(str.slice(0, 1), 10) - 1).toString() + str.slice(1);
+  let total = 0;
+  for (let i = 0; i < 11; i++) {
+    total += weights[i] * ABN.charAt(i);
+  }
+  return (total !== 0 && total % 89 === 0);
+};
+
+const CH = (str) => {
+  // @see {@link https://www.ech.ch/de/ech/ech-0097/5.2.0}
+  const hasValidCheckNumber = (digits) => {
+    const lastDigit = digits.pop(); // used as check number
+    const weights = [5, 4, 3, 2, 7, 6, 5, 4];
+    const calculatedCheckNumber = (11 - (digits.reduce((acc, el, idx) =>
+      acc + (el * weights[idx]), 0) % 11)) % 11;
+
+    return lastDigit === calculatedCheckNumber;
+  };
+
+  // @see {@link https://www.estv.admin.ch/estv/de/home/mehrwertsteuer/uid/mwst-uid-nummer.html}
+  return /^(CHE[- ]?)?(\d{9}|(\d{3}\.\d{3}\.\d{3})|(\d{3} \d{3} \d{3})) ?(TVA|MWST|IVA)?$/.test(str) && hasValidCheckNumber((str.match(/\d/g).map(el => +el)));
+};
+
+const PT = (str) => {
+  const match = str.match(/^(PT)?(\d{9})$/);
+  if (!match) {
+    return false;
+  }
+
+  const tin = match[2];
+
+  const checksum = 11 - (algorithms.reverseMultiplyAndSum(tin.split('').slice(0, 8).map(a => parseInt(a, 10)), 9) % 11);
+  if (checksum > 9) {
+    return parseInt(tin[8], 10) === 0;
+  }
+  return checksum === parseInt(tin[8], 10);
+};
+
+export const vatMatchers = {
+  /**
+   * European Union VAT identification numbers
+   */
+  AT: str => /^(AT)?U\d{8}$/.test(str),
+  BE: str => /^(BE)?\d{10}$/.test(str),
+  BG: str => /^(BG)?\d{9,10}$/.test(str),
+  HR: str => /^(HR)?\d{11}$/.test(str),
+  CY: str => /^(CY)?\w{9}$/.test(str),
+  CZ: str => /^(CZ)?\d{8,10}$/.test(str),
+  DK: str => /^(DK)?\d{8}$/.test(str),
+  EE: str => /^(EE)?\d{9}$/.test(str),
+  FI: str => /^(FI)?\d{8}$/.test(str),
+  FR: str => /^(FR)([A-Z0-9]{2}\d{9})$/.test(str),
+  DE: str => /^(DE)?\d{9}$/.test(str),
+  EL: str => /^(EL)?\d{9}$/.test(str),
+  HU: str => /^(HU)?\d{8}$/.test(str),
+  IE: str => /^(IE)?\d{7}\w{1}(W)?$/.test(str),
+  IT: str => /^(IT)?\d{11}$/.test(str),
+  LV: str => /^(LV)?\d{11}$/.test(str),
+  LT: str => /^(LT)?\d{9,12}$/.test(str),
+  LU: str => /^(LU)?\d{8}$/.test(str),
+  MT: str => /^(MT)?\d{8}$/.test(str),
+  NL: str => /^(NL)?\d{9}B\d{2}$/.test(str),
+  PL: str => /^(PL)?(\d{10}|(\d{3}-\d{3}-\d{2}-\d{2})|(\d{3}-\d{2}-\d{2}-\d{3}))$/.test(str),
+  PT,
+  RO: str => /^(RO)?\d{2,10}$/.test(str),
+  SK: str => /^(SK)?\d{10}$/.test(str),
+  SI: str => /^(SI)?\d{8}$/.test(str),
+  ES: str => /^(ES)?(?:[ABEH]\d{8}|[NPQRSW]\d{7}[A-J]|[CDFGJUV]\d{7}[0-9A-J])$/.test(str),
+  SE: str => /^(SE)?\d{12}$/.test(str),
+
+  /**
+   * VAT numbers of non-EU countries
+   */
+  AL: str => /^(AL)?\w{9}[A-Z]$/.test(str),
+  MK: str => /^(MK)?\d{13}$/.test(str),
+  AU,
+  BY: str => /^(УНП )?\d{9}$/.test(str),
+  CA: str => /^(CA)?\d{9}$/.test(str),
+  IS: str => /^(IS)?\d{5,6}$/.test(str),
+  IN: str => /^(IN)?\d{15}$/.test(str),
+  ID: str => /^(ID)?(\d{15}|(\d{2}.\d{3}.\d{3}.\d{1}-\d{3}.\d{3}))$/.test(str),
+  IL: str => /^(IL)?\d{9}$/.test(str),
+  KZ: str => /^(KZ)?\d{12}$/.test(str),
+  NZ: str => /^(NZ)?\d{9}$/.test(str),
+  NG: str => /^(NG)?(\d{12}|(\d{8}-\d{4}))$/.test(str),
+  NO: str => /^(NO)?\d{9}MVA$/.test(str),
+  PH: str => /^(PH)?(\d{12}|\d{3} \d{3} \d{3} \d{3})$/.test(str),
+  RU: str => /^(RU)?(\d{10}|\d{12})$/.test(str),
+  SM: str => /^(SM)?\d{5}$/.test(str),
+  SA: str => /^(SA)?\d{15}$/.test(str),
+  RS: str => /^(RS)?\d{9}$/.test(str),
+  CH,
+  TR: str => /^(TR)?\d{10}$/.test(str),
+  UA: str => /^(UA)?\d{12}$/.test(str),
+  GB: str => /^GB((\d{3} \d{4} ([0-8][0-9]|9[0-6]))|(\d{9} \d{3})|(((GD[0-4])|(HA[5-9]))[0-9]{2}))$/.test(str),
+  UZ: str => /^(UZ)?\d{9}$/.test(str),
+
+  /**
+   * VAT numbers of Latin American countries
+   */
+  AR: str => /^(AR)?\d{11}$/.test(str),
+  BO: str => /^(BO)?\d{7}$/.test(str),
+  BR: str => /^(BR)?((\d{2}.\d{3}.\d{3}\/\d{4}-\d{2})|(\d{3}.\d{3}.\d{3}-\d{2}))$/.test(str),
+  CL: str => /^(CL)?\d{8}-\d{1}$/.test(str),
+  CO: str => /^(CO)?\d{10}$/.test(str),
+  CR: str => /^(CR)?\d{9,12}$/.test(str),
+  EC: str => /^(EC)?\d{13}$/.test(str),
+  SV: str => /^(SV)?\d{4}-\d{6}-\d{3}-\d{1}$/.test(str),
+  GT: str => /^(GT)?\d{7}-\d{1}$/.test(str),
+  HN: str => /^(HN)?$/.test(str),
+  MX: str => /^(MX)?\w{3,4}\d{6}\w{3}$/.test(str),
+  NI: str => /^(NI)?\d{3}-\d{6}-\d{4}\w{1}$/.test(str),
+  PA: str => /^(PA)?$/.test(str),
+  PY: str => /^(PY)?\d{6,8}-\d{1}$/.test(str),
+  PE: str => /^(PE)?\d{11}$/.test(str),
+  DO: str => /^(DO)?(\d{11}|(\d{3}-\d{7}-\d{1})|[145]{1}\d{8}|([145]{1})-\d{2}-\d{5}-\d{1})$/.test(str),
+  UY: str => /^(UY)?\d{12}$/.test(str),
+  VE: str => /^(VE)?[JGVE]{1}-(\d{9}|(\d{8}-\d{1}))$/.test(str),
+};
+
+export default function isVAT(str, countryCode) {
+  assertString(str);
+  assertString(countryCode);
+
+  if (countryCode in vatMatchers) {
+    return vatMatchers[countryCode](str);
+  }
+  throw new Error(`Invalid country code: '${countryCode}'`);
+}
+
+
+
+--- File: src/lib/ltrim.js ---
+import assertString from './util/assertString';
+
+export default function ltrim(str, chars) {
+  assertString(str);
+  // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions#Escaping
+  const pattern = chars ? new RegExp(`^[${chars.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}]+`, 'g') : /^\s+/g;
+  return str.replace(pattern, '');
+}
+
+
+
+--- File: src/lib/rtrim.js ---
+import assertString from './util/assertString';
+
+export default function rtrim(str, chars) {
+  assertString(str);
+  if (chars) {
+    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions#Escaping
+    const pattern = new RegExp(`[${chars.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}]+$`, 'g');
+    return str.replace(pattern, '');
+  }
+  // Use a faster and more safe than regex trim method https://blog.stevenlevithan.com/archives/faster-trim-javascript
+  let strIndex = str.length - 1;
+  while (/\s/.test(str.charAt(strIndex))) {
+    strIndex -= 1;
+  }
+
+  return str.slice(0, strIndex + 1);
+}
+
+
+
+--- File: src/lib/toInt.js ---
+import assertString from './util/assertString';
+
+export default function toInt(str, radix) {
+  assertString(str);
+  return parseInt(str, radix || 10);
+}
+
+
+
+--- File: build-browser.mjs ---
+/* eslint import/no-extraneous-dependencies: 0 */
+import fs from 'fs';
+import { rollup } from 'rollup';
+import { babel } from '@rollup/plugin-babel';
+import babelPresetEnv from '@babel/preset-env';
+import pkg from "./package.json" with { type: "json" };
+
+rollup({
+  input: 'src/index.js',
+  plugins: [
+    babel({
+      presets: [[babelPresetEnv, { 
+        modules: false,
+        targets: {
+          node: '0.10',
+          ie: '11'
+        }
+      }]],
+      babelHelpers: 'bundled',
+      babelrc: false,
+    }),
+  ],
+})
+  .then((bundle) =>
+    bundle.write({
+      file: 'validator.js',
+      format: 'umd',
+      name: pkg.name,
+      banner: `/*!\n${String(fs.readFileSync('./LICENSE'))
+        .trim()
+        .split('\n')
+        .map((l) => ` * ${l}`)
+        .join('\n')}\n */`,
+    })
+  )
+  .catch((e) => {
+    process.stderr.write(`${e.message}\n`);
+    process.exit(1);
+  });
+
+
+
+--- File: src/lib/equals.js ---
+import assertString from './util/assertString';
+
+export default function equals(str, comparison) {
+  assertString(str);
+  return str === comparison;
+}
+
+
+
+--- File: src/lib/escape.js ---
+import assertString from './util/assertString';
+
+export default function escape(str) {
+  assertString(str);
+  return (str.replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\//g, '&#x2F;')
+    .replace(/\\/g, '&#x5C;')
+    .replace(/`/g, '&#96;'));
+}
+
+
+
+--- File: src/lib/isDate.js ---
+import merge from './util/merge';
+
+const default_date_options = {
+  format: 'YYYY/MM/DD',
+  delimiters: ['/', '-'],
+  strictMode: false,
+};
+
+function isValidFormat(format) {
+  return /(^(y{4}|y{2})[.\/-](m{1,2})[.\/-](d{1,2})$)|(^(m{1,2})[.\/-](d{1,2})[.\/-]((y{4}|y{2})$))|(^(d{1,2})[.\/-](m{1,2})[.\/-]((y{4}|y{2})$))/gi.test(format);
+}
+
+function zip(date, format) {
+  const zippedArr = [],
+    len = Math.max(date.length, format.length);
+
+  for (let i = 0; i < len; i++) {
+    zippedArr.push([date[i], format[i]]);
+  }
+
+  return zippedArr;
+}
+
+export default function isDate(input, options) {
+  if (typeof options === 'string') { // Allow backward compatibility for old format isDate(input [, format])
+    options = merge({ format: options }, default_date_options);
+  } else {
+    options = merge(options, default_date_options);
+  }
+  if (typeof input === 'string' && isValidFormat(options.format)) {
+    if (options.strictMode && input.length !== options.format.length) return false;
+    const formatDelimiter = options.delimiters
+      .find(delimiter => options.format.indexOf(delimiter) !== -1);
+    const dateDelimiter = options.strictMode
+      ? formatDelimiter
+      : options.delimiters.find(delimiter => input.indexOf(delimiter) !== -1);
+    const dateAndFormat = zip(
+      input.split(dateDelimiter),
+      options.format.toLowerCase().split(formatDelimiter)
+    );
+    const dateObj = {};
+
+    for (const [dateWord, formatWord] of dateAndFormat) {
+      if (!dateWord || !formatWord || dateWord.length !== formatWord.length) {
+        return false;
+      }
+
+      dateObj[formatWord.charAt(0)] = dateWord;
+    }
+
+    let fullYear = dateObj.y;
+
+    // Check if the year starts with a hyphen
+    if (fullYear.startsWith('-')) {
+      return false; // Hyphen before year is not allowed
+    }
+
+    if (dateObj.y.length === 2) {
+      const parsedYear = parseInt(dateObj.y, 10);
+
+      if (isNaN(parsedYear)) {
+        return false;
+      }
+
+      const currentYearLastTwoDigits = new Date().getFullYear() % 100;
+
+      if (parsedYear < currentYearLastTwoDigits) {
+        fullYear = `20${dateObj.y}`;
+      } else {
+        fullYear = `19${dateObj.y}`;
+      }
+    }
+
+    let month = dateObj.m;
+
+    if (dateObj.m.length === 1) {
+      month = `0${dateObj.m}`;
+    }
+
+    let day = dateObj.d;
+
+    if (dateObj.d.length === 1) {
+      day = `0${dateObj.d}`;
+    }
+
+    return new Date(`${fullYear}-${month}-${day}T00:00:00.000Z`).getUTCDate() === +dateObj.d;
+  }
+
+  if (!options.strictMode) {
+    return Object.prototype.toString.call(input) === '[object Date]' && isFinite(input);
+  }
+
+  return false;
+}
+
+
+
+--- File: src/lib/isFQDN.js ---
+import assertString from './util/assertString';
+import merge from './util/merge';
+
+const default_fqdn_options = {
+  require_tld: true,
+  allow_underscores: false,
+  allow_trailing_dot: false,
+  allow_numeric_tld: false,
+  allow_wildcard: false,
+  ignore_max_length: false,
+};
+
+export default function isFQDN(str, options) {
+  assertString(str);
+  options = merge(options, default_fqdn_options);
+
+  /* Remove the optional trailing dot before checking validity */
+  if (options.allow_trailing_dot && str[str.length - 1] === '.') {
+    str = str.substring(0, str.length - 1);
+  }
+
+  /* Remove the optional wildcard before checking validity */
+  if (options.allow_wildcard === true && str.indexOf('*.') === 0) {
+    str = str.substring(2);
+  }
+
+  const parts = str.split('.');
+  const tld = parts[parts.length - 1];
+
+  if (options.require_tld) {
+    // disallow fqdns without tld
+    if (parts.length < 2) {
+      return false;
+    }
+
+    if (!options.allow_numeric_tld && !/^([a-z\u00A1-\u00A8\u00AA-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]{2,}|xn[a-z0-9-]{2,})$/i.test(tld)) {
+      return false;
+    }
+
+    // disallow spaces
+    if (/\s/.test(tld)) {
+      return false;
+    }
+  }
+
+  // reject numeric TLDs
+  if (!options.allow_numeric_tld && /^\d+$/.test(tld)) {
+    return false;
+  }
+
+  return parts.every((part) => {
+    if (part.length > 63 && !options.ignore_max_length) {
+      return false;
+    }
+
+    if (!/^[a-z_\u00a1-\uffff0-9-]+$/i.test(part)) {
+      return false;
+    }
+
+    // disallow full-width chars
+    if (/[\uff01-\uff5e]/.test(part)) {
+      return false;
+    }
+
+    // disallow parts starting or ending with hyphen
+    if (/^-|-$/.test(part)) {
+      return false;
+    }
+
+    if (!options.allow_underscores && /_/.test(part)) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
+
+
+--- File: src/lib/isHash.js ---
+import assertString from './util/assertString';
+
+const lengths = {
+  md5: 32,
+  md4: 32,
+  sha1: 40,
+  sha256: 64,
+  sha384: 96,
+  sha512: 128,
+  ripemd128: 32,
+  ripemd160: 40,
+  tiger128: 32,
+  tiger160: 40,
+  tiger192: 48,
+  crc32: 8,
+  crc32b: 8,
+};
+
+export default function isHash(str, algorithm) {
+  assertString(str);
+  const hash = new RegExp(`^[a-fA-F0-9]{${lengths[algorithm]}}$`);
+  return hash.test(str);
+}
+
+
+
+--- File: src/lib/isIBAN.js ---
+import assertString from './util/assertString';
+import includes from './util/includesArray';
+
+/**
+ * List of country codes with
+ * corresponding IBAN regular expression
+ * Reference: https://en.wikipedia.org/wiki/International_Bank_Account_Number
+ */
+const ibanRegexThroughCountryCode = {
+  AD: /^(AD[0-9]{2})\d{8}[A-Z0-9]{12}$/,
+  AE: /^(AE[0-9]{2})\d{3}\d{16}$/,
+  AL: /^(AL[0-9]{2})\d{8}[A-Z0-9]{16}$/,
+  AT: /^(AT[0-9]{2})\d{16}$/,
+  AZ: /^(AZ[0-9]{2})[A-Z0-9]{4}\d{20}$/,
+  BA: /^(BA[0-9]{2})\d{16}$/,
+  BE: /^(BE[0-9]{2})\d{12}$/,
+  BG: /^(BG[0-9]{2})[A-Z]{4}\d{6}[A-Z0-9]{8}$/,
+  BH: /^(BH[0-9]{2})[A-Z]{4}[A-Z0-9]{14}$/,
+  BR: /^(BR[0-9]{2})\d{23}[A-Z]{1}[A-Z0-9]{1}$/,
+  BY: /^(BY[0-9]{2})[A-Z0-9]{4}\d{20}$/,
+  CH: /^(CH[0-9]{2})\d{5}[A-Z0-9]{12}$/,
+  CR: /^(CR[0-9]{2})\d{18}$/,
+  CY: /^(CY[0-9]{2})\d{8}[A-Z0-9]{16}$/,
+  CZ: /^(CZ[0-9]{2})\d{20}$/,
+  DE: /^(DE[0-9]{2})\d{18}$/,
+  DK: /^(DK[0-9]{2})\d{14}$/,
+  DO: /^(DO[0-9]{2})[A-Z]{4}\d{20}$/,
+  DZ: /^(DZ\d{24})$/,
+  EE: /^(EE[0-9]{2})\d{16}$/,
+  EG: /^(EG[0-9]{2})\d{25}$/,
+  ES: /^(ES[0-9]{2})\d{20}$/,
+  FI: /^(FI[0-9]{2})\d{14}$/,
+  FO: /^(FO[0-9]{2})\d{14}$/,
+  FR: /^(FR[0-9]{2})\d{10}[A-Z0-9]{11}\d{2}$/,
+  GB: /^(GB[0-9]{2})[A-Z]{4}\d{14}$/,
+  GE: /^(GE[0-9]{2})[A-Z0-9]{2}\d{16}$/,
+  GI: /^(GI[0-9]{2})[A-Z]{4}[A-Z0-9]{15}$/,
+  GL: /^(GL[0-9]{2})\d{14}$/,
+  GR: /^(GR[0-9]{2})\d{7}[A-Z0-9]{16}$/,
+  GT: /^(GT[0-9]{2})[A-Z0-9]{4}[A-Z0-9]{20}$/,
+  HR: /^(HR[0-9]{2})\d{17}$/,
+  HU: /^(HU[0-9]{2})\d{24}$/,
+  IE: /^(IE[0-9]{2})[A-Z]{4}\d{14}$/,
+  IL: /^(IL[0-9]{2})\d{19}$/,
+  IQ: /^(IQ[0-9]{2})[A-Z]{4}\d{15}$/,
+  IR: /^(IR[0-9]{2})\d{22}$/,
+  IS: /^(IS[0-9]{2})\d{22}$/,
+  IT: /^(IT[0-9]{2})[A-Z]{1}\d{10}[A-Z0-9]{12}$/,
+  JO: /^(JO[0-9]{2})[A-Z]{4}\d{22}$/,
+  KW: /^(KW[0-9]{2})[A-Z]{4}[A-Z0-9]{22}$/,
+  KZ: /^(KZ[0-9]{2})\d{3}[A-Z0-9]{13}$/,
+  LB: /^(LB[0-9]{2})\d{4}[A-Z0-9]{20}$/,
+  LC: /^(LC[0-9]{2})[A-Z]{4}[A-Z0-9]{24}$/,
+  LI: /^(LI[0-9]{2})\d{5}[A-Z0-9]{12}$/,
+  LT: /^(LT[0-9]{2})\d{16}$/,
+  LU: /^(LU[0-9]{2})\d{3}[A-Z0-9]{13}$/,
+  LV: /^(LV[0-9]{2})[A-Z]{4}[A-Z0-9]{13}$/,
+  MA: /^(MA[0-9]{26})$/,
+  MC: /^(MC[0-9]{2})\d{10}[A-Z0-9]{11}\d{2}$/,
+  MD: /^(MD[0-9]{2})[A-Z0-9]{20}$/,
+  ME: /^(ME[0-9]{2})\d{18}$/,
+  MK: /^(MK[0-9]{2})\d{3}[A-Z0-9]{10}\d{2}$/,
+  MR: /^(MR[0-9]{2})\d{23}$/,
+  MT: /^(MT[0-9]{2})[A-Z]{4}\d{5}[A-Z0-9]{18}$/,
+  MU: /^(MU[0-9]{2})[A-Z]{4}\d{19}[A-Z]{3}$/,
+  MZ: /^(MZ[0-9]{2})\d{21}$/,
+  NL: /^(NL[0-9]{2})[A-Z]{4}\d{10}$/,
+  NO: /^(NO[0-9]{2})\d{11}$/,
+  PK: /^(PK[0-9]{2})[A-Z0-9]{4}\d{16}$/,
+  PL: /^(PL[0-9]{2})\d{24}$/,
+  PS: /^(PS[0-9]{2})[A-Z]{4}[A-Z0-9]{21}$/,
+  PT: /^(PT[0-9]{2})\d{21}$/,
+  QA: /^(QA[0-9]{2})[A-Z]{4}[A-Z0-9]{21}$/,
+  RO: /^(RO[0-9]{2})[A-Z]{4}[A-Z0-9]{16}$/,
+  RS: /^(RS[0-9]{2})\d{18}$/,
+  SA: /^(SA[0-9]{2})\d{2}[A-Z0-9]{18}$/,
+  SC: /^(SC[0-9]{2})[A-Z]{4}\d{20}[A-Z]{3}$/,
+  SE: /^(SE[0-9]{2})\d{20}$/,
+  SI: /^(SI[0-9]{2})\d{15}$/,
+  SK: /^(SK[0-9]{2})\d{20}$/,
+  SM: /^(SM[0-9]{2})[A-Z]{1}\d{10}[A-Z0-9]{12}$/,
+  SV: /^(SV[0-9]{2})[A-Z0-9]{4}\d{20}$/,
+  TL: /^(TL[0-9]{2})\d{19}$/,
+  TN: /^(TN[0-9]{2})\d{20}$/,
+  TR: /^(TR[0-9]{2})\d{5}[A-Z0-9]{17}$/,
+  UA: /^(UA[0-9]{2})\d{6}[A-Z0-9]{19}$/,
+  VA: /^(VA[0-9]{2})\d{18}$/,
+  VG: /^(VG[0-9]{2})[A-Z]{4}\d{16}$/,
+  XK: /^(XK[0-9]{2})\d{16}$/,
+};
+
+/**
+ * Check if the country codes passed are valid using the
+ * ibanRegexThroughCountryCode as a reference
+ *
+ * @param {array} countryCodeArray
+ * @return {boolean}
+ */
+
+function hasOnlyValidCountryCodes(countryCodeArray) {
+  const countryCodeArrayFilteredWithObjectIbanCode = countryCodeArray
+    .filter(countryCode => !(countryCode in ibanRegexThroughCountryCode));
+
+  return countryCodeArrayFilteredWithObjectIbanCode.length === 0;
+}
+
+/**
+ * Check whether string has correct universal IBAN format
+ * The IBAN consists of up to 34 alphanumeric characters, as follows:
+ * Country Code using ISO 3166-1 alpha-2, two letters
+ * check digits, two digits and
+ * Basic Bank Account Number (BBAN), up to 30 alphanumeric characters.
+ * NOTE: Permitted IBAN characters are: digits [0-9] and the 26 latin alphabetic [A-Z]
+ *
+ * @param {string} str - string under validation
+ * @param {object} options - object to pass the countries to be either whitelisted or blacklisted
+ * @return {boolean}
+ */
+function hasValidIbanFormat(str, options) {
+  // Strip white spaces and hyphens
+  const strippedStr = str.replace(/[\s\-]+/gi, '').toUpperCase();
+  const isoCountryCode = strippedStr.slice(0, 2).toUpperCase();
+
+  const isoCountryCodeInIbanRegexCodeObject = isoCountryCode in ibanRegexThroughCountryCode;
+
+  if (options.whitelist) {
+    if (!hasOnlyValidCountryCodes(options.whitelist)) {
+      return false;
+    }
+
+    const isoCountryCodeInWhiteList = includes(options.whitelist, isoCountryCode);
+
+    if (!isoCountryCodeInWhiteList) {
+      return false;
+    }
+  }
+
+  if (options.blacklist) {
+    const isoCountryCodeInBlackList = includes(options.blacklist, isoCountryCode);
+
+    if (isoCountryCodeInBlackList) {
+      return false;
+    }
+  }
+
+  return (isoCountryCodeInIbanRegexCodeObject) &&
+    ibanRegexThroughCountryCode[isoCountryCode].test(strippedStr);
+}
+
+/**
+   * Check whether string has valid IBAN Checksum
+   * by performing basic mod-97 operation and
+   * the remainder should equal 1
+   * -- Start by rearranging the IBAN by moving the four initial characters to the end of the string
+   * -- Replace each letter in the string with two digits, A -> 10, B = 11, Z = 35
+   * -- Interpret the string as a decimal integer and
+   * -- compute the remainder on division by 97 (mod 97)
+   * Reference: https://en.wikipedia.org/wiki/International_Bank_Account_Number
+   *
+   * @param {string} str
+   * @return {boolean}
+   */
+function hasValidIbanChecksum(str) {
+  const strippedStr = str.replace(/[^A-Z0-9]+/gi, '').toUpperCase(); // Keep only digits and A-Z latin alphabetic
+  const rearranged = strippedStr.slice(4) + strippedStr.slice(0, 4);
+  const alphaCapsReplacedWithDigits = rearranged.replace(/[A-Z]/g, char => char.charCodeAt(0) - 55);
+
+  const remainder = alphaCapsReplacedWithDigits.match(/\d{1,7}/g)
+    .reduce((acc, value) => Number(acc + value) % 97, '');
+
+  return remainder === 1;
+}
+
+export default function isIBAN(str, options = {}) {
+  assertString(str);
+
+  return hasValidIbanFormat(str, options) && hasValidIbanChecksum(str);
+}
+
+export const locales = Object.keys(ibanRegexThroughCountryCode);
+
+
+
+--- File: src/lib/isIMEI.js ---
+import assertString from './util/assertString';
+
+
+let imeiRegexWithoutHyphens = /^[0-9]{15}$/;
+let imeiRegexWithHyphens = /^\d{2}-\d{6}-\d{6}-\d{1}$/;
+
+
+export default function isIMEI(str, options) {
+  assertString(str);
+  options = options || {};
+
+  // default regex for checking imei is the one without hyphens
+
+  let imeiRegex = imeiRegexWithoutHyphens;
+
+  if (options.allow_hyphens) {
+    imeiRegex = imeiRegexWithHyphens;
+  }
+
+
+  if (!imeiRegex.test(str)) {
+    return false;
+  }
+
+  str = str.replace(/-/g, '');
+
+  let sum = 0,
+    mul = 2,
+    l = 14;
+
+  for (let i = 0; i < l; i++) {
+    const digit = str.substring(l - i - 1, l - i);
+    const tp = parseInt(digit, 10) * mul;
+    if (tp >= 10) {
+      sum += (tp % 10) + 1;
+    } else {
+      sum += tp;
+    }
+    if (mul === 1) {
+      mul += 1;
+    } else {
+      mul -= 1;
+    }
+  }
+  const chk = ((10 - (sum % 10)) % 10);
+  if (chk !== parseInt(str.substring(14, 15), 10)) {
+    return false;
+  }
+  return true;
+}
+
+
+
+--- File: src/lib/isISBN.js ---
+import assertString from './util/assertString';
+
+const possibleIsbn10 = /^(?:[0-9]{9}X|[0-9]{10})$/;
+const possibleIsbn13 = /^(?:[0-9]{13})$/;
+const factor = [1, 3];
+
+export default function isISBN(isbn, options) {
+  assertString(isbn);
+
+  // For backwards compatibility:
+  // isISBN(str [, version]), i.e. `options` could be used as argument for the legacy `version`
+  const version = String(options?.version || options);
+
+  if (!(options?.version || options)) {
+    return isISBN(isbn, { version: 10 }) || isISBN(isbn, { version: 13 });
+  }
+
+  const sanitizedIsbn = isbn.replace(/[\s-]+/g, '');
+
+  let checksum = 0;
+
+  if (version === '10') {
+    if (!possibleIsbn10.test(sanitizedIsbn)) {
+      return false;
+    }
+
+    for (let i = 0; i < version - 1; i++) {
+      checksum += (i + 1) * sanitizedIsbn.charAt(i);
+    }
+
+    if (sanitizedIsbn.charAt(9) === 'X') {
+      checksum += 10 * 10;
+    } else {
+      checksum += 10 * sanitizedIsbn.charAt(9);
+    }
+
+    if ((checksum % 11) === 0) {
+      return true;
+    }
+  } else if (version === '13') {
+    if (!possibleIsbn13.test(sanitizedIsbn)) {
+      return false;
+    }
+
+    for (let i = 0; i < 12; i++) {
+      checksum += factor[i % 2] * sanitizedIsbn.charAt(i);
+    }
+
+    if (sanitizedIsbn.charAt(12) - ((10 - (checksum % 10)) % 10) === 0) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+
+
+--- File: src/lib/isISIN.js ---
+import assertString from './util/assertString';
+
+const isin = /^[A-Z]{2}[0-9A-Z]{9}[0-9]$/;
+
+// this link details how the check digit is calculated:
+// https://www.isin.org/isin-format/. it is a little bit
+// odd in that it works with digits, not numbers. in order
+// to make only one pass through the ISIN characters, the
+// each alpha character is handled as 2 characters within
+// the loop.
+
+export default function isISIN(str) {
+  assertString(str);
+  if (!isin.test(str)) {
+    return false;
+  }
+
+  let double = true;
+  let sum = 0;
+  // convert values
+  for (let i = str.length - 2; i >= 0; i--) {
+    if (str[i] >= 'A' && str[i] <= 'Z') {
+      const value = str[i].charCodeAt(0) - 55;
+      const lo = value % 10;
+      const hi = Math.trunc(value / 10);
+      // letters have two digits, so handle the low order
+      // and high order digits separately.
+      for (const digit of [lo, hi]) {
+        if (double) {
+          if (digit >= 5) {
+            sum += 1 + ((digit - 5) * 2);
+          } else {
+            sum += digit * 2;
+          }
+        } else {
+          sum += digit;
+        }
+        double = !double;
+      }
+    } else {
+      const digit = str[i].charCodeAt(0) - '0'.charCodeAt(0);
+      if (double) {
+        if (digit >= 5) {
+          sum += 1 + ((digit - 5) * 2);
+        } else {
+          sum += digit * 2;
+        }
+      } else {
+        sum += digit;
+      }
+      double = !double;
+    }
+  }
+
+  const check = (Math.trunc(((sum + 9) / 10)) * 10) - sum;
+
+  return +str[str.length - 1] === check;
+}
+
+
+
+--- File: src/lib/isISRC.js ---
+import assertString from './util/assertString';
+
+// see http://isrc.ifpi.org/en/isrc-standard/code-syntax
+const isrc = /^[A-Z]{2}[0-9A-Z]{3}\d{2}\d{5}$/;
+
+export default function isISRC(str) {
+  assertString(str);
+  return isrc.test(str);
+}
+
+
+
+--- File: src/lib/isISSN.js ---
+import assertString from './util/assertString';
+
+const issn = '^\\d{4}-?\\d{3}[\\dX]$';
+
+export default function isISSN(str, options = {}) {
+  assertString(str);
+  let testIssn = issn;
+  testIssn = options.require_hyphen ? testIssn.replace('?', '') : testIssn;
+  testIssn = options.case_sensitive ? new RegExp(testIssn) : new RegExp(testIssn, 'i');
+  if (!testIssn.test(str)) {
+    return false;
+  }
+  const digits = str.replace('-', '').toUpperCase();
+  let checksum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    const digit = digits[i];
+    checksum += (digit === 'X' ? 10 : +digit) * (8 - i);
+  }
+  return checksum % 11 === 0;
+}
+
+
+
+--- File: src/lib/isJSON.js ---
+import assertString from './util/assertString';
+import includes from './util/includesArray';
+import merge from './util/merge';
+
+const default_json_options = {
+  allow_primitives: false,
+  allow_any_value: false,
+};
+
+export default function isJSON(str, options) {
+  assertString(str);
+  try {
+    options = merge(options, default_json_options);
+    const obj = JSON.parse(str);
+
+    // When allow_any_value is true, accept anything that JSON.parse successfully parses
+    if (options.allow_any_value) {
+      return true;
+    }
+
+    let primitives = [];
+    if (options.allow_primitives) {
+      primitives = [null, false, true];
+    }
+
+    return includes(primitives, obj) || (!!obj && typeof obj === 'object');
+  } catch (e) { /* ignore */ }
+  return false;
+}
+
+
+
+--- File: src/lib/isPort.js ---
+import isInt from './isInt';
+
+export default function isPort(str) {
+  return isInt(str, { allow_leading_zeroes: false, min: 0, max: 65535 });
+}
+
+
+
+--- File: src/lib/isSlug.js ---
+import assertString from './util/assertString';
+
+const charsetRegex = /^[a-z0-9](?!.*[-_]{2,})(?:[a-z0-9_-]*[a-z0-9])?$/;
+
+export default function isSlug(str) {
+  assertString(str);
+  return (charsetRegex.test(str));
+}
+
+
+
+--- File: src/lib/isTime.js ---
+import merge from './util/merge';
+
+const default_time_options = {
+  hourFormat: 'hour24',
+  mode: 'default',
+};
+
+const formats = {
+  hour24: {
+    default: /^([01]?[0-9]|2[0-3]):([0-5][0-9])$/,
+    withSeconds: /^([01]?[0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/,
+    withOptionalSeconds: /^([01]?[0-9]|2[0-3]):([0-5][0-9])(?::([0-5][0-9]))?$/,
+  },
+  hour12: {
+    default: /^(0?[1-9]|1[0-2]):([0-5][0-9]) (A|P)M$/,
+    withSeconds: /^(0?[1-9]|1[0-2]):([0-5][0-9]):([0-5][0-9]) (A|P)M$/,
+    withOptionalSeconds: /^(0?[1-9]|1[0-2]):([0-5][0-9])(?::([0-5][0-9]))? (A|P)M$/,
+  },
+};
+
+export default function isTime(input, options) {
+  options = merge(options, default_time_options);
+  if (typeof input !== 'string') return false;
+  return formats[options.hourFormat][options.mode].test(input);
+}
+
+
+
+--- File: src/lib/isULID.js ---
+import assertString from './util/assertString';
+
+export default function isULID(str) {
+  assertString(str);
+  return /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/i.test(str);
+}
+
+
+
+--- File: src/lib/isUUID.js ---
+import assertString from './util/assertString';
+
+const uuid = {
+  1: /^[0-9A-F]{8}-[0-9A-F]{4}-1[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  2: /^[0-9A-F]{8}-[0-9A-F]{4}-2[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  3: /^[0-9A-F]{8}-[0-9A-F]{4}-3[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  4: /^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  5: /^[0-9A-F]{8}-[0-9A-F]{4}-5[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  6: /^[0-9A-F]{8}-[0-9A-F]{4}-6[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  7: /^[0-9A-F]{8}-[0-9A-F]{4}-7[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  8: /^[0-9A-F]{8}-[0-9A-F]{4}-8[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+
+  nil: /^00000000-0000-0000-0000-000000000000$/i,
+  max: /^ffffffff-ffff-ffff-ffff-ffffffffffff$/i,
+  loose: /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i,
+
+  // From https://github.com/uuidjs/uuid/blob/main/src/regex.js
+  all: /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/i,
+};
+
+export default function isUUID(str, version) {
+  assertString(str);
+
+  if (version === undefined || version === null) {
+    version = 'all';
+  }
+
+  return version in uuid ? uuid[version].test(str) : false;
+}
+
+
+
+--- File: src/lib/toDate.js ---
+import assertString from './util/assertString';
+
+export default function toDate(date) {
+  assertString(date);
+
+  date = Date.parse(date);
+  return !isNaN(date) ? new Date(date) : null;
+}
+
+
+
+--- File: src/lib/isAfter.js ---
+import toDate from './toDate';
+
+export default function isAfter(date, options) {
+  // For backwards compatibility:
+  // isAfter(str [, date]), i.e. `options` could be used as argument for the legacy `date`
+  const comparisonDate = (typeof options === 'object' ? options.comparisonDate : options) || Date().toString();
+
+  const comparison = toDate(comparisonDate);
+  const original = toDate(date);
+
+  return !!(original && comparison && original > comparison);
+}
+
+
+
+--- File: src/lib/isAlpha.js ---
+import assertString from './util/assertString';
+import { alpha } from './alpha';
+
+export default function isAlpha(_str, locale = 'en-US', options = {}) {
+  assertString(_str);
+
+  let str = _str;
+  const { ignore } = options;
+
+  if (ignore) {
+    if (ignore instanceof RegExp) {
+      str = str.replace(ignore, '');
+    } else if (typeof ignore === 'string') {
+      str = str.replace(new RegExp(`[${ignore.replace(/[-[\]{}()*+?.,\\^$|#\\s]/g, '\\$&')}]`, 'g'), ''); // escape regex for ignore
+    } else {
+      throw new Error('ignore should be instance of a String or RegExp');
+    }
+  }
+
+  if (locale in alpha) {
+    return alpha[locale].test(str);
+  }
+  throw new Error(`Invalid locale '${locale}'`);
+}
+
+export const locales = Object.keys(alpha);
+
+
+
+--- File: src/lib/isAscii.js ---
+import assertString from './util/assertString';
+
+/* eslint-disable no-control-regex */
+const ascii = /^[\x00-\x7F]+$/;
+/* eslint-enable no-control-regex */
+
+export default function isAscii(str) {
+  assertString(str);
+  return ascii.test(str);
+}
+
+
+

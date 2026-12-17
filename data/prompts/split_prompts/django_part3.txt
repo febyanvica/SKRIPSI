@@ -1,0 +1,1116 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: scripts/tests.py ---
+#! /usr/bin/env python
+
+"""
+Tests for scripts utilities.
+
+Run from within the scripts/ folder with:
+
+$ python -m unittest tests.py
+
+Or from the repo root with:
+
+$ PYTHONPATH=scripts/ python -m unittest scripts/tests.py
+"""
+
+import hashlib
+import os
+import tempfile
+import unittest
+
+from do_django_release import (
+    create_checksum_file,
+    find_release_artifacts,
+    parse_major_version,
+)
+from prepare_commit_msg import process_commit_message
+
+
+class ParseMajorVersionTests(unittest.TestCase):
+    def test_final_patch_release(self):
+        self.assertEqual(parse_major_version("5.2.4"), "5.2")
+
+    def test_final_dot_zero_release(self):
+        self.assertEqual(parse_major_version("6.0"), "6.0")
+
+    def test_alpha(self):
+        self.assertEqual(parse_major_version("6.0a1"), "6.0")
+
+    def test_beta(self):
+        self.assertEqual(parse_major_version("6.0b1"), "6.0")
+
+    def test_release_candidate(self):
+        self.assertEqual(parse_major_version("6.0rc1"), "6.0")
+
+    def test_two_digit_minor(self):
+        self.assertEqual(parse_major_version("5.10a1"), "5.10")
+
+
+class CreateChecksumFileTests(unittest.TestCase):
+    WHEEL_CONTENT = b"fake wheel content"
+    TARBALL_CONTENT = b"fake tarball content"
+
+    def generate_checksum_file(self, **overrides):
+        with tempfile.TemporaryDirectory() as tmp:
+            dist_path = os.path.join(tmp, "dist")
+            os.mkdir(dist_path)
+            with open(
+                os.path.join(dist_path, "Django-5.2.4-py3-none-any.whl"), "wb"
+            ) as f:
+                f.write(self.WHEEL_CONTENT)
+            with open(os.path.join(dist_path, "django-5.2.4.tar.gz"), "wb") as f:
+                f.write(self.TARBALL_CONTENT)
+            artifacts_path = os.path.join(tmp, "artifacts")
+            os.mkdir(artifacts_path)
+            checksum_file_path = os.path.join(
+                artifacts_path, "Django-5.2.4.checksum.txt"
+            )
+            kwargs = dict(
+                django_version="5.2.4",
+                release_date="May 7, 2025",
+                checksum_file_path=checksum_file_path,
+                wheel_name="Django-5.2.4-py3-none-any.whl",
+                tarball_name="django-5.2.4.tar.gz",
+                commit_hash="abc123def456abc123def456abc123def456abc1",
+                dist_path=dist_path,
+                pgp_key_id="ABCD1234ABCD1234",
+                pgp_key_url="https://github.com/releaser.gpg",
+            )
+            kwargs.update(overrides)
+            create_checksum_file(**kwargs)
+            with open(checksum_file_path) as f:
+                return f.read()
+
+    def test_release_metadata(self):
+        result = self.generate_checksum_file()
+        self.assertIn("Django 5.2.4", result)
+        self.assertIn("May 7, 2025", result)
+        self.assertIn("ABCD1234ABCD1234", result)
+        self.assertIn("https://github.com/releaser.gpg", result)
+        self.assertIn("Django-5.2.4.checksum.txt", result)
+        self.assertIn(
+            "The 5.2.4 tag points to commit "
+            "abc123def456abc123def456abc123def456abc1.",
+            result,
+        )
+
+    def test_artifact_checksums(self):
+        result = self.generate_checksum_file()
+        for algo in (hashlib.md5, hashlib.sha1, hashlib.sha256):
+            expected_tarball = algo(self.TARBALL_CONTENT).hexdigest()
+            expected_wheel = algo(self.WHEEL_CONTENT).hexdigest()
+            self.assertIn(f"{expected_tarball}  django-5.2.4.tar.gz", result)
+            self.assertIn(f"{expected_wheel}  Django-5.2.4-py3-none-any.whl", result)
+
+
+class FindReleaseArtifactsTests(unittest.TestCase):
+    def test_finds_wheel_and_tarball(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "Django-5.2.4-py3-none-any.whl"), "w"):
+                pass
+            with open(os.path.join(d, "django-5.2.4.tar.gz"), "w"):
+                pass
+            wheel, tarball = find_release_artifacts(d)
+        self.assertEqual(wheel, "Django-5.2.4-py3-none-any.whl")
+        self.assertEqual(tarball, "django-5.2.4.tar.gz")
+
+    def test_empty_directory_returns_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            wheel, tarball = find_release_artifacts(d)
+        self.assertIsNone(wheel)
+        self.assertIsNone(tarball)
+
+
+class ProcessCommitMessageTests(unittest.TestCase):
+    def test_non_stable_branch_no_prefix_added(self):
+        lines = ["Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "main")
+        self.assertNotIn("[", result[0].split("--")[0])
+
+    def test_non_stable_branch_period_added(self):
+        lines = ["Fixed #123 -- Added a feature\n"]
+        result = process_commit_message(lines, "main")
+        self.assertIs(result[0].rstrip("\n").endswith("."), True)
+
+    def test_non_stable_branch_with_period_unchanged(self):
+        lines = ["Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "main")
+        self.assertEqual(result, lines)
+
+    def test_empty_body_unchanged(self):
+        lines = ["# This is a comment.\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertEqual(result, lines)
+
+    def test_only_blank_lines_unchanged(self):
+        lines = ["\n", "\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertEqual(result, lines)
+
+    def test_adds_stable_prefix(self):
+        lines = ["Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertEqual(result[0], "[5.2.x] Fixed #123 -- Added a feature.\n")
+
+    def test_does_not_double_add_prefix(self):
+        lines = ["[5.2.x] Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertEqual(result[0], "[5.2.x] Fixed #123 -- Added a feature.\n")
+
+    def test_summary_leading_whitespace_no_double_space_before_prefix(self):
+        lines = ["  fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertEqual(result[0], "[5.2.x] Fixed #123 -- Added a feature.\n")
+
+    def test_capitalizes_first_letter(self):
+        lines = ["fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "main")
+        self.assertEqual(result[0], "Fixed #123 -- Added a feature.\n")
+
+    def test_capitalizes_first_letter_after_existing_prefix(self):
+        lines = ["[5.2.x] fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertTrue(result[0].startswith("[5.2.x] Fixed"))
+
+    def test_adds_trailing_period(self):
+        lines = ["Fixed #123 -- Added a feature\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertIs(result[0].rstrip("\n").endswith("."), True)
+
+    def test_does_not_double_add_trailing_period(self):
+        lines = ["Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertIs(result[0].rstrip("\n").endswith(".."), False)
+
+    def test_does_not_re_add_trailing_period_after_closing_quote(self):
+        lines = ['Reverted "Fixed #123 -- Added a feature."\n']
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertIs(result[0].rstrip("\n").endswith('.".'), False)
+
+    def test_adds_backport_note(self):
+        sha = "abc123def456"
+        lines = ["Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x", cherry_sha=sha)
+        self.assertIn(f"Backport of {sha} from main.\n", result)
+
+    def test_does_not_double_add_backport_note(self):
+        sha = "abc123def456"
+        lines = [
+            "Fixed #123 -- Added a feature.\n",
+            "\n",
+            f"Backport of {sha} from main.\n",
+        ]
+        result = process_commit_message(lines, "stable/5.2.x", cherry_sha=sha)
+        self.assertEqual(len([line for line in result if "Backport" in line]), 1)
+
+    def test_backport_note_separated_by_blank_line(self):
+        sha = "abc123def456"
+        lines = ["Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x", cherry_sha=sha)
+        note_idx = next(i for i, l in enumerate(result) if f"Backport of {sha}" in l)
+        self.assertEqual(result[note_idx - 1], "\n")
+
+    def test_git_comments_preserved_at_end(self):
+        sha = "abc123def456"
+        lines = [
+            "Fixed #123 -- Added a feature.\n",
+            "# Please enter the commit message.\n",
+            "# Changes to be committed:\n",
+        ]
+        result = process_commit_message(lines, "stable/5.2.x", cherry_sha=sha)
+        self.assertEqual(result[-2], "# Please enter the commit message.\n")
+        self.assertEqual(result[-1], "# Changes to be committed:\n")
+
+    def test_prefix_and_period_and_backport_combined(self):
+        sha = "abc123def456"
+        lines = ["Fixed #123 -- Added a feature\n"]
+        result = process_commit_message(lines, "stable/5.2.x", cherry_sha=sha)
+        self.assertEqual(result[0], "[5.2.x] Fixed #123 -- Added a feature.\n")
+        self.assertIn(f"Backport of {sha} from main.\n", result)
+
+    def test_no_cherry_sha_no_backport_note(self):
+        lines = ["Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x", cherry_sha=None)
+        self.assertNotIn("Backport of", "".join(result))
+
+    def test_leading_blank_lines_stripped(self):
+        lines = ["\n", "Fixed #123 -- Added a feature.\n"]
+        result = process_commit_message(lines, "stable/5.2.x")
+        self.assertEqual(result[0], "[5.2.x] Fixed #123 -- Added a feature.\n")
+
+
+
+--- File: scripts/github.py ---
+import json
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from http import HTTPStatus
+
+GITHUB_PER_PAGE = 100
+URLOPEN_TIMEOUT_SECONDS = 15
+
+
+def github_request(method, path, token, repo, data=None, params=None):
+    """Make an authenticated GitHub API request."""
+    url = f"https://api.github.com/repos/{repo}{path}"
+    if params:
+        encoded_params = urllib.parse.urlencode(params)
+        url = f"{url}?{encoded_params}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    body = None
+    if data is not None:
+        body = json.dumps(data).encode()
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=URLOPEN_TIMEOUT_SECONDS) as response:
+        if response.status != HTTPStatus.NO_CONTENT:
+            return json.loads(response.read())
+
+
+def get_recent_commit_count(pr_author, repo, token, since_days, max_count):
+    """Return the number of recent commits by the author, up to max_count."""
+    if not pr_author:
+        return 0
+
+    params = {"author": pr_author, "per_page": max_count, "sha": "main"}
+    if since_days is not None:
+        params["since"] = (
+            datetime.now(timezone.utc) - timedelta(days=since_days)
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    results = github_request(
+        "GET",
+        "/commits",
+        token,
+        repo,
+        params=params,
+    )
+    return len(results)
+
+
+def github_results(path, repo, token, params=None):
+    """Yield all results from a paginated GitHub list endpoint."""
+    params = dict(params or {})
+    page = 1
+    while True:
+        results = github_request(
+            "GET",
+            path,
+            token,
+            repo,
+            params={**params, "per_page": GITHUB_PER_PAGE, "page": page},
+        )
+        yield from results
+        if len(results) < GITHUB_PER_PAGE:
+            return
+        page += 1
+
+
+def get_comment_ids_containing_marker(pr_number, repo, token, marker):
+    return [
+        comment["id"]
+        for comment in github_results(f"/issues/{pr_number}/comments", repo, token)
+        if marker in (comment["body"] or "")
+        and comment["user"]["login"] == "github-actions[bot]"
+    ]
+
+
+
+--- File: django/__init__.py ---
+from django.utils.version import VersionTuple, get_version
+
+VERSION = VersionTuple(6, 2, 0, "alpha", 0)
+
+__version__ = get_version(VERSION)
+
+
+def setup(set_prefix=True):
+    """
+    Configure the settings (this happens as a side effect of accessing the
+    first setting), configure logging and populate the app registry.
+    Set the thread-local urlresolvers script prefix if `set_prefix` is True.
+    """
+    from django.apps import apps
+    from django.conf import settings
+    from django.urls import set_script_prefix
+    from django.utils.log import configure_logging
+
+    configure_logging(settings.LOGGING_CONFIG, settings.LOGGING)
+    if set_prefix:
+        set_script_prefix(
+            "/" if settings.FORCE_SCRIPT_NAME is None else settings.FORCE_SCRIPT_NAME
+        )
+    apps.populate(settings.INSTALLED_APPS)
+
+
+
+--- File: django/__main__.py ---
+"""
+Invokes the django CLI when the django module is run as a script.
+
+Example: python -m django check
+"""
+
+from django.core import management
+
+if __name__ == "__main__":
+    management.execute_from_command_line()
+
+
+
+--- File: django/db/utils.py ---
+import pkgutil
+from functools import cached_property
+from importlib import import_module
+
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+
+# For backwards compatibility with Django < 3.2
+from django.utils.connection import ConnectionDoesNotExist  # NOQA: F401
+from django.utils.connection import BaseConnectionHandler
+from django.utils.module_loading import import_string
+
+DEFAULT_DB_ALIAS = "default"
+DJANGO_VERSION_PICKLE_KEY = "_django_version"
+
+
+class Error(Exception):
+    pass
+
+
+class InterfaceError(Error):
+    pass
+
+
+class DatabaseError(Error):
+    pass
+
+
+class DataError(DatabaseError):
+    pass
+
+
+class OperationalError(DatabaseError):
+    pass
+
+
+class IntegrityError(DatabaseError):
+    pass
+
+
+class InternalError(DatabaseError):
+    pass
+
+
+class ProgrammingError(DatabaseError):
+    pass
+
+
+class NotSupportedError(DatabaseError):
+    pass
+
+
+class DatabaseErrorWrapper:
+    """
+    Context manager and decorator that reraises backend-specific database
+    exceptions using Django's common wrappers.
+    """
+
+    def __init__(self, wrapper):
+        """
+        wrapper is a database wrapper.
+
+        It must have a Database attribute defining PEP-249 exceptions.
+        """
+        self.wrapper = wrapper
+
+    def __del__(self):
+        del self.wrapper
+
+    def __enter__(self):
+        pass
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        if exc_type is None:
+            return
+        for dj_exc_type in (
+            DataError,
+            OperationalError,
+            IntegrityError,
+            InternalError,
+            ProgrammingError,
+            NotSupportedError,
+            DatabaseError,
+            InterfaceError,
+            Error,
+        ):
+            db_exc_type = getattr(self.wrapper.Database, dj_exc_type.__name__)
+            if issubclass(exc_type, db_exc_type):
+                dj_exc_value = dj_exc_type(*exc_value.args)
+                # Only set the 'errors_occurred' flag for errors that may make
+                # the connection unusable.
+                if dj_exc_type not in (DataError, IntegrityError):
+                    self.wrapper.errors_occurred = True
+                raise dj_exc_value.with_traceback(traceback) from exc_value
+
+    def __call__(self, func):
+        # Note that we are intentionally not using @wraps here for performance
+        # reasons. Refs #21109.
+        def inner(*args, **kwargs):
+            with self:
+                return func(*args, **kwargs)
+
+        return inner
+
+
+def load_backend(backend_name):
+    """
+    Return a database backend's "base" module given a fully qualified database
+    backend name, or raise an error if it doesn't exist.
+    """
+    # This backend was renamed in Django 1.9.
+    if backend_name == "django.db.backends.postgresql_psycopg2":
+        backend_name = "django.db.backends.postgresql"
+
+    try:
+        return import_module("%s.base" % backend_name)
+    except ImportError as e_user:
+        # The database backend wasn't found. Display a helpful error message
+        # listing all built-in database backends.
+        import django.db.backends
+
+        builtin_backends = [
+            name
+            for _, name, ispkg in pkgutil.iter_modules(django.db.backends.__path__)
+            if ispkg and name not in {"base", "dummy"}
+        ]
+        if backend_name not in ["django.db.backends.%s" % b for b in builtin_backends]:
+            backend_reprs = map(repr, sorted(builtin_backends))
+            raise ImproperlyConfigured(
+                "%r isn't an available database backend or couldn't be "
+                "imported. Check the above exception. To use one of the "
+                "built-in backends, use 'django.db.backends.XXX', where XXX "
+                "is one of:\n"
+                "    %s" % (backend_name, ", ".join(backend_reprs))
+            ) from e_user
+        else:
+            # If there's some other error, this must be an error in Django
+            raise
+
+
+class ConnectionHandler(BaseConnectionHandler):
+    settings_name = "DATABASES"
+    # Connections needs to still be an actual thread local, as it's truly
+    # thread-critical. Database backends should use @async_unsafe to protect
+    # their code from async contexts, but this will give those contexts
+    # separate connections in case it's needed as well. There's no cleanup
+    # after async contexts, though, so we don't allow that if we can help it.
+    thread_critical = True
+
+    def configure_settings(self, databases):
+        databases = super().configure_settings(databases)
+        if databases == {}:
+            databases[DEFAULT_DB_ALIAS] = {"ENGINE": "django.db.backends.dummy"}
+        elif DEFAULT_DB_ALIAS not in databases:
+            raise ImproperlyConfigured(
+                f"You must define a '{DEFAULT_DB_ALIAS}' database."
+            )
+        elif databases[DEFAULT_DB_ALIAS] == {}:
+            databases[DEFAULT_DB_ALIAS]["ENGINE"] = "django.db.backends.dummy"
+
+        # Configure default settings.
+        for conn in databases.values():
+            conn.setdefault("ATOMIC_REQUESTS", False)
+            conn.setdefault("AUTOCOMMIT", True)
+            conn.setdefault("ENGINE", "django.db.backends.dummy")
+            if conn["ENGINE"] == "django.db.backends." or not conn["ENGINE"]:
+                conn["ENGINE"] = "django.db.backends.dummy"
+            conn.setdefault("CONN_MAX_AGE", 0)
+            conn.setdefault("CONN_HEALTH_CHECKS", False)
+            conn.setdefault("OPTIONS", {})
+            conn.setdefault("TIME_ZONE", None)
+            for setting in ["NAME", "USER", "PASSWORD", "HOST", "PORT"]:
+                conn.setdefault(setting, "")
+
+            test_settings = conn.setdefault("TEST", {})
+            default_test_settings = [
+                ("CHARSET", None),
+                ("COLLATION", None),
+                ("MIGRATE", True),
+                ("MIRROR", None),
+                ("NAME", None),
+            ]
+            for key, value in default_test_settings:
+                test_settings.setdefault(key, value)
+        return databases
+
+    @property
+    def databases(self):
+        # Maintained for backward compatibility as some 3rd party packages have
+        # made use of this private API in the past. It is no longer used within
+        # Django itself.
+        return self.settings
+
+    def create_connection(self, alias):
+        db = self.settings[alias]
+        backend = load_backend(db["ENGINE"])
+        return backend.DatabaseWrapper(db, alias)
+
+
+class ConnectionRouter:
+    def __init__(self, routers=None):
+        """
+        If routers is not specified, default to settings.DATABASE_ROUTERS.
+        """
+        self._routers = routers
+
+    @cached_property
+    def routers(self):
+        if self._routers is None:
+            self._routers = settings.DATABASE_ROUTERS
+        routers = []
+        for r in self._routers:
+            if isinstance(r, str):
+                router = import_string(r)()
+            else:
+                router = r
+            routers.append(router)
+        return routers
+
+    def _router_func(action):
+        def _route_db(self, model, **hints):
+            chosen_db = None
+            for router in self.routers:
+                try:
+                    method = getattr(router, action)
+                except AttributeError:
+                    # If the router doesn't have a method, skip to the next
+                    # one.
+                    pass
+                else:
+                    chosen_db = method(model, **hints)
+                    if chosen_db:
+                        return chosen_db
+            instance = hints.get("instance")
+            if instance is not None and instance._state.db:
+                return instance._state.db
+            return DEFAULT_DB_ALIAS
+
+        return _route_db
+
+    db_for_read = _router_func("db_for_read")
+    db_for_write = _router_func("db_for_write")
+
+    def allow_relation(self, obj1, obj2, **hints):
+        for router in self.routers:
+            try:
+                method = router.allow_relation
+            except AttributeError:
+                # If the router doesn't have a method, skip to the next one.
+                pass
+            else:
+                allow = method(obj1, obj2, **hints)
+                if allow is not None:
+                    return allow
+        return obj1._state.db == obj2._state.db
+
+    def allow_migrate(self, db, app_label, **hints):
+        for router in self.routers:
+            try:
+                method = router.allow_migrate
+            except AttributeError:
+                # If the router doesn't have a method, skip to the next one.
+                continue
+
+            allow = method(db, app_label, **hints)
+
+            if allow is not None:
+                return allow
+        return True
+
+    def allow_migrate_model(self, db, model):
+        return self.allow_migrate(
+            db,
+            model._meta.app_label,
+            model_name=model._meta.model_name,
+            model=model,
+        )
+
+    def get_migratable_models(self, app_config, db, include_auto_created=False):
+        """Return app models allowed to be migrated on provided db."""
+        models = app_config.get_models(include_auto_created=include_auto_created)
+        return [model for model in models if self.allow_migrate_model(db, model)]
+
+
+
+--- File: django/core/asgi.py ---
+import django
+from django.core.handlers.asgi import ASGIHandler
+
+
+def get_asgi_application():
+    """
+    The public interface to Django's ASGI support. Return an ASGI 3 callable.
+
+    Avoids making django.core.handlers.ASGIHandler a public API, in case the
+    internal implementation changes or moves in the future.
+    """
+    django.setup(set_prefix=False)
+    return ASGIHandler()
+
+
+
+--- File: django/core/wsgi.py ---
+import django
+from django.core.handlers.wsgi import WSGIHandler
+
+
+def get_wsgi_application():
+    """
+    The public interface to Django's WSGI support. Return a WSGI callable.
+
+    Avoids making django.core.handlers.WSGIHandler a public API, in case the
+    internal WSGI implementation changes or moves in the future.
+    """
+    django.setup(set_prefix=False)
+    return WSGIHandler()
+
+
+
+--- File: django/shortcuts.py ---
+"""
+This module collects helper functions and classes that "span" multiple levels
+of MVC. In other words, these functions/classes introduce controlled coupling
+for convenience's sake.
+"""
+
+from contextlib import aclosing
+
+from django.http import (
+    Http404,
+    HttpResponse,
+    HttpResponsePermanentRedirect,
+    HttpResponseRedirect,
+)
+from django.template import loader
+from django.urls import NoReverseMatch, reverse
+from django.utils.functional import Promise
+from django.utils.http import MAX_URL_REDIRECT_LENGTH
+from django.utils.translation import gettext as _
+
+
+def render(
+    request, template_name, context=None, content_type=None, status=None, using=None
+):
+    """
+    Return an HttpResponse whose content is filled with the result of calling
+    django.template.loader.render_to_string() with the passed arguments.
+    """
+    content = loader.render_to_string(template_name, context, request, using=using)
+    return HttpResponse(content, content_type, status)
+
+
+def redirect(
+    to,
+    *args,
+    permanent=False,
+    preserve_request=False,
+    max_length=MAX_URL_REDIRECT_LENGTH,
+    **kwargs,
+):
+    """
+    Return an HttpResponseRedirect to the appropriate URL for the arguments
+    passed.
+
+    The arguments could be:
+
+        * A model: the model's `get_absolute_url()` function will be called.
+
+        * A view name, possibly with arguments: `urls.reverse()` will be used
+          to reverse-resolve the name.
+
+        * A URL, which will be used as-is for the redirect location.
+
+    Issues a temporary redirect by default. Set permanent=True to issue a
+    permanent redirect. Set preserve_request=True to instruct the user agent
+    to preserve the original HTTP method and body when following the redirect.
+    """
+    redirect_class = (
+        HttpResponsePermanentRedirect if permanent else HttpResponseRedirect
+    )
+    return redirect_class(
+        resolve_url(to, *args, **kwargs),
+        preserve_request=preserve_request,
+        max_length=max_length,
+    )
+
+
+def _get_queryset(klass):
+    """
+    Return a QuerySet or a Manager.
+    Duck typing in action: any class with a `get()` method (for
+    get_object_or_404) or a `filter()` method (for get_list_or_404) might do
+    the job.
+    """
+    # If it is a model class or anything else with ._default_manager
+    if hasattr(klass, "_default_manager"):
+        return klass._default_manager.all()
+    return klass
+
+
+def get_object_or_404(klass, *args, **kwargs):
+    """
+    Use get() to return an object, or raise an Http404 exception if the object
+    does not exist.
+
+    klass may be a Model, Manager, or QuerySet object. All other passed
+    arguments and keyword arguments are used in the get() query.
+
+    Like with QuerySet.get(), MultipleObjectsReturned is raised if more than
+    one object is found.
+    """
+    queryset = _get_queryset(klass)
+    if not hasattr(queryset, "get"):
+        klass__name = (
+            klass.__name__ if isinstance(klass, type) else klass.__class__.__name__
+        )
+        raise ValueError(
+            "First argument to get_object_or_404() must be a Model, Manager, "
+            "or QuerySet, not '%s'." % klass__name
+        )
+    try:
+        return queryset.get(*args, **kwargs)
+    except queryset.model.DoesNotExist:
+        raise Http404(
+            # Translators: %s is the name of a model, e.g. "No City matches the
+            # given query."
+            _("No %s matches the given query.")
+            % queryset.model._meta.object_name
+        )
+
+
+async def aget_object_or_404(klass, *args, **kwargs):
+    """See get_object_or_404()."""
+    queryset = _get_queryset(klass)
+    if not hasattr(queryset, "aget"):
+        klass__name = (
+            klass.__name__ if isinstance(klass, type) else klass.__class__.__name__
+        )
+        raise ValueError(
+            "First argument to aget_object_or_404() must be a Model, Manager, or "
+            f"QuerySet, not '{klass__name}'."
+        )
+    try:
+        return await queryset.aget(*args, **kwargs)
+    except queryset.model.DoesNotExist:
+        raise Http404(
+            _("No %s matches the given query.") % queryset.model._meta.object_name
+        )
+
+
+def get_list_or_404(klass, *args, **kwargs):
+    """
+    Use filter() to return a list of objects, or raise an Http404 exception if
+    the list is empty.
+
+    klass may be a Model, Manager, or QuerySet object. All other passed
+    arguments and keyword arguments are used in the filter() query.
+    """
+    queryset = _get_queryset(klass)
+    if not hasattr(queryset, "filter"):
+        klass__name = (
+            klass.__name__ if isinstance(klass, type) else klass.__class__.__name__
+        )
+        raise ValueError(
+            "First argument to get_list_or_404() must be a Model, Manager, or "
+            "QuerySet, not '%s'." % klass__name
+        )
+    obj_list = list(queryset.filter(*args, **kwargs))
+    if not obj_list:
+        raise Http404(
+            _("No %s matches the given query.") % queryset.model._meta.object_name
+        )
+    return obj_list
+
+
+async def aget_list_or_404(klass, *args, **kwargs):
+    """See get_list_or_404()."""
+    queryset = _get_queryset(klass)
+    if not hasattr(queryset, "filter"):
+        klass__name = (
+            klass.__name__ if isinstance(klass, type) else klass.__class__.__name__
+        )
+        raise ValueError(
+            "First argument to aget_list_or_404() must be a Model, Manager, or "
+            f"QuerySet, not '{klass__name}'."
+        )
+    async with aclosing(aiter(queryset.filter(*args, **kwargs))) as it:
+        obj_list = [obj async for obj in it]
+    if not obj_list:
+        raise Http404(
+            _("No %s matches the given query.") % queryset.model._meta.object_name
+        )
+    return obj_list
+
+
+def resolve_url(to, *args, **kwargs):
+    """
+    Return a URL appropriate for the arguments passed.
+
+    The arguments could be:
+
+        * A model: the model's `get_absolute_url()` function will be called.
+
+        * A view name, possibly with arguments: `urls.reverse()` will be used
+          to reverse-resolve the name.
+
+        * A URL, which will be returned as-is.
+    """
+    # If it's a model, use get_absolute_url()
+    if hasattr(to, "get_absolute_url"):
+        return to.get_absolute_url()
+
+    if isinstance(to, Promise):
+        # Expand the lazy instance, as it can cause issues when it is passed
+        # further to some Python functions like urlparse.
+        to = str(to)
+
+    # Handle relative URLs
+    if isinstance(to, str) and to.startswith(("./", "../")):
+        return to
+
+    # Next try a reverse URL resolution.
+    try:
+        return reverse(to, args=args, kwargs=kwargs)
+    except NoReverseMatch:
+        # If this is a callable, re-raise.
+        if callable(to):
+            raise
+        # If this doesn't "feel" like a URL, re-raise.
+        if "/" not in to and "." not in to:
+            raise
+
+    # Finally, fall back and assume it's a URL
+    return to
+
+
+
+--- File: django/urls/base.py ---
+from urllib.parse import unquote, urlencode, urlsplit, urlunsplit
+
+from asgiref.local import Local
+
+from django.http import QueryDict
+from django.utils.functional import lazy
+from django.utils.translation import override
+
+from .exceptions import NoReverseMatch, Resolver404
+from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver
+from .utils import get_callable
+
+# SCRIPT_NAME prefixes for each thread are stored here. If there's no entry for
+# the current thread (which is the only one we ever access), it is assumed to
+# be empty.
+_prefixes = Local()
+
+# Overridden URLconfs for each thread are stored here.
+_urlconfs = Local()
+
+
+def resolve(path, urlconf=None):
+    if urlconf is None:
+        urlconf = get_urlconf()
+    return get_resolver(urlconf).resolve(path)
+
+
+def reverse(
+    viewname,
+    urlconf=None,
+    args=None,
+    kwargs=None,
+    current_app=None,
+    *,
+    query=None,
+    fragment=None,
+):
+    if urlconf is None:
+        urlconf = get_urlconf()
+    resolver = get_resolver(urlconf)
+    args = args or []
+    kwargs = kwargs or {}
+
+    prefix = get_script_prefix()
+
+    if not isinstance(viewname, str):
+        view = viewname
+    else:
+        *path, view = viewname.split(":")
+
+        if current_app:
+            current_path = current_app.split(":")
+            current_path.reverse()
+        else:
+            current_path = None
+
+        resolved_path = []
+        ns_pattern = ""
+        ns_converters = {}
+        for ns in path:
+            current_ns = current_path.pop() if current_path else None
+            # Lookup the name to see if it could be an app identifier.
+            try:
+                app_list = resolver.app_dict[ns]
+                # Yes! Path part matches an app in the current Resolver.
+                if current_ns and current_ns in app_list:
+                    # If we are reversing for a particular app, use that
+                    # namespace.
+                    ns = current_ns
+                elif ns not in app_list:
+                    # The name isn't shared by one of the instances (i.e.,
+                    # the default) so pick the first instance as the default.
+                    ns = app_list[0]
+            except KeyError:
+                pass
+
+            if ns != current_ns:
+                current_path = None
+
+            try:
+                extra, resolver = resolver.namespace_dict[ns]
+                resolved_path.append(ns)
+                ns_pattern += extra
+                ns_converters.update(resolver.pattern.converters)
+            except KeyError as key:
+                if resolved_path:
+                    raise NoReverseMatch(
+                        "%s is not a registered namespace inside '%s'"
+                        % (key, ":".join(resolved_path))
+                    )
+                else:
+                    raise NoReverseMatch("%s is not a registered namespace" % key)
+        if ns_pattern:
+            resolver = get_ns_resolver(
+                ns_pattern, resolver, tuple(ns_converters.items())
+            )
+
+    resolved_url = resolver._reverse_with_prefix(view, prefix, *args, **kwargs)
+    if query is not None:
+        if isinstance(query, QueryDict):
+            query_string = query.urlencode()
+        else:
+            query_string = urlencode(query, doseq=True)
+        if query_string:
+            resolved_url += "?" + query_string
+    if fragment is not None:
+        resolved_url += "#" + fragment
+    return resolved_url
+
+
+reverse_lazy = lazy(reverse, str)
+
+
+def clear_url_caches():
+    get_callable.cache_clear()
+    _get_cached_resolver.cache_clear()
+    get_ns_resolver.cache_clear()
+
+
+def set_script_prefix(prefix):
+    """
+    Set the script prefix for the current thread.
+    """
+    if not prefix.endswith("/"):
+        prefix += "/"
+    _prefixes.value = prefix
+
+
+def get_script_prefix():
+    """
+    Return the currently active script prefix. Useful for client code that
+    wishes to construct their own URLs manually (although accessing the request
+    instance is normally going to be a lot cleaner).
+    """
+    return getattr(_prefixes, "value", "/")
+
+
+def clear_script_prefix():
+    """
+    Unset the script prefix for the current thread.
+    """
+    try:
+        del _prefixes.value
+    except AttributeError:
+        pass
+
+
+def set_urlconf(urlconf_name):
+    """
+    Set the URLconf for the current thread or asyncio task (overriding the
+    default one in settings). If urlconf_name is None, revert back to the
+    default.
+    """
+    if urlconf_name:
+        _urlconfs.value = urlconf_name
+    else:
+        if hasattr(_urlconfs, "value"):
+            del _urlconfs.value
+
+
+def get_urlconf(default=None):
+    """
+    Return the root URLconf to use for the current thread or asyncio task if it
+    has been changed from the default one.
+    """
+    return getattr(_urlconfs, "value", default)
+
+
+def is_valid_path(path, urlconf=None):
+    """
+    Return the ResolverMatch if the given path resolves against the default URL
+    resolver, False otherwise. This is a convenience method to make working
+    with "is this a match?" cases easier, avoiding try...except blocks.
+    """
+    try:
+        return resolve(path, urlconf)
+    except Resolver404:
+        return False
+
+
+def translate_url(url, lang_code):
+    """
+    Given a URL (absolute or relative), try to get its translated version in
+    the `lang_code` language (either by i18n_patterns or by translated regex).
+    Return the original URL if no translated version is found.
+    """
+    parsed = urlsplit(url)
+    try:
+        # URL may be encoded.
+        match = resolve(unquote(parsed.path))
+    except Resolver404:
+        pass
+    else:
+        to_be_reversed = (
+            "%s:%s" % (match.namespace, match.url_name)
+            if match.namespace
+            else match.url_name
+        )
+        with override(lang_code):
+            try:
+                url = reverse(to_be_reversed, args=match.args, kwargs=match.kwargs)
+            except NoReverseMatch:
+                pass
+            else:
+                url = urlunsplit(
+                    (parsed.scheme, parsed.netloc, url, parsed.query, parsed.fragment)
+                )
+    return url
+
+
+

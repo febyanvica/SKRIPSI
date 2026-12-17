@@ -1,0 +1,4538 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: 30-seconds-of-code
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── content
+│   ├── assets
+│   │   ├── cover
+│   │   ├── icons
+│   │   ├── illustrations
+│   │   └── splash
+│   ├── collections
+│   │   ├── css
+│   │   ├── git
+│   │   ├── html
+│   │   ├── js
+│   │   ├── python
+│   │   ├── react
+│   │   ├── cheatsheets.yaml
+│   │   ├── main-listing.yaml
+│   │   ├── update-logs.yaml
+│   │   └── webdev.yaml
+│   ├── components
+│   │   ├── scripts
+│   │   └── styles
+│   ├── languages
+│   │   ├── css.yaml
+│   │   ├── git.yaml
+│   │   ├── html.yaml
+│   │   ├── javascript.yaml
+│   │   ├── python.yaml
+│   │   └── react.yaml
+│   ├── snippets
+│   │   ├── articles
+│   │   ├── css
+│   │   ├── git
+│   │   ├── html
+│   │   ├── js
+│   │   ├── python
+│   │   ├── react
+│   │   └── update-logs
+│   ├── collection-template.yaml
+│   ├── grammars.yaml
+│   ├── hub.yaml
+│   ├── rankingEngine.yaml
+│   └── redirects.yaml
+├── logo
+│   ├── logo-resources
+│   └── logo-guidelines.md
+├── public
+│   ├── assets
+│   │   ├── cover
+│   │   ├── icons
+│   │   ├── illustrations
+│   │   ├── splash
+│   │   └── print.css
+│   ├── _headers
+│   ├── manifest.webmanifest
+│   └── robots.txt
+├── src
+│   ├── adapters
+│   │   ├── page
+│   │   └── page.js
+│   ├── astro
+│   │   ├── components
+│   │   ├── layouts
+│   │   ├── pages
+│   │   ├── scripts
+│   │   ├── styles
+│   │   ├── env.d.ts
+│   │   └── settings.js
+│   ├── config
+│   │   └── settings.js
+│   ├── core
+│   │   ├── model.js
+│   │   ├── recordSet.js
+│   │   └── serializer.js
+│   ├── lib
+│   │   ├── contentUtils
+│   │   ├── search
+│   │   ├── astroContent.js
+│   │   ├── contentComponents.js
+│   │   ├── feed.js
+│   │   ├── loader.js
+│   │   ├── preparedQueries.js
+│   │   ├── redirects.js
+│   │   ├── searchIndex.js
+│   │   ├── sitemap.js
+│   │   ├── stringUtils.js
+│   │   └── timestampDump.js
+│   ├── models
+│   │   ├── collection.js
+│   │   ├── collectionSnippet.js
+│   │   ├── contentModel.js
+│   │   ├── language.js
+│   │   ├── models.js
+│   │   └── snippet.js
+│   ├── presenters
+│   │   ├── breadcrumbPresenter.js
+│   │   ├── coverPresenter.js
+│   │   ├── recommendationPresenter.js
+│   │   └── sublinkPresenter.js
+│   └── serializers
+│       ├── collectionContextSerializer.js
+│       ├── pageSerializer.js
+│       ├── previewSerializer.js
+│       ├── searchResultSerializer.js
+│       ├── serializers.js
+│       └── snippetContextSerializer.js
+├── astro.config.mjs
+├── CODE_OF_CONDUCT.md
+├── consts.ts
+├── CONTRIBUTING.md
+├── env.d.ts
+├── eslint.config.js
+├── globals.js
+├── jsconfig.json
+├── LICENSE
+├── package-lock.json
+├── package.json
+└── SECURITY.md
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "30-seconds-of-code",
+  "private": true,
+  "version": "13.0.0",
+  "description": "30 seconds of code website.",
+  "exports": "./index.js",
+  "author": "chalarangelo",
+  "type": "module",
+  "devDependencies": {
+    "@shikijs/colorized-brackets": "^3.2.2",
+    "astro": "^6.4.6",
+    "eslint": "^9.28.0",
+    "eslint-config-prettier": "^10.1.2",
+    "front-matter": "^4.0.2",
+    "fs-extra": "^11.3.0",
+    "glob": "^11.1.0",
+    "hast-util-to-string": "^3.0.0",
+    "js-yaml": "^4.3.1",
+    "prettier": "^3.5.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "prismjs": "^1.30.0",
+    "rehype-stringify": "^10.0.0",
+    "rehype-unwrap-images": "^1.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "sass": "^1.89.2",
+    "sharp": "^0.34.2",
+    "shiki": "^3.6.0",
+    "unified": "^11.0.4",
+    "unist-util-visit": "^5.0.0",
+    "unist-util-visit-parents": "^6.0.1",
+    "vitest": "^3.2.6"
+  },
+  "imports": {
+    "#src/*": [
+      "./src/*"
+    ],
+    "#spec/*": [
+      "./spec/*"
+    ]
+  },
+  "scripts": {
+    "predev": "bin/prepare dev --fast-highlight",
+    "dev": "astro dev --port 8000",
+    "watch": "npm run dev & bin/prepare watch --fast-highlight",
+    "prestart": "bin/prepare dev",
+    "start": "astro dev --port 8000",
+    "observe": "npm run start & bin/prepare watch",
+    "prebuild": "bin/prepare full",
+    "build": "astro build",
+    "preview": "astro preview --port 9000",
+    "create": "bin/prepare create",
+    "create-component": "bin/prepare create-component",
+    "console": "bin/console",
+    "test": "vitest"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chalarangelo/30-seconds-of-code"
+  },
+  "bugs": {
+    "url": "https://github.com/Chalarangelo/30-seconds-of-code/issues"
+  },
+  "browserslist": [
+    "> 0.5% and last 4 versions and not dead and not ie>0 and not op_mini all and not and_uc>0 and not edge<79"
+  ],
+  "engines": {
+    "node": ">=22.14.0"
+  }
+}
+
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "name": "30-seconds-of-code",
+  "private": true,
+  "version": "13.0.0",
+  "description": "30 seconds of code website.",
+  "exports": "./index.js",
+  "author": "chalarangelo",
+  "type": "module",
+  "devDependencies": {
+    "@shikijs/colorized-brackets": "^3.2.2",
+    "astro": "^6.4.6",
+    "eslint": "^9.28.0",
+    "eslint-config-prettier": "^10.1.2",
+    "front-matter": "^4.0.2",
+    "fs-extra": "^11.3.0",
+    "glob": "^11.1.0",
+    "hast-util-to-string": "^3.0.0",
+    "js-yaml": "^4.3.1",
+    "prettier": "^3.5.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "prismjs": "^1.30.0",
+    "rehype-stringify": "^10.0.0",
+    "rehype-unwrap-images": "^1.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "sass": "^1.89.2",
+    "sharp": "^0.34.2",
+    "shiki": "^3.6.0",
+    "unified": "^11.0.4",
+    "unist-util-visit": "^5.0.0",
+    "unist-util-visit-parents": "^6.0.1",
+    "vitest": "^3.2.6"
+  },
+  "imports": {
+    "#src/*": [
+      "./src/*"
+    ],
+    "#spec/*": [
+      "./spec/*"
+    ]
+  },
+  "scripts": {
+    "predev": "bin/prepare dev --fast-highlight",
+    "dev": "astro dev --port 8000",
+    "watch": "npm run dev & bin/prepare watch --fast-highlight",
+    "prestart": "bin/prepare dev",
+    "start": "astro dev --port 8000",
+    "observe": "npm run start & bin/prepare watch",
+    "prebuild": "bin/prepare full",
+    "build": "astro build",
+    "preview": "astro preview --port 9000",
+    "create": "bin/prepare create",
+    "create-component": "bin/prepare create-component",
+    "console": "bin/console",
+    "test": "vitest"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chalarangelo/30-seconds-of-code"
+  },
+  "bugs": {
+    "url": "https://github.com/Chalarangelo/30-seconds-of-code/issues"
+  },
+  "browserslist": [
+    "> 0.5% and last 4 versions and not dead and not ie>0 and not op_mini all and not and_uc>0 and not edge<79"
+  ],
+  "engines": {
+    "node": ">=22.14.0"
+  }
+}
+
+
+
+--- File: src/lib/search/server.js ---
+import stopWords from '#src/lib/search/settings.js';
+import { cleanTokenPunctuation, splitTokens } from '#src/lib/search/utils.js';
+import { stem } from '#src/lib/search/porterStemmer.js';
+
+const stopWordFilter = tkn => !stopWords.has(tkn);
+
+/**
+ * Filters out tokens that are likely not useful:
+ * 1. Empty tokens
+ * 2. Tokens with only one or two characters
+ * 3. Remove numeric values or values starting with a number
+ * 4. Tokens consisting of only special characters
+ * 5. Hexadecimal strings
+ * 6. Dates and datetimes, or `number x number`
+ * 7. Values with units (e.g. `100px` or `30s`)
+ * 8. Very long strings (likely to be a hash or UUID)
+ * 9. Single character followed by a number, except `h` (e.g. `h1`)
+ * 10. Regexp-like matchers (e.g. `a-z` or `a-z0-9`)
+ * 11. Encoded HTML entities (e.g. `x3c`)
+ * 12. Variable names (e.g. `str`, `str1`)
+ * 13. Common variable names with a number (e.g. `string1`, `array2`)
+ * 14. 3-letter stop words (e.g. `the`)
+ * 15. Potental plural terms that already exist in singular form
+ */
+const tokenFilter = (tkn, tokenSet) =>
+  !!tkn &&
+  (tkn === 'js' || tkn.length > 2) &&
+  !/^-?\d+/i.test(tkn) &&
+  !/^[()[\]$^.;:|\\/%&*#@!%,"'~`\-+=]+$/i.test(tkn) &&
+  !/^(0x)?[\da-f]+$/.test(tkn) &&
+  !/^\d([\dt-]+|(\d*x\d+))$/.test(tkn) &&
+  !/^\d+-?[a-z]{1,4}$/.test(tkn) &&
+  !/^[\da-z-]{25,}$/.test(tkn) &&
+  !/^[^h]\d+$/.test(tkn) &&
+  !/^(?:.-.){1,}$/.test(tkn) &&
+  !/^x\d.$/.test(tkn) &&
+  !/^(?:str|obj|arr|num|var|let|col)\d{0,}$/.test(tkn) &&
+  !/^(?:string|array|pattern|commit-|patch-|image)\d{1,}$/.test(tkn) &&
+  (tkn.length > 3 || !stopWords.has(tkn)) &&
+  (!tkn.endsWith('s') || !tokenSet.has(tkn.replace(/s$/, '')));
+
+const stripHtmlMultiline = str =>
+  str
+    .replace(/<.*?>/gms, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<');
+
+/**
+ * Tokenizes tokens (copies after cleaning).
+ */
+const tokenizeTokens = str => splitTokens(str).map(cleanTokenPunctuation);
+
+/**
+ * Tokenizes plaintext (stemming and cleaning).
+ */
+const tokenizePlainText = str =>
+  splitTokens(str)
+    .filter(stopWordFilter)
+    .map(tkn => cleanTokenPunctuation(stem(tkn)));
+
+/**
+ * Tokenizes HTML content (strips tags and tokenizes plaintext).
+ */
+const tokenizeHtml = str => tokenizePlainText(stripHtmlMultiline(str));
+
+const tokenizerByContentType = {
+  html: tokenizeHtml,
+  text: tokenizePlainText,
+  tokens: tokenizeTokens,
+};
+
+const tokenizeByContentType = (contentType, content) =>
+  tokenizerByContentType[contentType](content);
+
+export const tokenize = contents => {
+  const tokenized = Object.entries(contents).reduce(
+    (acc, [contentType, content]) =>
+      acc.concat(tokenizeByContentType(contentType, content)),
+    []
+  );
+
+  const tokenSet = new Set(tokenized);
+
+  const tokenizedMapped = tokenized.reduce((acc, tkn) => {
+    if (tokenFilter(tkn, tokenSet)) {
+      if (!acc.has(tkn)) acc.set(tkn, 0);
+      acc.set(tkn, acc.get(tkn) + 1);
+    }
+    return acc;
+  }, new Map());
+
+  return [...tokenizedMapped.entries()]
+    .map(([token, count]) => {
+      if (count === 1) return token;
+      else return `${token}:${count}`;
+    })
+    .join(' ');
+};
+
+
+
+--- File: src/lib/contentUtils/markdownParser/plugins/index.js ---
+// AST (remark) plugins
+export { transformArticleEmbeds } from './ast/transformArticleEmbeds.js';
+export { embedCodepensFromLinks } from './ast/embedCodepensFromLinks.js';
+export { highlightCode } from './ast/highlightCode.js';
+
+// HAST (rehype) plugins
+export { safeguardExternalLinks } from './hast/safeguardExternalLinks.js';
+export { linkInlineCode } from './hast/linkInlineCode.js';
+export { transformHeadings } from './hast/transformHeadings.js';
+export { transformAdmonitions } from './hast/transformAdmonitions.js';
+export { wrapTables } from './hast/wrapTables.js';
+export { transfomImagePaths } from './hast/transfomImagePaths.js';
+export { loadWebComponents } from './hast/loadWebComponents.js';
+
+
+
+--- File: LICENSE ---
+Attribution 4.0 International
+
+=======================================================================
+
+Creative Commons Corporation ("Creative Commons") is not a law firm and
+does not provide legal services or legal advice. Distribution of
+Creative Commons public licenses does not create a lawyer-client or
+other relationship. Creative Commons makes its licenses and related
+information available on an "as-is" basis. Creative Commons gives no
+warranties regarding its licenses, any material licensed under their
+terms and conditions, or any related information. Creative Commons
+disclaims all liability for damages resulting from their use to the
+fullest extent possible.
+
+Using Creative Commons Public Licenses
+
+Creative Commons public licenses provide a standard set of terms and
+conditions that creators and other rights holders may use to share
+original works of authorship and other material subject to copyright
+and certain other rights specified in the public license below. The
+following considerations are for informational purposes only, are not
+exhaustive, and do not form part of our licenses.
+
+     Considerations for licensors: Our public licenses are
+     intended for use by those authorized to give the public
+     permission to use material in ways otherwise restricted by
+     copyright and certain other rights. Our licenses are
+     irrevocable. Licensors should read and understand the terms
+     and conditions of the license they choose before applying it.
+     Licensors should also secure all rights necessary before
+     applying our licenses so that the public can reuse the
+     material as expected. Licensors should clearly mark any
+     material not subject to the license. This includes other CC-
+     licensed material, or material used under an exception or
+     limitation to copyright. More considerations for licensors:
+    wiki.creativecommons.org/Considerations_for_licensors
+
+     Considerations for the public: By using one of our public
+     licenses, a licensor grants the public permission to use the
+     licensed material under specified terms and conditions. If
+     the licensor's permission is not necessary for any reason--for
+     example, because of any applicable exception or limitation to
+     copyright--then that use is not regulated by the license. Our
+     licenses grant only permissions under copyright and certain
+     other rights that a licensor has authority to grant. Use of
+     the licensed material may still be restricted for other
+     reasons, including because others have copyright or other
+     rights in the material. A licensor may make special requests,
+     such as asking that all changes be marked or described.
+     Although not required by our licenses, you are encouraged to
+     respect those requests where reasonable. More considerations
+     for the public:
+    wiki.creativecommons.org/Considerations_for_licensees
+
+=======================================================================
+
+Creative Commons Attribution 4.0 International Public License
+
+By exercising the Licensed Rights (defined below), You accept and agree
+to be bound by the terms and conditions of this Creative Commons
+Attribution 4.0 International Public License ("Public License"). To the
+extent this Public License may be interpreted as a contract, You are
+granted the Licensed Rights in consideration of Your acceptance of
+these terms and conditions, and the Licensor grants You such rights in
+consideration of benefits the Licensor receives from making the
+Licensed Material available under these terms and conditions.
+
+
+Section 1 -- Definitions.
+
+  a. Adapted Material means material subject to Copyright and Similar
+     Rights that is derived from or based upon the Licensed Material
+     and in which the Licensed Material is translated, altered,
+     arranged, transformed, or otherwise modified in a manner requiring
+     permission under the Copyright and Similar Rights held by the
+     Licensor. For purposes of this Public License, where the Licensed
+     Material is a musical work, performance, or sound recording,
+     Adapted Material is always produced where the Licensed Material is
+     synched in timed relation with a moving image.
+
+  b. Adapter's License means the license You apply to Your Copyright
+     and Similar Rights in Your contributions to Adapted Material in
+     accordance with the terms and conditions of this Public License.
+
+  c. Copyright and Similar Rights means copyright and/or similar rights
+     closely related to copyright including, without limitation,
+     performance, broadcast, sound recording, and Sui Generis Database
+     Rights, without regard to how the rights are labeled or
+     categorized. For purposes of this Public License, the rights
+     specified in Section 2(b)(1)-(2) are not Copyright and Similar
+     Rights.
+
+  d. Effective Technological Measures means those measures that, in the
+     absence of proper authority, may not be circumvented under laws
+     fulfilling obligations under Article 11 of the WIPO Copyright
+     Treaty adopted on December 20, 1996, and/or similar international
+     agreements.
+
+  e. Exceptions and Limitations means fair use, fair dealing, and/or
+     any other exception or limitation to Copyright and Similar Rights
+     that applies to Your use of the Licensed Material.
+
+  f. Licensed Material means the artistic or literary work, database,
+     or other material to which the Licensor applied this Public
+     License.
+
+  g. Licensed Rights means the rights granted to You subject to the
+     terms and conditions of this Public License, which are limited to
+     all Copyright and Similar Rights that apply to Your use of the
+     Licensed Material and that the Licensor has authority to license.
+
+  h. Licensor means the individual(s) or entity(ies) granting rights
+     under this Public License.
+
+  i. Share means to provide material to the public by any means or
+     process that requires permission under the Licensed Rights, such
+     as reproduction, public display, public performance, distribution,
+     dissemination, communication, or importation, and to make material
+     available to the public including in ways that members of the
+     public may access the material from a place and at a time
+     individually chosen by them.
+
+  j. Sui Generis Database Rights means rights other than copyright
+     resulting from Directive 96/9/EC of the European Parliament and of
+     the Council of 11 March 1996 on the legal protection of databases,
+     as amended and/or succeeded, as well as other essentially
+     equivalent rights anywhere in the world.
+
+  k. You means the individual or entity exercising the Licensed Rights
+     under this Public License. Your has a corresponding meaning.
+
+
+Section 2 -- Scope.
+
+  a. License grant.
+
+       1. Subject to the terms and conditions of this Public License,
+          the Licensor hereby grants You a worldwide, royalty-free,
+          non-sublicensable, non-exclusive, irrevocable license to
+          exercise the Licensed Rights in the Licensed Material to:
+
+            a. reproduce and Share the Licensed Material, in whole or
+               in part; and
+
+            b. produce, reproduce, and Share Adapted Material.
+
+       2. Exceptions and Limitations. For the avoidance of doubt, where
+          Exceptions and Limitations apply to Your use, this Public
+          License does not apply, and You do not need to comply with
+          its terms and conditions.
+
+       3. Term. The term of this Public License is specified in Section
+          6(a).
+
+       4. Media and formats; technical modifications allowed. The
+          Licensor authorizes You to exercise the Licensed Rights in
+          all media and formats whether now known or hereafter created,
+          and to make technical modifications necessary to do so. The
+          Licensor waives and/or agrees not to assert any right or
+          authority to forbid You from making technical modifications
+          necessary to exercise the Licensed Rights, including
+          technical modifications necessary to circumvent Effective
+          Technological Measures. For purposes of this Public License,
+          simply making modifications authorized by this Section 2(a)
+          (4) never produces Adapted Material.
+
+       5. Downstream recipients.
+
+            a. Offer from the Licensor -- Licensed Material. Every
+               recipient of the Licensed Material automatically
+               receives an offer from the Licensor to exercise the
+               Licensed Rights under the terms and conditions of this
+               Public License.
+
+            b. No downstream restrictions. You may not offer or impose
+               any additional or different terms or conditions on, or
+               apply any Effective Technological Measures to, the
+               Licensed Material if doing so restricts exercise of the
+               Licensed Rights by any recipient of the Licensed
+               Material.
+
+       6. No endorsement. Nothing in this Public License constitutes or
+          may be construed as permission to assert or imply that You
+          are, or that Your use of the Licensed Material is, connected
+          with, or sponsored, endorsed, or granted official status by,
+          the Licensor or others designated to receive attribution as
+          provided in Section 3(a)(1)(A)(i).
+
+  b. Other rights.
+
+       1. Moral rights, such as the right of integrity, are not
+          licensed under this Public License, nor are publicity,
+          privacy, and/or other similar personality rights; however, to
+          the extent possible, the Licensor waives and/or agrees not to
+          assert any such rights held by the Licensor to the limited
+          extent necessary to allow You to exercise the Licensed
+          Rights, but not otherwise.
+
+       2. Patent and trademark rights are not licensed under this
+          Public License.
+
+       3. To the extent possible, the Licensor waives any right to
+          collect royalties from You for the exercise of the Licensed
+          Rights, whether directly or through a collecting society
+          under any voluntary or waivable statutory or compulsory
+          licensing scheme. In all other cases the Licensor expressly
+          reserves any right to collect such royalties.
+
+
+Section 3 -- License Conditions.
+
+Your exercise of the Licensed Rights is expressly made subject to the
+following conditions.
+
+  a. Attribution.
+
+       1. If You Share the Licensed Material (including in modified
+          form), You must:
+
+            a. retain the following if it is supplied by the Licensor
+               with the Licensed Material:
+
+                 i. identification of the creator(s) of the Licensed
+                    Material and any others designated to receive
+                    attribution, in any reasonable manner requested by
+                    the Licensor (including by pseudonym if
+                    designated);
+
+                ii. a copyright notice;
+
+               iii. a notice that refers to this Public License;
+
+                iv. a notice that refers to the disclaimer of
+                    warranties;
+
+                 v. a URI or hyperlink to the Licensed Material to the
+                    extent reasonably practicable;
+
+            b. indicate if You modified the Licensed Material and
+               retain an indication of any previous modifications; and
+
+            c. indicate the Licensed Material is licensed under this
+               Public License, and include the text of, or the URI or
+               hyperlink to, this Public License.
+
+       2. You may satisfy the conditions in Section 3(a)(1) in any
+          reasonable manner based on the medium, means, and context in
+          which You Share the Licensed Material. For example, it may be
+          reasonable to satisfy the conditions by providing a URI or
+          hyperlink to a resource that includes the required
+          information.
+
+       3. If requested by the Licensor, You must remove any of the
+          information required by Section 3(a)(1)(A) to the extent
+          reasonably practicable.
+
+       4. If You Share Adapted Material You produce, the Adapter's
+          License You apply must not prevent recipients of the Adapted
+          Material from complying with this Public License.
+
+
+Section 4 -- Sui Generis Database Rights.
+
+Where the Licensed Rights include Sui Generis Database Rights that
+apply to Your use of the Licensed Material:
+
+  a. for the avoidance of doubt, Section 2(a)(1) grants You the right
+     to extract, reuse, reproduce, and Share all or a substantial
+     portion of the contents of the database;
+
+  b. if You include all or a substantial portion of the database
+     contents in a database in which You have Sui Generis Database
+     Rights, then the database in which You have Sui Generis Database
+     Rights (but not its individual contents) is Adapted Material; and
+
+  c. You must comply with the conditions in Section 3(a) if You Share
+     all or a substantial portion of the contents of the database.
+
+For the avoidance of doubt, this Section 4 supplements and does not
+replace Your obligations under this Public License where the Licensed
+Rights include other Copyright and Similar Rights.
+
+
+Section 5 -- Disclaimer of Warranties and Limitation of Liability.
+
+  a. UNLESS OTHERWISE SEPARATELY UNDERTAKEN BY THE LICENSOR, TO THE
+     EXTENT POSSIBLE, THE LICENSOR OFFERS THE LICENSED MATERIAL AS-IS
+     AND AS-AVAILABLE, AND MAKES NO REPRESENTATIONS OR WARRANTIES OF
+     ANY KIND CONCERNING THE LICENSED MATERIAL, WHETHER EXPRESS,
+     IMPLIED, STATUTORY, OR OTHER. THIS INCLUDES, WITHOUT LIMITATION,
+     WARRANTIES OF TITLE, MERCHANTABILITY, FITNESS FOR A PARTICULAR
+     PURPOSE, NON-INFRINGEMENT, ABSENCE OF LATENT OR OTHER DEFECTS,
+     ACCURACY, OR THE PRESENCE OR ABSENCE OF ERRORS, WHETHER OR NOT
+     KNOWN OR DISCOVERABLE. WHERE DISCLAIMERS OF WARRANTIES ARE NOT
+     ALLOWED IN FULL OR IN PART, THIS DISCLAIMER MAY NOT APPLY TO YOU.
+
+  b. TO THE EXTENT POSSIBLE, IN NO EVENT WILL THE LICENSOR BE LIABLE
+     TO YOU ON ANY LEGAL THEORY (INCLUDING, WITHOUT LIMITATION,
+     NEGLIGENCE) OR OTHERWISE FOR ANY DIRECT, SPECIAL, INDIRECT,
+     INCIDENTAL, CONSEQUENTIAL, PUNITIVE, EXEMPLARY, OR OTHER LOSSES,
+     COSTS, EXPENSES, OR DAMAGES ARISING OUT OF THIS PUBLIC LICENSE OR
+     USE OF THE LICENSED MATERIAL, EVEN IF THE LICENSOR HAS BEEN
+     ADVISED OF THE POSSIBILITY OF SUCH LOSSES, COSTS, EXPENSES, OR
+     DAMAGES. WHERE A LIMITATION OF LIABILITY IS NOT ALLOWED IN FULL OR
+     IN PART, THIS LIMITATION MAY NOT APPLY TO YOU.
+
+  c. The disclaimer of warranties and limitation of liability provided
+     above shall be interpreted in a manner that, to the extent
+     possible, most closely approximates an absolute disclaimer and
+     waiver of all liability.
+
+
+Section 6 -- Term and Termination.
+
+  a. This Public License applies for the term of the Copyright and
+     Similar Rights licensed here. However, if You fail to comply with
+     this Public License, then Your rights under this Public License
+     terminate automatically.
+
+  b. Where Your right to use the Licensed Material has terminated under
+     Section 6(a), it reinstates:
+
+       1. automatically as of the date the violation is cured, provided
+          it is cured within 30 days of Your discovery of the
+          violation; or
+
+       2. upon express reinstatement by the Licensor.
+
+     For the avoidance of doubt, this Section 6(b) does not affect any
+     right the Licensor may have to seek remedies for Your violations
+     of this Public License.
+
+  c. For the avoidance of doubt, the Licensor may also offer the
+     Licensed Material under separate terms or conditions or stop
+     distributing the Licensed Material at any time; however, doing so
+     will not terminate this Public License.
+
+  d. Sections 1, 5, 6, 7, and 8 survive termination of this Public
+     License.
+
+
+Section 7 -- Other Terms and Conditions.
+
+  a. The Licensor shall not be bound by any additional or different
+     terms or conditions communicated by You unless expressly agreed.
+
+  b. Any arrangements, understandings, or agreements regarding the
+     Licensed Material not stated herein are separate from and
+     independent of the terms and conditions of this Public License.
+
+
+Section 8 -- Interpretation.
+
+  a. For the avoidance of doubt, this Public License does not, and
+     shall not be interpreted to, reduce, limit, restrict, or impose
+     conditions on any use of the Licensed Material that could lawfully
+     be made without permission under this Public License.
+
+  b. To the extent possible, if any provision of this Public License is
+     deemed unenforceable, it shall be automatically reformed to the
+     minimum extent necessary to make it enforceable. If the provision
+     cannot be reformed, it shall be severed from this Public License
+     without affecting the enforceability of the remaining terms and
+     conditions.
+
+  c. No term or condition of this Public License will be waived and no
+     failure to comply consented to unless expressly agreed to by the
+     Licensor.
+
+  d. Nothing in this Public License constitutes or may be interpreted
+     as a limitation upon, or waiver of, any privileges and immunities
+     that apply to the Licensor or You, including from the legal
+     processes of any jurisdiction or authority.
+
+
+=======================================================================
+
+Creative Commons is not a party to its public
+licenses. Notwithstanding, Creative Commons may elect to apply one of
+its public licenses to material it publishes and in those instances
+will be considered the “Licensor.” The text of the Creative Commons
+public licenses is dedicated to the public domain under the CC0 Public
+Domain Dedication. Except for the limited purpose of indicating that
+material is shared under a Creative Commons public license or as
+otherwise permitted by the Creative Commons policies published at
+creativecommons.org/policies, Creative Commons does not authorize the
+use of the trademark "Creative Commons" or any other trademark or logo
+of Creative Commons without its prior written consent including,
+without limitation, in connection with any unauthorized modifications
+to any of its public licenses or any other arrangements,
+understandings, or agreements concerning use of licensed material. For
+the avoidance of doubt, this paragraph does not form part of the
+public licenses.
+
+Creative Commons may be contacted at creativecommons.org.
+
+
+
+--- File: env.d.ts ---
+/// <reference path="../.astro/types.d.ts" />
+/// <reference types="astro/client" />
+
+
+
+--- File: consts.ts ---
+// Place any global data in this file.
+// You can import this data from anywhere in your site by using the `import` keyword.
+
+export const SITE_TITLE = '30 seconds of code';
+export const SITE_DESCRIPTION = 'Coding articles to level up your development skills';
+
+
+
+--- File: globals.js ---
+export default {
+  __dirname: false,
+  __filename: false,
+  AbortController: false,
+  AbortSignal: false,
+  atob: false,
+  Blob: false,
+  BroadcastChannel: false,
+  btoa: false,
+  Buffer: false,
+  ByteLengthQueuingStrategy: false,
+  clearImmediate: false,
+  clearInterval: false,
+  clearTimeout: false,
+  CompressionStream: false,
+  console: false,
+  CountQueuingStrategy: false,
+  crypto: false,
+  Crypto: false,
+  CryptoKey: false,
+  CustomEvent: false,
+  DecompressionStream: false,
+  DOMException: false,
+  Event: false,
+  EventTarget: false,
+  exports: true,
+  fetch: false,
+  File: false,
+  FormData: false,
+  global: false,
+  Headers: false,
+  Intl: false,
+  MessageChannel: false,
+  MessageEvent: false,
+  MessagePort: false,
+  module: false,
+  performance: false,
+  PerformanceEntry: false,
+  PerformanceMark: false,
+  PerformanceMeasure: false,
+  PerformanceObserver: false,
+  PerformanceObserverEntryList: false,
+  PerformanceResourceTiming: false,
+  process: false,
+  queueMicrotask: false,
+  ReadableByteStreamController: false,
+  ReadableStream: false,
+  ReadableStreamBYOBReader: false,
+  ReadableStreamBYOBRequest: false,
+  ReadableStreamDefaultController: false,
+  ReadableStreamDefaultReader: false,
+  Request: false,
+  require: false,
+  Response: false,
+  setImmediate: false,
+  setInterval: false,
+  setTimeout: false,
+  structuredClone: false,
+  SubtleCrypto: false,
+  TextDecoder: false,
+  TextDecoderStream: false,
+  TextEncoder: false,
+  TextEncoderStream: false,
+  TransformStream: false,
+  TransformStreamDefaultController: false,
+  URL: false,
+  URLSearchParams: false,
+  WebAssembly: false,
+  WritableStream: false,
+  WritableStreamDefaultController: false,
+  WritableStreamDefaultWriter: false,
+  addEventListener: false,
+  alert: false,
+  AnalyserNode: false,
+  Animation: false,
+  AnimationEffectReadOnly: false,
+  AnimationEffectTiming: false,
+  AnimationEffectTimingReadOnly: false,
+  AnimationEvent: false,
+  AnimationPlaybackEvent: false,
+  AnimationTimeline: false,
+  applicationCache: false,
+  ApplicationCache: false,
+  ApplicationCacheErrorEvent: false,
+  Attr: false,
+  Audio: false,
+  AudioBuffer: false,
+  AudioBufferSourceNode: false,
+  AudioContext: false,
+  AudioDestinationNode: false,
+  AudioListener: false,
+  AudioNode: false,
+  AudioParam: false,
+  AudioProcessingEvent: false,
+  AudioScheduledSourceNode: false,
+  AudioWorkletGlobalScope: false,
+  AudioWorkletNode: false,
+  AudioWorkletProcessor: false,
+  BarProp: false,
+  BaseAudioContext: false,
+  BatteryManager: false,
+  BeforeUnloadEvent: false,
+  BiquadFilterNode: false,
+  BlobEvent: false,
+  blur: false,
+  BudgetService: false,
+  Cache: false,
+  caches: false,
+  CacheStorage: false,
+  cancelAnimationFrame: false,
+  cancelIdleCallback: false,
+  CanvasCaptureMediaStreamTrack: false,
+  CanvasGradient: false,
+  CanvasPattern: false,
+  CanvasRenderingContext2D: false,
+  ChannelMergerNode: false,
+  ChannelSplitterNode: false,
+  CharacterData: false,
+  clientInformation: false,
+  ClipboardEvent: false,
+  ClipboardItem: false,
+  close: false,
+  closed: false,
+  CloseEvent: false,
+  Comment: false,
+  CompositionEvent: false,
+  confirm: false,
+  ConstantSourceNode: false,
+  ConvolverNode: false,
+  createImageBitmap: false,
+  Credential: false,
+  CredentialsContainer: false,
+  CSS: false,
+  CSSConditionRule: false,
+  CSSFontFaceRule: false,
+  CSSGroupingRule: false,
+  CSSImportRule: false,
+  CSSKeyframeRule: false,
+  CSSKeyframesRule: false,
+  CSSMatrixComponent: false,
+  CSSMediaRule: false,
+  CSSNamespaceRule: false,
+  CSSPageRule: false,
+  CSSPerspective: false,
+  CSSRotate: false,
+  CSSRule: false,
+  CSSRuleList: false,
+  CSSScale: false,
+  CSSSkew: false,
+  CSSSkewX: false,
+  CSSSkewY: false,
+  CSSStyleDeclaration: false,
+  CSSStyleRule: false,
+  CSSStyleSheet: false,
+  CSSSupportsRule: false,
+  CSSTransformValue: false,
+  CSSTranslate: false,
+  CustomElementRegistry: false,
+  customElements: false,
+  DataTransfer: false,
+  DataTransferItem: false,
+  DataTransferItemList: false,
+  defaultstatus: false,
+  defaultStatus: false,
+  DelayNode: false,
+  DeviceMotionEvent: false,
+  DeviceOrientationEvent: false,
+  devicePixelRatio: false,
+  dispatchEvent: false,
+  document: false,
+  Document: false,
+  DocumentFragment: false,
+  DocumentType: false,
+  DOMError: false,
+  DOMImplementation: false,
+  DOMMatrix: false,
+  DOMMatrixReadOnly: false,
+  DOMParser: false,
+  DOMPoint: false,
+  DOMPointReadOnly: false,
+  DOMQuad: false,
+  DOMRect: false,
+  DOMRectList: false,
+  DOMRectReadOnly: false,
+  DOMStringList: false,
+  DOMStringMap: false,
+  DOMTokenList: false,
+  DragEvent: false,
+  DynamicsCompressorNode: false,
+  Element: false,
+  ErrorEvent: false,
+  event: false,
+  EventSource: false,
+  external: false,
+  FileList: false,
+  FileReader: false,
+  find: false,
+  focus: false,
+  FocusEvent: false,
+  FontFace: false,
+  FontFaceSetLoadEvent: false,
+  FormDataEvent: false,
+  frameElement: false,
+  frames: false,
+  GainNode: false,
+  Gamepad: false,
+  GamepadButton: false,
+  GamepadEvent: false,
+  getComputedStyle: false,
+  getSelection: false,
+  HashChangeEvent: false,
+  history: false,
+  History: false,
+  HTMLAllCollection: false,
+  HTMLAnchorElement: false,
+  HTMLAreaElement: false,
+  HTMLAudioElement: false,
+  HTMLBaseElement: false,
+  HTMLBodyElement: false,
+  HTMLBRElement: false,
+  HTMLButtonElement: false,
+  HTMLCanvasElement: false,
+  HTMLCollection: false,
+  HTMLContentElement: false,
+  HTMLDataElement: false,
+  HTMLDataListElement: false,
+  HTMLDetailsElement: false,
+  HTMLDialogElement: false,
+  HTMLDirectoryElement: false,
+  HTMLDivElement: false,
+  HTMLDListElement: false,
+  HTMLDocument: false,
+  HTMLElement: false,
+  HTMLEmbedElement: false,
+  HTMLFieldSetElement: false,
+  HTMLFontElement: false,
+  HTMLFormControlsCollection: false,
+  HTMLFormElement: false,
+  HTMLFrameElement: false,
+  HTMLFrameSetElement: false,
+  HTMLHeadElement: false,
+  HTMLHeadingElement: false,
+  HTMLHRElement: false,
+  HTMLHtmlElement: false,
+  HTMLIFrameElement: false,
+  HTMLImageElement: false,
+  HTMLInputElement: false,
+  HTMLLabelElement: false,
+  HTMLLegendElement: false,
+  HTMLLIElement: false,
+  HTMLLinkElement: false,
+  HTMLMapElement: false,
+  HTMLMarqueeElement: false,
+  HTMLMediaElement: false,
+  HTMLMenuElement: false,
+  HTMLMetaElement: false,
+  HTMLMeterElement: false,
+  HTMLModElement: false,
+  HTMLObjectElement: false,
+  HTMLOListElement: false,
+  HTMLOptGroupElement: false,
+  HTMLOptionElement: false,
+  HTMLOptionsCollection: false,
+  HTMLOutputElement: false,
+  HTMLParagraphElement: false,
+  HTMLParamElement: false,
+  HTMLPictureElement: false,
+  HTMLPreElement: false,
+  HTMLProgressElement: false,
+  HTMLQuoteElement: false,
+  HTMLScriptElement: false,
+  HTMLSelectElement: false,
+  HTMLShadowElement: false,
+  HTMLSlotElement: false,
+  HTMLSourceElement: false,
+  HTMLSpanElement: false,
+  HTMLStyleElement: false,
+  HTMLTableCaptionElement: false,
+  HTMLTableCellElement: false,
+  HTMLTableColElement: false,
+  HTMLTableElement: false,
+  HTMLTableRowElement: false,
+  HTMLTableSectionElement: false,
+  HTMLTemplateElement: false,
+  HTMLTextAreaElement: false,
+  HTMLTimeElement: false,
+  HTMLTitleElement: false,
+  HTMLTrackElement: false,
+  HTMLUListElement: false,
+  HTMLUnknownElement: false,
+  HTMLVideoElement: false,
+  IDBCursor: false,
+  IDBCursorWithValue: false,
+  IDBDatabase: false,
+  IDBFactory: false,
+  IDBIndex: false,
+  IDBKeyRange: false,
+  IDBObjectStore: false,
+  IDBOpenDBRequest: false,
+  IDBRequest: false,
+  IDBTransaction: false,
+  IDBVersionChangeEvent: false,
+  IdleDeadline: false,
+  IIRFilterNode: false,
+  Image: false,
+  ImageBitmap: false,
+  ImageBitmapRenderingContext: false,
+  ImageCapture: false,
+  ImageData: false,
+  indexedDB: false,
+  innerHeight: false,
+  innerWidth: false,
+  InputEvent: false,
+  IntersectionObserver: false,
+  IntersectionObserverEntry: false,
+  isSecureContext: false,
+  KeyboardEvent: false,
+  KeyframeEffect: false,
+  KeyframeEffectReadOnly: false,
+  length: false,
+  localStorage: false,
+  location: true,
+  Location: false,
+  locationbar: false,
+  matchMedia: false,
+  MediaDeviceInfo: false,
+  MediaDevices: false,
+  MediaElementAudioSourceNode: false,
+  MediaEncryptedEvent: false,
+  MediaError: false,
+  MediaKeyMessageEvent: false,
+  MediaKeySession: false,
+  MediaKeyStatusMap: false,
+  MediaKeySystemAccess: false,
+  MediaList: false,
+  MediaMetadata: false,
+  MediaQueryList: false,
+  MediaQueryListEvent: false,
+  MediaRecorder: false,
+  MediaSettingsRange: false,
+  MediaSource: false,
+  MediaStream: false,
+  MediaStreamAudioDestinationNode: false,
+  MediaStreamAudioSourceNode: false,
+  MediaStreamConstraints: false,
+  MediaStreamEvent: false,
+  MediaStreamTrack: false,
+  MediaStreamTrackEvent: false,
+  menubar: false,
+  MIDIAccess: false,
+  MIDIConnectionEvent: false,
+  MIDIInput: false,
+  MIDIInputMap: false,
+  MIDIMessageEvent: false,
+  MIDIOutput: false,
+  MIDIOutputMap: false,
+  MIDIPort: false,
+  MimeType: false,
+  MimeTypeArray: false,
+  MouseEvent: false,
+  moveBy: false,
+  moveTo: false,
+  MutationEvent: false,
+  MutationObserver: false,
+  MutationRecord: false,
+  name: false,
+  NamedNodeMap: false,
+  NavigationPreloadManager: false,
+  navigator: false,
+  Navigator: false,
+  NavigatorUAData: false,
+  NetworkInformation: false,
+  Node: false,
+  NodeFilter: false,
+  NodeIterator: false,
+  NodeList: false,
+  Notification: false,
+  OfflineAudioCompletionEvent: false,
+  OfflineAudioContext: false,
+  offscreenBuffering: false,
+  OffscreenCanvas: true,
+  OffscreenCanvasRenderingContext2D: false,
+  onabort: true,
+  onafterprint: true,
+  onanimationend: true,
+  onanimationiteration: true,
+  onanimationstart: true,
+  onappinstalled: true,
+  onauxclick: true,
+  onbeforeinstallprompt: true,
+  onbeforeprint: true,
+  onbeforeunload: true,
+  onblur: true,
+  oncancel: true,
+  oncanplay: true,
+  oncanplaythrough: true,
+  onchange: true,
+  onclick: true,
+  onclose: true,
+  oncontextmenu: true,
+
+... [file ini memiliki total 816 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+## Supported Versions
+
+| Version | Supported          |
+| ------- | ------------------ |
+| 14.x.x   | :white_check_mark: |
+| < 14.x.0   | :x:                |
+
+## Reporting a Vulnerability
+
+If you find a security vulnerability please contact chalarangelo@gmail.com with details.
+
+
+
+--- File: jsconfig.json ---
+{
+  "compilerOptions": {
+    "module": "es6",
+    "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "#src/*": ["./src/*"],
+      "#spec/*": ["./spec/*"]
+    }
+  },
+  "exclude": ["node_modules"]
+}
+
+
+
+--- File: CONTRIBUTING.md ---
+# Contribution Guidelines
+
+**30 seconds of code** is supported by the community, so feel free to contribute in any way you can to help!
+
+## How you can help
+
+- Submit Issues or Pull Requests related to bugs, improvements, typos etc.
+
+## Ground rules
+
+Breaking any of these rules will result in your pull request being closed. Please follow these guidelines above all else:
+
+- **Always be polite and respectful to others** and try to follow the advice of the maintainer.
+- **Only modify files under the `content/snippets` or `content/collections` directories**, when making changes to the website content (i.e. bug fixes or improvements).
+
+## Writing guidelines
+
+All content on the website should follow the guidelines below. These guidelines are not exhaustive, but they should be followed as closely as possible.
+
+### Language
+
+- Use words and language that our audience understands.
+- Use American spelling for all content.
+- Write short sentences (ideally 20 words or less).
+- Make sure each sentence has a single focus.
+- Edit unnecessary or repeated words.
+- Avoid idioms and phrases with indirect or ironic meanings.
+- Avoid jargon and overly technical terms.
+- Aim for a Grade 10 reading level or below.
+- Use contractions to create a natural voice, but don’t overdo it with contractions that are hard to pronounce or aren’t used often.
+- Conversely, not using a contraction can be used to add emphasis.
+- Directional language (e.g. “above”, “below”) may only be used as part of a piece of content to indicate a relevant section of the content (e.g. “the above code example”).
+- Prefer non-directional language if possible. Replace “above” and “below” for section indication with “previous” and “following”.
+
+### Voice
+
+- Prefer writing in an active voice wherever possible.
+- Avoid writing in a passive voice.
+- Prefer a passive voice if you want to emphasize the action instead of the subject, clarify that an action wasn’t taken by a certain person or to avoid referring to the subject (i.e. the 30 seconds of code team or yourself).
+- Use imperative voice when documenting code snippets (e.g. “use this method”).
+- Don’t use permissive language (e.g. “you can use this method”).
+
+### Capitalization
+
+- Capitalize the first letter of a sentence, lowercase the rest.
+- Keep the original capitalization of terminology (e.g. "JavaScript"), acronyms (e.g. "CRUD"), products (e.g. "GitHub Actions") or trademarks (e.g. "Netlify") anywhere they’re used on the website.
+
+### Punctuation
+
+- Avoid ampersands (&), as they focus attention in the wrong part of the sentence. Spell out the word “and” instead.
+- Use apostrophes to represent omitted numbers or letters, contractions or to form possessives.
+- Use quotation marks to define words or quoted text.
+- Avoid using periods in the middle of sentences, unless it’s inside an inline code block or part of a term (e.g. "Node.js").
+- Use colons in the middle of sentences sparingly.
+- Use a colon to preface a list.
+- Use periods only to finish full sentences.
+- Use question marks sparingly. Try rewording to an affirmative if possible.
+- Do not use the oxford comma (also known as the serial comma) in sentences.
+- Don’t use commas to separate bulleted or numbered list items.
+- The ellipses (...) can be used in place of a missing piece of text. Avoid using ellipses in regular text, use them only in headings.
+- Avoid exclamation marks as much as possible. If you really have to use one, limit them to one per page.
+- Avoid semicolons if possible. Try replacing them with a comma, the word “and” or splitting the sentence in two separate sentences.
+- Use hyphens without spaces for ranges.
+- Use hyphens in place of regular dashes inside a sentence with a space on either side.
+- Use hyphens to form compound modifiers.
+
+### Terminology
+
+- Use terminology sparingly and only when necessary.
+- Only use industry-standard or well-established terminology.
+- Explain terms if you’re not sure the reader understands them.
+- Link to any relevant content on the website, if possible.
+
+### Emphasis
+
+- Use bold sparingly to highlight important information on the page.
+- Don’t use bold to create a heading.
+- Use italics to quote text, usually in the form of short verbatim phrases.
+- Use quotation blocks for longer sentences when you want to draw particular attention to them. Limit yourself to one quotation block per page.
+
+### Dates
+
+- Use the American English format for dates ({month} {date}, {year}).
+- Use the 3-letter abbreviation for months, followed by a period.
+- Do not add nominal suffixes to date numbers.
+- Don’t write dates numerically.
+
+### Code
+
+- Wrap inline code blocks in the appropriate visual element.
+- Wrap important values to the code such as numerals, strings or boolean values in the appropriate visual element.
+- Use multiline code blocks wherever the code spans more than one line.
+- Provide appropriate language context and highlighting to multiline code blocks.
+- Use the full name or the name that’s closest to the official documentation when describing native code (e.g. "Function.prototype.apply()").
+- Do not use code blocks in headings.
+
+### Personal pronouns
+
+- Use “I” or “my” for personal opinions, experiences or when you want to express your personal voice.
+- Use “we” or “our” when referring to the 30 seconds of code team.
+- Use “we” or “our” when the audience is supposed to be following along and you want to sound reassuring.
+- Use “you” or “your” when explaining something to the audience and you want to sound authoritative.
+
+### Headings
+
+- Capitalize the first word of a heading, lowercase the rest if the heading is formatted as a sentence.
+- You may capitalize the first letter of each word if the heading is not formatted as a sentence.
+- Avoid using punctuation such as periods, commas, colons or semicolons.
+- Headings may use a question mark if the content is a question-type article.
+- Keep headings short. Avoid headings that are longer than one line.
+- Limit headings to a single sentence. The only exception to this is headings that span multiple short questions.
+- Headings need to be informative and descriptive.
+- Avoid clickbait-type headings.
+- Use headings that help the user understand what they’ll find in the related content.
+- Use headings to make content easier to scan.
+- Use a hyphen surrounded by a single space on either side for articles that are part of a series.
+- For tip-type articles, start the heading with the word “Tip” followed by a colon and a space.
+- Omit articles such as “the”, “a” and “an” in regular headings if possible.
+- Omit articles such as “the”, “a” and “an” in microcopy.
+- You can use ampersands (&) in microcopy headings to make the heading shorter.
+
+### Lists
+
+- Use bulleted (unordered) lists wherever possible.
+- Use numbered (ordered) lists for listicles or sequences of steps.
+- Prefer bulleted lists over numbered lists for documenting code snippets.
+- List items should start with a capital letter in all cases.
+- Don’t use commas or semicolons at the end of list items.
+- If any list item contains two or more sentences, punctuate all list items.
+- If all list items are one sentence or fragments, don’t punctuate.
+- Use bulleted lists to make content easier to scan.
+
+### Actions
+
+- Actions should lead with a strong verb when possible (e.g. “Search”, “View all”).
+- Capitalize the first word of an action, lowercase the rest.
+- Label links in a predictable way.
+- If a link leads to a page with its own heading (e.g. Snippet, Article or Collection), prefer using the original heading of the content.
+- Links in full sentences should be applied only to the relevant text, not the entire sentence.
+- Links in full sentences must be descriptive, either on their own or based on their surrounding context.
+
+### Alternative text
+
+- Provide alternative text for visual content whenever possible.
+- Use empty alternative text for decorative visual content.
+- Alternative text should help users navigate the site and provide an accessible experience.
+- Use plain language and avoid unnecessary words.
+
+
+
+--- File: public/_headers ---
+/*
+  X-Frame-Options: DENY
+  X-XSS-Protection: 1; mode=block
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+/assets/Inter.var.woff2
+  cache-control: public
+  cache-control: immutable
+  cache-control: max-age=31536000
+/assets/RobotoMono-Regular.woff2
+  cache-control: public
+  cache-control: immutable
+  cache-control: max-age=31536000
+/assets/RobotoMono-Italic.woff2
+  cache-control: public
+  cache-control: immutable
+  cache-control: max-age=31536000
+/assets/RobotoMono-Medium.woff2
+  cache-control: public
+  cache-control: immutable
+  cache-control: max-age=31536000
+
+
+
+--- File: src/lib/feed.js ---
+import fs from 'fs';
+import Snippet from '#src/models/snippet.js';
+import StringUtils from '#src/lib/stringUtils.js';
+import settings from '#src/config/settings.js';
+
+export default class Feed {
+  static generate() {
+    const { name, description, url } = settings.website;
+
+    const data = `\
+<rss
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:atom="http://www.w3.org/2005/Atom"
+  xmlns:media="http://search.yahoo.com/mrss/"
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  version="2.0"
+>
+  <channel>
+    <title>${name}</title>
+    <description>${description}</description>
+    <link>${url}</link>
+    <language>en-us</language>
+    <image>
+      <url>${url}/assets/logo.png</url>
+      <title>${name}</title>
+      <link>${url}</link>
+    </image>
+    <ttl>1440</ttl>
+    <atom:link href="${url}/feed.xml" rel="self" type="application/rss+xml" />
+${Feed.nodes.join('\n')}
+  </channel>
+</rss>`;
+
+    // Write to file
+    fs.writeFileSync(settings.paths.out.feed, data);
+  }
+
+  static get nodes() {
+    return Snippet.scope('published', 'listed', 'byNew')
+      .slice(0, 50)
+      .map(
+        snippet => `\
+      <item>
+        <title>${StringUtils.escapeHtml(snippet.title)}</title>
+        <link>${snippet.fullUrl}</link>
+        <description>${StringUtils.escapeHtml(
+          snippet.seoDescription
+        )}</description>
+        <pubDate>${new Date(snippet.dateModified).toUTCString()}</pubDate>
+      </item>`
+      );
+  }
+}
+
+
+
+--- File: astro.config.mjs ---
+import { defineConfig } from 'astro/config';
+import settings from '#src/astro/settings.js';
+
+// https://astro.build/config
+export default defineConfig({
+  site: settings.websiteUrl,
+  build: {
+    inlineStylesheets: 'always',
+  },
+  compressHTML: true,
+  srcDir: 'src/astro',
+});
+
+
+
+--- File: content/hub.yaml ---
+slug: collections
+title: Article Collections
+splash: widescreen
+description: >-
+  30 seconds of code contains a variety of article collections, covering a wide
+  range of development needs. Explore individual language collections or browse
+  through collections about specific topics and programming concepts.
+shortDescription: >-
+  Browse through collections of articles about specific topics and programming concepts.
+featuredListings:
+- js
+- css
+- js/algorithm
+- react/hooks
+- js/node
+- git
+- js/interviews
+- python
+- js/data-structures
+- js/promises
+- js/functional-programming
+- js/comparison
+- html/head-basics
+- css/centering
+- js/css-manipulation
+- js/url
+- js/proxy
+- js/tokenizers-interpreters
+- js/complex-objects
+- js/dom-querying
+- js/dom-manipulation
+- js/event-handling
+- js/arrow-functions
+- js/performance
+- js/colors
+- js/array-methods
+- react/testing
+- css/hover-effects
+- js/generators
+- css/button-transitions
+- js/random-value-generators
+- js/web-storage-essentials
+- js/scroll
+- js/array-initialization
+- css/background-patterns
+- react/components
+- js/http-requests
+- web-development
+- cheatsheets
+
+
+
+--- File: eslint.config.js ---
+import js from '@eslint/js';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
+import globals from './globals.js';
+
+export default [
+  js.configs.recommended,
+  eslintConfigPrettier,
+  {
+    languageOptions: {
+      ecmaVersion: 2025,
+      sourceType: 'module',
+      globals: { ...globals },
+    },
+    ignores: ['app/assets/config/manifest.js'],
+    rules: {
+      indent: 'off',
+      'comma-dangle': [
+        'error',
+        {
+          arrays: 'always-multiline',
+          objects: 'always-multiline',
+          imports: 'always-multiline',
+          exports: 'only-multiline',
+          functions: 'never',
+        },
+      ],
+      quotes: [
+        'error',
+        'single',
+        { avoidEscape: true, allowTemplateLiterals: true },
+      ],
+      semi: ['error', 'always'],
+      'no-trailing-spaces': 'error',
+      'no-duplicate-imports': 'error',
+      'no-useless-computed-key': 'error',
+      'rest-spread-spacing': ['error', 'never'],
+      'no-console': 'off',
+      eqeqeq: ['error', 'smart'],
+      'brace-style': ['error', '1tbs', { allowSingleLine: true }],
+      curly: 'off',
+      'object-shorthand': ['warn', 'always'],
+      'key-spacing': [
+        'error',
+        { beforeColon: false, afterColon: true, mode: 'strict' },
+      ],
+      camelcase: ['warn', { properties: 'always' }],
+      'dot-location': ['error', 'property'],
+      'generator-star-spacing': ['off'],
+      'block-spacing': ['error', 'always'],
+      'comma-style': ['error', 'last'],
+      'comma-spacing': ['error', { before: false, after: true }],
+      'no-extend-native': 'error',
+      'no-loop-func': 'error',
+      'no-implied-eval': 'error',
+      'no-iterator': 'error',
+      'no-label-var': 'error',
+      'no-multi-str': 'error',
+      'no-script-url': 'error',
+      'no-shadow-restricted-names': 'error',
+      'no-spaced-func': 'error',
+      'no-sparse-arrays': 'warn',
+      'no-fallthrough': 'warn',
+      'no-caller': 'error',
+      'no-eval': 'error',
+      'no-multiple-empty-lines': ['error', { max: 2, maxEOF: 1 }],
+      'no-multi-spaces': ['error', { ignoreEOLComments: true }],
+      'no-negated-in-lhs': 'error',
+      'no-new': 'error',
+      'no-new-require': 'error',
+      'block-scoped-var': 'error',
+      'no-use-before-define': 'warn',
+      'no-proto': 'error',
+      complexity: ['warn', 50],
+      'wrap-iife': ['error', 'outside'],
+      'new-parens': 'error',
+      'space-infix-ops': 'error',
+      'eol-last': ['error', 'always'],
+      'space-unary-ops': 'error',
+      'arrow-parens': ['error', 'as-needed'],
+      'arrow-spacing': 'error',
+      'space-before-blocks': ['error', 'always'],
+      yoda: ['error', 'never'],
+      'space-before-function-paren': 'off',
+      'spaced-comment': ['error', 'always'],
+      'no-useless-assignment': 'error',
+    },
+  },
+];
+
+
+
+--- File: package-lock.json ---
+{
+  "name": "30-seconds-of-code",
+  "version": "13.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "30-seconds-of-code",
+      "version": "13.0.0",
+      "license": "MIT",
+      "devDependencies": {
+        "@shikijs/colorized-brackets": "^3.2.2",
+        "astro": "^6.4.6",
+        "eslint": "^9.28.0",
+        "eslint-config-prettier": "^10.1.2",
+        "front-matter": "^4.0.2",
+        "fs-extra": "^11.3.0",
+        "glob": "^11.1.0",
+        "hast-util-to-string": "^3.0.0",
+        "js-yaml": "^4.3.1",
+        "prettier": "^3.5.3",
+        "prettier-plugin-astro": "^0.14.1",
+        "prismjs": "^1.30.0",
+        "rehype-stringify": "^10.0.0",
+        "rehype-unwrap-images": "^1.0.0",
+        "remark-gfm": "^4.0.0",
+        "remark-parse": "^11.0.0",
+        "remark-rehype": "^11.1.2",
+        "sass": "^1.89.2",
+        "sharp": "^0.34.2",
+        "shiki": "^3.6.0",
+        "unified": "^11.0.4",
+        "unist-util-visit": "^5.0.0",
+        "unist-util-visit-parents": "^6.0.1",
+        "vitest": "^3.2.6"
+      },
+      "engines": {
+        "node": ">=22.14.0"
+      }
+    },
+    "node_modules/@aashutoshrathi/word-wrap": {
+      "version": "1.2.6",
+      "resolved": "https://registry.npmjs.org/@aashutoshrathi/word-wrap/-/word-wrap-1.2.6.tgz",
+      "integrity": "sha512-1Yjs2SvM8TflER/OD3cOjhWWOZb58A2t7wpE2S9XfBYTiIl+XFhQG2bjy4Pu1I+EAlCNUzRDYDdFwFYUKvXcIA==",
+      "dev": true,
+      "engines": {
+        "node": ">=0.10.0"
+      }
+    },
+    "node_modules/@astrojs/compiler": {
+      "version": "2.13.0",
+      "resolved": "https://registry.npmjs.org/@astrojs/compiler/-/compiler-2.13.0.tgz",
+      "integrity": "sha512-mqVORhUJViA28fwHYaWmsXSzLO9osbdZ5ImUfxBarqsYdMlPbqAqGJCxsNzvppp1BEzc1mJNjOVvQqeDN8Vspw==",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/@astrojs/internal-helpers": {
+      "version": "0.10.0",
+      "resolved": "https://registry.npmjs.org/@astrojs/internal-helpers/-/internal-helpers-0.10.0.tgz",
+      "integrity": "sha512-Ry2R3VPeIN4uPCSA4xQc+e+vsJXkalKpEbDc07hV+a/o5Bs2N/s/uDcPJH/05L19DKh9tAy7e6JM3YZ6Cxfezw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@types/hast": "^3.0.4",
+        "@types/mdast": "^4.0.4",
+        "js-yaml": "^4.1.1",
+        "picomatch": "^4.0.4",
+        "retext-smartypants": "^6.2.0",
+        "shiki": "^4.0.2",
+        "smol-toml": "^1.6.0",
+        "unified": "^11.0.5"
+      }
+    },
+    "node_modules/@astrojs/internal-helpers/node_modules/@shikijs/core": {
+      "version": "4.2.0",
+      "resolved": "https://registry.npmjs.org/@shikijs/core/-/core-4.2.0.tgz",
+      "integrity": "sha512-Hc87Ab1Ld/vEbZRCbwx344I5v+4RU8CVToUTRkqXL1+TjbuOp9U5Xa0M23V4GEWHxVn+yO5otb+HkQVm3ptWQQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@shikijs/primitive": "4.2.0",
+        "@shikijs/types": "4.2.0",
+        "@shikijs/vscode-textmate": "^10.0.2",
+        "@types/hast": "^3.0.4",
+        "hast-util-to-html": "^9.0.5"
+      },
+      "engines": {
+        "node": ">=20"
+      }
+    },
+    "node_modules/@astrojs/internal-helpers/node_modules/@shikijs/engine-javascript": {
+      "version": "4.2.0",
+      "resolved": "https://registry.npmjs.org/@shikijs/engine-javascript/-/engine-javascript-4.2.0.tgz",
+      "integrity": "sha512-fjETeq1k5ffyXqRgS6+3hpvqseLalp1kjNfRbXpUgWR8FpZ1CmQfiNHovc5lncYjt/Vg5JK/WJEmLahjwMa0og==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@shikijs/types": "4.2.0",
+        "@shikijs/vscode-textmate": "^10.0.2",
+        "oniguruma-to-es": "^4.3.6"
+      },
+      "engines": {
+        "node": ">=20"
+      }
+    },
+    "node_modules/@astrojs/internal-helpers/node_modules/@shikijs/engine-oniguruma": {
+      "version": "4.2.0",
+      "resolved": "https://registry.npmjs.org/@shikijs/engine-oniguruma/-/engine-oniguruma-4.2.0.tgz",
+      "integrity": "sha512-hTorK1dffPkpbMUk6Z+828PgRo7d07HbnizoP0hNPFjhxMHctj0Px/qoHeGMYafc6ju+u9iMldN4JbVzNQM++g==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@shikijs/types": "4.2.0",
+        "@shikijs/vscode-textmate": "^10.0.2"
+      },
+      "engines": {
+        "node": ">=20"
+      }
+    },
+    "node_modules/@astrojs/internal-helpers/node_modules/@shikijs/langs": {
+      "version": "4.2.0",
+      "resolved": "https://registry.npmjs.org/@shikijs/langs/-/langs-4.2.0.tgz",
+      "integrity": "sha512-bwrVRlJ0wUhZxAbVdvBbv2TTC9yLsh4C/IO5Ofz0T8MQntgDvyVnkbjw9vi50r1kx7RCIJdnJnjZAwmAsXFLZQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@shikijs/types": "4.2.0"
+      },
+      "engines": {
+        "node": ">=20"
+      }
+    },
+    "node_modules/@astrojs/internal-helpers/node_modules/@shikijs/themes": {
+      "version": "4.2.0",
+      "resolved": "https://registry.npmjs.org/@shikijs/themes/-/themes-4.2.0.tgz",
+      "integrity": "sha512-RX8IHYeLv8Cu2W6ruc3RxUqWn0IYCqSrMBzi/uRGAmfyDNOnNO5BF/Px7o97n4XTpmFTo5GbRaazuOWj+2ak2w==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@shikijs/types": "4.2.0"
+      },
+      "engines": {
+        "node": ">=20"
+      }
+    },
+    "node_modules/@astrojs/internal-helpers/node_modules/@shikijs/types": {
+      "version": "4.2.0",
+      "resolved": "https://registry.npmjs.org/@shikijs/types/-/types-4.2.0.tgz",
+      "integrity": "sha512-VT/MKtlpOhEPZloSH3Pb9WCZEBDoQVMa9jedp5UAwmJOar1DVc9DRODAxmYPW9M93IK4ryuqRejFfmlvlVDemw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@shikijs/vscode-textmate": "^10.0.2",
+        "@types/hast": "^3.0.4"
+      },
+      "engines": {
+        "node": ">=20"
+      }
+    },
+    "node_modules/@astrojs/internal-helpers/node_modules/picomatch": {
+      "version": "4.0.4",
+      "resolved": "https://registry.npmjs.org/picomatch/-/picomatch-4.0.4.tgz",
+      "integrity": "sha512-QP88BAKvMam/3NxH6vj2o21R6MjxZUAd6nlwAS/pnGvN9IVLocLHxGYIzFhg6fUQ+5th6P4dv4eW9jX3DSIj7A==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=12"
+      },
+      "funding": {
+        "url": "https://github.com/sponsors/jonschlinkert"
+      }
+    },
+    "node_modules/@astrojs/internal-helpers/node_modules/shiki": {
+      "version": "4.2.0",
+      "resolved": "https://registry.npmjs.org/shiki/-/shiki-4.2.0.tgz",
+      "integrity": "sha512-hjNax6o/ylDy9lefQEaSDtzaT3iVNtZ3WmpQnbuQNoG4xvnSKf2kSKbihZVO4JRG1TTMejs7CmNRYlWgAL66pQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@shikijs/core": "4.2.0",
+        "@shikijs/engine-javascript": "4.2.0",
+        "@shikijs/engine-oniguruma": "4.2.0",
+        "@shikijs/langs": "4.2.0",
+        "@shikijs/themes": "4.2.0",
+        "@shikijs/types": "4.2.0",
+        "@shikijs/vscode-textmate": "^10.0.2",
+        "@types/hast": "^3.0.4"
+      },
+      "engines": {
+        "node": ">=20"
+      }
+    },
+    "node_modules/@astrojs/markdown-remark": {
+      "version": "7.2.0",
+      "resolved": "https://registry.npmjs.org/@astrojs/markdown-remark/-/markdown-remark-7.2.0.tgz",
+      "integrity": "sha512-+YxmVQu1Bd+MFfSzjq1rOJvD9+nIOJzz5YIIhdIH01RrxRkKbyKoEgyIqP3yv51MhzMDgd79QaPv+kCVPT8vHw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@astrojs/internal-helpers": "0.10.0",
+        "@astrojs/prism": "4.0.2",
+        "github-slugger": "^2.0.0",
+        "hast-util-from-html": "^2.0.3",
+        "hast-util-to-text": "^4.0.2",
+        "mdast-util-definitions": "^6.0.0",
+        "rehype-raw": "^7.0.0",
+        "rehype-stringify": "^10.0.1",
+        "remark-gfm": "^4.0.1",
+        "remark-parse": "^11.0.0",
+        "remark-rehype": "^11.1.2",
+        "remark-smartypants": "^3.0.2",
+        "unified": "^11.0.5",
+        "unist-util-remove-position": "^5.0.0",
+        "unist-util-visit": "^5.1.0",
+        "unist-util-visit-parents": "^6.0.2",
+        "vfile": "^6.0.3"
+      }
+    },
+    "node_modules/@astrojs/prism": {
+      "version": "4.0.2",
+      "resolved": "https://registry.npmjs.org/@astrojs/prism/-/prism-4.0.2.tgz",
+      "integrity": "sha512-KTivpmnz6lDsC6o9H4+DNm2SrE/GHzw8cNAvEJwAvUT+eoaEnn/4NtbDNfRRaxaJHdp15gf+tfHAWiXR4wB3BA==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "prismjs": "^1.30.0"
+      },
+      "engines": {
+        "node": ">=22.12.0"
+      }
+    },
+    "node_modules/@astrojs/telemetry": {
+      "version": "3.3.2",
+      "resolved": "https://registry.npmjs.org/@astrojs/telemetry/-/telemetry-3.3.2.tgz",
+      "integrity": "sha512-j8DNruA8ors99Al39RYZPJK4DC1bKkoNm93mAMuBhY9TCNC4R8n1q7ovFnJ5qhGh5Lsh7pa1gpQVpYpsJPeTHQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "ci-info": "^4.4.0",
+        "dset": "^3.1.4",
+        "is-docker": "^4.0.0",
+        "is-wsl": "^3.1.1",
+        "which-pm-runs": "^1.1.0"
+      },
+      "engines": {
+        "node": "18.20.8 || ^20.3.0 || >=22.0.0"
+      }
+    },
+    "node_modules/@babel/helper-string-parser": {
+      "version": "7.29.7",
+      "resolved": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.7.tgz",
+      "integrity": "sha512-Pb5ijPrZ89GDH8223L4UP8i6QApWxs04RbPQJTeWDV0/keR2E36MeKnyr6LYmUUvqRRI+Iv87SuF1W6ErINzYw==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@babel/helper-validator-identifier": {
+      "version": "7.29.7",
+      "resolved": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.7.tgz",
+      "integrity": "sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@babel/parser": {
+      "version": "7.29.7",
+      "resolved": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.7.tgz",
+      "integrity": "sha512-hnORnjP/1P/zFEndoeX+n+t1RwWRJiJpM/jO7FW32Kn9r5+sJB2JWOdYo4L6k78j15eCwY3Gm/7364B1EMwtNg==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/types": "^7.29.7"
+      },
+      "bin": {
+        "parser": "bin/babel-parser.js"
+      },
+      "engines": {
+        "node": ">=6.0.0"
+      }
+    },
+    "node_modules/@babel/types": {
+      "version": "7.29.7",
+      "resolved": "https://registry.npmjs.org/@babel/types/-/types-7.29.7.tgz",
+      "integrity": "sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/helper-string-parser": "^7.29.7",
+        "@babel/helper-validator-identifier": "^7.29.7"
+      },
+      "engines": {
+        "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@capsizecss/unpack": {
+      "version": "4.0.1",
+      "resolved": "https://registry.npmjs.org/@capsizecss/unpack/-/unpack-4.0.1.tgz",
+      "integrity": "sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "fontkitten": "^1.0.3"
+      },
+      "engines": {
+        "node": ">=18"
+      }
+    },
+    "node_modules/@clack/core": {
+      "version": "1.4.2",
+      "resolved": "https://registry.npmjs.org/@clack/core/-/core-1.4.2.tgz",
+      "integrity": "sha512-0Ty/1Gfm+Kb07sXcuESjyKfwEhSy4Ns1AgeEisHb/bDY5fWme0tTeTkU14T1Gmcs17YIjB/teiDe4uaCghbYqQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "fast-wrap-ansi": "^0.2.0",
+        "sisteransi": "^1.0.5"
+      },
+      "engines": {
+        "node": ">= 20.12.0"
+      }
+    },
+    "node_modules/@clack/prompts": {
+      "version": "1.6.0",
+      "resolved": "https://registry.npmjs.org/@clack/prompts/-/prompts-1.6.0.tgz",
+      "integrity": "sha512-EYlRokl8szrP9Z25qT5aepMdBjzBvHF9ZEhzIiUBc9guz/T31EqRgvD0QSgZcpE93xiwrr+OkB4nz0BZyF6fSA==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@clack/core": "1.4.2",
+        "fast-string-width": "^3.0.2",
+        "fast-wrap-ansi": "^0.2.0",
+        "sisteransi": "^1.0.5"
+      },
+      "engines": {
+        "node": ">= 20.12.0"
+      }
+    },
+    "node_modules/@emnapi/runtime": {
+      "version": "1.4.3",
+      "resolved": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.4.3.tgz",
+      "integrity": "sha512-pBPWdu6MLKROBX05wSNKcNb++m5Er+KQ9QkB+WVM+pW2Kx9hoSrVTnu3BdkI5eBLZoKu/J6mW/B6i6bJB2ytXQ==",
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "dependencies": {
+        "tslib": "^2.4.0"
+      }
+    },
+    "node_modules/@esbuild/aix-ppc64": {
+      "version": "0.27.7",
+      "resolved": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.27.7.tgz",
+      "integrity": "sha512-EKX3Qwmhz1eMdEJokhALr0YiD0lhQNwDqkPYyPhiSwKrh7/4KRjQc04sZ8db+5DVVnZ1LmbNDI1uAMPEUBnQPg==",
+      "cpu": [
+        "ppc64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "aix"
+      ],
+      "engines": {
+        "node": ">=18"
+      }
+    },
+    "node_modules/@esbuild/android-arm": {
+      "version": "0.27.7",
+      "resolved": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.27.7.tgz",
+      "integrity": "sha512-jbPXvB4Yj2yBV7HUfE2KHe4GJX51QplCN1pGbYjvsyCZbQmies29EoJbkEc+vYuU5o45AfQn37vZlyXy4YJ8RQ==",
+      "cpu": [
+        "arm"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "android"
+      ],
+      "engines": {
+        "node": ">=18"
+      }
+    },
+    "node_modules/@esbuild/android-arm64": {
+      "version": "0.27.7",
+      "resolved": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.27.7.tgz",
+      "integrity": "sha512-62dPZHpIXzvChfvfLJow3q5dDtiNMkwiRzPylSCfriLvZeq0a1bWChrGx/BbUbPwOrsWKMn8idSllklzBy+dgQ==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "android"
+      ],
+      "engines": {
+
+... [file ini memiliki total 7900 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: public/robots.txt ---
+User-Agent: *
+Disallow:
+Disallow: /settings
+
+
+
+--- File: src/core/model.js ---
+import RecordSet from '#src/core/recordSet.js';
+
+export default class Model {
+  static instances = {};
+  static indexedInstances = {};
+  static getterCache = {};
+
+  static prepare(model, indexes) {
+    const name = model.name;
+
+    // Create an array for each model to store instances
+    if (!Model.instances[name]) Model.instances[name] = [];
+
+    // Create a map for each index to speed up queries
+    if (indexes && indexes.length) {
+      // Store indexes for future usage
+      model.indexes = indexes;
+
+      if (!Model.indexedInstances[name]) {
+        Model.indexedInstances[name] = indexes.reduce((acc, index) => {
+          acc[index] = new Map();
+          return acc;
+        }, {});
+      }
+    }
+
+    // Cache getters, using a WeakMap for each model/key pair
+    if (!Model.getterCache[name]) Model.getterCache[name] = {};
+
+    Object.entries(Object.getOwnPropertyDescriptors(model.prototype)).forEach(
+      ([key, descriptor]) => {
+        // Find getter functions, create the WeakMap, redefine the getter
+        if (typeof descriptor.get === 'function') {
+          Model.getterCache[name][key] = new WeakMap();
+          Object.defineProperty(model.prototype, key, {
+            get() {
+              if (!Model.getterCache[name][key].has(this)) {
+                // This calls the getter function and caches the result
+                Model.getterCache[name][key].set(
+                  this,
+                  descriptor.get.call(this)
+                );
+              }
+              return Model.getterCache[name][key].get(this);
+            },
+          });
+        }
+      }
+    );
+  }
+
+  constructor(data) {
+    const modelName = this.constructor.name;
+
+    Model.instances[modelName].push(this);
+
+    const modelIndexes = this.constructor.indexes || [];
+    if (!modelIndexes.length) return;
+
+    modelIndexes.forEach(index => {
+      Model.indexedInstances[modelName][index].set(data[index], this);
+    });
+  }
+
+  static get all() {
+    return RecordSet.from(Model.instances[this.name] || []);
+  }
+
+  static where(query) {
+    return this.all.where(query);
+  }
+
+  static order(comparator) {
+    return this.all.order(comparator);
+  }
+
+  static scope(...scopes) {
+    return scopes.reduce((acc, scope) => this[scope](acc), this.all);
+  }
+
+  static find(id) {
+    return Model.indexedInstances[this.name].id.get(id);
+  }
+
+  static search(idOrSlug) {
+    const searchTerm = idOrSlug
+      .replace(/^\//, '')
+      .replace(/\/$/, '')
+      .toLowerCase();
+    return this.find(searchTerm);
+  }
+
+  static searchAll(...idsOrSlugs) {
+    return idsOrSlugs.map(idOrSlug => this.search(idOrSlug));
+  }
+}
+
+
+
+--- File: src/lib/loader.js ---
+import fs from 'fs';
+
+import models from '#src/models/models.js';
+import serializers from '#src/serializers/serializers.js';
+import pages from '#src/adapters/page/page.js';
+import Model from '#src/core/model.js';
+import SearchIndex from '#src/lib/searchIndex.js';
+import Page from '#src/adapters/page.js';
+import AstroContent from '#src/lib/astroContent.js';
+import Feed from '#src/lib/feed.js';
+import Sitemap from '#src/lib/sitemap.js';
+import Redirects from '#src/lib/redirects.js';
+import PreparedQueries from '#src/lib/preparedQueries.js';
+import TimestampDump from '#src/lib/timestampDump.js';
+import DocumentIndex from '#src/lib/search/documentIndex.js';
+import ContentComponents from '#src/lib/contentComponents.js';
+
+import factories from '#spec/factories/factories.js';
+
+import settings from '#src/config/settings.js';
+
+export default class Loader {
+  static loadModules() {
+    return {
+      settings,
+      models,
+      serializers,
+      pages,
+      Model,
+      SearchIndex,
+      Page,
+      AstroContent,
+      Feed,
+      Sitemap,
+      Redirects,
+      PreparedQueries,
+      TimestampDump,
+      DocumentIndex,
+      ContentComponents,
+    };
+  }
+
+  static importData() {
+    if (!this.importedData) {
+      const data = fs.readFileSync(settings.paths.contentJSON, 'utf8');
+
+      this.importedData = JSON.parse(data, (key, value) => {
+        if (!value?.model) return value;
+        return new models[value.model](value);
+      });
+    }
+
+    return this.importedData;
+  }
+
+  static buildFactories() {
+    return Object.entries(factories).reduce(
+      (acc, [factoryName, { model, base, traits }]) => {
+        acc[factoryName] = {
+          create: (...desiredTraits) => {
+            const data = { ...base };
+            desiredTraits.forEach(trait => {
+              if (typeof trait === 'string') {
+                Object.assign(data, traits[trait]);
+              } else {
+                Object.assign(data, trait);
+              }
+            });
+            return new models[model](data);
+          },
+        };
+        return acc;
+      },
+      {}
+    );
+  }
+}
+
+
+
+--- File: CODE_OF_CONDUCT.md ---
+# Contributor Covenant Code of Conduct
+
+## Our Pledge
+
+We as members, contributors, and leaders pledge to make participation in our
+community a harassment-free experience for everyone, regardless of age, body
+size, visible or invisible disability, ethnicity, sex characteristics, gender
+identity and expression, level of experience, education, socio-economic status,
+nationality, personal appearance, race, caste, color, religion, or sexual
+identity and orientation.
+
+We pledge to act and interact in ways that contribute to an open, welcoming,
+diverse, inclusive, and healthy community.
+
+## Our Standards
+
+Examples of behavior that contributes to a positive environment for our
+community include:
+
+* Demonstrating empathy and kindness toward other people
+* Being respectful of differing opinions, viewpoints, and experiences
+* Giving and gracefully accepting constructive feedback
+* Accepting responsibility and apologizing to those affected by our mistakes,
+  and learning from the experience
+* Focusing on what is best not just for us as individuals, but for the overall
+  community
+
+Examples of unacceptable behavior include:
+
+* The use of sexualized language or imagery, and sexual attention or advances of
+  any kind
+* Trolling, insulting or derogatory comments, and personal or political attacks
+* Public or private harassment
+* Publishing others' private information, such as a physical or email address,
+  without their explicit permission
+* Other conduct which could reasonably be considered inappropriate in a
+  professional setting
+
+## Enforcement Responsibilities
+
+Community leaders are responsible for clarifying and enforcing our standards of
+acceptable behavior and will take appropriate and fair corrective action in
+response to any behavior that they deem inappropriate, threatening, offensive,
+or harmful.
+
+Community leaders have the right and responsibility to remove, edit, or reject
+comments, commits, code, wiki edits, issues, and other contributions that are
+not aligned to this Code of Conduct, and will communicate reasons for moderation
+decisions when appropriate.
+
+## Scope
+
+This Code of Conduct applies within all community spaces, and also applies when
+an individual is officially representing the community in public spaces.
+Examples of representing our community include using an official e-mail address,
+posting via an official social media account, or acting as an appointed
+representative at an online or offline event.
+
+## Enforcement
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported to the community leaders responsible for enforcement at
+[INSERT CONTACT METHOD].
+All complaints will be reviewed and investigated promptly and fairly.
+
+All community leaders are obligated to respect the privacy and security of the
+reporter of any incident.
+
+## Enforcement Guidelines
+
+Community leaders will follow these Community Impact Guidelines in determining
+the consequences for any action they deem in violation of this Code of Conduct:
+
+### 1. Correction
+
+**Community Impact**: Use of inappropriate language or other behavior deemed
+unprofessional or unwelcome in the community.
+
+**Consequence**: A private, written warning from community leaders, providing
+clarity around the nature of the violation and an explanation of why the
+behavior was inappropriate. A public apology may be requested.
+
+### 2. Warning
+
+**Community Impact**: A violation through a single incident or series of
+actions.
+
+**Consequence**: A warning with consequences for continued behavior. No
+interaction with the people involved, including unsolicited interaction with
+those enforcing the Code of Conduct, for a specified period of time. This
+includes avoiding interactions in community spaces as well as external channels
+like social media. Violating these terms may lead to a temporary or permanent
+ban.
+
+### 3. Temporary Ban
+
+**Community Impact**: A serious violation of community standards, including
+sustained inappropriate behavior.
+
+**Consequence**: A temporary ban from any sort of interaction or public
+communication with the community for a specified period of time. No public or
+private interaction with the people involved, including unsolicited interaction
+with those enforcing the Code of Conduct, is allowed during this period.
+Violating these terms may lead to a permanent ban.
+
+### 4. Permanent Ban
+
+**Community Impact**: Demonstrating a pattern of violation of community
+standards, including sustained inappropriate behavior, harassment of an
+individual, or aggression toward or disparagement of classes of individuals.
+
+**Consequence**: A permanent ban from any sort of public interaction within the
+community.
+
+## Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant][homepage],
+version 2.1, available at
+[https://www.contributor-covenant.org/version/2/1/code_of_conduct.html][v2.1].
+
+Community Impact Guidelines were inspired by
+[Mozilla's code of conduct enforcement ladder][Mozilla CoC].
+
+For answers to common questions about this code of conduct, see the FAQ at
+[https://www.contributor-covenant.org/faq][FAQ]. Translations are available at
+[https://www.contributor-covenant.org/translations][translations].
+
+[homepage]: https://www.contributor-covenant.org
+[v2.1]: https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
+[Mozilla CoC]: https://github.com/mozilla/diversity
+[FAQ]: https://www.contributor-covenant.org/faq
+[translations]: https://www.contributor-covenant.org/translations
+
+
+
+--- File: src/astro/env.d.ts ---
+/// <reference path="../../.astro/types.d.ts" />
+/// <reference types="astro/client" />
+/// <reference path="../.astro/types.d.ts" />
+
+
+--- File: src/lib/sitemap.js ---
+import fs from 'fs';
+import Snippet from '#src/models/snippet.js';
+import Collection from '#src/models/collection.js';
+import settings from '#src/config/settings.js';
+
+export default class Sitemap {
+  static generate() {
+    const data = `\
+<?xml version="1.0" encoding="UTF-8"?>
+  <urlset
+    xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+    xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
+    xmlns:xhtml="http://www.w3.org/1999/xhtml"
+    xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0"
+    xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+    xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
+  >
+${Sitemap.urls.join('\n')}
+  </urlset>
+</rss>`;
+
+    // Write to file
+    fs.writeFileSync(settings.paths.out.sitemap, data);
+  }
+
+  static get urls() {
+    const homePageUrl = `${settings.website.url}${settings.pages.urls.home}`;
+    const aboutPageUrl = `${settings.website.url}${settings.pages.urls.about}`;
+
+    return [
+      homePageUrl,
+      ...Snippet.scope('published').map(snippet => snippet.fullUrl),
+      ...Collection.all.map(collection => collection.allPageFullUrls).flat(),
+      aboutPageUrl,
+    ].map(
+      url => `\
+    <url>
+      <loc>${url}</loc>
+      <changefreq>daily</changefreq>
+      <priority>1.0</priority>
+    </url>`
+    );
+  }
+}
+
+
+
+--- File: src/adapters/page.js ---
+import PageSerializer from '#src/serializers/pageSerializer.js';
+
+export default class Page {
+  static pageTypes = {};
+
+  static register(pageType) {
+    this.pageTypes[pageType.name] = pageType;
+  }
+
+  static from(object, options = {}) {
+    const pageName = `${object.constructor.name}Page`;
+    return new this.pageTypes[pageName](object, options);
+  }
+
+  static get home() {
+    return new this.pageTypes.HomePage();
+  }
+
+  constructor(object, options = {}) {
+    this.object = object;
+    this.options = options;
+  }
+
+  get serialize() {
+    return PageSerializer.serialize(this);
+  }
+
+  get key() {
+    return Object.values(this.params).flat().join('/');
+  }
+
+  get params() {
+    throw new Error('Not implemented');
+  }
+
+  get props() {
+    throw new Error('Not implemented');
+  }
+
+  get schemaData() {
+    const schemaData = {
+      '@context': 'https://schema.org',
+      '@type': this.object.isSnippet ? 'TechArticle' : 'ItemList',
+      url: this.object.fullUrl,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': this.object.fullUrl },
+    };
+
+    if (this.additionalSchemaData) {
+      Object.assign(schemaData, this.additionalSchemaData);
+    }
+
+    return schemaData;
+  }
+
+  get slugSegments() {
+    return this.object.slug.slice(1).split('/');
+  }
+}
+
+
+
+--- File: src/lib/redirects.js ---
+import fs from 'fs';
+import yaml from 'js-yaml';
+import settings from '#src/config/settings.js';
+
+export default class Redirects {
+  static {
+    this.redirects = [];
+
+    const data = fs.readFileSync(settings.paths.redirectsYAML, 'utf8');
+    const redirects = yaml.load(data);
+
+    this.redirects = redirects;
+  }
+
+  static generate() {
+    const redirectsString = this.redirects
+      .map(redirect => `${redirect.from} ${redirect.to} ${redirect.status}`)
+      .join('\n');
+
+    // Write to file
+    fs.writeFileSync(settings.paths.out.redirects, redirectsString);
+  }
+
+  static for(slug) {
+    const lookupPaths = [slug];
+    const redirectedPaths = new Set();
+
+    while (lookupPaths.length > 0) {
+      redirectedPaths.add(lookupPaths[0]);
+
+      const fromPaths = this.redirects.filter(
+        redirect => redirect.to === lookupPaths[0]
+      );
+
+      fromPaths.forEach(fromPath => {
+        if (!redirectedPaths.has(fromPath.from)) {
+          lookupPaths.push(fromPath.from);
+          redirectedPaths.add(fromPath.from);
+        }
+      });
+
+      lookupPaths.shift();
+    }
+
+    return Array.from(redirectedPaths);
+  }
+}
+
+
+
+--- File: src/models/models.js ---
+import ContentModel from '#src/models/contentModel.js';
+import Collection from '#src/models/collection.js';
+import CollectionSnippet from '#src/models/collectionSnippet.js';
+import Language from '#src/models/language.js';
+import Snippet from '#src/models/snippet.js';
+
+export default {
+  ContentModel,
+  Collection,
+  CollectionSnippet,
+  Language,
+  Snippet,
+};
+
+
+
+--- File: content/grammars.yaml ---
+# Note: Remember to check Shiki for language grammars and update code highlight
+# styles accordingly, when adding new languages.
+# Go to https://shiki.style/languages and search for the language name to find
+# the correct grammar name.
+html: HTML
+js: JavaScript
+css: CSS
+jsx: React
+py: Python
+shell: Shell
+properties: ""
+shellsession: Shell
+json: JSON
+diff: Diff
+md: Markdown
+ts: TypeScript
+
+
+
+--- File: src/astro/settings.js ---
+export default {
+  websiteName: '30 seconds of code',
+  websiteDescription: 'Coding articles to level up your development skills',
+  shortName: '30s',
+  ownerName: 'Angelos Chalaris',
+  ownerUrl: 'https://chalarangelo.me',
+  websiteUrl: 'https://www.30secondsofcode.org',
+  githubRepoUrl: 'https://github.com/Chalarangelo/30-seconds-of-code',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  manifestCacheKey: '30swp20231218115417',
+};
+
+
+
+--- File: src/core/recordSet.js ---
+export default class RecordSet extends Array {
+  where(query) {
+    return RecordSet.from(
+      this.filter(record => {
+        return Object.keys(query).every(key => {
+          // If function use it to determine matches
+          if (typeof query[key] === 'function') return query[key](record[key]);
+
+          // If array, use it to determine matches
+          if (Array.isArray(query[key]))
+            return query[key].includes(record[key]);
+
+          // If single value, use strict equality
+          return record[key] === query[key];
+        });
+      })
+    );
+  }
+
+  order(comparator) {
+    return RecordSet.from(this.sort(comparator));
+  }
+
+  pluck(key) {
+    return super.map(record => record[key]);
+  }
+
+  map(fn) {
+    return RecordSet.from(super.map(fn));
+  }
+
+  shuffle() {
+    const arr = [...this];
+    let m = arr.length;
+
+    while (m) {
+      const i = Math.floor(Math.random() * m--);
+      [arr[m], arr[i]] = [arr[i], arr[m]];
+    }
+
+    return RecordSet.from(arr);
+  }
+
+  get first() {
+    return this[0];
+  }
+
+  get last() {
+    return this[this.length - 1];
+  }
+}
+
+
+
+--- File: src/models/snippet.js ---
+import Model from '#src/core/model.js';
+import ContentModel from '#src/models/contentModel.js';
+import Language from '#src/models/language.js';
+import CollectionSnippet from '#src/models/collectionSnippet.js';
+import Collection from '#src/models/collection.js';
+import BreadcrumbPresenter from '#src/presenters/breadcrumbPresenter.js';
+import RecommendationPresenter from '#src/presenters/recommendationPresenter.js';
+import Page from '#src/adapters/page.js';
+import StringUtils from '#src/lib/stringUtils.js';
+import settings from '#src/config/settings.js';
+
+export default class Snippet extends ContentModel {
+  static {
+    Model.prepare(this, ['id']);
+    ContentModel.addContentModel(this);
+  }
+
+  constructor(data) {
+    super(data);
+    this.id = data.id;
+    this.title = data.title;
+    this.shortTitle = data.shortTitle;
+    this.content = data.content;
+    this.description = data.description;
+    this.listed = data.listed || false;
+    this.cover = data.cover;
+    this.docTokens = data.docTokens;
+    this.recTokens = new Set(data.recTokens.split(' '));
+    this.ranking = data.ranking;
+    this.tags = data.tags.split(';');
+    this.dateModified = new Date(data.dateModified);
+    this.tableOfContents = data.tableOfContents;
+    this.languageId = data.languageId;
+    this.journeyId = data.journeyId;
+  }
+
+  static byNew(records) {
+    return records.order((a, b) => b.dateModified - a.dateModified);
+  }
+
+  static last30Days(records) {
+    let date = new Date();
+    date.setDate(date.getDate() - 30);
+    return records.where({ dateModified: d => d > date });
+  }
+
+  static published(records) {
+    const now = new Date();
+    return records.where({ dateModified: d => d < now });
+  }
+
+  static scheduled(records) {
+    const now = new Date();
+    return records.where({ dateModified: d => d > now });
+  }
+
+  static updateLogs(records) {
+    return records.where({
+      tags: t => t.includes(settings.collections.updateLogTag),
+    });
+  }
+
+  static inJourney(records) {
+    return records.where({ journeyId: j => j !== null });
+  }
+
+  get enrichedContent() {
+    if (this.content.includes('<article-embed')) {
+      return this.content.replace(
+        /<article-embed ref="(?<ref>[^"#]+)(?<hash>#[^"]+)*" title="(?<title>[^"]+)"\/>/g,
+        (...match) => {
+          const { ref, hash, title } = match.slice(-1)[0] ?? {};
+          if (!ref) return;
+          const embeddable = ContentModel.searchContentModels(ref);
+          return embeddable?.isEmbeddable
+            ? embeddable.asEmbedding(title, hash)
+            : '';
+        }
+      );
+    } else {
+      return this.content;
+    }
+  }
+
+  get language() {
+    return Language.find(this.languageId);
+  }
+
+  get collectionSnippets() {
+    return CollectionSnippet.where({ snippetId: this.id });
+  }
+
+  get collections() {
+    return Collection.where({
+      id: this.collectionSnippets.pluck('collectionId'),
+    });
+  }
+
+  get journey() {
+    if (!this.journeyId) return null;
+    return Collection.find(this.journeyId);
+  }
+
+  get previousJourneySnippet() {
+    if (!this.journey) return null;
+
+    const snippets = this.journey.listedSnippets;
+    const index = snippets.findIndex(s => s.id === this.id);
+    return snippets[index - 1] || null;
+  }
+
+  get nextJourneySnippet() {
+    if (!this.journey) return null;
+
+    const snippets = this.journey.listedSnippets;
+    const index = snippets.findIndex(s => s.id === this.id);
+    return snippets[index + 1] || null;
+  }
+
+  get journeyPagination() {
+    if (!this.journey) return null;
+
+    return {
+      previousUrl: this.previousJourneySnippet?.url,
+      nextUrl: this.nextJourneySnippet?.url,
+      url: this.journey.url,
+      title: this.journey.miniTitle,
+      totalItems: this.journey.listedSnippets.length,
+      itemNumber:
+        this.journey.listedSnippets.findIndex(s => s.id === this.id) + 1,
+    };
+  }
+
+  get hasLanguage() {
+    return Boolean(this.language);
+  }
+
+  get seoTitle() {
+    if (!this.hasLanguage) return this.title;
+
+    const titleLanguage =
+      this.languageId === 'javascript' && this.primaryTag === 'node'
+        ? this.formattedPrimaryTag
+        : this.language.name;
+
+    return this.title.includes(titleLanguage)
+      ? this.title
+      : `${titleLanguage} - ${this.title}`;
+  }
+
+  get primaryTag() {
+    return this.tags[0];
+  }
+
+  get formattedPrimaryTag() {
+    return StringUtils.formatTag(this.primaryTag);
+  }
+
+  // Used for snippet previews in search autocomplete
+  get formattedMiniPreviewTag() {
+    if (this.hasLanguage) return this.language.name;
+    return settings.presentation.articlePreviewTag;
+  }
+
+  get formattedTags() {
+    const formattedTags = this.tags.map(tag => StringUtils.formatTag(tag));
+    if (this.hasLanguage) formattedTags.unshift(this.language.name);
+    return formattedTags.join(', ');
+  }
+
+  get formattedPreviewTags() {
+    if (this.hasLanguage) return this.language.name;
+    return this.formattedPrimaryTag;
+  }
+
+  get githubUrl() {
+    return `${settings.repository.snippetPrefix}${this.slug}.md`;
+  }
+
+  get isScheduled() {
+    return this.dateModified > new Date();
+  }
+
+  get isPublished() {
+    return !this.isScheduled;
+  }
+
+  get isListed() {
+    return this.listed && this.isPublished;
+  }
+
+  get isUpdateLog() {
+    return this.tags.includes(settings.collections.updateLogTag);
+  }
+
+  get dateFormatted() {
+    return this.dateModified.toLocaleDateString('en-US', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  get dateMachineFormatted() {
+    return this.dateModified.toISOString().slice(0, 10);
+  }
+
+  get dateShortString() {
+    return this.dateModified.toISOString().split('T')[0];
+  }
+
+  // TODO: This returns true even if the snippet only belongs to the
+  // main collection. The `CollectionSnippet` model must be updated
+  // with a method that checks for the main collection (via id).
+  get hasCollection() {
+    return this.collectionSnippets.length > 0;
+  }
+
+  get breadcrumbs() {
+    return this.breadcrumbsPresenter.breadcrumbs;
+  }
+
+  get recommendedCollection() {
+    return this.breadcrumbsPresenter.recommendedCollection;
+  }
+
+  get recommendedSnippets() {
+    return this.recommendationPresenter.recommendSnippets();
+  }
+
+  get page() {
+    return Page.from(this);
+  }
+
+  get breadcrumbsPresenter() {
+    return new BreadcrumbPresenter(this);
+  }
+
+  get recommendationPresenter() {
+    return new RecommendationPresenter(this);
+  }
+}
+
+
+
+--- File: content/redirects.yaml ---
+- from: /feed
+  to: /feed.xml
+  status: 200
+- from: /faq
+  to: /about
+  status: 301
+- from: /collections
+  to: /collections/p/1
+  status: 301
+- from: /list
+  to: /snippets/p/1
+  status: 301
+- from: /js
+  to: /js/p/1
+  status: 301
+- from: /javascript
+  to: /js/p/1
+  status: 301
+- from: /python
+  to: /python/p/1
+  status: 301
+- from: /py
+  to: /python/p/1
+  status: 301
+- from: /css
+  to: /css/p/1
+  status: 301
+- from: /react
+  to: /react/p/1
+  status: 301
+- from: /css/s/custom-variables/
+  to: /articles/s/css-variables
+  status: 301
+- from: /css/s/calc/
+  to: /css/p/1
+  status: 301
+- from: /js/s/filter-falsy/
+  to: /js/s/compact
+  status: 301
+- from: /python/s/function-name/
+  to: /python/s/check-prop
+  status: 301
+- from: /python/s/map-object/
+  to: /python/s/map-dictionary
+  status: 301
+- from: /python/s/zip/
+  to: /python/s/merge
+  status: 301
+- from: /js/s/elo/
+  to: /js/p/1
+  status: 301
+- from: /css/s/hover-pespective
+  to: /css/s/hover-perspective
+  status: 301
+- from: /python/s/count-occurences
+  to: /python/s/count-occurrences
+  status: 301
+- from: /articles/s/javascript-add-key-value-pair-to-object
+  to: /js/s/add-key-value-pair-to-object
+  status: 301
+- from: /articles/s/javascript-array-comparison
+  to: /js/s/array-comparison
+  status: 301
+- from: /articles/s/javascript-array-includes-value
+  to: /js/s/array-includes-value
+  status: 301
+- from: /articles/s/javascript-arrow-function-event-listeners
+  to: /js/s/arrow-function-event-listeners
+  status: 301
+- from: /articles/s/javascript-arrow-functions
+  to: /js/s/arrow-functions
+  status: 301
+- from: /articles/s/javascript-arrow-regular-function-differences
+  to: /js/s/arrow-regular-function-differences
+  status: 301
+- from: /articles/s/javascript-async-array-loops
+  to: /js/s/async-array-loops
+  status: 301
+- from: /articles/s/javascript-await-timeout
+  to: /js/s/await-timeout
+  status: 301
+- from: /articles/s/javascript-blank-value
+  to: /js/s/blank-value
+  status: 301
+- from: /articles/s/javascript-boolean-function
+  to: /js/s/boolean-function
+  status: 301
+- from: /articles/s/javascript-boolean-trap
+  to: /js/s/boolean-trap
+  status: 301
+- from: /articles/s/javascript-callbacks
+  to: /js/s/callback-pitfalls
+  status: 301
+- from: /articles/s/javascript-classical-vs-prototypal-inheritance
+  to: /js/s/classical-vs-prototypal-inheritance
+  status: 301
+- from: /articles/s/javascript-closures
+  to: /js/s/closures
+  status: 301
+- from: /articles/s/javascript-copy-array
+  to: /js/s/copy-array
+  status: 301
+- from: /articles/s/javascript-destructuring-assignment
+  to: /js/s/destructuring-assignment
+  status: 301
+- from: /articles/s/javascript-empty-array
+  to: /js/s/empty-array
+  status: 301
+- from: /articles/s/javascript-encodeuri-encodeuricomponent
+  to: /js/s/encodeuri-encodeuricomponent
+  status: 301
+- from: /articles/s/javascript-enum
+  to: /js/s/enum
+  status: 301
+- from: /articles/s/javascript-equality
+  to: /js/s/equality
+  status: 301
+- from: /articles/s/javascript-event-bubbling-capturing-delegation
+  to: /js/s/event-bubbling-capturing-delegation
+  status: 301
+- from: /articles/s/javascript-event-loop-explained
+  to: /js/s/event-loop-explained
+  status: 301
+- from: /articles/s/javascript-evil-closures
+  to: /js/s/evil-closures
+  status: 301
+- from: /articles/s/javascript-expression-statement
+  to: /js/s/expression-statement
+  status: 301
+- from: /articles/s/javascript-for-in-for-of-foreach
+  to: /js/s/for-in-for-of-foreach
+  status: 301
+- from: /articles/s/javascript-for-loop-early-break
+  to: /js/s/for-loop-early-break
+  status: 301
+- from: /articles/s/javascript-generator-for-range
+  to: /js/s/generator-for-range
+  status: 301
+- from: /articles/s/javascript-higher-order-functions
+  to: /js/s/higher-order-functions
+  status: 301
+- from: /articles/s/javascript-iife
+  to: /js/s/iife
+  status: 301
+- from: /articles/s/javascript-index-for-of-loop
+  to: /js/s/index-for-of-loop
+  status: 301
+- from: /articles/s/javascript-iterable-to-array
+  to: /js/s/iterable-to-array
+  status: 301
+- from: /articles/s/javascript-iterators
+  to: /js/s/iterators
+  status: 301
+- from: /articles/s/javascript-json-stringify-pick-keys
+  to: /js/s/json-stringify-pick-keys
+  status: 301
+- from: /articles/s/javascript-make-iterable
+  to: /js/s/make-iterable
+  status: 301
+- from: /articles/s/javascript-memoization
+  to: /js/s/memoization
+  status: 301
+- from: /articles/s/javascript-merge-arrays
+  to: /js/s/merge-arrays
+  status: 301
+- from: /articles/s/javascript-module-cheatsheet
+  to: /js/s/module-cheatsheet
+  status: 301
+- from: /articles/s/javascript-naming-conventions
+  to: /js/s/naming-conventions
+  status: 301
+- from: /articles/s/javascript-numeric-separator
+  to: /js/s/numeric-separator
+  status: 301
+- from: /articles/s/javascript-object-array-proxy
+  to: /js/s/object-array-proxy
+  status: 301
+- from: /articles/s/javascript-object-is-triple-equals
+  to: /js/s/object-is-triple-equals
+  status: 301
+- from: /articles/s/javascript-pass-by-reference-or-pass-by-value
+  to: /js/s/pass-by-reference-or-pass-by-value
+  status: 301
+- from: /articles/s/javascript-prefix-postfix-operators
+  to: /js/s/prefix-postfix-operators
+  status: 301
+- from: /articles/s/javascript-pretty-print-json
+  to: /js/s/pretty-print-json
+  status: 301
+- from: /articles/s/javascript-prevent-string-being-escaped
+  to: /js/s/prevent-string-being-escaped
+  status: 301
+- from: /articles/s/javascript-primitive-instanceof
+  to: /js/s/primitive-instanceof
+  status: 301
+- from: /articles/s/javascript-promise-then-catch
+  to: /js/s/promise-then-catch
+  status: 301
+- from: /articles/s/javascript-promise-then-finally
+  to: /js/s/promise-then-finally
+  status: 301
+- from: /articles/s/javascript-promises
+  to: /js/s/promises
+  status: 301
+- from: /articles/s/javascript-property-enumerability
+  to: /js/s/property-enumerability
+  status: 301
+- from: /articles/s/javascript-pure-functions
+  to: /js/s/pure-functions
+  status: 301
+- from: /articles/s/javascript-query-selector-shorthand
+  to: /js/s/query-selector-shorthand
+  status: 301
+- from: /articles/s/javascript-random-value-pure-functions
+  to: /js/s/random-value-pure-functions
+  status: 301
+- from: /articles/s/javascript-recursion
+  to: /js/s/recursion
+  status: 301
+- from: /articles/s/javascript-reload-page
+  to: /js/s/reload-page
+  status: 301
+- from: /articles/s/javascript-remove-object-property
+  to: /js/s/remove-object-property
+  status: 301
+- from: /articles/s/javascript-return-constructor
+  to: /js/s/return-constructor
+  status: 301
+- from: /articles/s/javascript-singleton-proxy
+  to: /js/s/singleton-proxy
+  status: 301
+- from: /articles/s/javascript-spread-rest-syntax
+  to: /js/s/spread-rest-syntax
+  status: 301
+- from: /articles/s/javascript-store-dom-items
+  to: /js/s/store-dom-items
+  status: 301
+- from: /articles/s/javascript-string-contains-substring
+  to: /js/s/string-contains-substring
+  status: 301
+- from: /articles/s/javascript-string-immutability
+  to: /js/s/string-immutability
+  status: 301
+- from: /articles/s/javascript-string-to-boolean
+  to: /js/s/string-to-boolean
+  status: 301
+- from: /articles/s/javascript-swap-two-variables
+  to: /js/s/swap-two-variables
+  status: 301
+- from: /articles/s/javascript-switch-object
+  to: /js/s/switch-object
+  status: 301
+- from: /articles/s/javascript-sync-async
+  to: /js/s/sync-async
+  status: 301
+- from: /articles/s/javascript-ternary-operator
+  to: /js/s/ternary-operator
+  status: 301
+- from: /articles/s/javascript-this
+  to: /js/s/this
+  status: 301
+- from: /articles/s/javascript-truthy-falsy-values
+  to: /js/s/truthy-falsy-values
+  status: 301
+- from: /articles/s/javascript-undeclared-undefined-null
+  to: /js/s/undeclared-undefined-null
+  status: 301
+- from: /articles/s/javascript-use-strict
+  to: /js/s/use-strict
+  status: 301
+- from: /articles/s/javascript-value-as-number
+  to: /js/s/value-as-number
+  status: 301
+- from: /articles/s/javascript-value-not-equal-to-itself
+  to: /js/s/value-not-equal-to-itself
+  status: 301
+- from: /articles/s/javascript-var-let-const
+  to: /js/s/var-let-const
+  status: 301
+- from: /articles/s/javascript-variable-hoisting
+  to: /js/s/variable-hoisting
+  status: 301
+- from: /articles/s/javascript-variable-scope
+  to: /js/s/variable-scope
+  status: 301
+- from: /articles/s/javascript-void-links
+  to: /js/s/void-links
+  status: 301
+- from: /articles/s/js-abort-fetch
+  to: /js/s/abort-fetch
+  status: 301
+- from: /articles/s/js-append-elements-to-array
+  to: /js/s/append-elements-to-array
+  status: 301
+- from: /articles/s/js-array-filtering-tips
+  to: /js/s/array-filtering-tips
+  status: 301
+- from: /articles/s/js-array-initialization
+  to: /js/s/array-initialization
+  status: 301
+- from: /articles/s/js-array-map-vs-foreach
+  to: /js/s/array-map-vs-foreach
+  status: 301
+- from: /articles/s/js-array-min-max
+  to: /js/s/array-min-max
+  status: 301
+- from: /articles/s/js-array-sorting-shorthand
+  to: /js/s/array-sorting-shorthand
+  status: 301
+- from: /articles/s/js-callbacks
+  to: /js/s/callbacks
+  status: 301
+- from: /articles/s/js-cannot-extend-proxy-object
+  to: /js/s/cannot-extend-proxy-object
+  status: 301
+- from: /articles/s/js-compare-string-case-accent-insensitive
+  to: /js/s/compare-string-case-accent-insensitive
+  status: 301
+- from: /articles/s/js-construct-url
+  to: /js/s/construct-url
+  status: 301
+- from: /articles/s/js-create-html-elements
+  to: /js/s/create-html-elements
+  status: 301
+- from: /articles/s/js-data-structures-binary-search-tree
+  to: /js/s/data-structures-binary-search-tree
+  status: 301
+- from: /articles/s/js-data-structures-binary-tree
+  to: /js/s/data-structures-binary-tree
+  status: 301
+- from: /articles/s/js-data-structures-doubly-linked-list
+  to: /js/s/data-structures-doubly-linked-list
+  status: 301
+- from: /articles/s/js-data-structures-graph
+  to: /js/s/data-structures-graph
+  status: 301
+- from: /articles/s/js-data-structures-linked-list
+  to: /js/s/data-structures-linked-list
+  status: 301
+- from: /articles/s/js-data-structures-queue
+  to: /js/s/data-structures-queue
+  status: 301
+- from: /articles/s/js-data-structures-stack
+  to: /js/s/data-structures-stack
+  status: 301
+- from: /articles/s/js-data-structures-tree
+  to: /js/s/data-structures-tree
+  status: 301
+- from: /articles/s/js-decimal-to-hex
+  to: /js/s/decimal-to-hex
+  status: 301
+- from: /articles/s/js-detect-undefined-object-property
+  to: /js/s/detect-undefined-object-property
+  status: 301
+- from: /articles/s/js-double-negation-operator
+  to: /js/s/double-negation-operator
+  status: 301
+- from: /articles/s/js-dynamic-getter-chain-proxy
+  to: /js/s/dynamic-getter-chain-proxy
+  status: 301
+- from: /articles/s/js-dynamic-getter-setter-proxy
+  to: /js/s/dynamic-getter-setter-proxy
+  status: 301
+- from: /articles/s/js-dynamic-properties-are-slow
+  to: /js/s/dynamic-properties-are-slow
+  status: 301
+- from: /articles/s/js-edit-url-params
+  to: /js/s/edit-url-params
+  status: 301
+- from: /articles/s/js-element-from-point
+  to: /js/s/element-from-point
+  status: 301
+- from: /articles/s/js-email-validation
+  to: /js/s/email-validation
+  status: 301
+- from: /articles/s/js-fast-remove-array-element
+  to: /js/s/fast-remove-array-element
+  status: 301
+- from: /articles/s/js-immutable-object-proxy
+  to: /js/s/immutable-object-proxy
+  status: 301
+- from: /articles/s/js-last-element-of-array
+  to: /js/s/last-element-of-array
+  status: 301
+- from: /articles/s/js-map-vs-object
+  to: /js/s/map-vs-object
+  status: 301
+- from: /articles/s/js-native-data-structures
+  to: /js/s/native-data-structures
+  status: 301
+- from: /articles/s/js-proxy-array-negative-index
+  to: /js/s/proxy-array-negative-index
+  status: 301
+- from: /articles/s/js-proxy-introduction
+  to: /js/s/proxy-introduction
+  status: 301
+- from: /articles/s/js-remove-element-from-array
+  to: /js/s/remove-element-from-array
+  status: 301
+- from: /articles/s/js-remove-trailing-zeros
+
+... [file ini memiliki total 3210 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/config/settings.js ---
+const settings = {
+  website: {
+    name: '30 seconds of code',
+    shortName: '30s',
+    url: 'https://www.30secondsofcode.org',
+    description: 'Coding articles to level up your development skills',
+    seoDescription({ snippetCount, websiteName }) {
+      return `Browse ${snippetCount} coding articles to level up your coding skills on ${websiteName}.`;
+    },
+  },
+  owner: { name: 'Angelos Chalaris', url: 'https://chalarangelo.me' },
+  repository: {
+    url: 'https://github.com/Chalarangelo/30-seconds-of-code',
+    snippetPrefix:
+      'https://github.com/Chalarangelo/30-seconds-of-code/blob/master/content/snippets',
+  },
+  license: { url: 'https://creativecommons.org/licenses/by/4.0/' },
+  manifest: { cacheKey: '30swp20231218115417' },
+  presentation: {
+    cardsPerPage: 24,
+    collectionCardsPerPage: 12,
+    collectionPreviewTag: 'Collection',
+    articlePreviewTag: 'Article',
+  },
+  home: {
+    cover: 'work-sunrise',
+    newSnippetCards: 12,
+    topSnippetCards: 0,
+    topCollectionChips: 7,
+  },
+  collections: {
+    mainCollectionId: 'snippets',
+    updateLogsCollectionId: 'update-logs',
+    collectionsCollectionId: 'collections',
+    updateLogTag: 'updatelog',
+  },
+  paths: {
+    snippetCoverDirectory: 'content/assets/cover/',
+    collectionCoverDirectory: 'content/assets/splash/',
+    contentJSON: './.content/content.json',
+    redirectsYAML: 'content/redirects.yaml',
+    contentComponentsDirectory: 'content/components',
+    out: {
+      // This has to be the deepest nested path (snippet), so all other paths are included
+      pages: '.content/pages/[lang]/s',
+      home: '.content/pages/index.json',
+      collections: '.content/pages/[lang]/[...listing].json',
+      snippets: '.content/pages/[lang]/s/[snippet].json',
+      redirects: 'public/_redirects',
+      sitemap: 'public/sitemap.xml',
+      feed: 'public/feed.xml',
+      timestamp: 'src/astro/timestamp.js',
+      contentComponents: 'public/components',
+    },
+    snippetsGlob: 'content/snippets/**/*.md',
+    snippetsPrefix: 'content/snippets/',
+    snippetsSuffix: '.md',
+    languagesGlob: 'content/languages/*.yaml',
+  },
+  pages: { urls: { home: '/', about: '/about' } },
+  // Tag formatting
+  tags: {
+    css: 'CSS',
+    javascript: 'JavaScript',
+    node: 'Node.js',
+    php: 'PHP',
+    seo: 'SEO',
+    vscode: 'Visual Studio Code',
+    html: 'HTML',
+    webdev: 'Web development',
+    http: 'HTTP',
+    updatelog: 'Update Log',
+  },
+  breadcrumbs: { home: { url: '/', name: 'Home' } },
+  sublinks: {
+    moreCollections: {
+      title: 'More',
+      url: '/collections/p/1',
+      icon: 'arrow-right',
+      selected: false,
+    },
+    parentTitle: 'All',
+  },
+  covers: {
+    originalExtension: { snippet: '.jpg', collection: '.png' },
+    extension: '.webp',
+    prefix: { snippet: '/assets/cover/', collection: '/assets/splash/' },
+    suffix: {
+      home: '-400',
+      snippet: '-400',
+      snippetFull: '-800',
+      collection: '-600',
+    },
+    size: {
+      snippet: ['400w', '800w'],
+      snippetFull: ['800w', '400w', '1200w'],
+      collection: ['600w', '400w'],
+    },
+  },
+  recommendations: {
+    // Language
+    languageScoreLimit: 45.0,
+    fullLanguageScore: 45.0,
+    // Primary Tag
+    primaryTagScoreLimit: 15.0,
+    fullPrimaryTagScore: 15.0,
+    // Rounded up to 8 instead of 7.5
+    halfPrimaryTagScore: 8.0,
+    // Recommendation tokens
+    recTokenScoreLimit: 40.0,
+    // Total
+    // Language + Primary Tag + Search Tokens
+    totalScoreLimit: 100.0,
+    // Total without language
+    // Primary Tag + Search Tokens / Total
+    scoreLimitWithoutLanguage: 0.55,
+    // Total without language and primary tag
+    // Search Tokens / Total
+    scoreLimitWithoutLanguageAndPrimaryTag: 0.4,
+    recommendationCount: 4,
+  },
+};
+
+export default settings;
+
+
+
+--- File: src/core/serializer.js ---
+export default class Serializer {
+  static prepare(serializer, serializableAttributes) {
+    serializer.serializableAttributes = [];
+
+    serializableAttributes.forEach(attribute => {
+      const isAlias = Array.isArray(attribute);
+      const attributeName = isAlias ? attribute[0] : attribute;
+
+      if (!attributeName) return;
+
+      const alias = isAlias ? attribute[1] : null;
+
+      serializer.serializableAttributes.push(attributeName);
+
+      Object.defineProperty(serializer.prototype, attributeName, {
+        get() {
+          if (!isAlias) return this.object[attributeName];
+          if (typeof alias === 'string') return this.object[alias];
+          if (typeof alias === 'function') return alias(this.object);
+          return undefined;
+        },
+      });
+    });
+  }
+
+  constructor(object, options = {}) {
+    this.object = object;
+    this.options = options;
+  }
+
+  static serialize(object, options = {}) {
+    return new this(object, options).serialize();
+  }
+
+  static serializeArray(objects, options = {}) {
+    return objects.map(object => this.serialize(object, options));
+  }
+
+  serialize() {
+    return this.constructor.serializableAttributes.reduce((acc, attribute) => {
+      acc[attribute] = this[attribute];
+      return acc;
+    }, {});
+  }
+}
+
+
+
+--- File: src/lib/searchIndex.js ---
+import fs from 'fs-extra/esm';
+import Collection from '#src/models/collection.js';
+import Snippet from '#src/models/snippet.js';
+import SearchResultSerializer from '#src/serializers/searchResultSerializer.js';
+
+export default class SearchIndex {
+  static generate() {
+    const snippets = Snippet.scope('published', 'listed', 'byId');
+    const collections = Collection.scope('listed', 'byId');
+
+    const searchIndex = {
+      searchIndex: SearchResultSerializer.serializeArray(
+        snippets.concat(collections)
+      ),
+    };
+
+    // Write to file
+    fs.writeJson(
+      'public/search-data.json',
+      searchIndex,
+      { spaces: 0 },
+      () => {}
+    );
+  }
+}
+
+
+
+--- File: src/lib/stringUtils.js ---
+import settings from '#src/config/settings.js';
+
+export default class StringUtils {
+  static capitalize([first, ...rest], lowerRest = false) {
+    return (
+      first.toUpperCase() +
+      (lowerRest ? rest.join('').toLowerCase() : rest.join(''))
+    );
+  }
+
+  static toKebabCase(str) {
+    return (
+      str &&
+      str
+        .match(
+          /[A-Z]{2,}(?=[A-Z][a-z]+[0-9]*|\b)|[A-Z]?[a-z]+[0-9]*|[A-Z]|[0-9]+/g
+        )
+        .map(x => x.toLowerCase())
+        .join('-')
+    );
+  }
+
+  static convertToValidId(str) {
+    return StringUtils.toKebabCase(StringUtils.stripHtmlTags(str));
+  }
+
+  static convertToSeoSlug(str) {
+    return `/${StringUtils.toKebabCase(str)}`;
+  }
+
+  static stripMarkdown(str) {
+    return str
+      .replace(/[`*]/g, '')
+      .replace(/\n/g, '')
+      .replace(/\[(.*)\]\(.*\)/g, '$1')
+      .replace(/_(.*?)_/g, '$1');
+  }
+
+  static stripHtmlParagraphsAndLinks(str) {
+    return str.replace(/<\/?p>/g, '').replace(/<a.*?>(.*?)<\/a>/g, '$1');
+  }
+
+  static stripHtmlTags(str) {
+    return str.replace(/<[^>]*>/g, '');
+  }
+
+  static stripHtml(str) {
+    return str
+      .replace(/<.*?>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&gt;/g, '>')
+      .replace(/&lt;/g, '<');
+  }
+
+  static normalizedTokens(str) {
+    return str
+      .toLowerCase()
+      .trim()
+      .split(/[^a-z0-9\-']+/i)
+      .filter(x => x.length >= 2);
+  }
+
+  static escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/>/g, '&gt;')
+      .replace(/</g, '&lt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  static formatTag(tag) {
+    if (!tag) return '';
+
+    return settings.tags[tag] || tag.replace(/^./, tag[0].toUpperCase());
+  }
+}
+
+
+
+--- File: src/models/language.js ---
+import Model from '#src/core/model.js';
+import Snippet from '#src/models/snippet.js';
+
+export default class Language extends Model {
+  static {
+    Model.prepare(this, ['id']);
+  }
+
+  constructor(data) {
+    super(data);
+    this.id = data.id;
+    this.long = data.long;
+    this.short = data.short;
+    this.name = data.name;
+  }
+
+  get snippets() {
+    return Snippet.where({ languageId: this.id });
+  }
+}
+
+
+
+--- File: logo/logo-guidelines.md ---
+# Logo guidelines
+
+![Logo](/logo.png)
+
+## Logo
+
+| Regular | Monochrome |
+| --- | --- |
+| ![logo](/logo/logo-resources/logo.png) | ![monochrome](/logo/logo-resources/logo-monochrome.png) |
+
+| Grayscale | With Background |
+| --- | --- |
+| ![grayscale](/logo/logo-resources/logo-grayscale.png) | ![bg](/logo/logo-resources/logo-bg.png) |
+
+## Placement guide
+
+![placement-guide](/logo/logo-resources/placement-guide.png)
+
+The free space around the logo is calculated using the top inner circle of the letter "3" in the logo. The minimum free space around the logo is a full circle on either side on the horizontal axis and half a circle on either side on the vertical axis.
+
+## Small use guidance
+
+The 30 seconds of code logo should have a minimum width of 30px in digital applications and approximately 1cm in print.
+
+## Logo misuse
+
+- Never crop, rotate, invert, or distort the logo.
+- Never add an outline, shadow, or glow to the logo.
+- Never use any other color for the logo, except for the ones provided in this guide.
+- Avoid using the logo in busy backgrounds or against backgrounds where it's hard to distinguish.
+
+
+
+--- File: public/assets/print.css ---
+:root {
+  --color-background: none;
+  --color-background-light: hsl(240, 20%, 96%);
+  --color-text: hsla(0, 0%, 0%, 95%);
+  --color-text-light: hsla(0, 0%, 0%, 87%);
+  --color-text-lighter: hsla(0, 0%, 0%, 76%);
+  --color-primary: hsl(217, 98%, 66%);
+  --color-primary-light: hsl(217, 98%, 77%);
+  --color-warning: hsla(0, 0%, 0%, 76%);
+    --color-caution: hsla(0, 0%, 0%, 87%);
+  --color-code-background: hsl(225, 15%, 94%);
+  --color-border: hsl(235, 25%, 63%);
+  --color-border-light: hsl(235, 15%, 82%);
+}
+
+pre {
+  white-space: break-spaces;
+}
+
+pre,
+pre .token {
+  color: black !important;
+}
+
+nav,
+dialog,
+body>footer,
+main>article+section {
+  display: none !important;
+}
+
+body>header {
+  display: flex !important;
+  justify-content: center !important;
+}
+
+body>header h1 img {
+  filter: drop-shadow(1px 1px 1px black);
+}
+
+a:any-link {
+  color: var(--color-text) !important;
+  border-radius: 0 !important;
+}
+
+a:not([id])::after {
+  content: ' [' attr(href) '] ';
+}
+
+
+
+--- File: src/lib/astroContent.js ---
+import fs from 'fs-extra/esm';
+import Page from '#src/adapters/page.js';
+import Collection from '#src/models/collection.js';
+import Snippet from '#src/models/snippet.js';
+import settings from '#src/config/settings.js';
+
+export default class AstroContent {
+  static get outputParams() {
+    return [({ spaces: 2 }, () => {})];
+  }
+
+  static generate() {
+    this.prepare();
+
+    this.generateHomePage();
+    this.generateCollectionPages();
+    this.generateSnippetPages();
+  }
+
+  static prepare() {
+    // Ensure dir exists
+    fs.ensureDirSync(settings.paths.out.pages);
+  }
+
+  static generateHomePage() {
+    const page = Page.home.serialize;
+
+    // Write to file
+    fs.writeJson(settings.paths.out.home, page, ...this.outputParams);
+  }
+
+  static generateCollectionPages() {
+    const pages = Collection.all.reduce((acc, collection) => {
+      collection.pages.forEach(page => {
+        acc[page.key] = page.serialize;
+      });
+
+      return acc;
+    }, {});
+
+    // Write to file
+    fs.writeJson(settings.paths.out.collections, pages, ...this.outputParams);
+  }
+
+  static generateSnippetPages() {
+    const snippets =
+      process.env.NODE_ENV === 'development'
+        ? Snippet.all
+        : Snippet.scope('published');
+    const pages = snippets.reduce((acc, snippet) => {
+      const page = snippet.page;
+      acc[page.key] = page.serialize;
+      return acc;
+    }, {});
+
+    // Write to file
+    fs.writeJson(settings.paths.out.snippets, pages, ...this.outputParams);
+  }
+}
+
+
+
+--- File: src/lib/search/utils.js ---
+/**
+ * Normalizes and tokenizs a string.
+ */
+export const splitTokens = str =>
+  str
+    .toLowerCase()
+    .trim()
+    .split(/[^a-z0-9\-']+/i);
+
+/**
+ * Remove leading and trailing punctuation (' and -) and leftover single quotes.
+ */
+export const cleanTokenPunctuation = tkn =>
+  tkn.replace(/^['-]+|['-]+$/g, '').replace("'", '');
+
+/**
+ * Deserializes a string of tokens into a Map.
+ * e.g. "a:2 b c:3" => Map { "a" => 2, "b" => 1, "c" => 3 }
+ */
+export const deserializeTokens = str =>
+  str.split(' ').reduce((acc, words) => {
+    const [word, count = 1] = words.split(':');
+    acc.set(word, Number.parseInt(count));
+    return acc;
+  }, new Map());
+
+/**
+ * Creates an array of n-grams from a string.
+ * e.g. "abcde" => ["abc", "bcd", "cde"]
+ */
+export const generateNgrams = (term, n = 3) => {
+  const ngrams = [];
+
+  for (let i = 0; i < term.length - n + 1; i++)
+    ngrams.push(term.slice(i, i + n));
+
+  return ngrams;
+};
+
+
+
+--- File: src/astro/scripts/toc.js ---
+class TableOfContents extends HTMLElement {
+  constructor() {
+    super();
+
+    this.observer = null;
+    this.current = null;
+    this.timeout = null;
+    this.links = [...this.querySelectorAll('a')];
+    this.observableElements = document.querySelectorAll(
+      'main > article > :is(h2, h3, h4) > a[id]'
+    );
+
+    this.observe();
+
+    window.addEventListener('resize', () => {
+      if (this.observer) {
+        this.observer.disconnect();
+        this.observer = null;
+      }
+
+      clearTimeout(this.timeout);
+      this.timeout = setTimeout(() => this.observe(), 200);
+    });
+  }
+
+  updateCurrent(entries) {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+
+      const link = this.links.find(link => link.hash === '#' + target.id);
+      if (!link || this.current === link) continue;
+
+      this.current?.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'true');
+      this.current = link;
+      break;
+    }
+  }
+
+  observe() {
+    if (this.observer) return;
+
+    this.observer = new IntersectionObserver(
+      entries => this.updateCurrent(entries),
+      { rootMargin: this.getRootMargin() }
+    );
+
+    this.observableElements.forEach(el => this.observer.observe(el));
+  }
+
+  getRootMargin() {
+    return `-32px 0% ${128 - document.documentElement.clientHeight}px`;
+  }
+}
+
+customElements.define('table-of-contents', TableOfContents);
+
+
+
+--- File: src/lib/timestampDump.js ---
+import fs from 'fs';
+import settings from '#src/config/settings.js';
+
+export default class TimestampDump {
+  static generate() {
+    return fs.writeFileSync(
+      settings.paths.out.timestamp,
+      `export default '${(+new Date()).toString(16)}';\n`
+    );
+  }
+}
+
+
+
+--- File: src/models/collection.js ---
+import Model from '#src/core/model.js';
+import ContentModel from '#src/models/contentModel.js';
+import CollectionSnippet from '#src/models/collectionSnippet.js';
+import Snippet from '#src/models/snippet.js';
+import Page from '#src/adapters/page.js';
+import SublinkPresenter from '#src/presenters/sublinkPresenter.js';
+import settings from '#src/config/settings.js';
+
+export default class Collection extends ContentModel {
+  static {
+    Model.prepare(this, ['id']);
+    ContentModel.addContentModel(this);
+  }
+
+  constructor(data) {
+    super(data);
+    this.id = data.id;
+    this.title = data.title;
+    this.shortTitle = data.shortTitle;
+    this.miniTitle = data.miniTitle;
+    this.content = data.content;
+    this.description = data.description;
+    this.listed = data.listed || false;
+    this.cover = data.cover;
+    this.docTokens = data.docTokens;
+    this.recTokens = new Set(data.recTokens.split(' '));
+    this.ranking = data.ranking;
+    this.featuredIndex = data.featuredIndex;
+    this.topLevel = data.topLevel || false;
+    this.parentId = data.parentId;
+  }
+
+  static primary(records) {
+    return records.where({ topLevel: true });
+  }
+
+  static secondary(records) {
+    return records.where({ parentId: p => p !== null });
+  }
+
+  static featured(records) {
+    return records
+      .where({ featuredIndex: x => x !== null })
+      .order((a, b) => a.featuredIndex - b.featuredIndex);
+  }
+
+  static journeys(records) {
+    const journeyIds = [
+      ...new Set(Snippet.scope('inJourney').pluck('journeyId')),
+    ];
+    return records.where({ id: journeyIds });
+  }
+
+  get parent() {
+    return Collection.find(this.parentId);
+  }
+
+  get children() {
+    return Collection.where({ parentId: this.id });
+  }
+
+  get collectionSnippets() {
+    const scopes = [
+      'published',
+      'listed',
+      this.isUpdateLogs || this.isMain ? 'byNew' : 'byPosition',
+    ];
+    return CollectionSnippet.scope(...scopes).where({ collectionId: this.id });
+  }
+
+  get snippets() {
+    return Snippet.where({ id: this.collectionSnippets.pluck('snippetId') });
+  }
+
+  get listedSnippets() {
+    return this.collectionSnippets.map(cs => cs.snippet);
+  }
+
+  static get main() {
+    return Collection.find(settings.collections.mainCollectionId);
+  }
+
+  static get updateLogs() {
+    return Collection.find(settings.collections.updateLogsCollectionId);
+  }
+
+  static get collections() {
+    return Collection.find(settings.collections.collectionsCollectionId);
+  }
+
+  get hasParent() {
+    return Boolean(this.parent);
+  }
+
+  get isMain() {
+    return this.id === settings.collections.mainCollectionId;
+  }
+
+  get isUpdateLogs() {
+    return this.id === settings.collections.updateLogsCollectionId;
+  }
+
+  get isCollections() {
+    return this.id === settings.collections.collectionsCollectionId;
+  }
+
+  get isPrimary() {
+    return Boolean(this.topLevel);
+  }
+
+  get isSecondary() {
+    return this.hasParent;
+  }
+
+  get rootUrl() {
+    return this.hasParent ? this.parent.slug : this.slug;
+  }
+
+  get siblings() {
+    return this.hasParent ? this.parent.children : [];
+  }
+
+  get siblingsExceptSelf() {
+    return this.siblings.filter(sibling => sibling.id !== this.id);
+  }
+
+  get firstPageSlug() {
+    return `${this.slug}/p/1`;
+  }
+
+  get allPageSlugs() {
+    return Array.from(
+      { length: this.pageCount },
+      (_, i) => `${this.slug}/p/${i + 1}`
+    );
+  }
+
+  get allPageFullUrls() {
+    return this.allPageSlugs.map(slug => `${settings.website.url}${slug}`);
+  }
+
+  get pageCount() {
+    return Math.ceil(
+      this.listedSnippets.length / settings.presentation.cardsPerPage
+    );
+  }
+
+  get formattedSnippetCount() {
+    return `${this.listedSnippets.length} articles`;
+  }
+
+  get formattedMiniPreviewTag() {
+    return this.formattedSnippetCount;
+  }
+
+  get sublinks() {
+    return this.sublinkPresenter.sublinks;
+  }
+
+  // TODO: Fiddly, but some collections (e.g. promises) rely heavily on this
+  matchesTag(tag) {
+    return this.id.endsWith(`/${tag}`);
+  }
+
+  get pages() {
+    if (this.isCollections) return this.collectionsPages;
+
+    const pagination = {
+      pageCount: this.pageCount,
+      itemCount: this.listedSnippets.length,
+      itemType: 'articles',
+    };
+
+    return Array.from({ length: this.pageCount }, (_, i) => {
+      const pageNumber = i + 1;
+      return Page.from(this, {
+        pageNumber,
+        items: this.listedSnippets.slice(
+          i * settings.presentation.cardsPerPage,
+          (i + 1) * settings.presentation.cardsPerPage
+        ),
+        ...pagination,
+        largeImages: false,
+        singleColumn: this.isUpdateLogs,
+      });
+    });
+  }
+
+  get collectionsPages() {
+    if (!this.isCollections) return [];
+
+    const featuredCollections = Collection.scope('featured');
+
+    const pageCount = Math.ceil(
+      featuredCollections.length / settings.presentation.collectionCardsPerPage
+    );
+
+    const pagination = {
+      pageCount,
+      itemCount: featuredCollections.length,
+      itemType: 'collections',
+    };
+
+    return Array.from({ length: pageCount }, (_, i) => {
+      const pageNumber = i + 1;
+      return Page.from(this, {
+        pageNumber,
+        items: featuredCollections.slice(
+          i * settings.presentation.collectionCardsPerPage,
+          (i + 1) * settings.presentation.collectionCardsPerPage
+        ),
+        ...pagination,
+        largeImages: true,
+        singleColumn: false,
+      });
+    });
+  }
+
+  get sublinkPresenter() {
+    return new SublinkPresenter(this);
+  }
+}
+
+
+
+--- File: src/adapters/page/page.js ---
+import HomePage from '#src/adapters/page/homePage.js';
+import SnippetPage from '#src/adapters/page/snippetPage.js';
+import CollectionPage from '#src/adapters/page/collectionPage.js';
+
+export default { HomePage, SnippetPage, CollectionPage };
+
+
+
+--- File: src/astro/pages/404.astro ---
+---
+import '../styles/pages/404.scss';
+
+import Layout from '#src/astro/layouts/Layout.astro';
+import Icon from '#src/astro/components/Icon.astro';
+---
+
+<Layout title="Page not found">
+  <main slot="main-content">
+    <section class="page-not-found">
+      <img
+        src="/assets/splash/plane-600.webp"
+        srcset="/assets/splash/plane-400.webp 400w, /assets/splash/plane-600.webp 600w"
+        height="360"
+        width="360"
+      />
+      <h1>Page not found</h1>
+      <p>Seems like you have reached a page that does not exist.</p>
+      <a href="/">
+        <Icon name="home" size="1em" aria-hidden="true" />
+        Go back home
+      </a>
+    </section>
+  </main>
+</Layout>
+
+
+
+--- File: content/languages/css.yaml ---
+short: css
+long: css
+name: CSS
+additionalReferences: [javascript, html]
+references:
+  ':root': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:root
+  prefers-color-scheme: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme
+  '@property': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/@property
+  '::before': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/::before
+  '::after': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/::after
+  ':hover': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:hover
+  ':focus': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:focus
+  ':focus-within': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-within
+  '::first-letter': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/::first-letter
+  ':first-child': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:first-child
+  ':last-child': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:last-child
+  ':link': https://developer.mozilla.org/en-US/docs/Web/CSS/:link
+  ':visited': https://developer.mozilla.org/en-US/docs/Web/CSS/:visited
+  ':active': https://developer.mozilla.org/en-US/docs/Web/CSS/:active
+  ':any-link': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:any-link
+  '::invalid': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/::invalid
+  position: https://developer.mozilla.org/en-US/docs/Web/CSS/position
+  'position: relative': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/position#relative
+  'position: absolute': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/position#absolute
+  'position: fixed': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/position#fixed
+  'position: sticky': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/position#sticky
+  'position: static': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/position#static
+  var(): https://developer.mozilla.org/en-US/docs/Web/CSS/var
+  scroll-snap-type: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-type
+  scroll-snap-align: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-align
+  overscroll-behavior: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior
+  overscroll-behavior-x: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior-x
+  overscroll-behavior-y: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior-y
+  'clear: both': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/clear
+  float: https://developer.mozilla.org/en-US/docs/Web/CSS/float
+  'object-fit': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/object-fit
+  'object-fit: contain': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/object-fit#contain
+  'object-fit: cover': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/object-fit#cover
+  'object-position': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/object-position
+  clamp(): https://developer.mozilla.org/en-US/docs/Web/CSS/clamp
+  ':not()': https://developer.mozilla.org/en-US/docs/Web/CSS/:not
+  ':has()': https://developer.mozilla.org/en-US/docs/Web/CSS/:has
+  transition: https://developer.mozilla.org/en-US/docs/Web/CSS/transition
+  transition-delay: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/transition-delay
+  transition-duration: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/transition-duration
+  opacity: https://developer.mozilla.org/en-US/docs/Web/CSS/opacity
+  transform: https://developer.mozilla.org/en-US/docs/Web/CSS/transform
+  transform-origin: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/transform-origin
+  'transform-style: preserve-3d': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/transform-style#preserve-3d
+  'will-change: transform': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/will-change#transform
+  height: https://developer.mozilla.org/en-US/docs/Web/CSS/height
+  width: https://developer.mozilla.org/en-US/docs/Web/CSS/width
+  border-radius: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-radius
+  border-width: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-width
+  border-style: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-style
+  border-color: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-color
+  border-collapse: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-collapse
+  border-spacing: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-spacing
+  caption-side: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/caption-side
+  border: https://developer.mozilla.org/en-US/docs/Web/CSS/border
+  attr(): https://developer.mozilla.org/en-US/docs/Web/CSS/attr
+  calc(): https://developer.mozilla.org/en-US/docs/Web/CSS/calc
+  minmax(): https://developer.mozilla.org/en-US/docs/Web/CSS/minmax
+  max-width: https://developer.mozilla.org/en-US/docs/Web/CSS/max-width
+  min-width: https://developer.mozilla.org/en-US/docs/Web/CSS/min-width
+  max-height: https://developer.mozilla.org/en-US/docs/Web/CSS/max-height
+  min-height: https://developer.mozilla.org/en-US/docs/Web/CSS/min-height
+  margin: https://developer.mozilla.org/en-US/docs/Web/CSS/margin
+  padding: https://developer.mozilla.org/en-US/docs/Web/CSS/padding
+  font-family: https://developer.mozilla.org/en-US/docs/Web/CSS/font-family
+  font-size: https://developer.mozilla.org/en-US/docs/Web/CSS/font-size
+  font-weight: https://developer.mozilla.org/en-US/docs/Web/CSS/font-weight
+  font-style: https://developer.mozilla.org/en-US/docs/Web/CSS/font-style
+  font-variant: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant
+  font-size-adjust: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/font-size-adjust
+  font-stretch: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/font-stretch
+  line-height: https://developer.mozilla.org/en-US/docs/Web/CSS/line-height
+  text-align: https://developer.mozilla.org/en-US/docs/Web/CSS/text-align
+  text-align-last: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/text-align-last
+  'text-align: center': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/text-align#center
+  text-decoration: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/text-decoration
+  text-decoration-color: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/text-decoration-color
+  text-indent: https://developer.mozilla.org/en-US/docs/Web/CSS/text-indent
+  text-justify: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/text-justify
+  text-shadow: https://developer.mozilla.org/en-US/docs/Web/CSS/text-shadow
+  text-transform: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/text-transform
+  color: https://developer.mozilla.org/en-US/docs/Web/CSS/color
+  background-color: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/background-color
+  background-position: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/background-position
+  background-size: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/background-size
+  url(): https://developer.mozilla.org/en-US/docs/Web/CSS/url_function
+  vertical-align: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/vertical-align
+  'vertical-align: middle': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/vertical-align#middle
+  display: https://developer.mozilla.org/en-US/docs/Web/CSS/display
+  'display: flex': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#flex
+  'display: grid': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#grid
+  'display: inline-block': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#inline-block
+  'display: inline-flex': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#inline-flex
+  'display: inline-grid': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#inline-grid
+  'display: inline': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#inline
+  'display: none': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#none
+  'display: block': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#block
+  'display: table': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#table
+  'display: table-cell': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#table-cell
+  'display: contents': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/display#contents
+  align-items: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/align-items
+  align-content: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/align-content
+  'align-items: center': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/align-items#center
+  justify-content: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/justify-content
+  'justify-content: center': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/justify-content#center
+  'justify-content: space-between': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/justify-content#space-between
+  'justify-content: space-around': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/justify-content#space-around
+  flex-direction: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/flex-direction
+  'flex-direction: row': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/flex-direction#row
+  'flex-direction: column': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/flex-direction#column
+  flex-wrap: https://developer.mozilla.org/en-US/docs/Web/CSS/flex-wrap
+  flex-flow: https://developer.mozilla.org/en-US/docs/Web/CSS/flex-flow
+  system-ui: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/font-family#system-ui
+  sans-serif: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/font-family#generic-font-families
+  word-wrap: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/word-wrap
+  word-spacing: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/word-spacing
+  word-break: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/word-break
+  white-space: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/white-space
+  'white-space: nowrap': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/white-space#nowrap
+  'text-overflow: ellipsis': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/text-overflow#ellipsis
+  overflow: https://developer.mozilla.org/en-US/docs/Web/CSS/overflow
+  'overflow: auto': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/overflow#auto
+  'overflow: hidden': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/overflow#hidden
+  'overflow-y: auto': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-y#auto
+  '@media print': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/@media/print
+  '@page': https://developer.mozilla.org/en-US/docs/Web/CSS/@page
+  box-shadow: https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow
+  box-sizing: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/box-sizing
+  'box-sizing: border-box': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/box-sizing#border-box
+  'box-sizing: inherit': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/box-sizing#inherit
+  currentColor: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#currentColor
+  '@keyframes': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes
+  animation: https://developer.mozilla.org/en-US/docs/Web/CSS/animation
+  animation-duration: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/animation-duration
+  animation-delay: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/animation-delay
+  'animation-direction: alternate': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/animation-direction#alternate
+  scale: https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/scale
+  visibility: https://developer.mozilla.org/en-US/docs/Web/CSS/visibility
+  'visibility: hidden': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/visibility#hidden
+  'visibility: visible': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/visibility#visible
+  ':nth-child()': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:nth-child
+  ':nth-last-child()': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:nth-last-child
+  ':nth-child(odd)': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:nth-child#odd
+  ':nth-child(even)': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:nth-child#even
+  ':checked': https://developer.mozilla.org/en-US/docs/Web/CSS/:checked
+  ':lang()': https://developer.mozilla.org/en-US/docs/Web/CSS/:lang
+  ':disabled': https://developer.mozilla.org/en-US/docs/Web/CSS/:disabled
+  stroke-dasharray: >-
+    https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-dasharray
+  stroke-dashoffset: >-
+    https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-dashoffset
+  z-index: https://developer.mozilla.org/en-US/docs/Web/CSS/z-index
+  background: https://developer.mozilla.org/en-US/docs/Web/CSS/background
+  background-image: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/background-image
+  linear-gradient(): >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/linear-gradient
+  backface-visibility: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/backface-visibility
+  list-style-type: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/list-style-type
+  list-style-position: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/list-style-position
+  list-style-image: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/list-style-image
+  list-style: https://developer.mozilla.org/en-US/docs/Web/CSS/list-style
+  ':fullscreen': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/:fullscreen
+  'pointer-events': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events
+  'pointer-events: none': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events#none
+  backdrop-filter: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter
+  :empty: https://developer.mozilla.org/en-US/docs/Web/CSS/:empty
+  ::selection: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/::selection
+  ::placeholder: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/::placeholder
+  blur(): https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/blur
+  perspective(): >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/perspective
+  translate(): >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/translate
+  brightness(): >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/brightness
+  rotateX(): >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/rotateX
+  rotateY(): >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/rotateY
+  -webkit-text-fill-color: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-text-fill-color
+  background-clip: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/background-clip
+  inset-inline: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/inset-inline
+  inset-block: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/inset-block
+  inset-block-start: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/inset-block-start
+  inset-block-end: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/inset-block-end
+  inset-inline-start: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/inset-inline-start
+  inset-inline-end: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/inset-inline-end
+  margin-inline: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/margin-inline
+  margin-block: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/margin-block
+  margin-block-start: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/margin-block-start
+  margin-block-end: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/margin-block-end
+  margin-inline-start: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/margin-inline-start
+  margin-inline-end: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/margin-inline-end
+  padding-inline: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/padding-inline
+  padding-block: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/padding-block
+  padding-block-start: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/padding-block-start
+  padding-block-end: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/padding-block-end
+  padding-inline-start: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/padding-inline-start
+  padding-inline-end: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/padding-inline-end
+  border-inline: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-inline
+  border-block: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-block
+  border-block-start: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-block-start
+  border-block-end: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-block-end
+  border-inline-start: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-inline-start
+  border-inline-end: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/border-inline-end
+  inline-size: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/inline-size
+  block-size: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/block-size
+  min-inline-size: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/min-inline-size
+  min-block-size: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/min-block-size
+  max-inline-size: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/max-inline-size
+  max-block-size: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/max-block-size
+  inset: >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/inset
+  '::details-content': >-
+    https://developer.mozilla.org/en-US/docs/Web/CSS/::details-content
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

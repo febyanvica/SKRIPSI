@@ -1,0 +1,4181 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: validator.js
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── src
+│   ├── lib
+│   │   ├── util
+│   │   ├── alpha.js
+│   │   ├── blacklist.js
+│   │   ├── contains.js
+│   │   ├── equals.js
+│   │   ├── escape.js
+│   │   ├── isAbaRouting.js
+│   │   ├── isAfter.js
+│   │   ├── isAlpha.js
+│   │   ├── isAlphanumeric.js
+│   │   ├── isAscii.js
+│   │   ├── isBase32.js
+│   │   ├── isBase58.js
+│   │   ├── isBase64.js
+│   │   ├── isBefore.js
+│   │   ├── isBIC.js
+│   │   ├── isBoolean.js
+│   │   ├── isBtcAddress.js
+│   │   ├── isByteLength.js
+│   │   ├── isCreditCard.js
+│   │   ├── isCurrency.js
+│   │   ├── isDataURI.js
+│   │   ├── isDate.js
+│   │   ├── isDecimal.js
+│   │   ├── isDivisibleBy.js
+│   │   ├── isEAN.js
+│   │   ├── isEmail.js
+│   │   ├── isEmpty.js
+│   │   ├── isEthereumAddress.js
+│   │   ├── isFloat.js
+│   │   ├── isFQDN.js
+│   │   ├── isFullWidth.js
+│   │   ├── isHalfWidth.js
+│   │   ├── isHash.js
+│   │   ├── isHexadecimal.js
+│   │   ├── isHexColor.js
+│   │   ├── isHSL.js
+│   │   ├── isIBAN.js
+│   │   ├── isIdentityCard.js
+│   │   ├── isIMEI.js
+│   │   ├── isIn.js
+│   │   ├── isInt.js
+│   │   ├── isIP.js
+│   │   ├── isIPRange.js
+│   │   ├── isISBN.js
+│   │   ├── isISIN.js
+│   │   ├── isISO15924.js
+│   │   ├── isISO31661Alpha2.js
+│   │   ├── isISO31661Alpha3.js
+│   │   ├── isISO31661Numeric.js
+│   │   ├── isISO4217.js
+│   │   ├── isISO6346.js
+│   │   ├── isISO6391.js
+│   │   ├── isISO8601.js
+│   │   ├── isISRC.js
+│   │   ├── isISSN.js
+│   │   ├── isJSON.js
+│   │   ├── isJWT.js
+│   │   ├── isLatLong.js
+│   │   ├── isLength.js
+│   │   ├── isLicensePlate.js
+│   │   ├── isLocale.js
+│   │   ├── isLowercase.js
+│   │   ├── isLuhnNumber.js
+│   │   ├── isMACAddress.js
+│   │   ├── isMagnetURI.js
+│   │   ├── isMailtoURI.js
+│   │   ├── isMD5.js
+│   │   ├── isMimeType.js
+│   │   ├── isMobilePhone.js
+│   │   ├── isMongoId.js
+│   │   ├── isMultibyte.js
+│   │   ├── isNumeric.js
+│   │   ├── isOctal.js
+│   │   ├── isPassportNumber.js
+│   │   ├── isPort.js
+│   │   ├── isPostalCode.js
+│   │   ├── isRFC3339.js
+│   │   ├── isRgbColor.js
+│   │   ├── isSemVer.js
+│   │   ├── isSlug.js
+│   │   ├── isStrongPassword.js
+│   │   ├── isSurrogatePair.js
+│   │   ├── isTaxID.js
+│   │   ├── isTime.js
+│   │   ├── isULID.js
+│   │   ├── isUppercase.js
+│   │   ├── isURL.js
+│   │   ├── isUUID.js
+│   │   ├── isVariableWidth.js
+│   │   ├── isVAT.js
+│   │   ├── isWhitelisted.js
+│   │   ├── ltrim.js
+│   │   ├── matches.js
+│   │   ├── normalizeEmail.js
+│   │   ├── rtrim.js
+│   │   ├── stripLow.js
+│   │   ├── toBoolean.js
+│   │   ├── toDate.js
+│   │   ├── toFloat.js
+│   │   ├── toInt.js
+│   │   ├── trim.js
+│   │   ├── unescape.js
+│   │   └── whitelist.js
+│   └── index.js
+├── AGENTS.md
+├── bower.json
+├── build-browser.mjs
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── jsconfig.json
+├── LICENSE
+├── package.json
+├── SECURITY.md
+└── THREAT_MODEL.md
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "validator",
+  "description": "String validation and sanitization",
+  "version": "13.15.35",
+  "sideEffects": false,
+  "homepage": "https://github.com/validatorjs/validator.js",
+  "files": [
+    "index.js",
+    "es",
+    "lib",
+    "README.md",
+    "LICENSE",
+    "validator.js",
+    "validator.min.js"
+  ],
+  "keywords": [
+    "validator",
+    "validation",
+    "validate",
+    "sanitization",
+    "sanitize",
+    "sanitisation",
+    "sanitise",
+    "assert"
+  ],
+  "author": "Chris O'Hara <cohara87@gmail.com>",
+  "contributors": [
+    "Anthony Nandaa (https://github.com/profnandaa)"
+  ],
+  "main": "index.js",
+  "bugs": {
+    "url": "https://github.com/validatorjs/validator.js/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/validatorjs/validator.js.git"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.28.3",
+    "@babel/core": "^7.28.5",
+    "@babel/preset-env": "^7.28.5",
+    "@babel/register": "^7.28.3",
+    "@rollup/plugin-babel": "^6.1.0",
+    "babel-eslint": "^10.0.1",
+    "babel-plugin-add-module-exports": "^1.0.0",
+    "eslint": "^4.19.1",
+    "eslint-config-airbnb-base": "^12.1.0",
+    "eslint-plugin-import": "^2.11.0",
+    "mocha": "^6.2.3",
+    "npm-run-all": "^4.1.5",
+    "nyc": "^14.1.0",
+    "rimraf": "^3.0.0",
+    "rollup": "^4.53.2",
+    "timezone-mock": "^1.3.6",
+    "uglify-js": "^3.0.19"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "lint:fix": "eslint --fix src test",
+    "clean:node": "rimraf index.js lib",
+    "clean:es": "rimraf es",
+    "clean:browser": "rimraf validator*.js",
+    "clean": "run-p clean:*",
+    "minify": "uglifyjs validator.js -o validator.min.js  --compress --mangle --comments /Copyright/",
+    "build:browser": "node build-browser.mjs && npm run minify",
+    "build:es": "babel src -d es --env-name=es",
+    "build:node": "babel src -d .",
+    "build": "run-p build:*",
+    "pretest": "npm run build && npm run lint",
+    "test": "npm run test:ci",
+    "test:ci": "nyc --reporter=cobertura --reporter=text-summary mocha --require @babel/register --reporter dot --recursive"
+  },
+  "engines": {
+    "node": ">= 0.10"
+  },
+  "license": "MIT"
+}
+
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "name": "validator",
+  "description": "String validation and sanitization",
+  "version": "13.15.35",
+  "sideEffects": false,
+  "homepage": "https://github.com/validatorjs/validator.js",
+  "files": [
+    "index.js",
+    "es",
+    "lib",
+    "README.md",
+    "LICENSE",
+    "validator.js",
+    "validator.min.js"
+  ],
+  "keywords": [
+    "validator",
+    "validation",
+    "validate",
+    "sanitization",
+    "sanitize",
+    "sanitisation",
+    "sanitise",
+    "assert"
+  ],
+  "author": "Chris O'Hara <cohara87@gmail.com>",
+  "contributors": [
+    "Anthony Nandaa (https://github.com/profnandaa)"
+  ],
+  "main": "index.js",
+  "bugs": {
+    "url": "https://github.com/validatorjs/validator.js/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/validatorjs/validator.js.git"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.28.3",
+    "@babel/core": "^7.28.5",
+    "@babel/preset-env": "^7.28.5",
+    "@babel/register": "^7.28.3",
+    "@rollup/plugin-babel": "^6.1.0",
+    "babel-eslint": "^10.0.1",
+    "babel-plugin-add-module-exports": "^1.0.0",
+    "eslint": "^4.19.1",
+    "eslint-config-airbnb-base": "^12.1.0",
+    "eslint-plugin-import": "^2.11.0",
+    "mocha": "^6.2.3",
+    "npm-run-all": "^4.1.5",
+    "nyc": "^14.1.0",
+    "rimraf": "^3.0.0",
+    "rollup": "^4.53.2",
+    "timezone-mock": "^1.3.6",
+    "uglify-js": "^3.0.19"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "lint:fix": "eslint --fix src test",
+    "clean:node": "rimraf index.js lib",
+    "clean:es": "rimraf es",
+    "clean:browser": "rimraf validator*.js",
+    "clean": "run-p clean:*",
+    "minify": "uglifyjs validator.js -o validator.min.js  --compress --mangle --comments /Copyright/",
+    "build:browser": "node build-browser.mjs && npm run minify",
+    "build:es": "babel src -d es --env-name=es",
+    "build:node": "babel src -d .",
+    "build": "run-p build:*",
+    "pretest": "npm run build && npm run lint",
+    "test": "npm run test:ci",
+    "test:ci": "nyc --reporter=cobertura --reporter=text-summary mocha --require @babel/register --reporter dot --recursive"
+  },
+  "engines": {
+    "node": ">= 0.10"
+  },
+  "license": "MIT"
+}
+
+
+
+--- File: src/index.js ---
+import toDate from './lib/toDate';
+import toFloat from './lib/toFloat';
+import toInt from './lib/toInt';
+import toBoolean from './lib/toBoolean';
+import equals from './lib/equals';
+import contains from './lib/contains';
+import matches from './lib/matches';
+
+import isEmail from './lib/isEmail';
+import isURL from './lib/isURL';
+import isMACAddress from './lib/isMACAddress';
+import isIP from './lib/isIP';
+import isIPRange from './lib/isIPRange';
+import isFQDN from './lib/isFQDN';
+import isDate from './lib/isDate';
+import isTime from './lib/isTime';
+
+import isBoolean from './lib/isBoolean';
+import isLocale from './lib/isLocale';
+
+import isAbaRouting from './lib/isAbaRouting';
+import isAlpha, { locales as isAlphaLocales } from './lib/isAlpha';
+import isAlphanumeric, { locales as isAlphanumericLocales } from './lib/isAlphanumeric';
+import isNumeric from './lib/isNumeric';
+import isPassportNumber, { locales as passportNumberLocales } from './lib/isPassportNumber';
+import isPort from './lib/isPort';
+import isLowercase from './lib/isLowercase';
+import isUppercase from './lib/isUppercase';
+
+import isIMEI from './lib/isIMEI';
+
+import isAscii from './lib/isAscii';
+import isFullWidth from './lib/isFullWidth';
+import isHalfWidth from './lib/isHalfWidth';
+import isVariableWidth from './lib/isVariableWidth';
+import isMultibyte from './lib/isMultibyte';
+import isSemVer from './lib/isSemVer';
+import isSurrogatePair from './lib/isSurrogatePair';
+
+import isInt from './lib/isInt';
+import isFloat, { locales as isFloatLocales } from './lib/isFloat';
+import isDecimal from './lib/isDecimal';
+import isHexadecimal from './lib/isHexadecimal';
+import isOctal from './lib/isOctal';
+import isDivisibleBy from './lib/isDivisibleBy';
+
+import isHexColor from './lib/isHexColor';
+import isRgbColor from './lib/isRgbColor';
+import isHSL from './lib/isHSL';
+
+import isISRC from './lib/isISRC';
+
+import isIBAN, { locales as ibanLocales } from './lib/isIBAN';
+import isBIC from './lib/isBIC';
+
+import isMD5 from './lib/isMD5';
+import isHash from './lib/isHash';
+import isJWT from './lib/isJWT';
+
+import isJSON from './lib/isJSON';
+import isEmpty from './lib/isEmpty';
+
+import isLength from './lib/isLength';
+import isByteLength from './lib/isByteLength';
+
+import isULID from './lib/isULID';
+import isUUID from './lib/isUUID';
+import isMongoId from './lib/isMongoId';
+
+import isAfter from './lib/isAfter';
+import isBefore from './lib/isBefore';
+
+import isIn from './lib/isIn';
+
+import isLuhnNumber from './lib/isLuhnNumber';
+import isCreditCard from './lib/isCreditCard';
+import isIdentityCard from './lib/isIdentityCard';
+
+import isEAN from './lib/isEAN';
+import isISIN from './lib/isISIN';
+import isISBN from './lib/isISBN';
+import isISSN from './lib/isISSN';
+import isTaxID from './lib/isTaxID';
+
+import isMobilePhone, { locales as isMobilePhoneLocales } from './lib/isMobilePhone';
+
+import isEthereumAddress from './lib/isEthereumAddress';
+
+import isCurrency from './lib/isCurrency';
+
+import isBtcAddress from './lib/isBtcAddress';
+
+import { isISO6346, isFreightContainerID } from './lib/isISO6346';
+import isISO6391 from './lib/isISO6391';
+import isISO8601 from './lib/isISO8601';
+import isRFC3339 from './lib/isRFC3339';
+import isISO15924 from './lib/isISO15924';
+import isISO31661Alpha2 from './lib/isISO31661Alpha2';
+import isISO31661Alpha3 from './lib/isISO31661Alpha3';
+import isISO31661Numeric from './lib/isISO31661Numeric';
+import isISO4217 from './lib/isISO4217';
+
+import isBase32 from './lib/isBase32';
+import isBase58 from './lib/isBase58';
+import isBase64 from './lib/isBase64';
+import isDataURI from './lib/isDataURI';
+import isMagnetURI from './lib/isMagnetURI';
+import isMailtoURI from './lib/isMailtoURI';
+
+import isMimeType from './lib/isMimeType';
+
+import isLatLong from './lib/isLatLong';
+import isPostalCode, { locales as isPostalCodeLocales } from './lib/isPostalCode';
+
+import ltrim from './lib/ltrim';
+import rtrim from './lib/rtrim';
+import trim from './lib/trim';
+import escape from './lib/escape';
+import unescape from './lib/unescape';
+import stripLow from './lib/stripLow';
+import whitelist from './lib/whitelist';
+import blacklist from './lib/blacklist';
+import isWhitelisted from './lib/isWhitelisted';
+
+import normalizeEmail from './lib/normalizeEmail';
+import toString from './lib/util/toString';
+
+import isSlug from './lib/isSlug';
+import isLicensePlate from './lib/isLicensePlate';
+import isStrongPassword from './lib/isStrongPassword';
+
+import isVAT from './lib/isVAT';
+
+const version = '13.15.35';
+
+const validator = {
+  version,
+  toDate,
+  toFloat,
+  toInt,
+  toBoolean,
+  equals,
+  contains,
+  matches,
+  isEmail,
+  isURL,
+  isMACAddress,
+  isIP,
+  isIPRange,
+  isFQDN,
+  isBoolean,
+  isIBAN,
+  isBIC,
+  isAbaRouting,
+  isAlpha,
+  isAlphaLocales,
+  isAlphanumeric,
+  isAlphanumericLocales,
+  isNumeric,
+  isPassportNumber,
+  passportNumberLocales,
+  isPort,
+  isLowercase,
+  isUppercase,
+  isAscii,
+  isFullWidth,
+  isHalfWidth,
+  isVariableWidth,
+  isMultibyte,
+  isSemVer,
+  isSurrogatePair,
+  isInt,
+  isIMEI,
+  isFloat,
+  isFloatLocales,
+  isDecimal,
+  isHexadecimal,
+  isOctal,
+  isDivisibleBy,
+  isHexColor,
+  isRgbColor,
+  isHSL,
+  isISRC,
+  isMD5,
+  isHash,
+  isJWT,
+  isJSON,
+  isEmpty,
+  isLength,
+  isLocale,
+  isByteLength,
+  isULID,
+  isUUID,
+  isMongoId,
+  isAfter,
+  isBefore,
+  isIn,
+  isLuhnNumber,
+  isCreditCard,
+  isIdentityCard,
+  isEAN,
+  isISIN,
+  isISBN,
+  isISSN,
+  isMobilePhone,
+  isMobilePhoneLocales,
+  isPostalCode,
+  isPostalCodeLocales,
+  isEthereumAddress,
+  isCurrency,
+  isBtcAddress,
+  isISO6346,
+  isFreightContainerID,
+  isISO6391,
+  isISO8601,
+  isISO15924,
+  isRFC3339,
+  isISO31661Alpha2,
+  isISO31661Alpha3,
+  isISO31661Numeric,
+  isISO4217,
+  isBase32,
+  isBase58,
+  isBase64,
+  isDataURI,
+  isMagnetURI,
+  isMailtoURI,
+  isMimeType,
+  isLatLong,
+  ltrim,
+  rtrim,
+  trim,
+  escape,
+  unescape,
+  stripLow,
+  whitelist,
+  blacklist,
+  isWhitelisted,
+  normalizeEmail,
+  toString,
+  isSlug,
+  isStrongPassword,
+  isTaxID,
+  isDate,
+  isTime,
+  isLicensePlate,
+  isVAT,
+  ibanLocales,
+};
+
+export default validator;
+
+
+
+--- File: LICENSE ---
+Copyright (c) 2018 Chris O'Hara <cohara87@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+--- File: AGENTS.md ---
+# AGENTS.md
+
+This file provides guidance to AI coding agents working with this repository.
+
+## Project map
+
+- validator.js is a single-package npm project for string validation and sanitization.
+- `src/index.js` defines the public exports, and `src/lib` contains validators, sanitizers, normalizers, converters, static format data, and shared utilities.
+- `test/validators.test.js` contains most API tests; additional test files cover browser builds and individual utilities.
+- `README.md` is the primary public API reference. Update it when documented API behavior or options change.
+- `build-browser.js` creates the browser bundle. Babel creates the Node and ES module distributions.
+- `index.js`, `lib/`, `es/`, `validator.js`, and `validator.min.js` are generated. Do not edit or commit them manually.
+- The published package contains only the generated distributions, `README.md`, `LICENSE`, and package metadata listed in the `files` field of `package.json`.
+- validator.js has no runtime dependencies. The packages in `devDependencies` are used only to build, lint, and test the project.
+
+## Branching and pull requests
+
+- Normal changes target `master`.
+- Keep changes focused on the reported behavior. Avoid unrelated API, formatting, generated-file, or data-table changes.
+- Bug fixes should include a focused regression test that fails before the fix and passes afterward.
+- Follow the style of recent commit and pull-request titles; the repository does not define a separate title convention in `CONTRIBUTING.md`.
+
+## Install and build
+
+- Use npm for the official build and test path.
+- Install development dependencies with `npm install --legacy-peer-deps`, as documented in `CONTRIBUTING.md` and used by CI.
+- Prefer the latest Node.js LTS release for local development. When adding syntax or runtime APIs, follow the compatibility range declared in `package.json` and verify compatibility with the Node.js versions supported by CI.
+- Run `npm run build` to generate the Node, ES module, and browser distributions.
+- Do not infer a source change from generated output alone; inspect the corresponding file under `src/`.
+
+## Test
+
+- `npm test` is the broad local check. Its `pretest` lifecycle builds every distribution and runs ESLint before the Mocha suite.
+- `npm run lint` checks `src/` and `test/`.
+- `npm run build` builds all published forms without running the tests.
+- For a focused Mocha run, use `npm test -- --grep '<test name>'`; retain the broad `npm test` run before considering a code change complete.
+- Tests use Mocha, Babel, and nyc. Coverage output under `coverage/` and `.nyc_output/` is generated and should not be committed.
+- When changing a shared helper, identify and test its public callers. A helper-level test alone does not establish public API behavior.
+- When changing behavior represented in multiple distributions, verify the source implementation and the relevant generated form rather than editing generated files.
+- If a command fails during setup, distinguish dependency, Node-version, filesystem, and tooling failures from product-code failures before changing source.
+
+## Change discipline
+
+- Preserve documented behavior and compatibility outside the stated scope of a change.
+- Prefer the smallest root-cause fix over special-casing a reported input.
+- Keep static locale and format data changes separate from algorithm changes when practical.
+- Do not update generated distributions manually; building and publishing generate them from `src/`.
+- Do not commit, push, publish a package or advisory, open an issue or pull request, or disclose private security material unless explicitly authorized.
+
+## Documentation and threat model
+
+- Update `README.md` when a public API, option, return contract, or documented limitation changes.
+- Read `SECURITY.md` for the supported-version and vulnerability-reporting policy.
+- Read `THREAT_MODEL.md` before triaging a suspected vulnerability.
+- Do not place private advisories, unpublished findings, reporter information, or private bug-hunt results in public documentation.
+
+## Security analysis
+
+- Before describing a finding as novel, check open and closed issues, pull requests, published advisories, available approved private advisory material, tests, documentation, changelog entries, and relevant source history.
+- Prefer rejecting speculative candidates over presenting unsupported security conclusions.
+
+## Security reproduction standards
+
+- Start from a documented or reasonably supported public API invocation. An internal-helper test alone does not demonstrate public behavior unless that helper is itself public.
+- State the exact arguments, options, environment, expected documented behavior, observed behavior, independent security effect, and relevant preconditions.
+- Add a focused regression test that expresses the expected correct behavior rather than an incidental implementation detail.
+- Run the test against the unchanged implementation and confirm that it fails for the stated reason. If the behavior does not reproduce, stop and report the evidence instead of modifying source.
+- After a fix, confirm that the focused test passes and run `npm test` to check the generated builds, lint, and existing test suite.
+- Keep reproductions safe, local, bounded, self-contained, and readable. Do not contact external targets or run unbounded denial-of-service payloads.
+- Report the root cause, files changed, before-and-after results, compatibility effects, assumptions, and remaining limitations.
+
+
+
+--- File: bower.json ---
+{
+  "name": "validator-js",
+  "main": "validator.js",
+  "homepage": "https://github.com/validatorjs/validator.js",
+  "authors": [
+    "Chris O'Hara <cohara87+gh@gmail.com>"
+  ],
+  "description": "String validation and sanitization",
+  "license": "MIT",
+  "ignore": [
+    "**/.*",
+    "index.js",
+    "build*.js",
+    "package.json",
+    "node_modules",
+    "bower_components",
+    "test"
+  ]
+}
+
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+## Supported Versions
+
+In the case of a confirmed security issue, only the current version of validator is guaranteed to be patched.
+
+## Reporting a Vulnerability
+
+**Please don't disclose security-related issues publicly.**
+
+Report the security issue to the Node.js Security Working Group through the [HackerOne program](https://hackerone.com/nodejs-ecosystem) for ecosystem modules on npm, or to [Snyk Security Team](https://snyk.io/vulnerability-disclosure). They will help triage the security issue and work with all involved parties to remediate and release a fix.
+
+
+
+--- File: CHANGELOG.md ---
+# 13.15.35
+
+### Fixes, New Locales and Enhancements
+
+- [#2663](https://github.com/validatorjs/validator.js/pull/2663) `isISO31661Alpha2`/`isISO31661Alpha3`: add support for Kosovo (`XK` / `XXK`) @johanpoirier-d4
+- [#2661](https://github.com/validatorjs/validator.js/pull/2661) `isHexColor`: ignore non-object options @yuna0831
+- `isTaxID`
+  - [#2644](https://github.com/validatorjs/validator.js/pull/2644) improve `pt-BR` locale by adding support for alphanumeric CNPJ format @easedu
+  - [#2675](https://github.com/validatorjs/validator.js/pull/2675) improve `pt-BR` locale by adding support for formatted CPF values @easedu
+- [#2643](https://github.com/validatorjs/validator.js/pull/2643) `isPassportNumber`: improve `MX` locale @jesroffrouk
+- [#2676](https://github.com/validatorjs/validator.js/pull/2676) `isMobilePhone`: add `fr-DJ` locale @Kartikeya-guthub
+- [#2682](https://github.com/validatorjs/validator.js/pull/2682) `isPostalCode`: add `MC` locale @moogblob
+- [#2690](https://github.com/validatorjs/validator.js/pull/2690) `isJSON`: allow any valid JSON value to pass @relu91
+- [#2693](https://github.com/validatorjs/validator.js/pull/2693) `isSlug`: restrict allowed characters to valid slug charset @Shrawak
+- **Doc fixes and others:**
+  - [#2658](https://github.com/validatorjs/validator.js/pull/2658) @Manaskarthik28
+  - [#2592](https://github.com/validatorjs/validator.js/pull/2592) @noritaka1166
+  - [#2591](https://github.com/validatorjs/validator.js/pull/2591) @noritaka1166
+
+# 13.15.26
+
+### Fixes, New Locales and Enhancements
+
+- [#2535](https://github.com/validatorjs/validator.js/pull/2535) `isHexColor`: add `require_hashtag` option @Numbers0689
+- [#2633](https://github.com/validatorjs/validator.js/pull/2633) `isURL`: handle possible bypass with URL-encoded content @WikiRik
+- [#2634](https://github.com/validatorjs/validator.js/pull/2634) `isIBAN`: improve `IR` locale @ds1371dani
+- **Doc fixes and others:**
+  - [#2640](https://github.com/validatorjs/validator.js/pull/2640) @WikiRik
+
+# 13.15.23
+
+### Fixes, New Locales and Enhancements
+
+- **Doc fixes and others:**
+  - [#2631](https://github.com/validatorjs/validator.js/pull/2631) @WikiRik
+
+# 13.15.22
+
+### Fixes, New Locales and Enhancements
+
+- [#2622](https://github.com/validatorjs/validator.js/pull/2622) `isURL`: fix regression with hostnames with ports @mbtools
+- [#2616](https://github.com/validatorjs/validator.js/pull/2616) `isLength`: improve handling Unicode variation selectors @koral--
+- **Doc fixes and others:**
+  - [#2621](https://github.com/validatorjs/validator.js/pull/2621) @mbtools
+
+# 13.15.20
+
+### Fixes, New Locales and Enhancements
+
+- [#2556](https://github.com/validatorjs/validator.js/pull/2556) `isMobilePhone`: add `ar-QA` locale @WardKhaddour
+- [#2576](https://github.com/validatorjs/validator.js/pull/2576) `isAlpha`/`isAlphanuneric`: add Indic locales (`ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `gu-IN`, `pa-IN`, `or-IN`) @avadootharajesh
+- [#2574](https://github.com/validatorjs/validator.js/pull/2574) `isBase64`: improve padding regex @KrayzeeKev
+- [#2584](https://github.com/validatorjs/validator.js/pull/2584) `isVAT`: improve `FR` locale @iamAmer
+- [#2608](https://github.com/validatorjs/validator.js/pull/2608) `isURL`: improve protocol detection. Resolves CVE-2025-56200 @theofidry
+- **Doc fixes and others:**
+  - [#2563](https://github.com/validatorjs/validator.js/pull/2563) @stoneLeaf
+  - [#2581](https://github.com/validatorjs/validator.js/pull/2581) @camillobruni
+
+# 13.15.15
+
+### Fixes, New Locales and Enhancements
+
+- `isMobilePhone`
+  - [#2514](https://github.com/validatorjs/validator.js/pull/2514) improve `el-CY` locale @rezk2ll
+  - [#2512](https://github.com/validatorjs/validator.js/pull/2512) improve `pt-AO` locale @renaldodev
+  - [#2502](https://github.com/validatorjs/validator.js/pull/2502) improve `ar-OM` locale @tomcastro
+- [#2089](https://github.com/validatorjs/validator.js/pull/2089) `isIP`: allow usage of option object @pixelbucket-dev
+- [#2526](https://github.com/validatorjs/validator.js/pull/2526) `isPassportNumber`: improve `CA` locale @evanbechtol
+- [#2491](https://github.com/validatorjs/validator.js/pull/2491) `isBase64`: improve validation based on RFC4648 @aseyfpour
+- [#2479](https://github.com/validatorjs/validator.js/pull/2479) `isPostalCode`: improve `FR` locale @Rajput-Balram
+- [#2088](https://github.com/validatorjs/validator.js/pull/2088) `isBefore`: allow usage of option object @pixelbucket-dev
+- [#2346](https://github.com/validatorjs/validator.js/pull/2346) `isRgbColor`: allow second digit in rgba alpha value @controlol
+- [#2453](https://github.com/validatorjs/validator.js/pull/2453) `isIP`: improve IPv6 regex @ShreySinha02
+- [#2052](https://github.com/validatorjs/validator.js/pull/2052) `isPostalCode`: add `PK` locale @mateeni-dev
+- [#2529](https://github.com/validatorjs/validator.js/pull/2529) `isPostalCode`: improve `TW` locale @Crocsx
+- [#2550](https://github.com/validatorjs/validator.js/pull/2550) `isPassportNumber`: improve `US` locale @yitzchak-schechter
+- [#2553](https://github.com/validatorjs/validator.js/pull/2553) `isUUID`: add `loose` option @bc-m
+- [#2551](https://github.com/validatorjs/validator.js/pull/2551) `isPostalCode`: add `BD` locale @tanvirrb
+- [#2555](https://github.com/validatorjs/validator.js/pull/2555) `isLicensePlate`: improve `pt-PT` locale @castrosu
+- **Doc fixes and others:**
+  - [#2372](https://github.com/validatorjs/validator.js/pull/2372) @EmersonRabelo
+  - [#2538](https://github.com/validatorjs/validator.js/pull/2538) @WikiRik
+  - [#2539](https://github.com/validatorjs/validator.js/pull/2539) @WikiRik
+  - [#2540](https://github.com/validatorjs/validator.js/pull/2540) @WikiRik
+  - [#2549](https://github.com/validatorjs/validator.js/pull/2549) @WikiRik
+  - [#2537](https://github.com/validatorjs/validator.js/pull/2537) @sgress454
+
+# 13.15.0
+
+### New Features / Validators
+
+- [#2399](https://github.com/validatorjs/validator.js/pull/2399) `isISO31661Numeric` @RobinvanderVliet
+- [#2294](https://github.com/validatorjs/validator.js/pull/2294) `isULID` @arafatkn
+- [#2215](https://github.com/validatorjs/validator.js/pull/2215) `isISO15924` @xDivisionByZerox
+
+### Fixes, New Locales and Enhancements
+
+- `isMobilePhone`
+  - [#2395](https://github.com/validatorjs/validator.js/pull/2395) add `es-GT` locale @ignaciosuarezquilis
+  - [#1971](https://github.com/validatorjs/validator.js/pull/1971) improve `en-GB` locale @ihmpavel
+  - [#2359](https://github.com/validatorjs/validator.js/pull/2359) improve `uk-UA` locale @arttiger
+  - [#2350](https://github.com/validatorjs/validator.js/pull/2350) improve `ky-KG` locale @sadraliev
+  - [#2482](https://github.com/validatorjs/validator.js/pull/2482) improve `en-ZM` locale @sonikishan
+  - [#2362](https://github.com/validatorjs/validator.js/pull/2362) improve `en-GH` locale @NanaAb-116
+  - [#2500](https://github.com/validatorjs/validator.js/pull/2500) add `mk-MK` locale @eshward95
+  - [#2534](https://github.com/validatorjs/validator.js/pull/2534) improve `sq-AL` locale @nichoola
+- [#2406](https://github.com/validatorjs/validator.js/pull/2406) `isBtcAddress` support all address formats and testnets @madoke
+- [#2339](https://github.com/validatorjs/validator.js/pull/2339) `isIBAN` improve `VG` regex @ST-DDT
+- [#2332](https://github.com/validatorjs/validator.js/pull/2332) `isISO4217` update currency codes @cbodtorf
+- [#2291](https://github.com/validatorjs/validator.js/pull/2291) `isIdentityCard` add `PK` locale @Daniyal-Qureshi
+- [#2414](https://github.com/validatorjs/validator.js/pull/2414) `isEmail` fix blacklist_chars @keshavlingala
+- [#2416](https://github.com/validatorjs/validator.js/pull/2416) `isInt`/`isFloat` handle undefined and null values @Daniyal-Qureshi
+- [#2415](https://github.com/validatorjs/validator.js/pull/2415) `isPostalCode` add `CO` locale @jorgevrgs
+- [#2404](https://github.com/validatorjs/validator.js/pull/2404) `isPassportNumber` export `passportNumberLocales` @derekparnell
+- [#2029](https://github.com/validatorjs/validator.js/pull/2029) `isRgbColor` add `allowSpaces` option @a-h-i
+- [#2421](https://github.com/validatorjs/validator.js/pull/2421) `isUUID` require valid variant field and require RFC9562 UUID in version `all` @broofa
+- [#2439](https://github.com/validatorjs/validator.js/pull/2439) `isURL` add `max_allowed_length` option @pinkiesky
+- [#2437](https://github.com/validatorjs/validator.js/pull/2437) `isEmail` reject starting with double quotes @code0emperor
+- [#2333](https://github.com/validatorjs/validator.js/pull/2333) `isLicensePlate` add `en-SG` locale @Sabarinathan07
+- [#2441](https://github.com/validatorjs/validator.js/pull/2441) `normalizeEmail` add `yandex_convert_yandexru` option @AayushGH
+- [#2443](https://github.com/validatorjs/validator.js/pull/2443) `isDate` return false instead of Error in certain cases @pano9000
+- [#2474](https://github.com/validatorjs/validator.js/pull/2474) `isLength` add `discreteLengths` option @Suven-p
+- [#2481](https://github.com/validatorjs/validator.js/pull/2481) `isDate` disallow mismatching length in `strictMode` @sonikishan
+- [#2492](https://github.com/validatorjs/validator.js/pull/2492) `isISO6346` set check digit to 0 if remainder is 10 @joelcuy
+- [#2493](https://github.com/validatorjs/validator.js/pull/2493) `isPostalCode` improve `BR` locale @ticmaisdev
+- [#2494](https://github.com/validatorjs/validator.js/pull/2494) `isEmail` allow regexp in `host_whitelist` and `host_blacklist` @weikangchia
+- [#2518](https://github.com/validatorjs/validator.js/pull/2518) `isIBAN` improve `IE`/`PS` regex @Tarasz57
+- **Doc fixes and others:**
+  - [#2402](https://github.com/validatorjs/validator.js/pull/2402) @BibhushanKarki
+  - [#2394](https://github.com/validatorjs/validator.js/pull/2394) @RobinvanderVliet
+  - [#1732](https://github.com/validatorjs/validator.js/pull/1732) @alguerocode
+  - [#2413](https://github.com/validatorjs/validator.js/pull/2413) @rubiin
+  - [#2408](https://github.com/validatorjs/validator.js/pull/2408) @profnandaa
+  - [#2411](https://github.com/validatorjs/validator.js/pull/2411) @rubiin
+  - [#2325](https://github.com/validatorjs/validator.js/pull/2325) @ovarn
+  - [#2418](https://github.com/validatorjs/validator.js/pull/2418) @ihmpavel
+  - [#2323](https://github.com/validatorjs/validator.js/pull/2323) @ovarn
+  - [#2423](https://github.com/validatorjs/validator.js/pull/2423) @rubiin
+  - [#2409](https://github.com/validatorjs/validator.js/pull/2409) @profnandaa
+  - [#2442](https://github.com/validatorjs/validator.js/pull/2442) @pano9000
+
+# 13.12.0
+
+### New Features / Validators
+
+- [#2143](https://github.com/validatorjs/validator.js/pull/2143) `isAbaRouting` @songyuew
+
+### Fixes, New Locales and Enhancements
+
+- [#2207](https://github.com/validatorjs/validator.js/pull/2207) `isLicensePlate` add Pakistani `en-PK` locale @anasshakil
+- [#2208](https://github.com/validatorjs/validator.js/issues/2208) `isPort` fix invalid leading zeros @anasshakil
+- [#2224](https://github.com/validatorjs/validator.js/pull/2224) `isTaxID` added Argentina `es-AR` locale @estefrare
+- [#2257](https://github.com/validatorjs/validator.js/pull/2257) `isDate` timezone offset fix @tomaspanek
+- [#2265](https://github.com/validatorjs/validator.js/pull/2265) `isPassportNumber` added `ZA` locale @GMorris-professional
+- `isMobilePhone`:
+  - [#2267](https://github.com/validatorjs/validator.js/pull/2267) added `en-MW` locale @SimranSiddiqui
+  - [#2140](https://github.com/validatorjs/validator.js/pull/2140) fix `am-AM` locale @AlexKrupko
+- [#2271](https://github.com/validatorjs/validator.js/pull/2271) `isPostalAddress` fix `NL` locale @RobinvanderVliet
+- [#2273](https://github.com/validatorjs/validator.js/pull/2273) `isISO4217` add `SLE` currency @urg
+- [#2278](https://github.com/validatorjs/validator.js/pull/2278) `isStrongPassword` fix symbolRegex to include `\` @nandavikas
+- [#2279](https://github.com/validatorjs/validator.js/pull/2279) `isVAT` fixed `KZ` locale @MatthieuLemoine
+- [#2285](https://github.com/validatorjs/validator.js/pull/2285) `isAlpha`, `isAlphanumeric` added `eo` locale @RobinvanderVliet
+- [#2320](https://github.com/validatorjs/validator.js/pull/2320) `isIBAN` add Algeria `DZ` locale @thibault-lr
+- [#2343](https://github.com/validatorjs/validator.js/pull/2343) `isVAT`improve `AU` locale @matthewberryman
+- [#2345](https://github.com/validatorjs/validator.js/pull/2345) `isUUID` add support for v7 @ruscon
+- [#2358](https://github.com/validatorjs/validator.js/pull/2358) `isTaxID` add Ukraine `uk-UA` locale @arttiger
+- [#2381](https://github.com/validatorjs/validator.js/pull/2381) `isDate` disallow hiphen before year @Sumit-tech-joshi
+- **Doc fixes and others:**
+  - [#2276](https://github.com/validatorjs/validator.js/pull/2276) @meyfa
+  - [#2341](https://github.com/validatorjs/validator.js/pull/2341) @WikiRik
+  - [#2364](https://github.com/validatorjs/validator.js/pull/2364) @rubiin
+  - [#2368](https://github.com/validatorjs/validator.js/pull/2368) @ZhulinskiiDanil
+  - [#2371](https://github.com/validatorjs/validator.js/pull/2371) @devmanbud
+  - [#2386](https://github.com/validatorjs/validator.js/pull/2386) @alinaghale88
+
+# 13.11.0
+
+### New Features / Validators
+
+- [#2144](https://github.com/validatorjs/validator.js/pull/2144) `isFreightContainerID`: for shipping containers IDs @songyuew
+- [#2188](https://github.com/validatorjs/validator.js/pull/2188) `isMailtoURI` @uksarkar
+
+### Fixes, New Locales and Enhancements
+
+- [#2025](https://github.com/validatorjs/validator.js/pull/2025) `isIBAN` add `MA` locale @lroudge
+- [#2117](https://github.com/validatorjs/validator.js/pull/2117) `isCreditCard` refactor @pano9000
+- [#2189](https://github.com/validatorjs/validator.js/pull/2189) `isLocale` add support for more language tags @kwahome
+- [#2203](https://github.com/validatorjs/validator.js/pull/2203) `isVAT` for `CU` @jimmyorpheus
+- [#2217](https://github.com/validatorjs/validator.js/pull/2217) `isJWT` @Prathamesh061
+- [#2222](https://github.com/validatorjs/validator.js/pull/2222) `IsFQDN` test enhancements @aalekhpatel07
+- [#2226](https://github.com/validatorjs/validator.js/pull/2226) `isAlpha`, `isAlphanumeric` for `kk-KZ` @BekStar7
+- [#2229](https://github.com/validatorjs/validator.js/pull/2229) `isEmail` support `allow_underscores` @guspower
+- [#2231](https://github.com/validatorjs/validator.js/pull/2231) `isDate` enhance Date declaration compatibility across multiple environments @CiprianS
+- [#2235](https://github.com/validatorjs/validator.js/pull/2235) `isIBAN` add white and blacklist options to the isIBAN validator @edilson
+- [#2237](https://github.com/validatorjs/validator.js/pull/2237) `isEmail` do not allow non-breaking space in user part @jeremy21212121
+- `isMobilePhone`:
+  - [#2175](https://github.com/validatorjs/validator.js/pull/2175) `so-SO` @ohersi
+  - [#2176](https://github.com/validatorjs/validator.js/pull/2176) `fr-CF` @cheboi
+  - [#2197](https://github.com/validatorjs/validator.js/pull/2197) `es-CU` @klaframboise
+  - [#2202](https://github.com/validatorjs/validator.js/pull/2202) `pl-PL` @czerwony03
+  - [#2209](https://github.com/validatorjs/validator.js/pull/2209) `fr-WF` @aidos42
+  - [#2246](https://github.com/validatorjs/validator.js/pull/2246) `ar-SD` @Hussienma
+
+# 13.9.0
+
+### New Features / Validators
+
+- [#1892](https://github.com/validatorjs/validator.js/pull/1892) `isISO6391`: add ISO 639-1 validator @braaar
+- [#1974](https://github.com/validatorjs/validator.js/pull/1974) `isLuhnNumber` @ST-DDT
+
+### Fixes and Enhancements
+
+- [#1865](https://github.com/validatorjs/validator.js/pull/1865) `isMACAddress`: add EUI-validation @WikiRik @tux-tn
+- [#1888](https://github.com/validatorjs/validator.js/pull/1888) `isBase32`: add option for Crockford's base32 alternative @BigOsvaap
+- [#1916](https://github.com/validatorjs/validator.js/pull/1916) `isDataURI`: fix mediaType format @temoffey
+- [#1920](https://github.com/validatorjs/validator.js/pull/1920) `isEmail`: add `host_whitelist` option @poor-coder
+- [#1939](https://github.com/validatorjs/validator.js/pull/1939) `isFQDN`: fix `allow_numeric_tld` option @BigOsvaap
+- [#1962](https://github.com/validatorjs/validator.js/pull/1962) `isIP`: refactor @UnKnoWn-Consortium
+- [#1967](https://github.com/validatorjs/validator.js/pull/1967) `isLength` @ikkyu-3
+- [#1992](https://github.com/validatorjs/validator.js/pull/1992) `isMagnetURI` @Rhilip @tux-tn
+- [#1995](https://github.com/validatorjs/validator.js/pull/1995) `isURL`: fix check for host @mortbauer
+- [#2008](https://github.com/validatorjs/validator.js/pull/2008) `isCreditCard` @brianwhaley
+- [#2075](https://github.com/validatorjs/validator.js/pull/2075) `isAfter`: allow usage of option object @WikiRik
+- [#2114](https://github.com/validatorjs/validator.js/pull/2114) `isRgbColor` @pano9000
+- [#2122](https://github.com/validatorjs/validator.js/pull/2122) `isDataURI`: fix MIME types with underscores @pano9000
+- [#2148](https://github.com/validatorjs/validator.js/pull/2148) `isStrongPassword` @sandmule
+- [#2157](https://github.com/validatorjs/validator.js/pull/2157) `isISBN`: allow usage of option object @WikiRik
+- [#2170](https://github.com/validatorjs/validator.js/pull/2170) `isEmail`: fix `ignore_max_length` for FQDN @sakhmedbayev
+- [#2020](https://github.com/validatorjs/validator.js/pull/2170) `isFloat`: fix comma(,) passing as float @frederike-ramin
+
+- Documentation fixes:
+
+  - [#1860](https://github.com/validatorjs/validator.js/pull/1860) @leonardovillela
+  - [#1861](https://github.com/validatorjs/validator.js/pull/1860) @tux-tn
+  - [#1957](https://github.com/validatorjs/validator.js/pull/1957) @tfilo
+  - [#2010](https://github.com/validatorjs/validator.js/pull/2010) @marcelozarate
+  - [#2107](https://github.com/validatorjs/validator.js/pull/2107) @pano9000
+  - [#2160](https://github.com/validatorjs/validator.js/pull/2160) @WikiRik
+
+- Code Refactors:
+  - [#1942](https://github.com/validatorjs/validator.js/pull/1942) @CommanderRoot
+  - [#1975](https://github.com/validatorjs/validator.js/pull/1975) @fedeci
+  - [#2137](https://github.com/validatorjs/validator.js/pull/2137) [#2132](https://github.com/validatorjs/validator.js/pull/2132) @pano9000
+
+### New and Improved Locales
+
+- `isAlpha`, `isAlphanumeric`:
+
+  - [#1678](https://github.com/validatorjs/validator.js/pull/1678) `bn-BD` @rak810
+  - [#1996](https://github.com/validatorjs/validator.js/pull/1996) `si-LK` @melkorCBA
+  - [#2014](https://github.com/validatorjs/validator.js/pull/2014) `ja-JP` @starcharles
+  - [#1995](https://github.com/validatorjs/validator.js/pull/1995) `ko-KR` @Dongkyuuuu
+
+- `isBIC`:
+
+  - [#2046](https://github.com/validatorjs/validator.js/pull/2046) `XK` @import-brain
+
+- `isIdentityCard`:
+
+  - [#2142](https://github.com/validatorjs/validator.js/pull/2142) `hk-HK` @Dongkyuuuu
+
+- `isMobilePhone`:
+
+  - [#1813](https://github.com/validatorjs/validator.js/pull/1813) `my-MM`, @ferdousulhaque
+  - [#1868](https://github.com/validatorjs/validator.js/pull/1868) `de-DE`, @thomaschaaf
+  - [#1896](https://github.com/validatorjs/validator.js/pull/1896) `en-LS`, @DevilsAutumn
+  - [#1897](https://github.com/validatorjs/validator.js/pull/1897) `el-CY`, @ikerasiotis
+  - [#1909](https://github.com/validatorjs/validator.js/pull/1909) `es-NI`, @ajGingrich
+  - [#1910](https://github.com/validatorjs/validator.js/pull/1910) `az-AZ`, @shaanaliyev
+  - [#1922](https://github.com/validatorjs/validator.js/pull/1922) `ir-IR`, @ArashST79
+  - [#1924](https://github.com/validatorjs/validator.js/pull/1924) `ky-KG`, @arsalanfiroozi
+  - [#1925](https://github.com/validatorjs/validator.js/pull/1925) `ar-YE`, `ar-EH`, `fa-AF`, @Mustafiz04
+  - [#1932](https://github.com/validatorjs/validator.js/pull/1932) `ro-MD`, @mik7up
+  - [#1940](https://github.com/validatorjs/validator.js/pull/1940) `ar-YE`, `en-BS`, @savannahvaith
+  - [#1952](https://github.com/validatorjs/validator.js/pull/1952) `ka-GE`, @avkvak
+  - [#1964](https://github.com/validatorjs/validator.js/pull/1964) [#1951](https://github.com/validatorjs/validator.js/pull/1951) `pt-BR`, @jhcaiafa @matheusnascgomes
+  - [#1983](https://github.com/validatorjs/validator.js/pull/1983) `es-HN`, @ademyan05
+  - [#1985](https://github.com/validatorjs/validator.js/pull/1985) `nl-AW`, @adida948
+  - [#1986](https://github.com/validatorjs/validator.js/pull/1986) `en-JM`, @ademyan05
+  - [#1993](https://github.com/validatorjs/validator.js/pull/1993) `mn-MN`, @rksp25
+  - [#1997](https://github.com/validatorjs/validator.js/pull/1997) `fr-BJ`, @rkuma552 @rksp25
+  - [#2001](https://github.com/validatorjs/validator.js/pull/2001) `mg-MG`, @ShivangiRai1310
+  - [#2002](https://github.com/validatorjs/validator.js/pull/2002) `en-PG`, @kai2128
+  - [#2004](https://github.com/validatorjs/validator.js/pull/2004) `en-AG`, @jiaweilow
+  - [#2007](https://github.com/validatorjs/validator.js/pull/2007) `en-AI`, @elaine1129
+  - [#2011](https://github.com/validatorjs/validator.js/pull/2011) `en-KN`, @Eelyneee
+  - [#2041](https://github.com/validatorjs/validator.js/pull/2041) `fr-CD`, @coolbeatz71
+  - [#2084](https://github.com/validatorjs/validator.js/pull/2084) `en-SS`, @cheboi
+  - [#2109](https://github.com/validatorjs/validator.js/pull/2109) `dv-MV`, @pano9000
+  - [#2129](https://github.com/validatorjs/validator.js/pull/2129) `en-HN`, @WikiRik
+  - [#2148](https://github.com/validatorjs/validator.js/pull/2148) `ar-KW`, @Yazan-KE @WikiRik
+  - [#2112](https://github.com/validatorjs/validator.js/pull/2112) `el-GR`, @pano9000
+  - [#2116](https://github.com/validatorjs/validator.js/pull/2116) `en-BM`, @pano9000
+  - [#2155](https://github.com/validatorjs/validator.js/pull/2155) `ms-MY`, @pano9000
+  - [#2156](https://github.com/validatorjs/validator.js/pull/2156) `ro-RO`, @pano9000
+
+- `isLicensePlate`:
+
+  - [#1665](https://github.com/validatorjs/validator.js/pull/1665) `sv-SE`, @elmaxe
+  - [#1895](https://github.com/validatorjs/validator.js/pull/1895) `hu-HU`, @szabolcstarnai
+  - [#1944](https://github.com/validatorjs/validator.js/pull/1944) `en-NI`, @NishantJS
+  - [#1945](https://github.com/validatorjs/validator.js/pull/1945) `de-DE`, @bennetfabian
+  - [#1945](https://github.com/validatorjs/validator.js/pull/1945) `de-DE`, @bennetfabian
+  - [#2103](https://github.com/validatorjs/validator.js/pull/2103) `es-AR`, @alvarocastro
+
+- `isPassportNumber`:
+
+  - [#1515](https://github.com/validatorjs/validator.js/pull/1515) `JM`,`KZ`,`LI`,`NZ` @JuanFML
+  - [#1814](https://github.com/validatorjs/validator.js/pull/1814) `TH` @TonPC64 @braaar
+  - [#2061](https://github.com/validatorjs/validator.js/pull/2061) `AZ` @djeks922
+  - [#2073](https://github.com/validatorjs/validator.js/pull/2073) `PH`,`PK` @digambar-t7
+
+- `isPostalCode`:
+
+  - [#1951](https://github.com/validatorjs/validator.js/pull/1951) `BA`, @matheusnascgomes
+  - [#2134](https://github.com/validatorjs/validator.js/pull/2134) `BY`, @pano9000
+  - [#2136](https://github.com/validatorjs/validator.js/pull/2136) `IR`, @pano9000
+
+- `isTaxID`:
+  - [#1867](https://github.com/validatorjs/validator.js/pull/1867) `en-CA`, @boonya
+  - [#1989](https://github.com/validatorjs/validator.js/pull/1989) `'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'EL', 'HU', 'IE', 'LV', 'LT', 'LU', 'MT', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'AL', 'MK', 'AU', 'BY', 'CA', 'IS', 'IN', 'ID', 'IL', 'KZ', 'NZ', 'NG', 'NO', 'PH', 'RU', 'SM', 'SA', 'RS', 'CH', 'TR', 'UA', 'UZ', 'AR', 'BO', 'BR', 'CL', 'CO', 'CR', 'EC', 'SV', 'GT', 'HN', 'MX', 'NI', 'PA', 'PY', 'PE', 'DO', 'UY', 'VE'` @Dev1lDragon
+
+## 13.7.0
+
+### New Features
+
+- [#1706](https://github.com/validatorjs/validator.js/pull/1706) `isISO4217`, currency code validator @jpaya17
+
+### Fixes and Enhancements
+
+- [#1647](https://github.com/validatorjs/validator.js/pull/1647) `isFQDN`: add `allow_wildcard` option @fasenderos
+- [#1654](https://github.com/validatorjs/validator.js/pull/1654) `isRFC3339`: Disallow prepended and appended strings to RFC 3339 date-time @jmacmahon
+- [#1658](https://github.com/validatorjs/validator.js/pull/1658) maintenance: increase code coverage @tux-tn
+- [#1669](https://github.com/validatorjs/validator.js/pull/1669) `IBAN` export list of country codes that implement IBAN @dror-heller @fedeci
+- [#1676](https://github.com/validatorjs/validator.js/pull/1676) `isBoolean`: add `loose` option @brybrophy
+- [#1697](https://github.com/validatorjs/validator.js/pull/1697) maintenance: fix npm installation error @rubiin
+- [#1708](https://github.com/validatorjs/validator.js/pull/1708) `isISO31661Alpha3`: perf @jpaya17
+- [#1711](https://github.com/validatorjs/validator.js/pull/1711) `isDate`: allow users to strictly validate dates with `.` as delimiter @flymans
+- [#1715](https://github.com/validatorjs/validator.js/pull/1715) `isCreditCard`: fix for Union Pay cards @shreyassai123
+- [#1718](https://github.com/validatorjs/validator.js/pull/1718) `isEmail`: replace all dots in GMail length validation @DasDingGehtNicht
+- [#1721](https://github.com/validatorjs/validator.js/pull/1721) `isURL`: add `allow_fragments` and `allow_query_components` @cowboy-bebug
+- [#1724](https://github.com/validatorjs/validator.js/pull/1724) `isISO31661Alpha2`: perf @jpaya17
+- [#1730](https://github.com/validatorjs/validator.js/pull/1730) `isMagnetURI` @tux-tn
+- [#1738](https://github.com/validatorjs/validator.js/pull/1738) `rtrim`: remove regex to prevent ReDOS attack @tux-tn
+- [#1747](https://github.com/validatorjs/validator.js/pull/1747) maintenance: run scripts in parallel for build and clean @sachinraja
+- [#1748](https://github.com/validatorjs/validator.js/pull/1748) `isURL`: higher priority to `whitelist` @deepanshu2506
+- [#1751](https://github.com/validatorjs/validator.js/pull/1751) `isURL`: allow url with colon and no port @MatteoPierro
+- [#1777](https://github.com/validatorjs/validator.js/pull/1777) `isUUID`: fix for `null` version argument @theteladras
+- [#1799](https://github.com/validatorjs/validator.js/pull/1799) `isFQDN`: check more special chars @MatteoPierro
+- [#1833](https://github.com/validatorjs/validator.js/pull/1833) `isURL`: allow URL with an empty user @MiguelSavignano
+- [#1835](https://github.com/validatorjs/validator.js/pull/1835) `unescape`: fixed bug where intermediate string contains escaped @Marcholio
+- [#1836](https://github.com/validatorjs/validator.js/pull/1836) `contains`: can check that string contains seed multiple times @Marcholio
+- [#1844](https://github.com/validatorjs/validator.js/pull/1844) docs: add CDN instructions @luiscobits
+- [#1848](https://github.com/validatorjs/validator.js/pull/1848) `isUUID`: add support for validation of `v1` and `v2` @theteladras
+- [#1941](https://github.com/validatorjs/validator.js/pull/1641) `isEmail`: add `host_blacklist` option @fedeci
+
+### New and Improved Locales
+
+- `isAlpha`, `isAlphanumeric`:
+
+  - [#1716](https://github.com/validatorjs/validator.js/pull/1716) `hi-IN` @MiKr13
+  - [#1837](https://github.com/validatorjs/validator.js/pull/1837) `fi-FI` @Marcholio
+
+- `isPassportNumber`:
+
+  - [#1656](https://github.com/validatorjs/validator.js/pull/1656) `ID` @rubiin
+  - [#1714](https://github.com/validatorjs/validator.js/pull/1714) `CN` @anirudhgiri
+  - [#1809](https://github.com/validatorjs/validator.js/pull/1809) `PL` @Ronqn
+  - [#1810](https://github.com/validatorjs/validator.js/pull/1810) `RU` @Theta-Dev
+
+- `isPostalCode`:
+
+  - [#1788](https://github.com/validatorjs/validator.js/pull/1788) `LK` @nimanthadilz
+
+- `isIdentityCard`:
+
+  - [#1657](https://github.com/validatorjs/validator.js/pull/1657) `TH` @tithanayut
+  - [#1745](https://github.com/validatorjs/validator.js/pull/1745) `PL` @wiktorwojcik112 @fedeci @tux-tn
+  - [#1786](https://github.com/validatorjs/validator.js/pull/1786) `LK` @nimanthadilz @tux-tn
+  - [#1838](https://github.com/validatorjs/validator.js/pull/1838) `FI` @Marcholio
+
+- `isMobilePhone`:
+
+  - [#1679](https://github.com/validatorjs/validator.js/pull/1679) `de-DE` @AnnaMariaJansen
+  - [#1689](https://github.com/validatorjs/validator.js/pull/1689) `vi-VN` @luisrivas
+  - [#1695](https://github.com/validatorjs/validator.js/pull/1695) [#1682](https://github.com/validatorjs/validator.js/pull/1682) `zh-CN` @laulujan @yisibl
+  - [#1734](https://github.com/validatorjs/validator.js/pull/1734) `es-VE` @islasjuanp
+  - [#1746](https://github.com/validatorjs/validator.js/pull/1746) `nl-BE` @divikshrivastava
+  - [#1765](https://github.com/validatorjs/validator.js/pull/1765) `es-CU` @pasagedev
+  - [#1766](https://github.com/validatorjs/validator.js/pull/1766) `es-SV`, @hereje
+  - [#1767](https://github.com/validatorjs/validator.js/pull/1767) `ar-PS`, @brendan-c
+  - [#1769](https://github.com/validatorjs/validator.js/pull/1769) `en-BM` @HackProAIT
+  - [#1770](https://github.com/validatorjs/validator.js/pull/1770) `dz-BT` @lakshayr003
+  - [#1771](https://github.com/validatorjs/validator.js/pull/1771) `en-BW`, @mgndolan
+  - [#1772](https://github.com/validatorjs/validator.js/pull/1772) `fr-CM` @beckettnormington
+  - [#1778](https://github.com/validatorjs/validator.js/pull/1778) `en-PK` @ammad20120 @tux-tn
+  - [#1780](https://github.com/validatorjs/validator.js/pull/1780) `tk-TM`, @Husan-Eshonqulov
+  - [#1784](https://github.com/validatorjs/validator.js/pull/1784) `en-GY`, @mfkrause
+  - [#1785](https://github.com/validatorjs/validator.js/pull/1785) `si-LK` @Madhavi96
+  - [#1797](https://github.com/validatorjs/validator.js/pull/1797) `fr-PF`, @hereje
+
+... [file ini memiliki total 1277 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: jsconfig.json ---
+{
+  "compilerOptions": {
+    "module": "system",
+    "target": "ES6"
+  }
+}
+
+
+--- File: CONTRIBUTING.md ---
+# Contributing to validator.js
+Welcome to validator.js repository!! We appreciate your interest in contributing to this open library and for helping our community grow. 
+
+## How to Contribute
+### Code Contribution
+In general, we follow the "fork-and-pull" Git workflow.
+
+1. [Fork](https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project) the repository on GitHub
+2. Clone the project to your local machine
+3. Work on your fork
+    * Install the project using `npm install`
+    * Make your changes and additions
+        - Most of your changes should be focused on src/ and test/ folders and/or [README.md](https://github.com/validatorjs/validator.js/blob/master/README.md).
+        - Files such as validator.js, validator.min.js and files in lib/ folder are autogenerated when running tests (npm test) and need not to be changed **manually**.
+    * Change or add tests if needed
+    * Run tests and make sure they pass
+    * Add changes to README.md if needed
+4. Commit changes to your own branch
+5. **Make sure** you merge the latest from "upstream" and resolve conflicts if there is any
+6. Repeat step 3(3) above
+7. Push your work back up to your fork
+8. Submit a Pull request so that we can review your changes
+
+#### Run Tests
+Tests are using mocha. To run the tests use:
+
+```sh
+$ npm test
+```
+
+### Financial Contribution
+We welcome financial contributions on our [open collective](https://opencollective.com/validatorjs).
+
+You can opt to become a [backer](https://opencollective.com/validatorjs#backer) or a [sponsor](https://opencollective.com/validatorjs#sponsor) and help our project sustain over time.
+
+Thank you to the people who have already contributed:
+
+<a href="https://github.com/validatorjs/validator.js/graphs/contributors"><img src="https://opencollective.com/validatorjs/contributors.svg?width=890" /></a>
+
+
+--- File: THREAT_MODEL.md ---
+# validator.js Threat Model
+
+## Document control
+
+| Field | Value |
+| --- | --- |
+| Project | `validatorjs/validator.js`: the `validator` npm package and browser builds generated from `src/` |
+| Document type | Non-binding security-review and threat-modeling guidance |
+| Version coverage | The current release, consistent with `SECURITY.md`; older releases require separate analysis |
+| Audience | Maintainers, integrators, security reviewers, and AI agents |
+
+This document describes validator.js's security boundaries, expected properties, threat scenarios, possible controls, and non-binding guidance for classifying reported findings.
+
+This document provides non-binding guidance for security review. It does not establish vulnerability eligibility, require any particular disposition, or limit the maintainers' discretion to accept, reject, reclassify, or close a report for any reason. The README, security policy, and release documentation remain authoritative for current public guarantees. Section 9 provides non-normative integration guidance.
+
+## 1. Scope
+
+### In scope
+
+- Public validators, sanitizers, normalizers, converters, exported locale lists, and related options.
+- Shared helpers and static data under `src/` when they affect public API behavior.
+- Node.js, ES module, and browser builds generated from `src/`.
+- The official build and npm publication path insofar as it determines whether reviewed source corresponds to an official package.
+- Library-owned validation, sanitization, normalization, conversion, option handling, error behavior, and resource use.
+- Interactions between public APIs and shared internal helpers.
+
+### Out of scope
+
+- Application authentication, authorization, tenant policy, business rules, rate limiting, storage constraints, output encoding contexts, and sink selection.
+- Whether an application should accept a particular email address, URL, identifier, locale, currency format, or other value as a matter of business policy.
+- Independent vulnerabilities in JavaScript engines, Node.js, browsers, operating systems, package registries, and development tools unless validator.js causes or unnecessarily exposes the unsafe behavior.
+- Generated artifacts when they faithfully represent `src/`; build divergence is a release-engineering concern that may warrant separate investigation.
+- Third-party wrappers and integrations except where validator.js itself violates a documented guarantee.
+
+validator.js currently ships no runtime dependencies. Development dependencies do not form part of the installed library's runtime attack surface, although they remain relevant to repository and release security.
+
+The security policy guarantees fixes only for the current version. Applying this document to an older release requires separate consideration of that release's documented behavior and implementation.
+
+## 2. Architecture and boundaries
+
+```text
+                  Caller
+                    |
+        primary string + API arguments
+                    |
+                    v
+             Public API export
+                    |
+          assertion / option merge
+                    |
+                    v
+       validator, sanitizer, parser,
+       converter, lookup, or helper
+                    |
+                    v
+       boolean / transformed value / value
+                    |
+                    v
+            Application consumer
+
+  Static locale/format data ------^
+  JavaScript runtime <---- language and platform operations
+
+  Reviewed source --> CI build/test --> GitHub release --> npm package
+```
+
+### API channels
+
+Review behavior according to the channel through which data enters the API. These are neutral technical classifications, not trust labels.
+
+| Channel | Examples | Expected handling |
+| --- | --- | --- |
+| Primary string | The main value passed to a public API | Apply the documented operation deterministically without unexpected exceptions or disproportionate processing. |
+| Ordinary options | Length limits, locale, formatting choices, case behavior, or feature flags | Validate or interpret them consistently with the documented contract. |
+| Policy options | Lists or rules that constrain accepted values | Apply them consistently according to their documented comparison semantics. |
+| Character and pattern arguments | Characters or patterns supplied through documented options | Interpret them consistently with the documented grammar and result contract. |
+| Locale or format selector | Country code, locale, algorithm, provider, or version | Support documented selectors and fail predictably for unsupported selectors. |
+| Static standards data | Country, currency, phone, postal, identity, and format tables | Keep data maintainable and testable; data inaccuracies alone are correctness issues under this model. |
+
+This model does not consider whether data is attacker controlled. It assesses the library's behavior from the exact invocation and relevant preconditions, without using the data's provenance to include or exclude a finding.
+
+The primary arguments of validator.js APIs are documented as strings. Other supported types are determined by the relevant public API documentation. Getters, proxies, custom coercion, cyclic object graphs, and other JavaScript object behavior are not implicitly supported merely because JavaScript permits them; affirmative guarantees for such behavior come from the relevant API documentation.
+
+### Trust boundaries
+
+| Boundary | Crossing data | validator.js responsibility |
+| --- | --- | --- |
+| TB-1 Caller → public API | Primary string and other documented arguments | Enforce the documented type and result contract predictably. |
+| TB-2 Public API → shared helpers | Values, parsed components, and options | Preservation of caller guarantees and consistent transformation and error behavior. |
+| TB-3 Library result → application consumer | Validation result or transformed value | Return the documented result and clearly state its limitations. |
+| TB-4 Source → generated builds | Transpiled modules and browser bundle | Consistency with source behavior, including applicable security fixes. |
+| TB-5 Library → JavaScript runtime | Language and platform operations | Preservation of the documented API contract when using runtime facilities. |
+| TB-6 Reviewed source → official package | Source, generated artifacts, release metadata, workflow identity, and package contents | Correspondence between the published package, reviewed revision, and authorized release. |
+
+validator.js performs no network, filesystem, database, or process-spawning operations during ordinary library use and maintains no cross-request state.
+
+## 3. Assets and security-relevant effects
+
+### Assets
+
+- Availability of the JavaScript event loop, request handler, browser context, and process.
+- Integrity of validation and sanitization policy decisions made through documented options.
+- Integrity of documented option and policy decisions.
+- Predictability of documented string and numeric operations.
+- Consistency of behavior across Node.js, ES module, and browser distributions.
+- Integrity and authenticity of official releases and published package contents.
+
+### Security-relevant effects
+
+- Unexpected synchronous exceptions that escape a documented validator or sanitizer invocation.
+- Disproportionate CPU, memory, or output expansion caused by library-owned processing.
+- Injection of syntax into a context documented as literal data.
+- Failure to apply a documented option or policy consistently.
+- Cross-API inconsistencies that invalidate a public caller's documented guarantee.
+- Unauthorized or substituted code in an official distribution.
+
+Returning an incorrect validation result without one of these or another independently meaningful effect is not sufficient.
+
+## 4. Expected security properties
+
+### Expected properties
+
+1. A documented validator invocation with a string primary argument returns a boolean unless the API explicitly documents another result or a deliberate error condition.
+2. Sanitizers and normalizers return deterministic transformed values consistent with their documented grammar and do not execute text that is documented as literal data.
+3. Converters return their documented value or failure representation without leaking unrelated native exceptions for supported input types.
+4. Options that constrain accepted values are applied consistently with their documented semantics.
+5. Parsing and normalization behavior is consistent with the API's documented interpretation of a value.
+6. Library-owned processing is bounded and proportionate to input size and documented options.
+7. Unicode and text-encoding behavior is deterministic and consistent with the documented contract.
+8. Options are interpreted consistently with their documented grammar.
+9. Shared helpers preserve the guarantees of every public caller; changes to one API are not expected to silently break another caller's documented behavior.
+10. Generated distributions are expected to preserve the security behavior and tests of the source implementation.
+11. Official packages are expected to correspond to reviewed source and use the authorized release process.
+
+### Explicit non-guarantees
+
+validator.js does **not** provide:
+
+- application authentication, authorization, tenant isolation, or business-policy enforcement;
+- proof that an accepted value is safe for every possible application use or output context;
+- contextual HTML, JavaScript, CSS, SQL, shell, URL, or template sanitization beyond the exact documented sanitizer transformation;
+- verification that an email address, phone number, payment instrument, cryptocurrency address, tax identifier, or other identifier exists, is owned by anyone, or is authorized for a transaction;
+- complete enforcement of external standards or application-specific format requirements beyond the behavior the API documents;
+- protection from resource behavior of a caller-supplied `RegExp` where accepting and executing that pattern is the documented API contract;
+- security merely because a validator returns `true`; sink-specific policy remains an application concern.
+
+A function returning the wrong answer is not, by itself, a security vulnerability. An incorrect result is a correctness bug unless an additional property of validator.js behavior independently establishes a meaningful security consequence.
+
+## 5. Threat scenarios
+
+These are review scenarios, not assertions of current vulnerabilities.
+
+| ID | Category | Surface | Scenario and possible effect | Expected control |
+| --- | --- | --- | --- | --- |
+| EXC-01 | Availability | Public APIs and shared helpers | A supported invocation reaches an operation that throws an undocumented exception, disrupting a validation call or request. | Preservation of the documented result and error contract across public APIs and shared callers. |
+| DOS-01 | Availability | Static regular expressions | A crafted long string causes superlinear or catastrophic backtracking. | Structurally linear expressions, appropriate bounds, and bounded performance tests. |
+| DOS-03 | Availability | Parsers and sanitizers | Repeated splitting, replacement, normalization, or output expansion causes disproportionate work or memory use. | Work and output proportionate to input size, supported by bounded-input tests. |
+| SAN-01 | Integrity / misuse | Sanitizers and normalizers | A transformation is treated as safe for a context outside its documented behavior. | Documentation of the exact transformation and consideration of whether any independent validator.js behavior is involved. |
+| API-01 | Integrity | Shared helpers and composed APIs | A change to shared implementation alters another public API's documented behavior. | Review of public callers and deliberate treatment of compatibility. |
+| BUILD-01 | Integrity | Generated distributions | Source behavior differs from Node, ES module, or browser artifacts. | Representative testing of distributed forms. |
+| SUP-01 | Authenticity / integrity | Release and publication | An unauthorized or substituted package is published through an official channel. | Restricted publishing authority and verifiable correspondence between source and package. |
+| COR-01 | Correctness | Validators and sanitizers | A function returns an incorrect result without producing an independent security effect. | Treatment as correctness rather than a security vulnerability. |
+
+This scenario list is a starting taxonomy, not evidence of completeness. A future assurance review could examine each architecture boundary for confidentiality, integrity, availability, authenticity, and accountability effects.
+
+## 6. Possible security control patterns
+
+| Control | Possible practice | Limitation |
+| --- | --- | --- |
+| Predictable type contract | Consistent validation of primary string types and documentation of deliberate errors for unsupported selectors or option forms. | Type checking alone does not prevent native exceptions later in processing. |
+| Consistent option handling | Application of validation and transformation options according to their documented semantics. | Library options do not decide application authorization or business policy. |
+| Bounded processing | Linear or demonstrably bounded algorithms and regexes, without hidden cross-operation state. | Large linear input can still require application-level limits. |
+| Text-processing semantics | Definition of the relevant string and encoding semantics for APIs whose behavior depends on them. | One form of length or text validation does not imply another unless documented. |
+| Cross-caller review | Inspection of importers when changing a shared helper. | Passing unit tests for one API does not prove compatibility for its callers. |
+| Build parity | Representative testing of all distributed forms. | Generated artifacts should not be treated as independent source during ordinary review. |
+| Release integrity | Restricted release authority and traceability from a published package to reviewed source. | Repository controls cannot independently guarantee registry or hosting-platform security. |
+| Explicit sink limitations | Documentation of what a validator or sanitizer does not guarantee. | Documentation cannot excuse violation of an affirmative API guarantee. |
+
+## 7. Suggested finding dispositions and review priority
+
+The following dispositions may help organize findings. Maintainers retain discretion over whether and how to use them.
+
+1. **Library responsibility** — validator.js appears to violate a documented guarantee or an expected security property in Section 4 during documented or reasonably supported use. This classification suggests that remediation could belong in validator.js.
+
+   Examples include a supported invocation violating its documented result contract or library-owned processing introducing disproportionate resource use.
+
+2. **Shared responsibility** — validator.js appears to introduce an independent unsafe behavior, but the complete security impact additionally requires an application or operational failure. The complete path and independent validator.js behavior are relevant to this classification.
+
+3. **Application misuse / defense-in-depth** — validator.js preserves its invariants and introduces no independent unsafe behavior, but the application relies on a guarantee the API does not make or uses an explicitly executable/raw channel as passive data.
+
+4. **Runtime / operating-system issue** — the failure appears to belong wholly to JavaScript, Node.js, a browser, or the operating system, and validator.js neither causes nor unnecessarily exposes it. Referral to the responsible project may be appropriate.
+
+For a time-bounded review, maintainers expressed the following preference without limiting their discretion:
+
+1. Focus first on **Library responsibility** findings.
+2. Consider **Shared responsibility** findings if time remains.
+3. Use the remaining categories when helpful for completeness.
+
+A native runtime failure may fit Library responsibility when validator.js unnecessarily exposes it through a supported invocation, subject to maintainer judgment.
+
+## 8. Suggested severity methodology
+
+Severity is generally most useful after establishing the exact behavior and a tentative disposition. When a formal score is recorded, the applicable disclosure or advisory process determines the scoring method and version; this document does not replace that process.
+
+- **Impact:** confidentiality or integrity bypass, code execution, or broad persistent denial of service is high impact. A recoverable request-level exception is generally lower impact.
+- **Blast radius:** distinguish one validation call or request from process-wide, cross-user, or persistent effects.
+- **Reachability:** consider the relevant API options, input shape, environment, downstream interpretation, and application preconditions without assigning trust labels to arguments.
+- **Recoverability:** consider whether retry, exception handling, restart, configuration, or upgrade restores service.
+
+Starting guidance:
+
+- **Critical:** exceptional impact across many consumers, such as compromise of an authorized distribution channel.
+- **High:** high impact with broad blast radius or straightforward reachability.
+- **Medium:** meaningful impact with a limited blast radius or material preconditions.
+- **Low:** narrow, readily recoverable impact with significant preconditions.
+- **Informational:** useful hardening or integration guidance that does not establish a validator.js vulnerability.
+
+Application misuse and runtime/operating-system dispositions ordinarily would not receive validator.js vulnerability severity. For Shared responsibility, considering the complete path without counting the same precondition twice can improve consistency.
+
+A useful decision record may include the disposition, affected versions, exact preconditions, impact, blast radius, recoverability, severity rationale, scoring vector if one is used, and supporting evidence. Serious integration risk may be recorded separately from validator.js vulnerability severity.
+
+## 9. Non-normative integration guidance
+
+Applications using validator.js should:
+
+- treat validation as one input-processing step rather than authentication or authorization;
+- apply explicit, context-specific application policy before using accepted values;
+- use contextual encoders or sanitizers appropriate to the eventual HTML, JavaScript, CSS, URL, SQL, shell, or template sink;
+- impose application-level request, input-size, concurrency, and resource limits even when library operations are linear;
+- validate application-specific business and external-standard requirements separately where needed;
+- catch exceptions at request or task boundaries as general resilience, without relying on that as a substitute for predictable library behavior;
+- pin reviewed releases and ensure generated artifacts contain applicable security fixes.
+
+## 10. Primary references
+
+- [validator.js README](README.md)
+- [validator.js security policy](SECURITY.md)
+- [Package metadata and scripts](package.json)
+- [npm publication workflow](.github/workflows/npm-publish.yml)
+- [ECMAScript specification](https://tc39.es/ecma262/)
+
+
+
+--- File: src/lib/isIP.js ---
+import assertString from './util/assertString';
+/**
+11.3.  Examples
+
+   The following addresses
+
+             fe80::1234 (on the 1st link of the node)
+             ff02::5678 (on the 5th link of the node)
+             ff08::9abc (on the 10th organization of the node)
+
+   would be represented as follows:
+
+             fe80::1234%1
+             ff02::5678%5
+             ff08::9abc%10
+
+   (Here we assume a natural translation from a zone index to the
+   <zone_id> part, where the Nth zone of any scope is translated into
+   "N".)
+
+   If we use interface names as <zone_id>, those addresses could also be
+   represented as follows:
+
+            fe80::1234%ne0
+            ff02::5678%pvc1.3
+            ff08::9abc%interface10
+
+   where the interface "ne0" belongs to the 1st link, "pvc1.3" belongs
+   to the 5th link, and "interface10" belongs to the 10th organization.
+ * * */
+const IPv4SegmentFormat = '(?:[0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])';
+const IPv4AddressFormat = `(${IPv4SegmentFormat}[.]){3}${IPv4SegmentFormat}`;
+const IPv4AddressRegExp = new RegExp(`^${IPv4AddressFormat}$`);
+
+const IPv6SegmentFormat = '(?:[0-9a-fA-F]{1,4})';
+const IPv6AddressRegExp = new RegExp('^(' +
+  `(?:${IPv6SegmentFormat}:){7}(?:${IPv6SegmentFormat}|:)|` +
+  `(?:${IPv6SegmentFormat}:){6}(?:${IPv4AddressFormat}|:${IPv6SegmentFormat}|:)|` +
+  `(?:${IPv6SegmentFormat}:){5}(?::${IPv4AddressFormat}|(:${IPv6SegmentFormat}){1,2}|:)|` +
+  `(?:${IPv6SegmentFormat}:){4}(?:(:${IPv6SegmentFormat}){0,1}:${IPv4AddressFormat}|(:${IPv6SegmentFormat}){1,3}|:)|` +
+  `(?:${IPv6SegmentFormat}:){3}(?:(:${IPv6SegmentFormat}){0,2}:${IPv4AddressFormat}|(:${IPv6SegmentFormat}){1,4}|:)|` +
+  `(?:${IPv6SegmentFormat}:){2}(?:(:${IPv6SegmentFormat}){0,3}:${IPv4AddressFormat}|(:${IPv6SegmentFormat}){1,5}|:)|` +
+  `(?:${IPv6SegmentFormat}:){1}(?:(:${IPv6SegmentFormat}){0,4}:${IPv4AddressFormat}|(:${IPv6SegmentFormat}){1,6}|:)|` +
+  `(?::((?::${IPv6SegmentFormat}){0,5}:${IPv4AddressFormat}|(?::${IPv6SegmentFormat}){1,7}|:))` +
+  ')(%[0-9a-zA-Z.]{1,})?$');
+
+export default function isIP(ipAddress, options = {}) {
+  assertString(ipAddress);
+
+  // accessing 'arguments' for backwards compatibility: isIP(ipAddress [, version])
+  // eslint-disable-next-line prefer-rest-params
+  const version = (typeof options === 'object' ? options.version : arguments[1]) || '';
+
+  if (!version) {
+    return isIP(ipAddress, { version: 4 }) || isIP(ipAddress, { version: 6 });
+  }
+
+  if (version.toString() === '4') {
+    return IPv4AddressRegExp.test(ipAddress);
+  }
+
+  if (version.toString() === '6') {
+    return IPv6AddressRegExp.test(ipAddress);
+  }
+
+  return false;
+}
+
+
+
+--- File: src/lib/isIn.js ---
+import assertString from './util/assertString';
+import toString from './util/toString';
+
+export default function isIn(str, options) {
+  assertString(str);
+  let i;
+  if (Object.prototype.toString.call(options) === '[object Array]') {
+    const array = [];
+    for (i in options) {
+      // https://github.com/gotwarlost/istanbul/blob/master/ignoring-code-for-coverage.md#ignoring-code-for-coverage-purposes
+      // istanbul ignore else
+      if ({}.hasOwnProperty.call(options, i)) {
+        array[i] = toString(options[i]);
+      }
+    }
+    return array.indexOf(str) >= 0;
+  } else if (typeof options === 'object') {
+    return options.hasOwnProperty(str);
+  } else if (options && typeof options.indexOf === 'function') {
+    return options.indexOf(str) >= 0;
+  }
+  return false;
+}
+
+
+
+--- File: src/lib/trim.js ---
+import rtrim from './rtrim';
+import ltrim from './ltrim';
+
+export default function trim(str, chars) {
+  return rtrim(ltrim(str, chars), chars);
+}
+
+
+
+--- File: src/lib/alpha.js ---
+export const alpha = {
+  'en-US': /^[A-Z]+$/i,
+  'az-AZ': /^[A-VXYZÇƏĞİıÖŞÜ]+$/i,
+  'bg-BG': /^[А-Я]+$/i,
+  'cs-CZ': /^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]+$/i,
+  'da-DK': /^[A-ZÆØÅ]+$/i,
+  'de-DE': /^[A-ZÄÖÜß]+$/i,
+  'el-GR': /^[Α-ώ]+$/i,
+  'es-ES': /^[A-ZÁÉÍÑÓÚÜ]+$/i,
+  'fa-IR': /^[ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی]+$/i,
+  'fi-FI': /^[A-ZÅÄÖ]+$/i,
+  'fr-FR': /^[A-ZÀÂÆÇÉÈÊËÏÎÔŒÙÛÜŸ]+$/i,
+  'it-IT': /^[A-ZÀÉÈÌÎÓÒÙ]+$/i,
+  'ja-JP': /^[ぁ-んァ-ヶｦ-ﾟ一-龠ー・。、]+$/i,
+  'nb-NO': /^[A-ZÆØÅ]+$/i,
+  'nl-NL': /^[A-ZÁÉËÏÓÖÜÚ]+$/i,
+  'nn-NO': /^[A-ZÆØÅ]+$/i,
+  'hu-HU': /^[A-ZÁÉÍÓÖŐÚÜŰ]+$/i,
+  'pl-PL': /^[A-ZĄĆĘŚŁŃÓŻŹ]+$/i,
+  'pt-PT': /^[A-ZÃÁÀÂÄÇÉÊËÍÏÕÓÔÖÚÜ]+$/i,
+  'ru-RU': /^[А-ЯЁ]+$/i,
+  'kk-KZ': /^[А-ЯЁ\u04D8\u04B0\u0406\u04A2\u0492\u04AE\u049A\u04E8\u04BA]+$/i,
+  'sl-SI': /^[A-ZČĆĐŠŽ]+$/i,
+  'sk-SK': /^[A-ZÁČĎÉÍŇÓŠŤÚÝŽĹŔĽÄÔ]+$/i,
+  'sr-RS@latin': /^[A-ZČĆŽŠĐ]+$/i,
+  'sr-RS': /^[А-ЯЂЈЉЊЋЏ]+$/i,
+  'sv-SE': /^[A-ZÅÄÖ]+$/i,
+  'th-TH': /^[ก-๐\s]+$/i,
+  'tr-TR': /^[A-ZÇĞİıÖŞÜ]+$/i,
+  'uk-UA': /^[А-ЩЬЮЯЄIЇҐі]+$/i,
+  'vi-VN': /^[A-ZÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴĐÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸ]+$/i,
+  'ko-KR': /^[ㄱ-ㅎㅏ-ㅣ가-힣]*$/,
+  'ku-IQ': /^[ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆھەیێيطؤثآإأكضصةظذ]+$/i,
+  ar: /^[ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىيًٌٍَُِّْٰ]+$/,
+  he: /^[א-ת]+$/,
+  fa: /^['آاءأؤئبپتثجچحخدذرزژسشصضطظعغفقکگلمنوهةی']+$/i,
+  bn: /^['ঀঁংঃঅআইঈউঊঋঌএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়ঽািীুূৃৄেৈোৌ্ৎৗড়ঢ়য়ৠৡৢৣৰৱ৲৳৴৵৶৷৸৹৺৻']+$/,
+  eo: /^[ABCĈD-GĜHĤIJĴK-PRSŜTUŬVZ]+$/i,
+  'hi-IN': /^[\u0900-\u0961]+[\u0972-\u097F]*$/i,
+  'si-LK': /^[\u0D80-\u0DFF]+$/,
+  'ta-IN': /^[\u0B80-\u0BFF]+$/i,
+  'te-IN': /^[\u0C00-\u0C7F]+$/i,
+  'kn-IN': /^[\u0C80-\u0CFF]+$/i,
+  'ml-IN': /^[\u0D00-\u0D7F]+$/i,
+  'gu-IN': /^[\u0A80-\u0AFF]+$/i,
+  'pa-IN': /^[\u0A00-\u0A7F]+$/i,
+  'or-IN': /^[\u0B00-\u0B7F]+$/i,
+};
+
+export const alphanumeric = {
+  'en-US': /^[0-9A-Z]+$/i,
+  'az-AZ': /^[0-9A-VXYZÇƏĞİıÖŞÜ]+$/i,
+  'bg-BG': /^[0-9А-Я]+$/i,
+  'cs-CZ': /^[0-9A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]+$/i,
+  'da-DK': /^[0-9A-ZÆØÅ]+$/i,
+  'de-DE': /^[0-9A-ZÄÖÜß]+$/i,
+  'el-GR': /^[0-9Α-ω]+$/i,
+  'es-ES': /^[0-9A-ZÁÉÍÑÓÚÜ]+$/i,
+  'fi-FI': /^[0-9A-ZÅÄÖ]+$/i,
+  'fr-FR': /^[0-9A-ZÀÂÆÇÉÈÊËÏÎÔŒÙÛÜŸ]+$/i,
+  'it-IT': /^[0-9A-ZÀÉÈÌÎÓÒÙ]+$/i,
+  'ja-JP': /^[0-9０-９ぁ-んァ-ヶｦ-ﾟ一-龠ー・。、]+$/i,
+  'hu-HU': /^[0-9A-ZÁÉÍÓÖŐÚÜŰ]+$/i,
+  'nb-NO': /^[0-9A-ZÆØÅ]+$/i,
+  'nl-NL': /^[0-9A-ZÁÉËÏÓÖÜÚ]+$/i,
+  'nn-NO': /^[0-9A-ZÆØÅ]+$/i,
+  'pl-PL': /^[0-9A-ZĄĆĘŚŁŃÓŻŹ]+$/i,
+  'pt-PT': /^[0-9A-ZÃÁÀÂÄÇÉÊËÍÏÕÓÔÖÚÜ]+$/i,
+  'ru-RU': /^[0-9А-ЯЁ]+$/i,
+  'kk-KZ': /^[0-9А-ЯЁ\u04D8\u04B0\u0406\u04A2\u0492\u04AE\u049A\u04E8\u04BA]+$/i,
+  'sl-SI': /^[0-9A-ZČĆĐŠŽ]+$/i,
+  'sk-SK': /^[0-9A-ZÁČĎÉÍŇÓŠŤÚÝŽĹŔĽÄÔ]+$/i,
+  'sr-RS@latin': /^[0-9A-ZČĆŽŠĐ]+$/i,
+  'sr-RS': /^[0-9А-ЯЂЈЉЊЋЏ]+$/i,
+  'sv-SE': /^[0-9A-ZÅÄÖ]+$/i,
+  'th-TH': /^[ก-๙\s]+$/i,
+  'tr-TR': /^[0-9A-ZÇĞİıÖŞÜ]+$/i,
+  'uk-UA': /^[0-9А-ЩЬЮЯЄIЇҐі]+$/i,
+  'ko-KR': /^[0-9ㄱ-ㅎㅏ-ㅣ가-힣]*$/,
+  'ku-IQ': /^[٠١٢٣٤٥٦٧٨٩0-9ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆھەیێيطؤثآإأكضصةظذ]+$/i,
+  'vi-VN': /^[0-9A-ZÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴĐÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸ]+$/i,
+  ar: /^[٠١٢٣٤٥٦٧٨٩0-9ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىيًٌٍَُِّْٰ]+$/,
+  he: /^[0-9א-ת]+$/,
+  fa: /^['0-9آاءأؤئبپتثجچحخدذرزژسشصضطظعغفقکگلمنوهةی۱۲۳۴۵۶۷۸۹۰']+$/i,
+  bn: /^['ঀঁংঃঅআইঈউঊঋঌএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়ঽািীুূৃৄেৈোৌ্ৎৗড়ঢ়য়ৠৡৢৣ০১২৩৪৫৬৭৮৯ৰৱ৲৳৴৵৶৷৸৹৺৻']+$/,
+  eo: /^[0-9ABCĈD-GĜHĤIJĴK-PRSŜTUŬVZ]+$/i,
+  'hi-IN': /^[\u0900-\u0963]+[\u0966-\u097F]*$/i,
+  'si-LK': /^[0-9\u0D80-\u0DFF]+$/,
+  'ta-IN': /^[0-9\u0B80-\u0BFF.]+$/i,
+  'te-IN': /^[0-9\u0C00-\u0C7F.]+$/i,
+  'kn-IN': /^[0-9\u0C80-\u0CFF.]+$/i,
+  'ml-IN': /^[0-9\u0D00-\u0D7F.]+$/i,
+  'gu-IN': /^[0-9\u0A80-\u0AFF.]+$/i,
+  'pa-IN': /^[0-9\u0A00-\u0A7F.]+$/i,
+  'or-IN': /^[0-9\u0B00-\u0B7F.]+$/i,
+};
+
+export const decimal = {
+  'en-US': '.',
+  ar: '٫',
+};
+
+
+export const englishLocales = ['AU', 'GB', 'HK', 'IN', 'NZ', 'ZA', 'ZM'];
+
+for (let locale, i = 0; i < englishLocales.length; i++) {
+  locale = `en-${englishLocales[i]}`;
+  alpha[locale] = alpha['en-US'];
+  alphanumeric[locale] = alphanumeric['en-US'];
+  decimal[locale] = decimal['en-US'];
+}
+
+// Source: http://www.localeplanet.com/java/
+export const arabicLocales = ['AE', 'BH', 'DZ', 'EG', 'IQ', 'JO', 'KW', 'LB', 'LY',
+  'MA', 'QM', 'QA', 'SA', 'SD', 'SY', 'TN', 'YE'];
+
+for (let locale, i = 0; i < arabicLocales.length; i++) {
+  locale = `ar-${arabicLocales[i]}`;
+  alpha[locale] = alpha.ar;
+  alphanumeric[locale] = alphanumeric.ar;
+  decimal[locale] = decimal.ar;
+}
+
+export const farsiLocales = ['IR', 'AF'];
+
+for (let locale, i = 0; i < farsiLocales.length; i++) {
+  locale = `fa-${farsiLocales[i]}`;
+  alphanumeric[locale] = alphanumeric.fa;
+  decimal[locale] = decimal.ar;
+}
+
+export const bengaliLocales = ['BD', 'IN'];
+
+for (let locale, i = 0; i < bengaliLocales.length; i++) {
+  locale = `bn-${bengaliLocales[i]}`;
+  alpha[locale] = alpha.bn;
+  alphanumeric[locale] = alphanumeric.bn;
+  decimal[locale] = decimal['en-US'];
+}
+
+// Source: https://en.wikipedia.org/wiki/Decimal_mark
+export const dotDecimal = ['ar-EG', 'ar-LB', 'ar-LY'];
+export const commaDecimal = [
+  'bg-BG', 'cs-CZ', 'da-DK', 'de-DE', 'el-GR', 'en-ZM', 'eo', 'es-ES', 'fr-CA', 'fr-FR',
+  'gu-IN', 'hi-IN', 'hu-HU', 'id-ID', 'it-IT', 'kk-KZ', 'kn-IN', 'ku-IQ', 'ml-IN', 'nb-NO',
+  'nl-NL', 'nn-NO', 'or-IN', 'pa-IN', 'pl-PL', 'pt-PT', 'ru-RU', 'si-LK', 'sl-SI', 'sr-RS',
+  'sr-RS@latin', 'sv-SE', 'ta-IN', 'te-IN', 'tr-TR', 'uk-UA', 'vi-VN',
+];
+
+for (let i = 0; i < dotDecimal.length; i++) {
+  decimal[dotDecimal[i]] = decimal['en-US'];
+}
+
+for (let i = 0; i < commaDecimal.length; i++) {
+  decimal[commaDecimal[i]] = ',';
+}
+
+alpha['fr-CA'] = alpha['fr-FR'];
+alphanumeric['fr-CA'] = alphanumeric['fr-FR'];
+
+alpha['pt-BR'] = alpha['pt-PT'];
+alphanumeric['pt-BR'] = alphanumeric['pt-PT'];
+decimal['pt-BR'] = decimal['pt-PT'];
+
+// see #862
+alpha['pl-Pl'] = alpha['pl-PL'];
+alphanumeric['pl-Pl'] = alphanumeric['pl-PL'];
+decimal['pl-Pl'] = decimal['pl-PL'];
+
+// see #1455
+alpha['fa-AF'] = alpha.fa;
+
+
+
+--- File: src/lib/isBIC.js ---
+import assertString from './util/assertString';
+import { CountryCodes } from './isISO31661Alpha2';
+
+// https://en.wikipedia.org/wiki/ISO_9362
+const isBICReg = /^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/;
+
+export default function isBIC(str) {
+  assertString(str);
+
+  // toUpperCase() should be removed when a new major version goes out that changes
+  // the regex to [A-Z] (per the spec).
+  const countryCode = str.slice(4, 6).toUpperCase();
+
+  if (!CountryCodes.has(countryCode) && countryCode !== 'XK') {
+    return false;
+  }
+
+  return isBICReg.test(str);
+}
+
+
+
+--- File: src/lib/isEAN.js ---
+/**
+ * The most commonly used EAN standard is
+ * the thirteen-digit EAN-13, while the
+ * less commonly used 8-digit EAN-8 barcode was
+ * introduced for use on small packages.
+ * Also EAN/UCC-14 is used for Grouping of individual
+ * trade items above unit level(Intermediate, Carton or Pallet).
+ * For more info about EAN-14 checkout: https://www.gtin.info/itf-14-barcodes/
+ * EAN consists of:
+ * GS1 prefix, manufacturer code, product code and check digit
+ * Reference: https://en.wikipedia.org/wiki/International_Article_Number
+ * Reference: https://www.gtin.info/
+ */
+
+import assertString from './util/assertString';
+
+/**
+ * Define EAN Lengths; 8 for EAN-8; 13 for EAN-13; 14 for EAN-14
+ * and Regular Expression for valid EANs (EAN-8, EAN-13, EAN-14),
+ * with exact numeric matching of 8 or 13 or 14 digits [0-9]
+ */
+const LENGTH_EAN_8 = 8;
+const LENGTH_EAN_14 = 14;
+const validEanRegex = /^(\d{8}|\d{13}|\d{14})$/;
+
+
+/**
+ * Get position weight given:
+ * EAN length and digit index/position
+ *
+ * @param {number} length
+ * @param {number} index
+ * @return {number}
+ */
+function getPositionWeightThroughLengthAndIndex(length, index) {
+  if (length === LENGTH_EAN_8 || length === LENGTH_EAN_14) {
+    return (index % 2 === 0) ? 3 : 1;
+  }
+
+  return (index % 2 === 0) ? 1 : 3;
+}
+
+/**
+ * Calculate EAN Check Digit
+ * Reference: https://en.wikipedia.org/wiki/International_Article_Number#Calculation_of_checksum_digit
+ *
+ * @param {string} ean
+ * @return {number}
+ */
+function calculateCheckDigit(ean) {
+  const checksum = ean
+    .slice(0, -1)
+    .split('')
+    .map((char, index) => Number(char) * getPositionWeightThroughLengthAndIndex(ean.length, index))
+    .reduce((acc, partialSum) => acc + partialSum, 0);
+
+  const remainder = 10 - (checksum % 10);
+
+  return remainder < 10 ? remainder : 0;
+}
+
+/**
+ * Check if string is valid EAN:
+ * Matches EAN-8/EAN-13/EAN-14 regex
+ * Has valid check digit.
+ *
+ * @param {string} str
+ * @return {boolean}
+ */
+export default function isEAN(str) {
+  assertString(str);
+  const actualCheckDigit = Number(str.slice(-1));
+
+  return validEanRegex.test(str) && actualCheckDigit === calculateCheckDigit(str);
+}
+
+
+
+--- File: src/lib/isHSL.js ---
+import assertString from './util/assertString';
+
+
+const hslComma = /^hsla?\(((\+|\-)?([0-9]+(\.[0-9]+)?(e(\+|\-)?[0-9]+)?|\.[0-9]+(e(\+|\-)?[0-9]+)?))(deg|grad|rad|turn)?(,(\+|\-)?([0-9]+(\.[0-9]+)?(e(\+|\-)?[0-9]+)?|\.[0-9]+(e(\+|\-)?[0-9]+)?)%){2}(,((\+|\-)?([0-9]+(\.[0-9]+)?(e(\+|\-)?[0-9]+)?|\.[0-9]+(e(\+|\-)?[0-9]+)?)%?))?\)$/i;
+const hslSpace = /^hsla?\(((\+|\-)?([0-9]+(\.[0-9]+)?(e(\+|\-)?[0-9]+)?|\.[0-9]+(e(\+|\-)?[0-9]+)?))(deg|grad|rad|turn)?(\s(\+|\-)?([0-9]+(\.[0-9]+)?(e(\+|\-)?[0-9]+)?|\.[0-9]+(e(\+|\-)?[0-9]+)?)%){2}\s?(\/\s((\+|\-)?([0-9]+(\.[0-9]+)?(e(\+|\-)?[0-9]+)?|\.[0-9]+(e(\+|\-)?[0-9]+)?)%?)\s?)?\)$/i;
+
+
+export default function isHSL(str) {
+  assertString(str);
+
+  // Strip duplicate spaces before calling the validation regex (See  #1598 for more info)
+  const strippedStr = str.replace(/\s+/g, ' ').replace(/\s?(hsla?\(|\)|,)\s?/ig, '$1');
+
+  if (strippedStr.indexOf(',') !== -1) {
+    return hslComma.test(strippedStr);
+  }
+
+  return hslSpace.test(strippedStr);
+}
+
+
+
+--- File: src/lib/isInt.js ---
+import assertString from './util/assertString';
+import isNullOrUndefined from './util/nullUndefinedCheck';
+
+const int = /^(?:[-+]?(?:0|[1-9][0-9]*))$/;
+const intLeadingZeroes = /^[-+]?[0-9]+$/;
+
+export default function isInt(str, options) {
+  assertString(str);
+  options = options || {};
+
+  // Get the regex to use for testing, based on whether
+  // leading zeroes are allowed or not.
+  const regex = options.allow_leading_zeroes === false ? int : intLeadingZeroes;
+
+  // Check min/max/lt/gt
+  let minCheckPassed = (!options.hasOwnProperty('min') || isNullOrUndefined(options.min) || str >= options.min);
+  let maxCheckPassed = (!options.hasOwnProperty('max') || isNullOrUndefined(options.max) || str <= options.max);
+  let ltCheckPassed = (!options.hasOwnProperty('lt') || isNullOrUndefined(options.lt) || str < options.lt);
+  let gtCheckPassed = (!options.hasOwnProperty('gt') || isNullOrUndefined(options.gt) || str > options.gt);
+
+  return regex.test(str) && minCheckPassed && maxCheckPassed && ltCheckPassed && gtCheckPassed;
+}
+
+
+
+--- File: src/lib/isJWT.js ---
+import assertString from './util/assertString';
+import isBase64 from './isBase64';
+
+export default function isJWT(str) {
+  assertString(str);
+
+  const dotSplit = str.split('.');
+  const len = dotSplit.length;
+
+  if (len !== 3) {
+    return false;
+  }
+
+  return dotSplit.reduce((acc, currElem) => acc && isBase64(currElem, { urlSafe: true }), true);
+}
+
+
+
+--- File: src/lib/isMD5.js ---
+import assertString from './util/assertString';
+
+const md5 = /^[a-f0-9]{32}$/;
+
+export default function isMD5(str) {
+  assertString(str);
+  return md5.test(str);
+}
+
+
+
+--- File: src/lib/isURL.js ---
+import assertString from './util/assertString';
+import checkHost from './util/checkHost';
+import includes from './util/includesString';
+
+import isFQDN from './isFQDN';
+import isIP from './isIP';
+import merge from './util/merge';
+
+/*
+options for isURL method
+
+protocols - valid protocols can be modified with this option.
+require_tld - If set to false isURL will not check if the URL's host includes a top-level domain.
+require_protocol - if set to true isURL will return false if protocol is not present in the URL.
+require_host - if set to false isURL will not check if host is present in the URL.
+require_port - if set to true isURL will check if port is present in the URL.
+require_valid_protocol - isURL will check if the URL's protocol is present in the protocols option.
+allow_underscores - if set to true, the validator will allow underscores in the URL.
+host_whitelist - if set to an array of strings or regexp, and the domain matches none of the strings
+                 defined in it, the validation fails.
+host_blacklist - if set to an array of strings or regexp, and the domain matches any of the strings
+                 defined in it, the validation fails.
+allow_trailing_dot - if set to true, the validator will allow the domain to end with
+                     a `.` character.
+allow_protocol_relative_urls - if set to true protocol relative URLs will be allowed.
+allow_fragments - if set to false isURL will return false if fragments are present.
+allow_query_components - if set to false isURL will return false if query components are present.
+disallow_auth - if set to true, the validator will fail if the URL contains an authentication
+                component, e.g. `http://username:password@example.com`
+validate_length - if set to false isURL will skip string length validation. `max_allowed_length`
+                  will be ignored if this is set as `false`.
+max_allowed_length - if set, isURL will not allow URLs longer than the specified value (default is
+                     2084 that IE maximum URL length).
+
+*/
+
+
+const default_url_options = {
+  protocols: ['http', 'https', 'ftp'],
+  require_tld: true,
+  require_protocol: false,
+  require_host: true,
+  require_port: false,
+  require_valid_protocol: true,
+  allow_underscores: false,
+  allow_trailing_dot: false,
+  allow_protocol_relative_urls: false,
+  allow_fragments: true,
+  allow_query_components: true,
+  validate_length: true,
+  max_allowed_length: 2084,
+};
+
+const wrapped_ipv6 = /^\[([^\]]+)\](?::([0-9]+))?$/;
+
+export default function isURL(url, options) {
+  assertString(url);
+  if (!url || /[\s<>]/.test(url)) {
+    return false;
+  }
+  if (url.indexOf('mailto:') === 0) {
+    return false;
+  }
+  options = merge(options, default_url_options);
+
+  if (options.validate_length && url.length > options.max_allowed_length) {
+    return false;
+  }
+
+  if (!options.allow_fragments && includes(url, '#')) {
+    return false;
+  }
+
+  if (!options.allow_query_components && (includes(url, '?') || includes(url, '&'))) {
+    return false;
+  }
+
+  let protocol, auth, host, hostname, port, port_str, split, ipv6;
+
+  split = url.split('#');
+  url = split.shift();
+
+  split = url.split('?');
+  url = split.shift();
+
+  // Replaced the 'split("://")' logic with a regex to match the protocol.
+  // This correctly identifies schemes like `javascript:` which don't use `//`.
+  // However, we need to be careful not to confuse authentication credentials (user:password@host)
+  // with protocols. A colon before an @ symbol might be part of auth, not a protocol separator.
+  const protocol_match = url.match(/^([a-z][a-z0-9+\-.]*):/i);
+  let had_explicit_protocol = false;
+
+  const cleanUpProtocol = (potential_protocol) => {
+    had_explicit_protocol = true;
+    protocol = potential_protocol.toLowerCase();
+
+    if (options.require_valid_protocol && options.protocols.indexOf(protocol) === -1) {
+      // The identified protocol is not in the allowed list.
+      return false;
+    }
+
+    // Remove the protocol from the URL string.
+    return url.substring(protocol_match[0].length);
+  };
+
+  if (protocol_match) {
+    const potential_protocol = protocol_match[1];
+    const after_colon = url.substring(protocol_match[0].length);
+
+    // Check if what follows looks like authentication credentials (user:password@host)
+    // rather than a protocol. This happens when:
+    // 1. There's no `//` after the colon (protocols like `http://` have this)
+    // 2. There's an `@` symbol before any `/`
+    // 3. The part before `@` contains only valid auth characters (alphanumeric, -, _, ., %, :)
+    const starts_with_slashes = after_colon.slice(0, 2) === '//';
+
+    if (!starts_with_slashes) {
+      const first_slash_position = after_colon.indexOf('/');
+      const before_slash = first_slash_position === -1
+        ? after_colon
+        : after_colon.substring(0, first_slash_position);
+      const at_position = before_slash.indexOf('@');
+
+      if (at_position !== -1) {
+        const before_at = before_slash.substring(0, at_position);
+        const valid_auth_regex = /^[a-zA-Z0-9\-_.%:]*$/;
+        const is_valid_auth = valid_auth_regex.test(before_at);
+
+        // Check if this contains URL-encoded content that could be malicious
+        // For example: javascript:%61%6c%65%72%74%28%31%29@example.com
+        // The encoded part decodes to: alert(1)
+        const has_encoded_content = /%[0-9a-fA-F]{2}/.test(before_at);
+
+        if (is_valid_auth && !has_encoded_content) {
+          // This looks like authentication (e.g., user:password@host), not a protocol
+          if (options.require_protocol) {
+            return false;
+          }
+
+          // Don't consume the colon; let the auth parsing handle it later
+        } else {
+          // This looks like a malicious protocol (e.g., javascript:alert();@host)
+          // or URL-encoded protocol handler (e.g., javascript:%61%6c%65%72%74%28%31%29@host)
+          url = cleanUpProtocol(potential_protocol);
+
+          if (url === false) {
+            return false;
+          }
+        }
+      } else {
+        // No @ symbol found. Check if this could be a port number instead of a protocol.
+        // If what's after the colon is numeric (or starts with a digit and contains only
+        // valid port characters until a path separator), it's likely hostname:port, not a protocol.
+        const looks_like_port = /^[0-9]/.test(after_colon);
+
+        if (looks_like_port) {
+          // This looks like hostname:port, not a protocol
+          if (options.require_protocol) {
+            return false;
+          }
+          // Don't consume anything; let it be parsed as hostname:port
+        } else {
+          // This is definitely a protocol
+          url = cleanUpProtocol(potential_protocol);
+
+          if (url === false) {
+            return false;
+          }
+        }
+      }
+    } else {
+      // Starts with '//', this is definitely a protocol like http://
+      url = cleanUpProtocol(potential_protocol);
+
+      if (url === false) {
+        return false;
+      }
+    }
+  } else if (options.require_protocol) {
+    return false;
+  }
+
+  // Handle leading '//' only as protocol-relative when there was NO explicit protocol.
+  // If there was an explicit protocol, '//' is the normal separator
+  // and should be stripped unconditionally.
+  if (url.slice(0, 2) === '//') {
+    if (!had_explicit_protocol && !options.allow_protocol_relative_urls) {
+      return false;
+    }
+
+    url = url.slice(2);
+  }
+
+  if (url === '') {
+    return false;
+  }
+
+  split = url.split('/');
+  url = split.shift();
+
+  if (url === '' && !options.require_host) {
+    return true;
+  }
+
+  split = url.split('@');
+  if (split.length > 1) {
+    if (options.disallow_auth) {
+      return false;
+    }
+    if (split[0] === '') {
+      return false;
+    }
+    auth = split.shift();
+    if (auth.indexOf(':') >= 0 && auth.split(':').length > 2) {
+      return false;
+    }
+    const [user, password] = auth.split(':');
+    if (user === '' && password === '') {
+      return false;
+    }
+  }
+  hostname = split.join('@');
+
+  port_str = null;
+  ipv6 = null;
+  const ipv6_match = hostname.match(wrapped_ipv6);
+  if (ipv6_match) {
+    host = '';
+    ipv6 = ipv6_match[1];
+    port_str = ipv6_match[2] || null;
+  } else {
+    split = hostname.split(':');
+    host = split.shift();
+    if (split.length) {
+      port_str = split.join(':');
+    }
+  }
+
+  if (port_str !== null && port_str.length > 0) {
+    port = parseInt(port_str, 10);
+    if (!/^[0-9]+$/.test(port_str) || port <= 0 || port > 65535) {
+      return false;
+    }
+  } else if (options.require_port) {
+    return false;
+  }
+
+  if (options.host_whitelist) {
+    return checkHost(host, options.host_whitelist);
+  }
+
+  if (host === '' && !options.require_host) {
+    return true;
+  }
+
+  if (!isIP(host) && !isFQDN(host, options) && (!ipv6 || !isIP(ipv6, 6))) {
+    return false;
+  }
+
+  host = host || ipv6;
+
+  if (options.host_blacklist && checkHost(host, options.host_blacklist)) {
+    return false;
+  }
+
+  return true;
+}
+
+
+
+--- File: src/lib/isVAT.js ---
+import assertString from './util/assertString';
+import * as algorithms from './util/algorithms';
+
+const AU = (str) => {
+  const match = str.match(/^(AU)?(\d{11})$/);
+  if (!match) {
+    return false;
+  }
+  // @see {@link https://abr.business.gov.au/Help/AbnFormat}
+  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  str = str.replace(/^AU/, '');
+  const ABN = (parseInt(str.slice(0, 1), 10) - 1).toString() + str.slice(1);
+  let total = 0;
+  for (let i = 0; i < 11; i++) {
+    total += weights[i] * ABN.charAt(i);
+  }
+  return (total !== 0 && total % 89 === 0);
+};
+
+const CH = (str) => {
+  // @see {@link https://www.ech.ch/de/ech/ech-0097/5.2.0}
+  const hasValidCheckNumber = (digits) => {
+    const lastDigit = digits.pop(); // used as check number
+    const weights = [5, 4, 3, 2, 7, 6, 5, 4];
+    const calculatedCheckNumber = (11 - (digits.reduce((acc, el, idx) =>
+      acc + (el * weights[idx]), 0) % 11)) % 11;
+
+    return lastDigit === calculatedCheckNumber;
+  };
+
+  // @see {@link https://www.estv.admin.ch/estv/de/home/mehrwertsteuer/uid/mwst-uid-nummer.html}
+  return /^(CHE[- ]?)?(\d{9}|(\d{3}\.\d{3}\.\d{3})|(\d{3} \d{3} \d{3})) ?(TVA|MWST|IVA)?$/.test(str) && hasValidCheckNumber((str.match(/\d/g).map(el => +el)));
+};
+
+const PT = (str) => {
+  const match = str.match(/^(PT)?(\d{9})$/);
+  if (!match) {
+    return false;
+  }
+
+  const tin = match[2];
+
+  const checksum = 11 - (algorithms.reverseMultiplyAndSum(tin.split('').slice(0, 8).map(a => parseInt(a, 10)), 9) % 11);
+  if (checksum > 9) {
+    return parseInt(tin[8], 10) === 0;
+  }
+  return checksum === parseInt(tin[8], 10);
+};
+
+export const vatMatchers = {
+  /**
+   * European Union VAT identification numbers
+   */
+  AT: str => /^(AT)?U\d{8}$/.test(str),
+  BE: str => /^(BE)?\d{10}$/.test(str),
+  BG: str => /^(BG)?\d{9,10}$/.test(str),
+  HR: str => /^(HR)?\d{11}$/.test(str),
+  CY: str => /^(CY)?\w{9}$/.test(str),
+  CZ: str => /^(CZ)?\d{8,10}$/.test(str),
+  DK: str => /^(DK)?\d{8}$/.test(str),
+  EE: str => /^(EE)?\d{9}$/.test(str),
+  FI: str => /^(FI)?\d{8}$/.test(str),
+  FR: str => /^(FR)([A-Z0-9]{2}\d{9})$/.test(str),
+  DE: str => /^(DE)?\d{9}$/.test(str),
+  EL: str => /^(EL)?\d{9}$/.test(str),
+  HU: str => /^(HU)?\d{8}$/.test(str),
+  IE: str => /^(IE)?\d{7}\w{1}(W)?$/.test(str),
+  IT: str => /^(IT)?\d{11}$/.test(str),
+  LV: str => /^(LV)?\d{11}$/.test(str),
+  LT: str => /^(LT)?\d{9,12}$/.test(str),
+  LU: str => /^(LU)?\d{8}$/.test(str),
+  MT: str => /^(MT)?\d{8}$/.test(str),
+  NL: str => /^(NL)?\d{9}B\d{2}$/.test(str),
+  PL: str => /^(PL)?(\d{10}|(\d{3}-\d{3}-\d{2}-\d{2})|(\d{3}-\d{2}-\d{2}-\d{3}))$/.test(str),
+  PT,
+  RO: str => /^(RO)?\d{2,10}$/.test(str),
+  SK: str => /^(SK)?\d{10}$/.test(str),
+  SI: str => /^(SI)?\d{8}$/.test(str),
+  ES: str => /^(ES)?(?:[ABEH]\d{8}|[NPQRSW]\d{7}[A-J]|[CDFGJUV]\d{7}[0-9A-J])$/.test(str),
+  SE: str => /^(SE)?\d{12}$/.test(str),
+
+  /**
+   * VAT numbers of non-EU countries
+   */
+  AL: str => /^(AL)?\w{9}[A-Z]$/.test(str),
+  MK: str => /^(MK)?\d{13}$/.test(str),
+  AU,
+  BY: str => /^(УНП )?\d{9}$/.test(str),
+  CA: str => /^(CA)?\d{9}$/.test(str),
+  IS: str => /^(IS)?\d{5,6}$/.test(str),
+  IN: str => /^(IN)?\d{15}$/.test(str),
+  ID: str => /^(ID)?(\d{15}|(\d{2}.\d{3}.\d{3}.\d{1}-\d{3}.\d{3}))$/.test(str),
+  IL: str => /^(IL)?\d{9}$/.test(str),
+  KZ: str => /^(KZ)?\d{12}$/.test(str),
+  NZ: str => /^(NZ)?\d{9}$/.test(str),
+  NG: str => /^(NG)?(\d{12}|(\d{8}-\d{4}))$/.test(str),
+  NO: str => /^(NO)?\d{9}MVA$/.test(str),
+  PH: str => /^(PH)?(\d{12}|\d{3} \d{3} \d{3} \d{3})$/.test(str),
+  RU: str => /^(RU)?(\d{10}|\d{12})$/.test(str),
+  SM: str => /^(SM)?\d{5}$/.test(str),
+  SA: str => /^(SA)?\d{15}$/.test(str),
+  RS: str => /^(RS)?\d{9}$/.test(str),
+  CH,
+  TR: str => /^(TR)?\d{10}$/.test(str),
+  UA: str => /^(UA)?\d{12}$/.test(str),
+  GB: str => /^GB((\d{3} \d{4} ([0-8][0-9]|9[0-6]))|(\d{9} \d{3})|(((GD[0-4])|(HA[5-9]))[0-9]{2}))$/.test(str),
+  UZ: str => /^(UZ)?\d{9}$/.test(str),
+
+  /**
+   * VAT numbers of Latin American countries
+   */
+  AR: str => /^(AR)?\d{11}$/.test(str),
+  BO: str => /^(BO)?\d{7}$/.test(str),
+  BR: str => /^(BR)?((\d{2}.\d{3}.\d{3}\/\d{4}-\d{2})|(\d{3}.\d{3}.\d{3}-\d{2}))$/.test(str),
+  CL: str => /^(CL)?\d{8}-\d{1}$/.test(str),
+  CO: str => /^(CO)?\d{10}$/.test(str),
+  CR: str => /^(CR)?\d{9,12}$/.test(str),
+  EC: str => /^(EC)?\d{13}$/.test(str),
+  SV: str => /^(SV)?\d{4}-\d{6}-\d{3}-\d{1}$/.test(str),
+  GT: str => /^(GT)?\d{7}-\d{1}$/.test(str),
+  HN: str => /^(HN)?$/.test(str),
+  MX: str => /^(MX)?\w{3,4}\d{6}\w{3}$/.test(str),
+  NI: str => /^(NI)?\d{3}-\d{6}-\d{4}\w{1}$/.test(str),
+  PA: str => /^(PA)?$/.test(str),
+  PY: str => /^(PY)?\d{6,8}-\d{1}$/.test(str),
+  PE: str => /^(PE)?\d{11}$/.test(str),
+  DO: str => /^(DO)?(\d{11}|(\d{3}-\d{7}-\d{1})|[145]{1}\d{8}|([145]{1})-\d{2}-\d{5}-\d{1})$/.test(str),
+  UY: str => /^(UY)?\d{12}$/.test(str),
+  VE: str => /^(VE)?[JGVE]{1}-(\d{9}|(\d{8}-\d{1}))$/.test(str),
+};
+
+export default function isVAT(str, countryCode) {
+  assertString(str);
+  assertString(countryCode);
+
+  if (countryCode in vatMatchers) {
+    return vatMatchers[countryCode](str);
+  }
+  throw new Error(`Invalid country code: '${countryCode}'`);
+}
+
+
+
+--- File: src/lib/ltrim.js ---
+import assertString from './util/assertString';
+
+export default function ltrim(str, chars) {
+  assertString(str);
+  // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions#Escaping
+  const pattern = chars ? new RegExp(`^[${chars.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}]+`, 'g') : /^\s+/g;
+  return str.replace(pattern, '');
+}
+
+
+
+--- File: src/lib/rtrim.js ---
+import assertString from './util/assertString';
+
+export default function rtrim(str, chars) {
+  assertString(str);
+  if (chars) {
+    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions#Escaping
+    const pattern = new RegExp(`[${chars.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}]+$`, 'g');
+    return str.replace(pattern, '');
+  }
+  // Use a faster and more safe than regex trim method https://blog.stevenlevithan.com/archives/faster-trim-javascript
+  let strIndex = str.length - 1;
+  while (/\s/.test(str.charAt(strIndex))) {
+    strIndex -= 1;
+  }
+
+  return str.slice(0, strIndex + 1);
+}
+
+
+
+--- File: src/lib/toInt.js ---
+import assertString from './util/assertString';
+
+export default function toInt(str, radix) {
+  assertString(str);
+  return parseInt(str, radix || 10);
+}
+
+
+
+--- File: build-browser.mjs ---
+/* eslint import/no-extraneous-dependencies: 0 */
+import fs from 'fs';
+import { rollup } from 'rollup';
+import { babel } from '@rollup/plugin-babel';
+import babelPresetEnv from '@babel/preset-env';
+import pkg from "./package.json" with { type: "json" };
+
+rollup({
+  input: 'src/index.js',
+  plugins: [
+    babel({
+      presets: [[babelPresetEnv, { 
+        modules: false,
+        targets: {
+          node: '0.10',
+          ie: '11'
+        }
+      }]],
+      babelHelpers: 'bundled',
+      babelrc: false,
+    }),
+  ],
+})
+  .then((bundle) =>
+    bundle.write({
+      file: 'validator.js',
+      format: 'umd',
+      name: pkg.name,
+      banner: `/*!\n${String(fs.readFileSync('./LICENSE'))
+        .trim()
+        .split('\n')
+        .map((l) => ` * ${l}`)
+        .join('\n')}\n */`,
+    })
+  )
+  .catch((e) => {
+    process.stderr.write(`${e.message}\n`);
+    process.exit(1);
+  });
+
+
+
+--- File: src/lib/equals.js ---
+import assertString from './util/assertString';
+
+export default function equals(str, comparison) {
+  assertString(str);
+  return str === comparison;
+}
+
+
+
+--- File: src/lib/escape.js ---
+import assertString from './util/assertString';
+
+export default function escape(str) {
+  assertString(str);
+  return (str.replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\//g, '&#x2F;')
+    .replace(/\\/g, '&#x5C;')
+    .replace(/`/g, '&#96;'));
+}
+
+
+
+--- File: src/lib/isDate.js ---
+import merge from './util/merge';
+
+const default_date_options = {
+  format: 'YYYY/MM/DD',
+  delimiters: ['/', '-'],
+  strictMode: false,
+};
+
+function isValidFormat(format) {
+  return /(^(y{4}|y{2})[.\/-](m{1,2})[.\/-](d{1,2})$)|(^(m{1,2})[.\/-](d{1,2})[.\/-]((y{4}|y{2})$))|(^(d{1,2})[.\/-](m{1,2})[.\/-]((y{4}|y{2})$))/gi.test(format);
+}
+
+function zip(date, format) {
+  const zippedArr = [],
+    len = Math.max(date.length, format.length);
+
+  for (let i = 0; i < len; i++) {
+    zippedArr.push([date[i], format[i]]);
+  }
+
+  return zippedArr;
+}
+
+export default function isDate(input, options) {
+  if (typeof options === 'string') { // Allow backward compatibility for old format isDate(input [, format])
+    options = merge({ format: options }, default_date_options);
+  } else {
+    options = merge(options, default_date_options);
+  }
+  if (typeof input === 'string' && isValidFormat(options.format)) {
+    if (options.strictMode && input.length !== options.format.length) return false;
+    const formatDelimiter = options.delimiters
+      .find(delimiter => options.format.indexOf(delimiter) !== -1);
+    const dateDelimiter = options.strictMode
+      ? formatDelimiter
+      : options.delimiters.find(delimiter => input.indexOf(delimiter) !== -1);
+    const dateAndFormat = zip(
+      input.split(dateDelimiter),
+      options.format.toLowerCase().split(formatDelimiter)
+    );
+    const dateObj = {};
+
+    for (const [dateWord, formatWord] of dateAndFormat) {
+      if (!dateWord || !formatWord || dateWord.length !== formatWord.length) {
+        return false;
+      }
+
+      dateObj[formatWord.charAt(0)] = dateWord;
+    }
+
+    let fullYear = dateObj.y;
+
+    // Check if the year starts with a hyphen
+    if (fullYear.startsWith('-')) {
+      return false; // Hyphen before year is not allowed
+    }
+
+    if (dateObj.y.length === 2) {
+      const parsedYear = parseInt(dateObj.y, 10);
+
+      if (isNaN(parsedYear)) {
+        return false;
+      }
+
+      const currentYearLastTwoDigits = new Date().getFullYear() % 100;
+
+      if (parsedYear < currentYearLastTwoDigits) {
+        fullYear = `20${dateObj.y}`;
+      } else {
+        fullYear = `19${dateObj.y}`;
+      }
+    }
+
+    let month = dateObj.m;
+
+    if (dateObj.m.length === 1) {
+      month = `0${dateObj.m}`;
+    }
+
+    let day = dateObj.d;
+
+    if (dateObj.d.length === 1) {
+      day = `0${dateObj.d}`;
+    }
+
+    return new Date(`${fullYear}-${month}-${day}T00:00:00.000Z`).getUTCDate() === +dateObj.d;
+  }
+
+  if (!options.strictMode) {
+    return Object.prototype.toString.call(input) === '[object Date]' && isFinite(input);
+  }
+
+  return false;
+}
+
+
+
+--- File: src/lib/isFQDN.js ---
+import assertString from './util/assertString';
+import merge from './util/merge';
+
+const default_fqdn_options = {
+  require_tld: true,
+  allow_underscores: false,
+  allow_trailing_dot: false,
+  allow_numeric_tld: false,
+  allow_wildcard: false,
+  ignore_max_length: false,
+};
+
+export default function isFQDN(str, options) {
+  assertString(str);
+  options = merge(options, default_fqdn_options);
+
+  /* Remove the optional trailing dot before checking validity */
+  if (options.allow_trailing_dot && str[str.length - 1] === '.') {
+    str = str.substring(0, str.length - 1);
+  }
+
+  /* Remove the optional wildcard before checking validity */
+  if (options.allow_wildcard === true && str.indexOf('*.') === 0) {
+    str = str.substring(2);
+  }
+
+  const parts = str.split('.');
+  const tld = parts[parts.length - 1];
+
+  if (options.require_tld) {
+    // disallow fqdns without tld
+    if (parts.length < 2) {
+      return false;
+    }
+
+    if (!options.allow_numeric_tld && !/^([a-z\u00A1-\u00A8\u00AA-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]{2,}|xn[a-z0-9-]{2,})$/i.test(tld)) {
+      return false;
+    }
+
+    // disallow spaces
+    if (/\s/.test(tld)) {
+      return false;
+    }
+  }
+
+  // reject numeric TLDs
+  if (!options.allow_numeric_tld && /^\d+$/.test(tld)) {
+    return false;
+  }
+
+  return parts.every((part) => {
+    if (part.length > 63 && !options.ignore_max_length) {
+      return false;
+    }
+
+    if (!/^[a-z_\u00a1-\uffff0-9-]+$/i.test(part)) {
+      return false;
+    }
+
+    // disallow full-width chars
+    if (/[\uff01-\uff5e]/.test(part)) {
+      return false;
+    }
+
+    // disallow parts starting or ending with hyphen
+    if (/^-|-$/.test(part)) {
+      return false;
+    }
+
+    if (!options.allow_underscores && /_/.test(part)) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
+
+
+--- File: src/lib/isHash.js ---
+import assertString from './util/assertString';
+
+const lengths = {
+  md5: 32,
+  md4: 32,
+  sha1: 40,
+  sha256: 64,
+  sha384: 96,
+  sha512: 128,
+  ripemd128: 32,
+  ripemd160: 40,
+  tiger128: 32,
+  tiger160: 40,
+  tiger192: 48,
+  crc32: 8,
+  crc32b: 8,
+};
+
+export default function isHash(str, algorithm) {
+  assertString(str);
+  const hash = new RegExp(`^[a-fA-F0-9]{${lengths[algorithm]}}$`);
+  return hash.test(str);
+}
+
+
+
+--- File: src/lib/isIBAN.js ---
+import assertString from './util/assertString';
+import includes from './util/includesArray';
+
+/**
+ * List of country codes with
+ * corresponding IBAN regular expression
+ * Reference: https://en.wikipedia.org/wiki/International_Bank_Account_Number
+ */
+const ibanRegexThroughCountryCode = {
+  AD: /^(AD[0-9]{2})\d{8}[A-Z0-9]{12}$/,
+  AE: /^(AE[0-9]{2})\d{3}\d{16}$/,
+  AL: /^(AL[0-9]{2})\d{8}[A-Z0-9]{16}$/,
+  AT: /^(AT[0-9]{2})\d{16}$/,
+  AZ: /^(AZ[0-9]{2})[A-Z0-9]{4}\d{20}$/,
+  BA: /^(BA[0-9]{2})\d{16}$/,
+  BE: /^(BE[0-9]{2})\d{12}$/,
+  BG: /^(BG[0-9]{2})[A-Z]{4}\d{6}[A-Z0-9]{8}$/,
+  BH: /^(BH[0-9]{2})[A-Z]{4}[A-Z0-9]{14}$/,
+  BR: /^(BR[0-9]{2})\d{23}[A-Z]{1}[A-Z0-9]{1}$/,
+  BY: /^(BY[0-9]{2})[A-Z0-9]{4}\d{20}$/,
+  CH: /^(CH[0-9]{2})\d{5}[A-Z0-9]{12}$/,
+  CR: /^(CR[0-9]{2})\d{18}$/,
+  CY: /^(CY[0-9]{2})\d{8}[A-Z0-9]{16}$/,
+  CZ: /^(CZ[0-9]{2})\d{20}$/,
+  DE: /^(DE[0-9]{2})\d{18}$/,
+  DK: /^(DK[0-9]{2})\d{14}$/,
+  DO: /^(DO[0-9]{2})[A-Z]{4}\d{20}$/,
+  DZ: /^(DZ\d{24})$/,
+  EE: /^(EE[0-9]{2})\d{16}$/,
+  EG: /^(EG[0-9]{2})\d{25}$/,
+  ES: /^(ES[0-9]{2})\d{20}$/,
+  FI: /^(FI[0-9]{2})\d{14}$/,
+  FO: /^(FO[0-9]{2})\d{14}$/,
+  FR: /^(FR[0-9]{2})\d{10}[A-Z0-9]{11}\d{2}$/,
+  GB: /^(GB[0-9]{2})[A-Z]{4}\d{14}$/,
+  GE: /^(GE[0-9]{2})[A-Z0-9]{2}\d{16}$/,
+  GI: /^(GI[0-9]{2})[A-Z]{4}[A-Z0-9]{15}$/,
+  GL: /^(GL[0-9]{2})\d{14}$/,
+  GR: /^(GR[0-9]{2})\d{7}[A-Z0-9]{16}$/,
+  GT: /^(GT[0-9]{2})[A-Z0-9]{4}[A-Z0-9]{20}$/,
+  HR: /^(HR[0-9]{2})\d{17}$/,
+  HU: /^(HU[0-9]{2})\d{24}$/,
+  IE: /^(IE[0-9]{2})[A-Z]{4}\d{14}$/,
+  IL: /^(IL[0-9]{2})\d{19}$/,
+  IQ: /^(IQ[0-9]{2})[A-Z]{4}\d{15}$/,
+  IR: /^(IR[0-9]{2})\d{22}$/,
+  IS: /^(IS[0-9]{2})\d{22}$/,
+  IT: /^(IT[0-9]{2})[A-Z]{1}\d{10}[A-Z0-9]{12}$/,
+  JO: /^(JO[0-9]{2})[A-Z]{4}\d{22}$/,
+  KW: /^(KW[0-9]{2})[A-Z]{4}[A-Z0-9]{22}$/,
+  KZ: /^(KZ[0-9]{2})\d{3}[A-Z0-9]{13}$/,
+  LB: /^(LB[0-9]{2})\d{4}[A-Z0-9]{20}$/,
+  LC: /^(LC[0-9]{2})[A-Z]{4}[A-Z0-9]{24}$/,
+  LI: /^(LI[0-9]{2})\d{5}[A-Z0-9]{12}$/,
+  LT: /^(LT[0-9]{2})\d{16}$/,
+  LU: /^(LU[0-9]{2})\d{3}[A-Z0-9]{13}$/,
+  LV: /^(LV[0-9]{2})[A-Z]{4}[A-Z0-9]{13}$/,
+  MA: /^(MA[0-9]{26})$/,
+  MC: /^(MC[0-9]{2})\d{10}[A-Z0-9]{11}\d{2}$/,
+  MD: /^(MD[0-9]{2})[A-Z0-9]{20}$/,
+  ME: /^(ME[0-9]{2})\d{18}$/,
+  MK: /^(MK[0-9]{2})\d{3}[A-Z0-9]{10}\d{2}$/,
+  MR: /^(MR[0-9]{2})\d{23}$/,
+  MT: /^(MT[0-9]{2})[A-Z]{4}\d{5}[A-Z0-9]{18}$/,
+  MU: /^(MU[0-9]{2})[A-Z]{4}\d{19}[A-Z]{3}$/,
+  MZ: /^(MZ[0-9]{2})\d{21}$/,
+  NL: /^(NL[0-9]{2})[A-Z]{4}\d{10}$/,
+  NO: /^(NO[0-9]{2})\d{11}$/,
+  PK: /^(PK[0-9]{2})[A-Z0-9]{4}\d{16}$/,
+  PL: /^(PL[0-9]{2})\d{24}$/,
+  PS: /^(PS[0-9]{2})[A-Z]{4}[A-Z0-9]{21}$/,
+  PT: /^(PT[0-9]{2})\d{21}$/,
+  QA: /^(QA[0-9]{2})[A-Z]{4}[A-Z0-9]{21}$/,
+  RO: /^(RO[0-9]{2})[A-Z]{4}[A-Z0-9]{16}$/,
+  RS: /^(RS[0-9]{2})\d{18}$/,
+  SA: /^(SA[0-9]{2})\d{2}[A-Z0-9]{18}$/,
+  SC: /^(SC[0-9]{2})[A-Z]{4}\d{20}[A-Z]{3}$/,
+  SE: /^(SE[0-9]{2})\d{20}$/,
+  SI: /^(SI[0-9]{2})\d{15}$/,
+  SK: /^(SK[0-9]{2})\d{20}$/,
+  SM: /^(SM[0-9]{2})[A-Z]{1}\d{10}[A-Z0-9]{12}$/,
+  SV: /^(SV[0-9]{2})[A-Z0-9]{4}\d{20}$/,
+  TL: /^(TL[0-9]{2})\d{19}$/,
+  TN: /^(TN[0-9]{2})\d{20}$/,
+  TR: /^(TR[0-9]{2})\d{5}[A-Z0-9]{17}$/,
+  UA: /^(UA[0-9]{2})\d{6}[A-Z0-9]{19}$/,
+  VA: /^(VA[0-9]{2})\d{18}$/,
+  VG: /^(VG[0-9]{2})[A-Z]{4}\d{16}$/,
+  XK: /^(XK[0-9]{2})\d{16}$/,
+};
+
+/**
+ * Check if the country codes passed are valid using the
+ * ibanRegexThroughCountryCode as a reference
+ *
+ * @param {array} countryCodeArray
+ * @return {boolean}
+ */
+
+function hasOnlyValidCountryCodes(countryCodeArray) {
+  const countryCodeArrayFilteredWithObjectIbanCode = countryCodeArray
+    .filter(countryCode => !(countryCode in ibanRegexThroughCountryCode));
+
+  return countryCodeArrayFilteredWithObjectIbanCode.length === 0;
+}
+
+/**
+ * Check whether string has correct universal IBAN format
+ * The IBAN consists of up to 34 alphanumeric characters, as follows:
+ * Country Code using ISO 3166-1 alpha-2, two letters
+ * check digits, two digits and
+ * Basic Bank Account Number (BBAN), up to 30 alphanumeric characters.
+ * NOTE: Permitted IBAN characters are: digits [0-9] and the 26 latin alphabetic [A-Z]
+ *
+ * @param {string} str - string under validation
+ * @param {object} options - object to pass the countries to be either whitelisted or blacklisted
+ * @return {boolean}
+ */
+function hasValidIbanFormat(str, options) {
+  // Strip white spaces and hyphens
+  const strippedStr = str.replace(/[\s\-]+/gi, '').toUpperCase();
+  const isoCountryCode = strippedStr.slice(0, 2).toUpperCase();
+
+  const isoCountryCodeInIbanRegexCodeObject = isoCountryCode in ibanRegexThroughCountryCode;
+
+  if (options.whitelist) {
+    if (!hasOnlyValidCountryCodes(options.whitelist)) {
+      return false;
+    }
+
+    const isoCountryCodeInWhiteList = includes(options.whitelist, isoCountryCode);
+
+    if (!isoCountryCodeInWhiteList) {
+      return false;
+    }
+  }
+
+  if (options.blacklist) {
+    const isoCountryCodeInBlackList = includes(options.blacklist, isoCountryCode);
+
+    if (isoCountryCodeInBlackList) {
+      return false;
+    }
+  }
+
+  return (isoCountryCodeInIbanRegexCodeObject) &&
+    ibanRegexThroughCountryCode[isoCountryCode].test(strippedStr);
+}
+
+/**
+   * Check whether string has valid IBAN Checksum
+   * by performing basic mod-97 operation and
+   * the remainder should equal 1
+   * -- Start by rearranging the IBAN by moving the four initial characters to the end of the string
+   * -- Replace each letter in the string with two digits, A -> 10, B = 11, Z = 35
+   * -- Interpret the string as a decimal integer and
+   * -- compute the remainder on division by 97 (mod 97)
+   * Reference: https://en.wikipedia.org/wiki/International_Bank_Account_Number
+   *
+   * @param {string} str
+   * @return {boolean}
+   */
+function hasValidIbanChecksum(str) {
+  const strippedStr = str.replace(/[^A-Z0-9]+/gi, '').toUpperCase(); // Keep only digits and A-Z latin alphabetic
+  const rearranged = strippedStr.slice(4) + strippedStr.slice(0, 4);
+  const alphaCapsReplacedWithDigits = rearranged.replace(/[A-Z]/g, char => char.charCodeAt(0) - 55);
+
+  const remainder = alphaCapsReplacedWithDigits.match(/\d{1,7}/g)
+    .reduce((acc, value) => Number(acc + value) % 97, '');
+
+  return remainder === 1;
+}
+
+export default function isIBAN(str, options = {}) {
+  assertString(str);
+
+  return hasValidIbanFormat(str, options) && hasValidIbanChecksum(str);
+}
+
+export const locales = Object.keys(ibanRegexThroughCountryCode);
+
+
+
+--- File: src/lib/isIMEI.js ---
+import assertString from './util/assertString';
+
+
+let imeiRegexWithoutHyphens = /^[0-9]{15}$/;
+let imeiRegexWithHyphens = /^\d{2}-\d{6}-\d{6}-\d{1}$/;
+
+
+export default function isIMEI(str, options) {
+  assertString(str);
+  options = options || {};
+
+  // default regex for checking imei is the one without hyphens
+
+  let imeiRegex = imeiRegexWithoutHyphens;
+
+  if (options.allow_hyphens) {
+    imeiRegex = imeiRegexWithHyphens;
+  }
+
+
+  if (!imeiRegex.test(str)) {
+    return false;
+  }
+
+  str = str.replace(/-/g, '');
+
+  let sum = 0,
+    mul = 2,
+    l = 14;
+
+  for (let i = 0; i < l; i++) {
+    const digit = str.substring(l - i - 1, l - i);
+    const tp = parseInt(digit, 10) * mul;
+    if (tp >= 10) {
+      sum += (tp % 10) + 1;
+    } else {
+      sum += tp;
+    }
+    if (mul === 1) {
+      mul += 1;
+    } else {
+      mul -= 1;
+    }
+  }
+  const chk = ((10 - (sum % 10)) % 10);
+  if (chk !== parseInt(str.substring(14, 15), 10)) {
+    return false;
+  }
+  return true;
+}
+
+
+
+--- File: src/lib/isISBN.js ---
+import assertString from './util/assertString';
+
+const possibleIsbn10 = /^(?:[0-9]{9}X|[0-9]{10})$/;
+const possibleIsbn13 = /^(?:[0-9]{13})$/;
+const factor = [1, 3];
+
+export default function isISBN(isbn, options) {
+  assertString(isbn);
+
+  // For backwards compatibility:
+  // isISBN(str [, version]), i.e. `options` could be used as argument for the legacy `version`
+  const version = String(options?.version || options);
+
+  if (!(options?.version || options)) {
+    return isISBN(isbn, { version: 10 }) || isISBN(isbn, { version: 13 });
+  }
+
+  const sanitizedIsbn = isbn.replace(/[\s-]+/g, '');
+
+  let checksum = 0;
+
+  if (version === '10') {
+    if (!possibleIsbn10.test(sanitizedIsbn)) {
+      return false;
+    }
+
+    for (let i = 0; i < version - 1; i++) {
+      checksum += (i + 1) * sanitizedIsbn.charAt(i);
+    }
+
+    if (sanitizedIsbn.charAt(9) === 'X') {
+      checksum += 10 * 10;
+    } else {
+      checksum += 10 * sanitizedIsbn.charAt(9);
+    }
+
+    if ((checksum % 11) === 0) {
+      return true;
+    }
+  } else if (version === '13') {
+    if (!possibleIsbn13.test(sanitizedIsbn)) {
+      return false;
+    }
+
+    for (let i = 0; i < 12; i++) {
+      checksum += factor[i % 2] * sanitizedIsbn.charAt(i);
+    }
+
+    if (sanitizedIsbn.charAt(12) - ((10 - (checksum % 10)) % 10) === 0) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+
+
+--- File: src/lib/isISIN.js ---
+import assertString from './util/assertString';
+
+const isin = /^[A-Z]{2}[0-9A-Z]{9}[0-9]$/;
+
+// this link details how the check digit is calculated:
+// https://www.isin.org/isin-format/. it is a little bit
+// odd in that it works with digits, not numbers. in order
+// to make only one pass through the ISIN characters, the
+// each alpha character is handled as 2 characters within
+// the loop.
+
+export default function isISIN(str) {
+  assertString(str);
+  if (!isin.test(str)) {
+    return false;
+  }
+
+  let double = true;
+  let sum = 0;
+  // convert values
+  for (let i = str.length - 2; i >= 0; i--) {
+    if (str[i] >= 'A' && str[i] <= 'Z') {
+      const value = str[i].charCodeAt(0) - 55;
+      const lo = value % 10;
+      const hi = Math.trunc(value / 10);
+      // letters have two digits, so handle the low order
+      // and high order digits separately.
+      for (const digit of [lo, hi]) {
+        if (double) {
+          if (digit >= 5) {
+            sum += 1 + ((digit - 5) * 2);
+          } else {
+            sum += digit * 2;
+          }
+        } else {
+          sum += digit;
+        }
+        double = !double;
+      }
+    } else {
+      const digit = str[i].charCodeAt(0) - '0'.charCodeAt(0);
+      if (double) {
+        if (digit >= 5) {
+          sum += 1 + ((digit - 5) * 2);
+        } else {
+          sum += digit * 2;
+        }
+      } else {
+        sum += digit;
+      }
+      double = !double;
+    }
+  }
+
+  const check = (Math.trunc(((sum + 9) / 10)) * 10) - sum;
+
+  return +str[str.length - 1] === check;
+}
+
+
+
+--- File: src/lib/isISRC.js ---
+import assertString from './util/assertString';
+
+// see http://isrc.ifpi.org/en/isrc-standard/code-syntax
+const isrc = /^[A-Z]{2}[0-9A-Z]{3}\d{2}\d{5}$/;
+
+export default function isISRC(str) {
+  assertString(str);
+  return isrc.test(str);
+}
+
+
+
+--- File: src/lib/isISSN.js ---
+import assertString from './util/assertString';
+
+const issn = '^\\d{4}-?\\d{3}[\\dX]$';
+
+export default function isISSN(str, options = {}) {
+  assertString(str);
+  let testIssn = issn;
+  testIssn = options.require_hyphen ? testIssn.replace('?', '') : testIssn;
+  testIssn = options.case_sensitive ? new RegExp(testIssn) : new RegExp(testIssn, 'i');
+  if (!testIssn.test(str)) {
+    return false;
+  }
+  const digits = str.replace('-', '').toUpperCase();
+  let checksum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    const digit = digits[i];
+    checksum += (digit === 'X' ? 10 : +digit) * (8 - i);
+  }
+  return checksum % 11 === 0;
+}
+
+
+
+--- File: src/lib/isJSON.js ---
+import assertString from './util/assertString';
+import includes from './util/includesArray';
+import merge from './util/merge';
+
+const default_json_options = {
+  allow_primitives: false,
+  allow_any_value: false,
+};
+
+export default function isJSON(str, options) {
+  assertString(str);
+  try {
+    options = merge(options, default_json_options);
+    const obj = JSON.parse(str);
+
+    // When allow_any_value is true, accept anything that JSON.parse successfully parses
+    if (options.allow_any_value) {
+      return true;
+    }
+
+    let primitives = [];
+    if (options.allow_primitives) {
+      primitives = [null, false, true];
+    }
+
+    return includes(primitives, obj) || (!!obj && typeof obj === 'object');
+  } catch (e) { /* ignore */ }
+  return false;
+}
+
+
+
+--- File: src/lib/isPort.js ---
+import isInt from './isInt';
+
+export default function isPort(str) {
+  return isInt(str, { allow_leading_zeroes: false, min: 0, max: 65535 });
+}
+
+
+
+--- File: src/lib/isSlug.js ---
+import assertString from './util/assertString';
+
+const charsetRegex = /^[a-z0-9](?!.*[-_]{2,})(?:[a-z0-9_-]*[a-z0-9])?$/;
+
+export default function isSlug(str) {
+  assertString(str);
+  return (charsetRegex.test(str));
+}
+
+
+
+--- File: src/lib/isTime.js ---
+import merge from './util/merge';
+
+const default_time_options = {
+  hourFormat: 'hour24',
+  mode: 'default',
+};
+
+const formats = {
+  hour24: {
+    default: /^([01]?[0-9]|2[0-3]):([0-5][0-9])$/,
+    withSeconds: /^([01]?[0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/,
+    withOptionalSeconds: /^([01]?[0-9]|2[0-3]):([0-5][0-9])(?::([0-5][0-9]))?$/,
+  },
+  hour12: {
+    default: /^(0?[1-9]|1[0-2]):([0-5][0-9]) (A|P)M$/,
+    withSeconds: /^(0?[1-9]|1[0-2]):([0-5][0-9]):([0-5][0-9]) (A|P)M$/,
+    withOptionalSeconds: /^(0?[1-9]|1[0-2]):([0-5][0-9])(?::([0-5][0-9]))? (A|P)M$/,
+  },
+};
+
+export default function isTime(input, options) {
+  options = merge(options, default_time_options);
+  if (typeof input !== 'string') return false;
+  return formats[options.hourFormat][options.mode].test(input);
+}
+
+
+
+--- File: src/lib/isULID.js ---
+import assertString from './util/assertString';
+
+export default function isULID(str) {
+  assertString(str);
+  return /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/i.test(str);
+}
+
+
+
+--- File: src/lib/isUUID.js ---
+import assertString from './util/assertString';
+
+const uuid = {
+  1: /^[0-9A-F]{8}-[0-9A-F]{4}-1[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  2: /^[0-9A-F]{8}-[0-9A-F]{4}-2[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  3: /^[0-9A-F]{8}-[0-9A-F]{4}-3[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  4: /^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  5: /^[0-9A-F]{8}-[0-9A-F]{4}-5[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  6: /^[0-9A-F]{8}-[0-9A-F]{4}-6[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  7: /^[0-9A-F]{8}-[0-9A-F]{4}-7[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+  8: /^[0-9A-F]{8}-[0-9A-F]{4}-8[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i,
+
+  nil: /^00000000-0000-0000-0000-000000000000$/i,
+  max: /^ffffffff-ffff-ffff-ffff-ffffffffffff$/i,
+  loose: /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i,
+
+  // From https://github.com/uuidjs/uuid/blob/main/src/regex.js
+  all: /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/i,
+};
+
+export default function isUUID(str, version) {
+  assertString(str);
+
+  if (version === undefined || version === null) {
+    version = 'all';
+  }
+
+  return version in uuid ? uuid[version].test(str) : false;
+}
+
+
+
+--- File: src/lib/toDate.js ---
+import assertString from './util/assertString';
+
+export default function toDate(date) {
+  assertString(date);
+
+  date = Date.parse(date);
+  return !isNaN(date) ? new Date(date) : null;
+}
+
+
+
+--- File: src/lib/isAfter.js ---
+import toDate from './toDate';
+
+export default function isAfter(date, options) {
+  // For backwards compatibility:
+  // isAfter(str [, date]), i.e. `options` could be used as argument for the legacy `date`
+  const comparisonDate = (typeof options === 'object' ? options.comparisonDate : options) || Date().toString();
+
+  const comparison = toDate(comparisonDate);
+  const original = toDate(date);
+
+  return !!(original && comparison && original > comparison);
+}
+
+
+
+--- File: src/lib/isAlpha.js ---
+import assertString from './util/assertString';
+import { alpha } from './alpha';
+
+export default function isAlpha(_str, locale = 'en-US', options = {}) {
+  assertString(_str);
+
+  let str = _str;
+  const { ignore } = options;
+
+  if (ignore) {
+    if (ignore instanceof RegExp) {
+      str = str.replace(ignore, '');
+    } else if (typeof ignore === 'string') {
+      str = str.replace(new RegExp(`[${ignore.replace(/[-[\]{}()*+?.,\\^$|#\\s]/g, '\\$&')}]`, 'g'), ''); // escape regex for ignore
+    } else {
+      throw new Error('ignore should be instance of a String or RegExp');
+    }
+  }
+
+  if (locale in alpha) {
+    return alpha[locale].test(str);
+  }
+  throw new Error(`Invalid locale '${locale}'`);
+}
+
+export const locales = Object.keys(alpha);
+
+
+
+--- File: src/lib/isAscii.js ---
+import assertString from './util/assertString';
+
+/* eslint-disable no-control-regex */
+const ascii = /^[\x00-\x7F]+$/;
+/* eslint-enable no-control-regex */
+
+export default function isAscii(str) {
+  assertString(str);
+  return ascii.test(str);
+}
+
+
+
+--- File: src/lib/isEmail.js ---
+import assertString from './util/assertString';
+import checkHost from './util/checkHost';
+
+import isByteLength from './isByteLength';
+import isFQDN from './isFQDN';
+import isIP from './isIP';
+import merge from './util/merge';
+
+const default_email_options = {
+  allow_display_name: false,
+  allow_underscores: false,
+  require_display_name: false,
+  allow_utf8_local_part: true,
+  require_tld: true,
+  blacklisted_chars: '',
+  ignore_max_length: false,
+  host_blacklist: [],
+  host_whitelist: [],
+};
+
+/* eslint-disable max-len */
+/* eslint-disable no-control-regex */
+const splitNameAddress = /^([^\x00-\x1F\x7F-\x9F\cX]+)</i;
+const emailUserPart = /^[a-z\d!#\$%&'\*\+\-\/=\?\^_`{\|}~]+$/i;
+const gmailUserPart = /^[a-z\d]+$/;
+const quotedEmailUser = /^([\s\x01-\x08\x0b\x0c\x0e-\x1f\x7f\x21\x23-\x5b\x5d-\x7e]|(\\[\x01-\x09\x0b\x0c\x0d-\x7f]))*$/i;
+const emailUserUtf8Part = /^[a-z\d!#\$%&'\*\+\-\/=\?\^_`{\|}~\u00A1-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+$/i;
+const quotedEmailUserUtf8 = /^([\s\x01-\x08\x0b\x0c\x0e-\x1f\x7f\x21\x23-\x5b\x5d-\x7e\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|(\\[\x01-\x09\x0b\x0c\x0d-\x7f\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]))*$/i;
+const defaultMaxEmailLength = 254;
+/* eslint-enable max-len */
+/* eslint-enable no-control-regex */
+
+/**
+ * Validate display name according to the RFC2822: https://tools.ietf.org/html/rfc2822#appendix-A.1.2
+ * @param {String} display_name
+ */
+function validateDisplayName(display_name) {
+  const display_name_without_quotes = display_name.replace(/^"(.+)"$/, '$1');
+  // display name with only spaces is not valid
+  if (!display_name_without_quotes.trim()) {
+    return false;
+  }
+
+  // check whether display name contains illegal character
+  const contains_illegal = /[\.";<>]/.test(display_name_without_quotes);
+  if (contains_illegal) {
+    // if contains illegal characters,
+    // must to be enclosed in double-quotes, otherwise it's not a valid display name
+    if (display_name_without_quotes === display_name) {
+      return false;
+    }
+
+    // the quotes in display name must start with character symbol \
+    const all_start_with_back_slash =
+      display_name_without_quotes.split('"').length === display_name_without_quotes.split('\\"').length;
+    if (!all_start_with_back_slash) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+export default function isEmail(str, options) {
+  assertString(str);
+  options = merge(options, default_email_options);
+
+  if (options.require_display_name || options.allow_display_name) {
+    const display_email = str.match(splitNameAddress);
+    if (display_email) {
+      let display_name = display_email[1];
+
+      // Remove display name and angle brackets to get email address
+      // Can be done in the regex but will introduce a ReDOS (See  #1597 for more info)
+      str = str.replace(display_name, '').replace(/(^<|>$)/g, '');
+
+      // sometimes need to trim the last space to get the display name
+      // because there may be a space between display name and email address
+      // eg. myname <address@gmail.com>
+      // the display name is `myname` instead of `myname `, so need to trim the last space
+      if (display_name.endsWith(' ')) {
+        display_name = display_name.slice(0, -1);
+      }
+
+      if (!validateDisplayName(display_name)) {
+        return false;
+      }
+    } else if (options.require_display_name) {
+      return false;
+    }
+  }
+  if (!options.ignore_max_length && str.length > defaultMaxEmailLength) {
+    return false;
+  }
+
+  const parts = str.split('@');
+  const domain = parts.pop();
+  const lower_domain = domain.toLowerCase();
+
+  if (options.host_blacklist.length > 0 && checkHost(lower_domain, options.host_blacklist)) {
+    return false;
+  }
+
+  if (options.host_whitelist.length > 0 && !checkHost(lower_domain, options.host_whitelist)) {
+    return false;
+  }
+
+  let user = parts.join('@');
+
+  if (options.domain_specific_validation && (lower_domain === 'gmail.com' || lower_domain === 'googlemail.com')) {
+    /*
+    Previously we removed dots for gmail addresses before validating.
+    This was removed because it allows `multiple..dots@gmail.com`
+    to be reported as valid, but it is not.
+    Gmail only normalizes single dots, removing them from here is pointless,
+    should be done in normalizeEmail
+    */
+    user = user.toLowerCase();
+
+    // Removing sub-address from username before gmail validation
+    const username = user.split('+')[0];
+
+    // Dots are not included in gmail length restriction
+    if (!isByteLength(username.replace(/\./g, ''), { min: 6, max: 30 })) {
+      return false;
+    }
+
+    const user_parts = username.split('.');
+    for (let i = 0; i < user_parts.length; i++) {
+      if (!gmailUserPart.test(user_parts[i])) {
+        return false;
+      }
+    }
+  }
+
+  if (options.ignore_max_length === false && (
+    !isByteLength(user, { max: 64 }) ||
+    !isByteLength(domain, { max: 254 }))
+  ) {
+    return false;
+  }
+
+  if (!isFQDN(domain, {
+    require_tld: options.require_tld,
+    ignore_max_length: options.ignore_max_length,
+    allow_underscores: options.allow_underscores,
+  })) {
+    if (!options.allow_ip_domain) {
+      return false;
+    }
+
+    if (!isIP(domain)) {
+      if (!domain.startsWith('[') || !domain.endsWith(']')) {
+        return false;
+      }
+
+      let noBracketdomain = domain.slice(1, -1);
+
+      if (noBracketdomain.length === 0 || !isIP(noBracketdomain)) {
+        return false;
+      }
+    }
+  }
+
+  if (options.blacklisted_chars) {
+    if (user.search(new RegExp(`[${options.blacklisted_chars}]+`, 'g')) !== -1) return false;
+  }
+
+  if (user[0] === '"' && user[user.length - 1] === '"') {
+    user = user.slice(1, user.length - 1);
+    return options.allow_utf8_local_part ?
+      quotedEmailUserUtf8.test(user) :
+      quotedEmailUser.test(user);
+  }
+
+  const pattern = options.allow_utf8_local_part ?
+    emailUserUtf8Part : emailUserPart;
+
+  const user_parts = user.split('.');
+  for (let i = 0; i < user_parts.length; i++) {
+    if (!pattern.test(user_parts[i])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+
+
+--- File: src/lib/isEmpty.js ---
+import assertString from './util/assertString';
+import merge from './util/merge';
+
+const default_is_empty_options = {
+  ignore_whitespace: false,
+};
+
+export default function isEmpty(str, options) {
+  assertString(str);
+  options = merge(options, default_is_empty_options);
+
+  return (options.ignore_whitespace ? str.trim().length : str.length) === 0;
+}
+
+
+
+--- File: src/lib/isFloat.js ---
+import assertString from './util/assertString';
+import isNullOrUndefined from './util/nullUndefinedCheck';
+import { decimal } from './alpha';
+
+export default function isFloat(str, options) {
+  assertString(str);
+  options = options || {};
+  const float = new RegExp(`^(?:[-+])?(?:[0-9]+)?(?:\\${options.locale ? decimal[options.locale] : '.'}[0-9]*)?(?:[eE][\\+\\-]?(?:[0-9]+))?$`);
+  if (str === '' || str === '.' || str === ',' || str === '-' || str === '+') {
+    return false;
+  }
+  const value = parseFloat(str.replace(',', '.'));
+  return float.test(str) &&
+    (!options.hasOwnProperty('min') || isNullOrUndefined(options.min) || value >= options.min) &&
+    (!options.hasOwnProperty('max') || isNullOrUndefined(options.max) || value <= options.max) &&
+    (!options.hasOwnProperty('lt') || isNullOrUndefined(options.lt) || value < options.lt) &&
+    (!options.hasOwnProperty('gt') || isNullOrUndefined(options.gt) || value > options.gt);
+}
+
+export const locales = Object.keys(decimal);
+
+
+
+--- File: src/lib/isOctal.js ---
+import assertString from './util/assertString';
+
+const octal = /^(0o)?[0-7]+$/i;
+
+export default function isOctal(str) {
+  assertString(str);
+  return octal.test(str);
+}
+
+
+
+--- File: src/lib/isTaxID.js ---
+import assertString from './util/assertString';
+import * as algorithms from './util/algorithms';
+import isDate from './isDate';
+
+/**
+ * TIN Validation
+ * Validates Tax Identification Numbers (TINs) from the US, EU member states and the United Kingdom.
+ *
+ * EU-UK:
+ * National TIN validity is calculated using public algorithms as made available by DG TAXUD.
+ *
+ * See `https://ec.europa.eu/taxation_customs/tin/specs/FS-TIN%20Algorithms-Public.docx` for more information.
+ *
+ * US:
+ * An Employer Identification Number (EIN), also known as a Federal Tax Identification Number,
+ *  is used to identify a business entity.
+ *
+ * NOTES:
+ *  - Prefix 47 is being reserved for future use
+ *  - Prefixes 26, 27, 45, 46 and 47 were previously assigned by the Philadelphia campus.
+ *
+ * See `http://www.irs.gov/Businesses/Small-Businesses-&-Self-Employed/How-EINs-are-Assigned-and-Valid-EIN-Prefixes`
+ * for more information.
+ */
+
+// Locale functions
+
+/*
+ * bg-BG validation function
+ * (Edinen graždanski nomer (EGN/ЕГН), persons only)
+ * Checks if birth date (first six digits) is valid and calculates check (last) digit
+ */
+function bgBgCheck(tin) {
+  // Extract full year, normalize month and check birth date validity
+  let century_year = tin.slice(0, 2);
+  let month = parseInt(tin.slice(2, 4), 10);
+  if (month > 40) {
+    month -= 40;
+    century_year = `20${century_year}`;
+  } else if (month > 20) {
+    month -= 20;
+    century_year = `18${century_year}`;
+  } else {
+    century_year = `19${century_year}`;
+  }
+  if (month < 10) { month = `0${month}`; }
+  const date = `${century_year}/${month}/${tin.slice(4, 6)}`;
+  if (!isDate(date, 'YYYY/MM/DD')) { return false; }
+
+  // split digits into an array for further processing
+  const digits = tin.split('').map(a => parseInt(a, 10));
+
+  // Calculate checksum by multiplying digits with fixed values
+  const multip_lookup = [2, 4, 8, 5, 10, 9, 7, 3, 6];
+  let checksum = 0;
+  for (let i = 0; i < multip_lookup.length; i++) {
+    checksum += digits[i] * multip_lookup[i];
+  }
+  checksum = checksum % 11 === 10 ? 0 : checksum % 11;
+  return checksum === digits[9];
+}
+
+/**
+ * Check if an input is a valid Canadian SIN (Social Insurance Number)
+ *
+ * The Social Insurance Number (SIN) is a 9 digit number that
+ * you need to work in Canada or to have access to government programs and benefits.
+ *
+ * https://en.wikipedia.org/wiki/Social_Insurance_Number
+ * https://www.canada.ca/en/employment-social-development/services/sin.html
+ * https://www.codercrunch.com/challenge/819302488/sin-validator
+ *
+ * @param {string} input
+ * @return {boolean}
+ */
+function isCanadianSIN(input) {
+  const digitsArray = input.split('');
+  const even = digitsArray
+    .filter((_, idx) => idx % 2)
+    .map(i => Number(i) * 2)
+    .join('')
+    .split('');
+
+  const total = digitsArray
+    .filter((_, idx) => !(idx % 2))
+    .concat(even)
+    .map(i => Number(i))
+    .reduce((acc, cur) => acc + cur);
+
+  return (total % 10 === 0);
+}
+
+/*
+ * cs-CZ validation function
+ * (Rodné číslo (RČ), persons only)
+ * Checks if birth date (first six digits) is valid and divisibility by 11
+ * Material not in DG TAXUD document sourced from:
+ * -`https://lorenc.info/3MA381/overeni-spravnosti-rodneho-cisla.htm`
+ * -`https://www.mvcr.cz/clanek/rady-a-sluzby-dokumenty-rodne-cislo.aspx`
+ */
+function csCzCheck(tin) {
+  tin = tin.replace(/\W/, '');
+
+  // Extract full year from TIN length
+  let full_year = parseInt(tin.slice(0, 2), 10);
+  if (tin.length === 10) {
+    if (full_year < 54) {
+      full_year = `20${full_year}`;
+    } else {
+      full_year = `19${full_year}`;
+    }
+  } else {
+    if (tin.slice(6) === '000') { return false; } // Three-zero serial not assigned before 1954
+    if (full_year < 54) {
+      full_year = `19${full_year}`;
+    } else {
+      return false; // No 18XX years seen in any of the resources
+    }
+  }
+  // Add missing zero if needed
+  if (full_year.length === 3) {
+    full_year = [full_year.slice(0, 2), '0', full_year.slice(2)].join('');
+  }
+
+  // Extract month from TIN and normalize
+  let month = parseInt(tin.slice(2, 4), 10);
+  if (month > 50) {
+    month -= 50;
+  }
+  if (month > 20) {
+    // Month-plus-twenty was only introduced in 2004
+    if (parseInt(full_year, 10) < 2004) { return false; }
+    month -= 20;
+  }
+  if (month < 10) { month = `0${month}`; }
+
+  // Check date validity
+  const date = `${full_year}/${month}/${tin.slice(4, 6)}`;
+  if (!isDate(date, 'YYYY/MM/DD')) { return false; }
+
+  // Verify divisibility by 11
+  if (tin.length === 10) {
+    if (parseInt(tin, 10) % 11 !== 0) {
+      // Some numbers up to and including 1985 are still valid if
+      // check (last) digit equals 0 and modulo of first 9 digits equals 10
+      const checkdigit = parseInt(tin.slice(0, 9), 10) % 11;
+      if (parseInt(full_year, 10) < 1986 && checkdigit === 10) {
+        if (parseInt(tin.slice(9), 10) !== 0) { return false; }
+      } else {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*
+ * de-AT validation function
+ * (Abgabenkontonummer, persons/entities)
+ * Verify TIN validity by calling luhnCheck()
+ */
+function deAtCheck(tin) {
+  return algorithms.luhnCheck(tin);
+}
+
+/*
+ * de-DE validation function
+ * (Steueridentifikationsnummer (Steuer-IdNr.), persons only)
+ * Tests for single duplicate/triplicate value, then calculates ISO 7064 check (last) digit
+ * Partial implementation of spec (same result with both algorithms always)
+ */
+function deDeCheck(tin) {
+  // Split digits into an array for further processing
+  const digits = tin.split('').map(a => parseInt(a, 10));
+
+  // Fill array with strings of number positions
+  let occurrences = [];
+  for (let i = 0; i < digits.length - 1; i++) {
+    occurrences.push('');
+    for (let j = 0; j < digits.length - 1; j++) {
+      if (digits[i] === digits[j]) {
+        occurrences[i] += j;
+      }
+    }
+  }
+
+  // Remove digits with one occurrence and test for only one duplicate/triplicate
+  occurrences = occurrences.filter(a => a.length > 1);
+  if (occurrences.length !== 2 && occurrences.length !== 3) { return false; }
+
+  // In case of triplicate value only two digits are allowed next to each other
+  if (occurrences[0].length === 3) {
+    const trip_locations = occurrences[0].split('').map(a => parseInt(a, 10));
+    let recurrent = 0; // Amount of neighbor occurrences
+    for (let i = 0; i < trip_locations.length - 1; i++) {
+      if (trip_locations[i] + 1 === trip_locations[i + 1]) {
+        recurrent += 1;
+      }
+    }
+    if (recurrent === 2) {
+      return false;
+    }
+  }
+  return algorithms.iso7064Check(tin);
+}
+
+/*
+ * dk-DK validation function
+ * (CPR-nummer (personnummer), persons only)
+ * Checks if birth date (first six digits) is valid and assigned to century (seventh) digit,
+ * and calculates check (last) digit
+ */
+function dkDkCheck(tin) {
+  tin = tin.replace(/\W/, '');
+
+  // Extract year, check if valid for given century digit and add century
+  let year = parseInt(tin.slice(4, 6), 10);
+  const century_digit = tin.slice(6, 7);
+  switch (century_digit) {
+    case '0':
+    case '1':
+    case '2':
+    case '3':
+      year = `19${year}`;
+      break;
+    case '4':
+    case '9':
+      if (year < 37) {
+        year = `20${year}`;
+      } else {
+        year = `19${year}`;
+      }
+      break;
+    default:
+      if (year < 58) {
+        year = `20${year}`;
+      } else {
+        year = `18${year}`;
+      }
+      break;
+  }
+  // Add missing zero if needed
+  if (year.length === 3) {
+    year = [year.slice(0, 2), '0', year.slice(2)].join('');
+  }
+  // Check date validity
+  const date = `${year}/${tin.slice(2, 4)}/${tin.slice(0, 2)}`;
+  if (!isDate(date, 'YYYY/MM/DD')) { return false; }
+
+  // Split digits into an array for further processing
+  const digits = tin.split('').map(a => parseInt(a, 10));
+  let checksum = 0;
+  let weight = 4;
+  // Multiply by weight and add to checksum
+  for (let i = 0; i < 9; i++) {
+    checksum += digits[i] * weight;
+    weight -= 1;
+    if (weight === 1) {
+      weight = 7;
+    }
+  }
+  checksum %= 11;
+  if (checksum === 1) { return false; }
+  return checksum === 0 ? digits[9] === 0 : digits[9] === 11 - checksum;
+}
+
+/*
+ * el-CY validation function
+ * (Arithmos Forologikou Mitroou (AFM/ΑΦΜ), persons only)
+ * Verify TIN validity by calculating ASCII value of check (last) character
+ */
+function elCyCheck(tin) {
+  // split digits into an array for further processing
+  const digits = tin.slice(0, 8).split('').map(a => parseInt(a, 10));
+
+  let checksum = 0;
+  // add digits in even places
+  for (let i = 1; i < digits.length; i += 2) {
+    checksum += digits[i];
+  }
+
+  // add digits in odd places
+  for (let i = 0; i < digits.length; i += 2) {
+    if (digits[i] < 2) {
+      checksum += 1 - digits[i];
+    } else {
+      checksum += (2 * (digits[i] - 2)) + 5;
+      if (digits[i] > 4) {
+        checksum += 2;
+      }
+    }
+  }
+  return String.fromCharCode((checksum % 26) + 65) === tin.charAt(8);
+}
+
+/*
+ * el-GR validation function
+ * (Arithmos Forologikou Mitroou (AFM/ΑΦΜ), persons/entities)
+ * Verify TIN validity by calculating check (last) digit
+ * Algorithm not in DG TAXUD document- sourced from:
+ * - `http://epixeirisi.gr/%CE%9A%CE%A1%CE%99%CE%A3%CE%99%CE%9C%CE%91-%CE%98%CE%95%CE%9C%CE%91%CE%A4%CE%91-%CE%A6%CE%9F%CE%A1%CE%9F%CE%9B%CE%9F%CE%93%CE%99%CE%91%CE%A3-%CE%9A%CE%91%CE%99-%CE%9B%CE%9F%CE%93%CE%99%CE%A3%CE%A4%CE%99%CE%9A%CE%97%CE%A3/23791/%CE%91%CF%81%CE%B9%CE%B8%CE%BC%CF%8C%CF%82-%CE%A6%CE%BF%CF%81%CE%BF%CE%BB%CE%BF%CE%B3%CE%B9%CE%BA%CE%BF%CF%8D-%CE%9C%CE%B7%CF%84%CF%81%CF%8E%CE%BF%CF%85`
+ */
+function elGrCheck(tin) {
+  // split digits into an array for further processing
+  const digits = tin.split('').map(a => parseInt(a, 10));
+
+  let checksum = 0;
+  for (let i = 0; i < 8; i++) {
+    checksum += digits[i] * (2 ** (8 - i));
+  }
+  return ((checksum % 11) % 10) === digits[8];
+}
+
+/*
+ * en-GB validation function (should go here if needed)
+ * (National Insurance Number (NINO) or Unique Taxpayer Reference (UTR),
+ * persons/entities respectively)
+ */
+
+/*
+ * en-IE validation function
+ * (Personal Public Service Number (PPS No), persons only)
+ * Verify TIN validity by calculating check (second to last) character
+ */
+function enIeCheck(tin) {
+  let checksum = algorithms.reverseMultiplyAndSum(tin.split('').slice(0, 7).map(a => parseInt(a, 10)), 8);
+  if (tin.length === 9 && tin[8] !== 'W') {
+    checksum += (tin[8].charCodeAt(0) - 64) * 9;
+  }
+
+  checksum %= 23;
+  if (checksum === 0) {
+    return tin[7].toUpperCase() === 'W';
+  }
+  return tin[7].toUpperCase() === String.fromCharCode(64 + checksum);
+}
+
+// Valid US IRS campus prefixes
+const enUsCampusPrefix = {
+  andover: ['10', '12'],
+  atlanta: ['60', '67'],
+  austin: ['50', '53'],
+  brookhaven: ['01', '02', '03', '04', '05', '06', '11', '13', '14', '16', '21', '22', '23', '25', '34', '51', '52', '54', '55', '56', '57', '58', '59', '65'],
+  cincinnati: ['30', '32', '35', '36', '37', '38', '61'],
+  fresno: ['15', '24'],
+  internet: ['20', '26', '27', '45', '46', '47'],
+  kansas: ['40', '44'],
+  memphis: ['94', '95'],
+  ogden: ['80', '90'],
+  philadelphia: ['33', '39', '41', '42', '43', '46', '48', '62', '63', '64', '66', '68', '71', '72', '73', '74', '75', '76', '77', '81', '82', '83', '84', '85', '86', '87', '88', '91', '92', '93', '98', '99'],
+  sba: ['31'],
+};
+
+// Return an array of all US IRS campus prefixes
+function enUsGetPrefixes() {
+  const prefixes = [];
+
+  for (const location in enUsCampusPrefix) {
+    // https://github.com/gotwarlost/istanbul/blob/master/ignoring-code-for-coverage.md#ignoring-code-for-coverage-purposes
+    // istanbul ignore else
+    if (enUsCampusPrefix.hasOwnProperty(location)) {
+      prefixes.push(...enUsCampusPrefix[location]);
+    }
+  }
+
+  return prefixes;
+}
+
+/*
+ * en-US validation function
+ * Verify that the TIN starts with a valid IRS campus prefix
+ */
+function enUsCheck(tin) {
+  return enUsGetPrefixes().indexOf(tin.slice(0, 2)) !== -1;
+}
+
+/*
+ * es-AR validation function
+ * Clave Única de Identificación Tributaria (CUIT/CUIL)
+ * Sourced from:
+ * - https://servicioscf.afip.gob.ar/publico/abc/ABCpaso2.aspx?id_nivel1=3036&id_nivel2=3040&p=Conceptos%20b%C3%A1sicos
+ * - https://es.wikipedia.org/wiki/Clave_%C3%9Anica_de_Identificaci%C3%B3n_Tributaria
+ */
+
+function esArCheck(tin) {
+  let accum = 0;
+  let digits = tin.split('');
+  let digit = parseInt(digits.pop(), 10);
+  for (let i = 0; i < digits.length; i++) {
+    accum += digits[9 - i] * (2 + (i % 6));
+  }
+  let verif = 11 - (accum % 11);
+  if (verif === 11) {
+    verif = 0;
+  } else if (verif === 10) {
+    verif = 9;
+  }
+  return digit === verif;
+}
+
+
+... [file ini memiliki total 1302 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: src/lib/matches.js ---
+import assertString from './util/assertString';
+
+export default function matches(str, pattern, modifiers) {
+  assertString(str);
+  if (Object.prototype.toString.call(pattern) !== '[object RegExp]') {
+    pattern = new RegExp(pattern, modifiers);
+  }
+  return !!str.match(pattern);
+}
+
+
+
+--- File: src/lib/toFloat.js ---
+import isFloat from './isFloat';
+
+export default function toFloat(str) {
+  if (!isFloat(str)) return NaN;
+
+  return parseFloat(str);
+}
+
+
+
+--- File: src/lib/contains.js ---
+import assertString from './util/assertString';
+import toString from './util/toString';
+import merge from './util/merge';
+
+const defaultContainsOptions = {
+  ignoreCase: false,
+  minOccurrences: 1,
+};
+
+export default function contains(str, elem, options) {
+  assertString(str);
+  options = merge(options, defaultContainsOptions);
+
+  if (options.ignoreCase) {
+    return str.toLowerCase().split(toString(elem).toLowerCase()).length > options.minOccurrences;
+  }
+
+  return str.split(toString(elem)).length > options.minOccurrences;
+}
+
+
+
+--- File: src/lib/isBase32.js ---
+import assertString from './util/assertString';
+import merge from './util/merge';
+
+const base32 = /^[A-Z2-7]+=*$/;
+const crockfordBase32 = /^[A-HJKMNP-TV-Z0-9]+$/;
+
+const defaultBase32Options = {
+  crockford: false,
+};
+
+export default function isBase32(str, options) {
+  assertString(str);
+  options = merge(options, defaultBase32Options);
+
+  if (options.crockford) {
+    return crockfordBase32.test(str);
+  }
+
+  return str.length % 8 === 0 && base32.test(str);
+}
+
+
+
+--- File: src/lib/isBase58.js ---
+import assertString from './util/assertString';
+
+// Accepted chars - 123456789ABCDEFGH JKLMN PQRSTUVWXYZabcdefghijk mnopqrstuvwxyz
+const base58Reg = /^[A-HJ-NP-Za-km-z1-9]*$/;
+
+export default function isBase58(str) {
+  assertString(str);
+  return base58Reg.test(str);
+}
+
+
+
+--- File: src/lib/isBase64.js ---
+import assertString from './util/assertString';
+import merge from './util/merge';
+
+const base64WithPadding = /^[A-Za-z0-9+/]+={0,2}$/;
+const base64WithoutPadding = /^[A-Za-z0-9+/]+$/;
+const base64UrlWithPadding = /^[A-Za-z0-9_-]+={0,2}$/;
+const base64UrlWithoutPadding = /^[A-Za-z0-9_-]+$/;
+
+export default function isBase64(str, options) {
+  assertString(str);
+  options = merge(options, { urlSafe: false, padding: !options?.urlSafe });
+
+  if (str === '') return true;
+
+  if (options.padding && str.length % 4 !== 0) return false;
+
+  let regex;
+  if (options.urlSafe) {
+    regex = options.padding ? base64UrlWithPadding : base64UrlWithoutPadding;
+  } else {
+    regex = options.padding ? base64WithPadding : base64WithoutPadding;
+  }
+
+  return (!options.padding || str.length % 4 === 0) && regex.test(str);
+}
+
+
+
+--- File: src/lib/isBefore.js ---
+import toDate from './toDate';
+
+export default function isBefore(date, options) {
+  // For backwards compatibility:
+  // isBefore(str [, date]), i.e. `options` could be used as argument for the legacy `date`
+  const comparisonDate = (typeof options === 'object' ? options.comparisonDate : options) || Date().toString();
+
+  const comparison = toDate(comparisonDate);
+  const original = toDate(date);
+
+  return !!(original && comparison && original < comparison);
+}
+
+
+
+--- File: src/lib/isLength.js ---
+import assertString from './util/assertString';
+
+/* eslint-disable prefer-rest-params */
+export default function isLength(str, options) {
+  assertString(str);
+  let min;
+  let max;
+
+  if (typeof (options) === 'object') {
+    min = options.min || 0;
+    max = options.max;
+  } else { // backwards compatibility: isLength(str, min [, max])
+    min = arguments[1] || 0;
+    max = arguments[2];
+  }
+
+  const presentationSequences = str.match(/[^\uFE0F\uFE0E][\uFE0F\uFE0E]/g) || [];
+  const surrogatePairs = str.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g) || [];
+  const len = str.length - presentationSequences.length - surrogatePairs.length;
+  const isInsideRange = len >= min && (typeof max === 'undefined' || len <= max);
+
+  if (isInsideRange && Array.isArray(options?.discreteLengths)) {
+    return options.discreteLengths.some(discreteLen => discreteLen === len);
+  }
+
+  return isInsideRange;
+}
+
+
+
+--- File: src/lib/isLocale.js ---
+import assertString from './util/assertString';
+
+/*
+  = 3ALPHA              ; selected ISO 639 codes
+    *2("-" 3ALPHA)      ; permanently reserved
+ */
+const extlang = '([A-Za-z]{3}(-[A-Za-z]{3}){0,2})';
+
+/*
+  = 2*3ALPHA            ; shortest ISO 639 code
+    ["-" extlang]       ; sometimes followed by
+                        ; extended language subtags
+  / 4ALPHA              ; or reserved for future use
+  / 5*8ALPHA            ; or registered language subtag
+ */
+const language = `(([a-zA-Z]{2,3}(-${extlang})?)|([a-zA-Z]{5,8}))`;
+
+/*
+  = 4ALPHA              ; ISO 15924 code
+ */
+const script = '([A-Za-z]{4})';
+
+/*
+  = 2ALPHA              ; ISO 3166-1 code
+  / 3DIGIT              ; UN M.49 code
+ */
+const region = '([A-Za-z]{2}|\\d{3})';
+
+/*
+  = 5*8alphanum         ; registered variants
+  / (DIGIT 3alphanum)
+ */
+const variant = '([A-Za-z0-9]{5,8}|(\\d[A-Z-a-z0-9]{3}))';
+
+/*
+  = DIGIT               ; 0 - 9
+  / %x41-57             ; A - W
+  / %x59-5A             ; Y - Z
+  / %x61-77             ; a - w
+  / %x79-7A             ; y - z
+ */
+const singleton = '(\\d|[A-W]|[Y-Z]|[a-w]|[y-z])';
+
+/*
+  = singleton 1*("-" (2*8alphanum))
+                        ; Single alphanumerics
+                        ; "x" reserved for private use
+ */
+const extension = `(${singleton}(-[A-Za-z0-9]{2,8})+)`;
+
+/*
+  = "x" 1*("-" (1*8alphanum))
+ */
+const privateuse = '(x(-[A-Za-z0-9]{1,8})+)';
+
+// irregular tags do not match the 'langtag' production and would not
+// otherwise be considered 'well-formed'. These tags are all valid, but
+// most are deprecated in favor of more modern subtags or subtag combination
+
+const irregular = '((en-GB-oed)|(i-ami)|(i-bnn)|(i-default)|(i-enochian)|' +
+    '(i-hak)|(i-klingon)|(i-lux)|(i-mingo)|(i-navajo)|(i-pwn)|(i-tao)|' +
+    '(i-tay)|(i-tsu)|(sgn-BE-FR)|(sgn-BE-NL)|(sgn-CH-DE))';
+
+// regular tags match the 'langtag' production, but their subtags are not
+// extended language or variant subtags: their meaning is defined by
+// their registration and all of these are deprecated in favor of a more
+// modern subtag or sequence of subtags
+
+const regular = '((art-lojban)|(cel-gaulish)|(no-bok)|(no-nyn)|(zh-guoyu)|' +
+    '(zh-hakka)|(zh-min)|(zh-min-nan)|(zh-xiang))';
+
+/*
+  = irregular           ; non-redundant tags registered
+  / regular             ; during the RFC 3066 era
+
+ */
+const grandfathered = `(${irregular}|${regular})`;
+
+/*
+  RFC 5646 defines delimitation of subtags via a hyphen:
+
+      "Subtag" refers to a specific section of a tag, delimited by a
+      hyphen, such as the subtags 'zh', 'Hant', and 'CN' in the tag "zh-
+      Hant-CN".  Examples of subtags in this document are enclosed in
+      single quotes ('Hant')
+
+  However, we need to add "_" to maintain the existing behaviour.
+ */
+const delimiter = '(-|_)';
+
+/*
+  = language
+    ["-" script]
+    ["-" region]
+    *("-" variant)
+    *("-" extension)
+    ["-" privateuse]
+ */
+const langtag = `${language}(${delimiter}${script})?(${delimiter}${region})?(${delimiter}${variant})*(${delimiter}${extension})*(${delimiter}${privateuse})?`;
+
+/*
+  Regex implementation based on BCP RFC 5646
+  Tags for Identifying Languages
+  https://www.rfc-editor.org/rfc/rfc5646.html
+ */
+const languageTagRegex = new RegExp(`(^${privateuse}$)|(^${grandfathered}$)|(^${langtag}$)`);
+
+export default function isLocale(str) {
+  assertString(str);
+  return languageTagRegex.test(str);
+}
+
+
+
+--- File: src/lib/isSemVer.js ---
+import assertString from './util/assertString';
+import multilineRegexp from './util/multilineRegex';
+
+/**
+ * Regular Expression to match
+ * semantic versioning (SemVer)
+ * built from multi-line, multi-parts regexp
+ * Reference: https://semver.org/
+ */
+const semanticVersioningRegex = multilineRegexp([
+  '^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)',
+  '(?:-((?:0|[1-9]\\d*|\\d*[a-z-][0-9a-z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-z-][0-9a-z-]*))*))',
+  '?(?:\\+([0-9a-z-]+(?:\\.[0-9a-z-]+)*))?$',
+], 'i');
+
+export default function isSemVer(str) {
+  assertString(str);
+
+  return semanticVersioningRegex.test(str);
+}
+
+
+
+--- File: src/lib/stripLow.js ---
+import assertString from './util/assertString';
+
+import blacklist from './blacklist';
+
+export default function stripLow(str, keep_new_lines) {
+  assertString(str);
+  const chars = keep_new_lines ? '\\x00-\\x09\\x0B\\x0C\\x0E-\\x1F\\x7F' : '\\x00-\\x1F\\x7F';
+  return blacklist(str, chars);
+}
+
+
+
+--- File: src/lib/unescape.js ---
+import assertString from './util/assertString';
+
+export default function unescape(str) {
+  assertString(str);
+  return (str.replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&#x2F;/g, '/')
+    .replace(/&#x5C;/g, '\\')
+    .replace(/&#96;/g, '`')
+    .replace(/&amp;/g, '&'));
+  // &amp; replacement has to be the last one to prevent
+  // bugs with intermediate strings containing escape sequences
+  // See: https://github.com/validatorjs/validator.js/issues/1827
+}
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

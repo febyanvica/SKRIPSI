@@ -1,0 +1,4838 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: caveman
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── .blocks
+│   ├── cli-signal-check.py
+│   └── release-smoke.py
+├── .claude-plugin
+│   ├── marketplace.json
+│   └── plugin.json
+├── .codex
+│   ├── codex-sessionstart.js
+│   ├── config.toml
+│   └── hooks.json
+├── .codex-plugin
+│   └── plugin.json
+├── .cursor-plugin
+│   └── plugin.json
+├── agents
+│   ├── delegate
+│   │   ├── caveman-delegate-mcp.mjs
+│   │   ├── portable-process.mjs
+│   │   └── portable-process.test.mjs
+│   ├── profiles
+│   │   ├── aider.json
+│   │   ├── claude.json
+│   │   ├── codex.json
+│   │   ├── gemini.json
+│   │   ├── hermes.json
+│   │   ├── kilo.json
+│   │   ├── openclaw.json
+│   │   ├── opencode.json
+│   │   ├── pi.json
+│   │   ├── qwen.json
+│   │   └── schema.json
+│   ├── agents.json
+│   ├── cavecrew-builder.md
+│   ├── cavecrew-investigator.md
+│   ├── cavecrew-reviewer.md
+│   ├── check-profile-scope.mjs
+│   ├── compile.mjs
+│   ├── drift-report.mjs
+│   ├── probe-installed.mjs
+│   ├── reserved-verbs.json
+│   └── version.mjs
+├── browse
+│   ├── cmd
+│   │   └── caveman-browse
+│   ├── scripts
+│   │   ├── copy-binary-installer.mjs
+│   │   └── playwright-aria-baseline.mjs
+│   ├── testdata
+│   │   ├── agent_checkout.html
+│   │   └── order_dashboard.html
+│   ├── AGENTS.md
+│   ├── BENCHMARK.md
+│   ├── cdp.go
+│   ├── cdp_integration_test.go
+│   ├── cdp_test.go
+│   ├── CLAUDE.md
+│   ├── LICENSE
+│   ├── NOTICE
+│   ├── package.json
+│   ├── session.go
+│   └── session_test.go
+├── commands
+│   ├── caveman-commit.toml
+│   ├── caveman-init.md
+│   ├── caveman-init.toml
+│   ├── caveman-review.toml
+│   ├── caveman-stats.toml
+│   ├── caveman.toml
+│   ├── megacave.toml
+│   └── ultracave.toml
+├── deploy
+│   ├── aws-ecs-task-definition.json
+│   ├── docker-compose.yml
+│   ├── kubernetes-ha.yaml
+│   └── kubernetes.yaml
+├── engine
+│   ├── ccr
+│   │   ├── retry_busy_test.go
+│   │   ├── sqlite_file_identity_posix.go
+│   │   ├── sqlite_file_identity_windows.go
+│   │   ├── sqlite_file_security_linux.go
+│   │   ├── sqlite_file_security_unix.go
+│   │   ├── sqlite_parent_security_posix.go
+│   │   ├── sqlite_parent_security_posix_test.go
+│   │   ├── sqlite_parent_security_windows.go
+│   │   ├── sqlite_parent_security_windows_test.go
+│   │   ├── store.go
+│   │   ├── store_budget_scale_test.go
+│   │   ├── store_consolidation_blocks_test.go
+│   │   ├── store_corrupt_test.go
+│   │   ├── store_full_test.go
+│   │   ├── store_generation.go
+│   │   ├── store_generation_test.go
+│   │   ├── store_integrity.go
+│   │   ├── store_integrity_test.go
+│   │   ├── store_locking_procfs_linux_test.go
+│   │   ├── store_locking_test.go
+│   │   ├── store_permissions_test.go
+│   │   ├── store_reclaim.go
+│   │   ├── store_reclaim_test.go
+│   │   ├── store_reopen_race_test.go
+│   │   ├── store_repair.go
+│   │   ├── store_repair_test.go
+│   │   ├── store_repositorymap_dedup_test.go
+│   │   ├── store_sqlite.go
+│   │   ├── store_test.go
+│   │   └── store_wasm.go
+│   ├── cmd
+│   │   ├── caveman-engine
+│   │   └── caveman-wasm
+│   ├── compressors
+│   │   ├── testdata
+│   │   ├── axtree.go
+│   │   ├── axtree_test.go
+│   │   ├── breadth_test.go
+│   │   ├── capabilities_test.go
+│   │   ├── code_cgo.go
+│   │   ├── code_cgo_test.go
+│   │   ├── code_cpp_realworld_test.go
+│   │   ├── code_gdscript.go
+│   │   ├── code_gdscript_test.go
+│   │   ├── code_langs_test.go
+│   │   ├── code_listing.go
+│   │   ├── code_listing_test.go
+│   │   ├── code_nocgo.go
+│   │   ├── code_options.go
+│   │   ├── code_test.go
+│   │   ├── compressor.go
+│   │   ├── config.go
+│   │   ├── config_test.go
+│   │   ├── diff.go
+│   │   ├── html.go
+│   │   ├── html_structural.go
+│   │   ├── html_structural_test.go
+│   │   ├── html_table.go
+│   │   ├── html_table_test.go
+│   │   ├── html_test.go
+│   │   ├── invariants.go
+│   │   ├── invariants_test.go
+│   │   ├── json.go
+│   │   ├── json_strategy.go
+│   │   ├── json_test.go
+│   │   ├── lineends.go
+│   │   ├── lineends_test.go
+│   │   ├── log.go
+│   │   ├── log_match_test.go
+│   │   ├── log_test.go
+│   │   ├── redundancy.go
+│   │   ├── redundancy_test.go
+│   │   ├── relevance.go
+│   │   ├── repetition.go
+│   │   ├── repetition_test.go
+│   │   ├── searchresult.go
+│   │   ├── tabular.go
+│   │   ├── tabular_test.go
+│   │   ├── terminal.go
+│   │   ├── terminal_test.go
+│   │   ├── testreport.go
+│   │   ├── testreport_test.go
+│   │   ├── text.go
+│   │   ├── tokenize_equivalence_test.go
+│   │   ├── toolschema.go
+│   │   ├── toolschema_annotations.go
+│   │   ├── toolschema_annotations_test.go
+│   │   ├── toolschema_test.go
+│   │   ├── toon.go
+│   │   ├── toon_decode.go
+│   │   ├── toon_eligible.go
+│   │   ├── toon_encode.go
+│   │   ├── toon_roundtrip_test.go
+│   │   ├── toon_test.go
+│   │   ├── zz_adversarial_probe2_test.go
+│   │   ├── zz_adversarial_probe3_test.go
+│   │   └── zz_adversarial_probe_test.go
+│   ├── contextwindow
+│   │   ├── contextwindow.go
+│   │   └── contextwindow_test.go
+│   ├── evals
+│   │   ├── cgo_off_test.go
+│   │   ├── cgo_on_test.go
+│   │   ├── graders.go
+│   │   ├── harness.go
+│   │   ├── harness_test.go
+│   │   ├── probes.go
+│   │   ├── quality.go
+│   │   └── words.go
+│   ├── image
+│   │   ├── image.go
+│   │   ├── image_test.go
+│   │   └── tokens.go
+│   ├── pixel
+│   │   ├── assets
+│   │   ├── internal
+│   │   ├── testdata
+│   │   ├── applicability.go
+│   │   ├── applicability_test.go
+│   │   ├── atlas.go
+│   │   ├── atlas_test.go
+│   │   ├── density.go
+│   │   ├── density_gate_test.go
+│   │   ├── density_test.go
+│   │   ├── doc.go
+│   │   ├── factsheet.go
+│   │   ├── factsheet_test.go
+│   │   ├── gate.go
+│   │   ├── gate_test.go
+│   │   ├── glyphs_test.go
+│   │   ├── golden_test.go
+│   │   ├── gpt_profiles.go
+│   │   ├── history_anthropic.go
+│   │   ├── history_anthropic_test.go
+│   │   ├── history_openai.go
+│   │   ├── history_openai_test.go
+│   │   ├── NOTICE
+│   │   ├── overlay.go
+│   │   ├── overlay_test.go
+│   │   ├── png.go
+│   │   ├── pricing.go
+│   │   ├── pricing_test.go
+│   │   ├── render.go
+│   │   ├── render_density_test.go
+│   │   ├── render_test.go
+│   │   ├── schemastrip.go
+│   │   ├── schemastrip_test.go
+│   │   ├── textprep.go
+│   │   ├── textprep_test.go
+│   │   ├── transform_anthropic.go
+│   │   ├── transform_anthropic_density_test.go
+│   │   ├── transform_anthropic_test.go
+│   │   ├── transform_anthropic_twolayer_test.go
+│   │   ├── transform_gemini.go
+│   │   ├── transform_gemini_metadata_test.go
+│   │   ├── transform_gemini_test.go
+│   │   ├── transform_numbers_test.go
+│   │   ├── transform_openai.go
+│   │   ├── transform_openai_density_test.go
+│   │   ├── transform_openai_regression_test.go
+│   │   ├── transform_openai_test.go
+│   │   ├── types.go
+│   │   └── types_test.go
+│   ├── safety
+│   │   ├── safety.go
+│   │   └── safety_test.go
+│   ├── testdata
+│   │   └── codex_exec_code_mode.txt
+│   ├── tokens
+│   │   ├── tokens.go
+│   │   └── tokens_test.go
+│   ├── trim2
+│   │   ├── testdata
+│   │   ├── annotate.go
+│   │   ├── annotate_units_test.go
+│   │   ├── bm25.go
+│   │   ├── eval_gate_test.go
+│   │   ├── example_test.go
+│   │   ├── features.go
+│   │   ├── LICENSE-go
+│   │   ├── model.bin
+│   │   ├── model.go
+│   │   ├── semantic.go
+│   │   ├── stage2.go
+│   │   ├── trim.go
+│   │   ├── trim_test.go
+│   │   └── units.go
+│   ├── AGENTS.md
+│   ├── axtree_test.go
+│   ├── CLAUDE.md
+│   ├── codexexec.go
+│   ├── codexexec_test.go
+│   ├── detect.go
+│   ├── detect_html_test.go
+│   ├── detect_test.go
+│   ├── edge_cases_test.go
+│   ├── engine.go
+│   ├── engine_sqlite_test.go
+│   ├── engine_test.go
+│   ├── filewrap.go
+│   ├── filewrap_test.go
+│   ├── harness_envelopes.go
+│   ├── harness_envelopes_test.go
+│   ├── LICENSE
+│   ├── listing.go
+│   ├── listing_test.go
+│   ├── release_shape_test.go
+│   ├── result.go
+│   ├── retrieve_gutter_test.go
+│   ├── retrieve_query.go
+│   ├── retrieve_query_test.go
+│   ├── simulate_test.go
+│   ├── terminal_test.go
+│   ├── toolschema_input_test.go
+│   ├── toon.go
+│   └── unwrap_bounds_test.go
+├── evals
+│   ├── prompts
+│   │   ├── en.txt
+│   │   ├── es.txt
+│   │   ├── fidelity.json
+│   │   ├── fr.txt
+│   │   └── pt.txt
+│   ├── snapshots
+│   │   ├── reminder.json
+│   │   └── results.json
+│   ├── llm_run.py
+│   ├── measure.py
+│   ├── plot.py
+│   ├── reminder_run.py
+│   ├── score_fidelity.py
+│   └── snapshot_contract.py
+├── extension
+│   ├── firefox
+│   │   └── manifest.json
+│   ├── fonts
+│   │   └── GEIST_LICENSE.txt
+│   ├── icons
+│   ├── scripts
+│   │   ├── build-extension-zip.mjs
+│   │   ├── firefox-e2e.mjs
+│   │   ├── render-store-assets.mjs
+│   │   └── verify-extension-stage.mjs
+│   ├── src
+│   │   ├── background.js
+│   │   ├── caveman.js
+│   │   ├── directive.js
+│   │   └── indicator.css
+│   ├── store-assets
+│   │   ├── compare.html
+│   │   ├── flame.js
+│   │   ├── listing.html
+│   │   └── promo.html
+│   ├── AGENTS.md
+│   ├── CLAUDE.md
+│   ├── LICENSE
+│   ├── manifest.json
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── playwright.config.mjs
+│   ├── popup.css
+│   ├── popup.html
+│   ├── popup.js
+│   └── PRIVACY.md
+├── hooks
+│   └── hooks-cursor.json
+├── installer
+│   ├── lib
+│   │   ├── command-args.js
+│   │   ├── cursor-native.js
+│   │   ├── host-hooks.js
+│   │   ├── openclaw.js
+│   │   ├── opencode-agent.js
+│   │   ├── owned-install.js
+│   │   ├── package-runner.js
+│   │   ├── platform-paths.js
+│   │   ├── portable-process.js
+│   │   ├── provider-skills.js
+│   │   └── settings.js
+│   └── install.js
+├── integrations
+│   ├── recipes
+│   │   ├── anthropic-py.json
+│   │   ├── anthropic-ts.json
+│   │   ├── crewai.json
+│   │   ├── curl.json
+│   │   ├── google-genai.json
+│   │   ├── langchain.json
+│   │   ├── litellm.json
+│   │   ├── openai-agents.json
+│   │   ├── openai-py.json
+│   │   ├── openai-ts.json
+│   │   ├── pydantic-ai.json
+│   │   └── vercel-ai-sdk.json
+│   ├── AGENTS.md
+│   ├── CLAUDE.md
+│   ├── compile.mjs
+│   └── recipes.json
+├── mcp
+│   ├── cmd
+│   │   └── caveman-mcp
+│   ├── codemode
+│   │   ├── builtin_tools.go
+│   │   ├── codemode.go
+│   │   ├── codemode_test.go
+│   │   ├── companion.go
+│   │   ├── companion_test.go
+│   │   ├── http_upstream.go
+│   │   ├── js_runner.go
+│   │   ├── stdio_js_builtin_test.go
+│   │   └── stdio_upstream.go
+│   ├── testdata
+│   │   ├── inventory_catalog_page.json
+│   │   └── webhook_delivery_events_page.json
+│   ├── AGENTS.md
+│   ├── BINARY_LICENSE.md
+│   ├── CLAUDE.md
+│   ├── engine_tools.go
+│   ├── engine_tools_retrieve_test.go
+│   ├── engine_tools_stats_test.go
+│   ├── error_handling_test.go
+│   ├── LICENSE
+│   ├── LICENSE.launcher
+│   ├── NOTICE
+│   ├── package.json
+│   ├── protocol.go
+│   ├── retrieve_integration_test.go
+│   ├── retrieve_verification_test.go
+│   ├── server.go
+│   └── server_test.go
+├── mem
+│   ├── cmd
+│   │   └── cavemem
+│   ├── js
+│   │   ├── index.mjs
+│   │   ├── LICENSE
+│   │   └── package.json
+│   ├── py
+│   │   ├── cavemem.py
+│   │   └── LICENSE
+│   ├── AGENTS.md
+│   ├── bm25.go
+│   ├── bm25_test.go
+│   ├── CLAUDE.md
+│   ├── LICENSE
+│   ├── page_cap_test.go
+│   ├── recall_budget_test.go
+│   ├── store.go
+│   ├── store_concurrency_test.go
+│   └── store_test.go
+├── packages
+│   ├── cli
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── AGENTS.md
+│   │   ├── BINARY_RELEASE
+│   │   ├── BINARY_SIGNING_PUBKEY.pub
+│   │   ├── BLOCKS_RELEASE
+│   │   ├── CLAUDE.md
+│   │   ├── LICENSE
+│   │   ├── NOTICE
+│   │   ├── package.json
+│   │   ├── PUBLISHING.md
+│   │   └── tsconfig.json
+│   ├── device-auth
+│   │   ├── src
+│   │   ├── LICENSE
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── middleware
+│   │   ├── python
+│   │   └── typescript
+│   ├── pi-extension
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── LICENSE
+│   │   ├── NOTICE
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── sdk
+│   │   ├── parity
+│   │   ├── python
+│   │   ├── typescript
+│   │   ├── AGENTS.md
+│   │   └── CLAUDE.md
+│   ├── shared
+│   │   ├── binary-installer
+│   │   └── contracts
+│   └── subagent-tax
+│       ├── lib
+│       ├── LICENSE
+│       ├── METHOD.md
+│       ├── NOTICE
+│       ├── package.json
+│       └── run.mjs
+├── plugins
+│   └── caveman
+│       ├── .codex-plugin
+│       ├── agents
+│       ├── assets
+│       └── skills
+├── proxy
+│   ├── cmd
+│   │   └── caveman-proxy
+│   ├── internal
+│   │   ├── cloudlink
+│   │   ├── config
+│   │   ├── gateway
+│   │   ├── gitsafe
+│   │   ├── identity
+│   │   ├── middleware
+│   │   ├── nativehook
+│   │   ├── nativepack
+│   │   ├── nativeruntime
+│   │   ├── pool
+│   │   ├── repointel
+│   │   ├── runstate
+│   │   ├── securehome
+│   │   ├── sessionusage
+│   │   ├── standalone
+│   │   ├── store
+│   │   └── translate
+│   ├── providers
+│   │   ├── anthropic
+│   │   ├── azureopenai
+│   │   ├── bedrock
+│   │   ├── gemini
+│   │   ├── internal
+│   │   ├── jsonsplice
+│   │   ├── openai
+│   │   ├── openaicompat
+│   │   ├── vertex
+│   │   ├── adapter.go
+│   │   ├── adapter_contract_test.go
+│   │   ├── adapter_raw_usage_test.go
+│   │   ├── adapter_usage_test.go
+│   │   ├── agentpath.go
+│   │   ├── agentpath_test.go
+│   │   ├── compression_coverage.go
+│   │   ├── compression_coverage_test.go
+│   │   ├── contract_test.go
+│   │   ├── google_credentials.go
+│   │   ├── inspect.go
+│   │   ├── inspect_test.go
+│   │   ├── stream_error_test.go
+│   │   ├── toolzone.go
+│   │   ├── toolzone_canonical_test.go
+│   │   ├── toolzone_test.go
+│   │   ├── turneffort.go
+│   │   └── usage_line_filter_test.go
+│   ├── AGENTS.md
+│   ├── CLAUDE.md
+│   ├── doc.go
+│   └── LICENSE
+├── scripts
+│   ├── build-release-binaries.mjs
+│   ├── install-local-cli.ps1
+│   ├── install-local-cli.sh
+│   ├── probe-native-codex-recovery.mjs
+│   ├── sign-binary-checksums.mjs
+│   └── test-windows-compat.mjs
+├── shared
+│   ├── platform
+│   │   ├── awscreds
+│   │   ├── awssig
+│   │   ├── cabundle
+│   │   ├── cacheguard
+│   │   ├── catalog
+│   │   ├── cost
+│   │   ├── httpx
+│   │   ├── id
+│   │   ├── kms
+│   │   ├── optimizers
+│   │   ├── postgresconfig
+│   │   ├── redact
+│   │   ├── runtimeenv
+│   │   ├── ssrf
+│   │   └── LICENSE
+│   └── provider-catalog
+│       ├── catalog
+│       ├── schemas
+│       ├── AGENTS.md
+│       ├── catalog_test.go
+│       ├── CHANGELOG.md
+│       ├── CLAUDE.md
+│       ├── CONTRIBUTING.md
+│       ├── embed.go
+│       ├── LICENSE
+│       ├── package.json
+│       ├── requirements-dev.txt
+│       └── validate_catalog.py
+├── shrink
+│   ├── cmd
+│   │   └── caveman-shrink
+│   ├── testdata
+│   │   └── catalog.json
+│   ├── AGENTS.md
+│   ├── BINARY_LICENSE.md
+│   ├── CLAUDE.md
+│   ├── LICENSE
+│   ├── LICENSE.launcher
+│   ├── NOTICE
+│   ├── package.json
+│   ├── shrink.go
+│   └── shrink_test.go
+├── skills
+│   ├── cavecrew
+│   │   └── SKILL.md
+│   ├── caveman
+│   │   └── SKILL.md
+│   ├── caveman-commit
+│   │   └── SKILL.md
+│   ├── caveman-compress
+│   │   ├── scripts
+│   │   ├── SECURITY.md
+│   │   └── SKILL.md
+│   ├── caveman-discover
+│   │   └── SKILL.md
+│   ├── caveman-evidence-review
+│   │   └── SKILL.md
+│   ├── caveman-explore
+│   │   ├── package.json
+│   │   └── SKILL.md
+│   ├── caveman-help
+│   │   └── SKILL.md
+│   ├── caveman-learn
+│   │   ├── package.json
+│   │   └── SKILL.md
+│   ├── caveman-manage
+│   │   └── SKILL.md
+│   ├── caveman-optimize
+│   │   └── SKILL.md
+│   ├── caveman-review
+│   │   └── SKILL.md
+│   ├── caveman-setup
+│   │   └── SKILL.md
+│   ├── caveman-stats
+│   │   └── SKILL.md
+│   ├── generated
+│   │   ├── aider
+│   │   ├── claude
+│   │   ├── codex
+│   │   ├── gemini
+│   │   ├── hermes
+│   │   └── opencode
+│   ├── investigate-first
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── lean-build
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── megacave
+│   │   └── SKILL.md
+│   ├── migration
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── native
+│   │   └── native-core.md
+│   ├── safe-refactor
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── surgical-patch
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── ultracave
+│   │   └── SKILL.md
+│   ├── verify-and-stop
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── activation-rule.mjs
+│   ├── compile.mjs
+│   ├── engine-mcp-tools.json
+│   ├── registry.json
+│   └── verbs-gate.mjs
+├── src
+│   ├── hooks
+│   │   ├── cavecrew-model-overrides.js
+│   │   ├── caveman-activate.js
+│   │   ├── caveman-config.js
+│   │   ├── caveman-host-session-start.js
+│   │   ├── caveman-mode-tracker.js
+│   │   ├── caveman-parse.js
+│   │   ├── caveman-stats.js
+│   │   ├── caveman-statusline.ps1
+│   │   ├── caveman-statusline.sh
+│   │   ├── checksums.sha256
+│   │   ├── install.ps1
+│   │   ├── install.sh
+│   │   ├── package.json
+│   │   ├── uninstall.ps1
+│   │   └── uninstall.sh
+│   ├── mcp-servers
+│   │   └── caveman-shrink
+│   ├── plugins
+│   │   └── opencode
+│   ├── rules
+│   │   ├── caveman-activate.md
+│   │   └── caveman-openclaw-bootstrap.md
+│   └── tools
+│       └── caveman-init.js
+├── supabase
+│   ├── functions
+│   │   ├── blocks-telemetry
+│   │   └── cli-telemetry
+│   ├── migrations
+│   │   ├── 20260924224412_cli_telemetry.sql
+│   │   ├── 20260924231219_cli_telemetry_rate_counter.sql
+│   │   ├── 20260924232747_cli_telemetry_analytics.sql
+│   │   ├── 20260925012949_cli_telemetry_sessions_context.sql
+│   │   ├── 20260925013027_cli_telemetry_agent_usage_fix.sql
+│   │   ├── 20260925015520_cli_telemetry_integrity.sql
+│   │   ├── 20260925040000_cli_telemetry_abuse_retention.sql
+│   │   ├── 20261003230000_blocks_telemetry.sql
+│   │   ├── 20261003230100_blocks_telemetry_analytics.sql
+│   │   ├── 20261012230000_blocks_telemetry_scripts_bytes_limits.sql
+│   │   └── 20261013000000_blocks_funnel_hub_hooks.sql
+│   └── config.toml
+├── AGENTS.md
+├── CLAUDE.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── Dockerfile
+├── gemini-extension.json
+├── GEMINI.md
+├── go.mod
+├── go.sum
+├── INSTALL.md
+├── install.ps1
+├── install.sh
+├── LICENSE
+├── LICENSE-MIT
+├── LICENSING.md
+├── NOTICE
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── SECURITY.md
+├── TRADEMARKS.md
+└── tsconfig.base.json
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "caveman-installer",
+  "version": "5.1.0",
+  "description": "Caveman installer — detects your AI coding agents and installs caveman for each one.",
+  "license": "Apache-2.0",
+  "author": "Julius Brussee",
+  "homepage": "https://github.com/JuliusBrussee/caveman",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JuliusBrussee/caveman/issues"
+  },
+  "bin": {
+    "caveman-install": "./installer/install.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit --test-concurrency=2 tests/installer/*.test.mjs tests/hooks/*.test.mjs",
+    "test:windows": "node scripts/test-windows-compat.mjs"
+  },
+  "files": [
+    ".codex-plugin/",
+    ".cursor-plugin/",
+    "installer/",
+    ".codex/codex-sessionstart.js",
+    "hooks/",
+    "src/",
+    "agents/",
+    "skills/",
+    "plugins/",
+    "commands/",
+    "dist/caveman.skill",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "!**/__pycache__/**",
+    "!**/*.py[cod]"
+  ],
+  "packageManager": "pnpm@10.14.0",
+  "dependencies": {
+    "@caveman-ai/cli": "^5.0.0"
+  }
+}
+
+```
+
+
+### go.mod
+```
+module github.com/JuliusBrussee/caveman
+
+go 1.26.11
+
+require (
+	github.com/Microsoft/go-winio v0.6.2
+	github.com/chromedp/cdproto v0.0.0-20260714215040-dc233986426f
+	github.com/chromedp/chromedp v0.16.0
+	github.com/go-json-experiment/json v0.0.0-20260623181947-01eb4420fa68
+	github.com/jackc/pgx/v5 v5.11.0
+	github.com/klauspost/compress v1.20.3
+	github.com/smacker/go-tree-sitter v0.0.0-20240827094217-dd81d9e9be82
+	github.com/tiktoken-go/tokenizer v0.8.1
+	golang.org/x/net v0.62.0
+	golang.org/x/sys v0.49.0
+	gopkg.in/yaml.v3 v3.0.1
+	modernc.org/quickjs v0.27.0
+	modernc.org/sqlite v1.59.0
+)
+
+require (
+	github.com/chromedp/sysutil v1.1.0 // indirect
+	github.com/dlclark/regexp2/v2 v2.5.1 // indirect
+	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/gobwas/httphead v0.1.0 // indirect
+	github.com/gobwas/ws v1.5.0 // indirect
+	github.com/google/uuid v1.6.0 // indirect
+	github.com/jackc/pgpassfile v1.0.0 // indirect
+	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+	github.com/jackc/puddle/v2 v2.2.2 // indirect
+	github.com/kr/text v0.2.0 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/ncruces/go-strftime v1.1.0 // indirect
+	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
+	github.com/rogpeppe/go-internal v1.14.1 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+	modernc.org/libc v1.79.0 // indirect
+	modernc.org/libquickjs v0.14.0 // indirect
+	modernc.org/mathutil v1.7.1 // indirect
+	modernc.org/memory v1.12.1 // indirect
+)
+
+```
+
+
+KODE SUMBER:
+
+--- File: go.mod ---
+module github.com/JuliusBrussee/caveman
+
+go 1.26.11
+
+require (
+	github.com/Microsoft/go-winio v0.6.2
+	github.com/chromedp/cdproto v0.0.0-20260714215040-dc233986426f
+	github.com/chromedp/chromedp v0.16.0
+	github.com/go-json-experiment/json v0.0.0-20260623181947-01eb4420fa68
+	github.com/jackc/pgx/v5 v5.11.0
+	github.com/klauspost/compress v1.20.3
+	github.com/smacker/go-tree-sitter v0.0.0-20240827094217-dd81d9e9be82
+	github.com/tiktoken-go/tokenizer v0.8.1
+	golang.org/x/net v0.62.0
+	golang.org/x/sys v0.49.0
+	gopkg.in/yaml.v3 v3.0.1
+	modernc.org/quickjs v0.27.0
+	modernc.org/sqlite v1.59.0
+)
+
+require (
+	github.com/chromedp/sysutil v1.1.0 // indirect
+	github.com/dlclark/regexp2/v2 v2.5.1 // indirect
+	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/gobwas/httphead v0.1.0 // indirect
+	github.com/gobwas/ws v1.5.0 // indirect
+	github.com/google/uuid v1.6.0 // indirect
+	github.com/jackc/pgpassfile v1.0.0 // indirect
+	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+	github.com/jackc/puddle/v2 v2.2.2 // indirect
+	github.com/kr/text v0.2.0 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/ncruces/go-strftime v1.1.0 // indirect
+	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
+	github.com/rogpeppe/go-internal v1.14.1 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+	modernc.org/libc v1.79.0 // indirect
+	modernc.org/libquickjs v0.14.0 // indirect
+	modernc.org/mathutil v1.7.1 // indirect
+	modernc.org/memory v1.12.1 // indirect
+)
+
+
+
+--- File: package.json ---
+{
+  "name": "caveman-installer",
+  "version": "5.1.0",
+  "description": "Caveman installer — detects your AI coding agents and installs caveman for each one.",
+  "license": "Apache-2.0",
+  "author": "Julius Brussee",
+  "homepage": "https://github.com/JuliusBrussee/caveman",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JuliusBrussee/caveman/issues"
+  },
+  "bin": {
+    "caveman-install": "./installer/install.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit --test-concurrency=2 tests/installer/*.test.mjs tests/hooks/*.test.mjs",
+    "test:windows": "node scripts/test-windows-compat.mjs"
+  },
+  "files": [
+    ".codex-plugin/",
+    ".cursor-plugin/",
+    "installer/",
+    ".codex/codex-sessionstart.js",
+    "hooks/",
+    "src/",
+    "agents/",
+    "skills/",
+    "plugins/",
+    "commands/",
+    "dist/caveman.skill",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "!**/__pycache__/**",
+    "!**/*.py[cod]"
+  ],
+  "packageManager": "pnpm@10.14.0",
+  "dependencies": {
+    "@caveman-ai/cli": "^5.0.0"
+  }
+}
+
+
+
+--- File: mcp/package.json ---
+{
+  "name": "caveman-mcp",
+  "version": "2.0.0",
+  "description": "Caveman MCP server — compress/retrieve/stats compression tools over stdio. Local-only, inferred-only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "caveman-mcp": "bin/caveman-mcp.mjs"
+  },
+  "files": [
+    "bin/caveman-mcp.mjs",
+    "bin/binary-installer.generated.mjs",
+    "bin/release.generated.mjs",
+    "README.md",
+    "LICENSE.launcher",
+    "BINARY_LICENSE.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node ../packages/cli/scripts/gen-wedge-installer.mjs",
+    "test": "node --test --test-force-exit tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+
+
+
+--- File: browse/package.json ---
+{
+  "name": "caveman-browse",
+  "version": "2.0.0",
+  "description": "Caveman browser driver — compressed accessibility snapshots, uid actions, CCR recovery. Local-only, inferred-only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "caveman-browse": "bin/caveman-browse.mjs"
+  },
+  "files": [
+    "bin/caveman-browse.mjs",
+    "bin/binary-installer.generated.mjs",
+    "bin/release.generated.mjs",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "pretest": "node ../packages/cli/scripts/gen-wedge-installer.mjs && node scripts/copy-binary-installer.mjs",
+    "prepack": "node ../packages/cli/scripts/gen-wedge-installer.mjs && node scripts/copy-binary-installer.mjs",
+    "test": "node --test --test-force-exit bin/*.test.mjs tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+
+
+
+--- File: mem/js/package.json ---
+{
+  "name": "cavemem",
+  "version": "1.0.0",
+  "description": "Durable, compression-native agent memory — thin client over the cavemem binary.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.test.mjs"
+  }
+}
+
+
+
+--- File: shrink/package.json ---
+{
+  "name": "caveman-shrink",
+  "version": "2.0.0",
+  "description": "Compress MCP/OpenAI tool catalogs — drop annotation bloat, keep every selection token. Inferred-only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "caveman-shrink": "bin/caveman-shrink.mjs"
+  },
+  "files": [
+    "bin/caveman-shrink.mjs",
+    "bin/binary-installer.generated.mjs",
+    "bin/release.generated.mjs",
+    "README.md",
+    "LICENSE.launcher",
+    "BINARY_LICENSE.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node ../packages/cli/scripts/gen-wedge-installer.mjs",
+    "test": "node --test --test-force-exit tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+
+
+
+--- File: extension/package.json ---
+{
+  "name": "caveman-browser-extension",
+  "version": "1.3.0",
+  "private": true,
+  "scripts": {
+    "setup:browser": "playwright install chromium",
+    "test": "node --test --test-force-exit test/*.test.mjs",
+    "test:browser": "playwright test",
+    "test:firefox": "node scripts/firefox-e2e.mjs",
+    "test:all": "npm test && npm run test:browser",
+    "render:store-assets": "node scripts/render-store-assets.mjs",
+    "verify:stage": "node scripts/verify-extension-stage.mjs dist/stage",
+    "package": "npm run test:all && node scripts/build-extension-zip.mjs && node scripts/build-extension-zip.mjs firefox"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}
+
+
+
+--- File: src/hooks/package.json ---
+{
+  "type": "commonjs"
+}
+
+
+
+--- File: mem/cmd/cavemem/main.go ---
+// Command cavemem is the cavemem server + CLI for durable agent memory.
+//
+//	cavemem [mcp]              run the MCP server over stdio (default)
+//	cavemem remember <text>|--stdin store a memory; print {id,...} JSON
+//	cavemem recall <query> [limit] [token_budget] recall memories; 0 budget means unlimited
+//	cavemem supersede <id> <text>|--stdin replace a current memory, preserving history
+//	cavemem history <id>      print oldest-to-newest memory versions
+//	cavemem forget <id>       delete a memory; print {forgotten:bool} JSON
+//	cavemem recover <handle>  write the byte-exact original for a recall hit to stdout
+//	cavemem version [--json]  print the version; --json adds capabilities
+//
+// The MCP server exposes cavemem_remember / cavemem_recall / cavemem_supersede /
+// cavemem_history / cavemem_forget. The CLI subcommands are the surface the thin
+// TS/Python wrappers shell out to.
+// Everything reported is `inferred`. Logs go to stderr only.
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"strconv"
+
+	"github.com/JuliusBrussee/caveman/mcp"
+	"github.com/JuliusBrussee/caveman/mem"
+)
+
+const usage = "cavemem [mcp] | remember <text>|--stdin | recall <query> [limit] [token_budget] | supersede <id> <text>|--stdin | history <id> | forget <id> | recover <handle> | version [--json]"
+
+// EX_DATAERR: wrappers can branch on size refusal without parsing stderr.
+const memoryTooLargeExitCode = 65
+
+// version is the build version (go build -ldflags "-X main.version=...").
+var version = "dev"
+
+// runVersion prints the version, or with --json {version, schema, capabilities}: the
+// shape every caveman binary answers so the CLI can probe what a build supports.
+// The capabilities are its subcommands.
+func runVersion(args []string, stdout io.Writer) {
+	if len(args) > 0 && args[0] == "--json" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.mem.version.v1",
+			// supersede-stdin is listed separately from "supersede" on purpose:
+			// a build without it treats supersede's second argument as the
+			// replacement TEXT, so a caller that sends "--stdin" to one stores
+			// the literal flag and expires the real memory. Callers must see
+			// this before sending a replacement over stdin.
+			"capabilities": []string{"mcp", "remember", "recall", "supersede", "supersede-stdin", "history", "forget", "recover"},
+		})
+		return
+	}
+	fmt.Fprintln(stdout, version)
+}
+
+func main() {
+	args := os.Args[1:]
+	// No subcommand or an explicit "mcp" runs the server over stdio.
+	if len(args) == 0 || args[0] == "mcp" {
+		runMCP()
+		return
+	}
+	// help and unknown subcommands must not create the data directory; only
+	// store-backed verbs open the store.
+	var store *mem.Store
+	if storeCommand(args[0]) {
+		store = open()
+		defer store.Close()
+	}
+	if code := handleArgs(store, args, os.Stdin, os.Stdout, os.Stderr); code != 0 {
+		os.Exit(code)
+	}
+}
+
+func storeCommand(cmd string) bool {
+	switch cmd {
+	case "remember", "recall", "supersede", "history", "forget", "recover":
+		return true
+	}
+	return false
+}
+
+// handleArgs dispatches a CLI subcommand against store, writing JSON (or raw
+// recovered bytes) to stdout and diagnostics to stderr, and returns the process
+// exit code (0 on success). It never calls os.Exit, so it is table-testable.
+// The "mcp" server path is handled in main before a store is opened.
+func handleArgs(store *mem.Store, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	switch args[0] {
+	case "remember":
+		return cmdRemember(store, args[1:], stdin, stdout, stderr)
+	case "recall":
+		return cmdRecall(store, args[1:], stdout, stderr)
+	case "supersede":
+		return cmdSupersede(store, args[1:], stdin, stdout, stderr)
+	case "history":
+		return cmdHistory(store, args[1:], stdout, stderr)
+	case "forget":
+		return cmdForget(store, args[1:], stdout, stderr)
+	case "recover":
+		return cmdRecover(store, args[1:], stdout, stderr)
+	case "version":
+		runVersion(args[1:], stdout)
+		return 0
+	case "help", "--help", "-h":
+		fmt.Fprintln(stderr, usage)
+		return 0
+	default:
+		fmt.Fprintf(stderr, "unknown cavemem subcommand: %s\n", args[0])
+		return 2
+	}
+}
+
+func open() *mem.Store {
+	store, err := mem.Open(mem.Options{})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "cavemem: %v\n", err)
+		os.Exit(1)
+	}
+	return store
+}
+
+func runMCP() {
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	store := open()
+	defer store.Close()
+	srv := mcp.NewServer("cavemem", memTools(store), logger)
+	if err := srv.Serve(os.Stdin, os.Stdout); err != nil {
+		logger.Error("serve", "err", err)
+		os.Exit(1)
+	}
+}
+
+// memTools maps the store onto cavemem MCP tools, reusing the mcp
+// framing. Every result is labeled inferred.
+func memTools(store *mem.Store) []mcp.Tool {
+	return []mcp.Tool{
+		{
+			Name:        "cavemem_remember",
+			Description: "Store a durable memory for recall in a later session. Returns the memory id. Idempotent: remembering identical text twice stores it once.",
+			InputSchema: mcp.ObjectSchema(map[string]any{"text": mcp.StringProp("The memory to store.")}, "text"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					Text string `json:"text"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil {
+					return mcp.ToolError("cave_invalid_arguments", "remember: invalid arguments")
+				}
+				m, err := store.Remember(a.Text)
+				if err != nil {
+					if errors.Is(err, mem.ErrMemoryTooLarge) {
+						return mcp.ToolError("cave_memory_too_large", err.Error())
+					}
+					return mcp.ToolError("cave_remember_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{"id": m.ID, "created_at": m.CreatedAt, "basis": "inferred"})
+			},
+		},
+		{
+			Name:        "cavemem_recall",
+			Description: "Recall stored memories relevant to a query, ranked by BM25 behind a conservative threshold (an off-topic query recalls nothing). Hits are packed within a token budget; each is compressed for injection with its inferred token cost and a recovery_handle for the full original (an oversized hit returns a head plus its handle).",
+			InputSchema: mcp.ObjectSchema(map[string]any{
+				"query": mcp.StringProp("What to recall."),
+				"limit": map[string]any{"type": "integer", "description": "Max hits (default 5)."},
+				"token_budget": map[string]any{
+					"type":        "integer",
+					"minimum":     0,
+					"default":     mem.DefaultTokenBudget,
+					"description": "Aggregate inferred-token cap (default 2000; explicit 0 disables the cap).",
+				},
+			}, "query"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					Query       string `json:"query"`
+					Limit       int    `json:"limit"`
+					TokenBudget *int   `json:"token_budget"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil || a.Query == "" {
+					return mcp.ToolError("cave_invalid_arguments", "recall: missing query")
+				}
+				tokenBudget, err := externalTokenBudget(a.TokenBudget)
+				if err != nil {
+					return mcp.ToolError("cave_invalid_arguments", err.Error())
+				}
+				hits, err := store.Recall(a.Query, mem.RecallOptions{Limit: a.Limit, TokenBudget: tokenBudget})
+				if err != nil {
+					return mcp.ToolError("cave_recall_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{"hits": hits, "basis": "inferred"})
+			},
+		},
+		{
+			Name:        "cavemem_supersede",
+			Description: "Replace one current memory with a corrected version. Normal recall stops returning the old fact; history remains available.",
+			InputSchema: mcp.ObjectSchema(map[string]any{
+				"id":   mcp.StringProp("Current memory id to replace."),
+				"text": mcp.StringProp("Corrected memory text."),
+			}, "id", "text"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					ID   string `json:"id"`
+					Text string `json:"text"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil || a.ID == "" || a.Text == "" {
+					return mcp.ToolError("cave_invalid_arguments", "supersede: missing id or text")
+				}
+				memory, err := store.Supersede(a.ID, a.Text)
+				if err != nil {
+					return mcp.ToolError("cave_supersede_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{
+					"id":         memory.ID,
+					"supersedes": memory.Supersedes,
+					"created_at": memory.CreatedAt,
+					"basis":      "inferred",
+				})
+			},
+		},
+		{
+			Name:        "cavemem_history",
+			Description: "Return oldest-to-newest versions for a memory supersession chain.",
+			InputSchema: mcp.ObjectSchema(map[string]any{"id": mcp.StringProp("Any memory id in the chain.")}, "id"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					ID string `json:"id"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil || a.ID == "" {
+					return mcp.ToolError("cave_invalid_arguments", "history: missing id")
+				}
+				history, err := store.History(a.ID)
+				if err != nil {
+					return mcp.ToolError("cave_history_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{"history": history, "basis": "inferred"})
+			},
+		},
+		{
+			Name:        "cavemem_forget",
+			Description: "Delete a stored memory by id.",
+			InputSchema: mcp.ObjectSchema(map[string]any{"id": mcp.StringProp("The memory id to forget.")}, "id"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					ID string `json:"id"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil || a.ID == "" {
+					return mcp.ToolError("cave_invalid_arguments", "forget: missing id")
+				}
+				ok, err := store.Forget(a.ID)
+				if err != nil {
+					return mcp.ToolError("cave_forget_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{"forgotten": ok})
+			},
+		},
+	}
+}
+
+func cmdRemember(store *mem.Store, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) < 1 {
+		fmt.Fprintln(stderr, "usage: cavemem remember <text>|--stdin")
+		return 1
+	}
+	text := args[0]
+	if text == "--stdin" {
+		if len(args) != 1 {
+			fmt.Fprintln(stderr, "usage: cavemem remember <text>|--stdin")
+			return 1
+		}
+		data, err := io.ReadAll(io.LimitReader(stdin, mem.MaxMemoryBytes+1))
+		if err != nil {
+			fmt.Fprintf(stderr, "remember: read stdin: %v\n", err)
+			return 1
+		}
+		text = string(data)
+	}
+	m, err := store.Remember(text)
+	if err != nil {
+		fmt.Fprintf(stderr, "remember: %v\n", err)
+		if errors.Is(err, mem.ErrMemoryTooLarge) {
+			return memoryTooLargeExitCode
+		}
+		return 1
+	}
+	writeJSON(stdout, map[string]any{"id": m.ID, "created_at": m.CreatedAt, "basis": "inferred"})
+	return 0
+}
+
+func cmdRecall(store *mem.Store, args []string, stdout, stderr io.Writer) int {
+	if len(args) < 1 || len(args) > 3 {
+		fmt.Fprintln(stderr, "usage: cavemem recall <query> [limit] [token_budget]")
+		return 1
+	}
+	limit := 0
+	if len(args) > 1 {
+		var err error
+		limit, err = strconv.Atoi(args[1])
+		if err != nil || limit < 0 {
+			fmt.Fprintln(stderr, "recall: limit must be a non-negative integer")
+			return 1
+		}
+	}
+	tokenBudget := 0
+	if len(args) > 2 {
+		value, err := strconv.Atoi(args[2])
+		if err != nil || value < 0 {
+			fmt.Fprintln(stderr, "recall: token_budget must be a non-negative integer")
+			return 1
+		}
+		tokenBudget, err = externalTokenBudget(&value)
+		if err != nil {
+			fmt.Fprintf(stderr, "recall: %v\n", err)
+			return 1
+		}
+	}
+	hits, err := store.Recall(args[0], mem.RecallOptions{Limit: limit, TokenBudget: tokenBudget})
+	if err != nil {
+		fmt.Fprintf(stderr, "recall: %v\n", err)
+		return 1
+	}
+	writeJSON(stdout, map[string]any{"hits": hits, "basis": "inferred"})
+	return 0
+}
+
+// externalTokenBudget distinguishes an omitted public option (safe default)
+// from its explicit zero sentinel (unlimited). Negative public values fail
+// closed instead of accidentally selecting an internal sentinel.
+func externalTokenBudget(value *int) (int, error) {
+	if value == nil {
+		return 0, nil
+	}
+	if *value < 0 {
+		return 0, fmt.Errorf("token_budget must be a non-negative integer")
+	}
+	if *value == 0 {
+		return mem.UnlimitedTokenBudget, nil
+	}
+	return *value, nil
+}
+
+func cmdSupersede(store *mem.Store, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) < 2 {
+		fmt.Fprintln(stderr, "usage: cavemem supersede <id> <text>|--stdin")
+		return 1
+	}
+	text := args[1]
+	if text == "--stdin" {
+		if len(args) != 2 {
+			fmt.Fprintln(stderr, "usage: cavemem supersede <id> <text>|--stdin")
+			return 1
+		}
+		data, err := io.ReadAll(io.LimitReader(stdin, mem.MaxMemoryBytes+1))
+		if err != nil {
+			fmt.Fprintf(stderr, "supersede: read stdin: %v\n", err)
+			return 1
+		}
+		text = string(data)
+	}
+	memory, err := store.Supersede(args[0], text)
+	if err != nil {
+		fmt.Fprintf(stderr, "supersede: %v\n", err)
+		if errors.Is(err, mem.ErrMemoryTooLarge) {
+			return memoryTooLargeExitCode
+		}
+		return 1
+	}
+	writeJSON(stdout, map[string]any{
+		"id":         memory.ID,
+		"supersedes": memory.Supersedes,
+		"created_at": memory.CreatedAt,
+		"basis":      "inferred",
+	})
+	return 0
+}
+
+func cmdHistory(store *mem.Store, args []string, stdout, stderr io.Writer) int {
+	if len(args) < 1 {
+		fmt.Fprintln(stderr, "usage: cavemem history <id>")
+		return 1
+	}
+	history, err := store.History(args[0])
+	if err != nil {
+		fmt.Fprintf(stderr, "history: %v\n", err)
+		return 1
+	}
+	writeJSON(stdout, map[string]any{"history": history, "basis": "inferred"})
+	return 0
+}
+
+func cmdForget(store *mem.Store, args []string, stdout, stderr io.Writer) int {
+	if len(args) < 1 {
+		fmt.Fprintln(stderr, "usage: cavemem forget <id>")
+		return 1
+	}
+	ok, err := store.Forget(args[0])
+	if err != nil {
+		fmt.Fprintf(stderr, "forget: %v\n", err)
+		return 1
+	}
+
+... [file ini memiliki total 430 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: deploy/docker-compose.yml ---
+services:
+  caveman-proxy:
+    image: ghcr.io/juliusbrussee/caveman-proxy:bin-v2.1.0@sha256:da293df3c6929c7b31eba580f7af74da0448e83a55a973cca86e81041877d0bb
+    # Alternative to pulling: build from a clone with `docker compose build`.
+    build: ..
+    ports:
+      - "8787:8787"
+    # Put configuration in deploy/.env, e.g.
+    #   CAVEMAN_AUTH_TOKEN=<generate with: openssl rand -hex 32>
+    #     This file's only inbound credential, so required for the image's
+    #     default 0.0.0.0 listen. Clients send it as x-cave-api-key or
+    #     Authorization: Bearer.
+    #   CAVEMAN_MODE=record          # record (default) | compress | pixel
+    #   CAVEMAN_MIDDLEWARE_MODE=compress  # framework middleware; default follows CAVEMAN_MODE
+    #   ANTHROPIC_API_KEY=sk-ant-...  # or OPENAI_API_KEY / GEMINI_API_KEY / AWS_*
+    # With the postgres profile (`docker compose --profile postgres up -d`) add:
+    #   CAVEMAN_POSTGRES_PASSWORD=<generate with: openssl rand -hex 24>
+    #   CAVEMAN_MIDDLEWARE_DATABASE_URL=postgres://caveman:<that password>@postgres:5432/caveman?sslmode=disable
+    #     The middleware store then lives in Postgres instead of SQLite under
+    #     /data. sslmode=disable is for this compose network only; any other
+    #     database needs sslmode=verify-full.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # No inline default on purpose: an example token in a committed file is a
+      # real token on someone's VPC. Compose refuses to start when it is unset.
+      CAVEMAN_AUTH_TOKEN: ${CAVEMAN_AUTH_TOKEN:?required - put it in deploy/.env, generate with "openssl rand -hex 32"}
+    volumes:
+      # SQLite spend store, CCR store, proxy.log and run state live here.
+      # A named volume inherits the image's uid 65532 ownership; a bind mount
+      # does not — chown the host directory to 65532 first if you use one.
+      - caveman-data:/data
+    depends_on:
+      # Only with the postgres profile; otherwise the proxy starts alone.
+      postgres:
+        condition: service_healthy
+        required: false
+    restart: unless-stopped
+    # No healthcheck: the image is distroless, so there is no shell or curl to
+    # run one inside the container. Probe GET http://localhost:8787/health/ready
+    # from the host, or let a real orchestrator do it (see kubernetes.yaml).
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    environment:
+      POSTGRES_USER: caveman
+      POSTGRES_DB: caveman
+      # Empty when unset, and the image then refuses to initialize: no default
+      # password ships in this file.
+      POSTGRES_PASSWORD: ${CAVEMAN_POSTGRES_PASSWORD:-}
+    volumes:
+      - caveman-postgres:/var/lib/postgresql/data
+    # Not published: only the proxy on this compose network reaches it.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "caveman", "-d", "caveman"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  caveman-data:
+  caveman-postgres:
+
+
+
+--- File: packages/cli/package.json ---
+{
+  "name": "@caveman-ai/cli",
+  "version": "5.1.0",
+  "description": "Caveman CLI — wrap coding agents with recoverable local context compression and truthful metering (`caveman claude`), then drive Caveman Cloud from terminal. Compression and metering run in companion Go binaries: run `caveman setup` to see install state. Local savings stay inferred until verified.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://getcaveman.dev",
+  "bugs": {
+    "url": "https://github.com/JuliusBrussee/caveman/issues"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "caveman": "dist/index.js",
+    "cave": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "node scripts/gen-binaries.mjs && node scripts/gen-wedge-installer.mjs && node scripts/gen-device-auth.mjs && node scripts/compile-registries.mjs && tsc && node scripts/bundle-delegate.mjs && node scripts/bundle-tui.mjs && node scripts/bundle-pi-extension.mjs && node scripts/shebang.mjs",
+    "prepack": "npm run build",
+    "lint": "tsc --noEmit",
+    "test": "node scripts/gen-binaries.mjs && node scripts/gen-wedge-installer.mjs && node scripts/gen-device-auth.mjs && node scripts/compile-registries.mjs && tsc && node scripts/bundle-delegate.mjs && node scripts/bundle-tui.mjs && node scripts/bundle-pi-extension.mjs && node scripts/shebang.mjs && node --import ./tests/fixtures/sanitize-host-env.mjs --test --test-force-exit --test-concurrency=4 tests/*.runtime.mjs",
+    "bench:native": "node scripts/benchmark-native-hooks.mjs",
+    "test:fast": "node scripts/gen-binaries.mjs && node scripts/gen-wedge-installer.mjs && node scripts/gen-device-auth.mjs && node scripts/compile-registries.mjs && tsc && node scripts/bundle-delegate.mjs && node scripts/bundle-tui.mjs && node scripts/bundle-pi-extension.mjs && node --import ./tests/fixtures/sanitize-host-env.mjs --test --test-force-exit --test-concurrency=4 --test-reporter=dot tests/agent-native.runtime.mjs tests/agent-traffic.runtime.mjs tests/billing.runtime.mjs tests/capability-config.runtime.mjs tests/config-home.runtime.mjs tests/harness-adapter-contract.runtime.mjs tests/login-device-flow.runtime.mjs tests/login.runtime.mjs tests/mcp-surface.runtime.mjs tests/modules-apply.runtime.mjs tests/modules-index.runtime.mjs tests/modules-status.runtime.mjs tests/onboard-agent-door.runtime.mjs tests/onboard-interactive.runtime.mjs tests/onboard-setup.runtime.mjs tests/porcelain.runtime.mjs tests/practice-registry.runtime.mjs tests/routing.runtime.mjs tests/skills.runtime.mjs tests/status.runtime.mjs tests/subscription-recovery.runtime.mjs tests/wrap-gate.runtime.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@clack/prompts": "1.8.1",
+    "@types/node": "24.19.2",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
+
+
+
+--- File: packages/cli/src/index.ts ---
+#!/usr/bin/env node
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import {
+  accessSync,
+  appendFileSync,
+  closeSync,
+  cpSync,
+  existsSync,
+  fchmodSync,
+  fsyncSync,
+  chmodSync,
+  constants,
+  copyFileSync,
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  unlinkSync,
+  utimesSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
+import { chmod, mkdir, open, readFile, rename, writeFile } from "node:fs/promises";
+import { homedir, hostname, tmpdir, userInfo } from "node:os";
+import { basename, delimiter, dirname, extname, isAbsolute, join, normalize, parse, relative, resolve, sep } from "node:path";
+import { connect as netConnect, createServer as netCreateServer, isIP, type AddressInfo } from "node:net";
+import { request as httpRequest } from "node:http";
+import {
+  applyKiloCodemodeOverlay,
+  applyOpenCodeCodemodeOverlay,
+  buildHermesEphemeralCodemodeHome,
+  detectOpenCodeConfigSchema,
+  discoverCodemodeServers,
+  discoverKiloOwnServerNames,
+  discoverOpenCodeOwnServerNames,
+  NATIVE_CODEMODE_AGENTS,
+  patchEphemeralOpenClawCodemode,
+  patchEphemeralQwenCodemode,
+  stripExternalCodexMcpTables,
+  syncBackHermesEphemeralHome,
+  writeEphemeralCodemodeConfig,
+  writeGeminiCodemodeSettingsOverlay,
+  type CodemodeServerConfig,
+} from "./codemode.js";
+import { request as httpsRequest } from "node:https";
+import { createHash, createHmac, createPublicKey, randomBytes, randomUUID, verify as edVerify, type KeyObject } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual, parseEnv } from "node:util";
+import { PROFILES, type AgentProfile } from "./agents.generated.js";
+import { autopilotStatusText, claimLearnNudge, confirmLearnNudge, maybeSpawnAutopilot, runAutopilot } from "./learn-autopilot.js";
+import {
+  claudeConfigDir,
+  claudeGlobalConfigPath,
+  codexHomeDir,
+  geminiConfigDir,
+  hermesConfigPath,
+  hermesHome,
+  kiloConfigLocation,
+  kiloConfigPath,
+  openClawConfigPath,
+  openClawStateDir,
+  opencodeConfigDir,
+  opencodeConfigPath,
+  opencodeNativePluginPath,
+  qwenResolveHomeRoot,
+  readTopLevelYamlScalar,
+} from "./harnesses/index.js";
+export { claudeConfigDir, claudeGlobalConfigPath, codexHomeDir, geminiConfigDir, hermesHome };
+import {
+  BINARY_RELEASE,
+  BINARY_RELEASE_BASE_DEFAULT,
+  BINARY_SIGNING_PUBKEY,
+} from "./binaries.generated.js";
+import { installProxyAwareFetch, resolveProxyUrl } from "./proxy-fetch.js";
+import { RECIPES, type IntegrationRecipe } from "./recipes.generated.js";
+import { PRACTICE_REGISTRY } from "./practices.generated.js";
+import { RESERVED_VERBS } from "./reserved-verbs.generated.js";
+import { VERIFIED_SAVINGS_METHODS } from "./verified-methods.mirror.js";
+import { cloudConfigPath, legacyCloudDir, mirrorToLegacy } from "./modules/config-home.js";
+import { DeviceAuthError, runCavemanDeviceFlow, type DeviceGrant } from "./device-auth.generated.js";
+import { onboard, onboardInteractive, ONBOARD_USAGE, parseOnboardArgs, setupDeclined, setupRan, type OnboardAgent, type OnboardDeps, type OnboardFound, type OnboardOptions, type OnboardResult, type SignInUi } from "./modules/onboard.js";
+// RFC 8628 §3.5 slow_down pacing lives in the shared device flow.
+export { nextDevicePollIntervalMs } from "./device-auth.generated.js";
+import {
+  AGENT_SKILLS,
+  AGENT_SKILL_METADATA,
+  AGENT_SKILL_SUITES,
+} from "./agent-skills.generated.js";
+import { NATIVE_CORE, NATIVE_PACK, NATIVE_SKILL_INSTRUCTIONS } from "./native-pack.generated.js";
+import {
+  serveAgentMcp,
+  type AgentMcpClient,
+  type JSONObject,
+  type JSONValue,
+} from "./agent-mcp.js";
+import { portableInvocation } from "./portable-command.js";
+import { ensureModuleBinaries, NoModuleIndexError, readLock } from "./modules/index-file.js";
+import { hardenedGitArgs, hardenedGitEnv } from "./git-safe.js";
+import { nativePipePath } from "./native-pipe.js";
+import { leaveHomeAclAlone, systemTool } from "./home-acl.js";
+import { learnTrendLines, learnTrendTable, type LearnTrends } from "./learn-trends.js";
+import { publishedForwardHeadersOf, publishedUpstreamsOf, trimTrailingSlashes, unforwardedProviderHeaders, verifiedProviderRoute, type PublishedUpstreams } from "./provider-routing.js";
+import { openClawRequestCompatibilityIssue, preserveOpenClawProviderCompat } from "./openclaw-provider-compat.js";
+import { parseStatsOptions, renderStatsSummary, STATS_HELP, STATS_USAGE, type StatsCLIReport } from "./stats-cli.js";
+import { claimRuntimePort, currentSelection, moduleHost, moduleStates, moduleSwitchCommand, setModuleHost } from "./modules/apply.js";
+import { billingCommand, cloudMe, printSignInLines, signInLines, routingStatus, type CloudMe } from "./modules/cloud.js";
+import { modulesDoctor } from "./modules/doctor.js";
+import { AUTO_DESCRIPTION, AUTO_MODEL, AUTO_NAME, findModule, MODULES } from "./modules/registry.js";
+import { nextStep, renderModuleGrid } from "./modules/status.js";
+import { endRuntimes, stopRuntime } from "./modules/stop.js";
+import { foundKeys, providersAdd, providersCloud, providersLocal, providersLogin, providersRemove } from "./modules/provider-logins.js";
+
+type TokenStore = "keychain" | "file";
+type TelemetryConfig = { enabled: boolean; anonymousId?: string; decidedAt: string; promptVersion: number };
+// The high-water mark of proxy token totals already reported, so each event
+// carries a delta instead of replaying lifetime history on every command.
+type TelemetryTokenWatermark = { tokensIn: number; tokensSaved: number; at: string };
+type StoredCredentials = {
+  access_token: string;
+  refresh_token?: string;
+  gateway_api_key?: string;
+  gateway_key_id?: string;
+  project_id?: string;
+};
+type Config = {
+  baseURL: string;
+  token: string;
+  refreshToken?: string;
+  gatewayApiKey?: string;
+  gatewayKeyId?: string;
+  projectId?: string;
+  organizationId?: string;
+  tokenStore?: TokenStore;
+  gatewayUrl?: string;
+  // Agent traffic goes to gatewayUrl only when true: chosen with `login
+  // --gateway-url` or CAVE_GATEWAY_URL at login, never by signing in alone.
+  // v4 logins write it either way; absent means a pre-v4 login.
+  managedGateway?: boolean;
+  logoutPendingLocalCleanup?: boolean;
+  telemetry?: TelemetryConfig;
+  telemetryTokens?: TelemetryTokenWatermark;
+};
+type WrapMode = "local" | "managed";
+export type OverlayBuilderContext = { mode: WrapMode; gatewayUrl: string; env: NodeJS.ProcessEnv; upstreams?: PublishedUpstreams | undefined };
+export const overlayBuilders: Record<string, (agent: AgentProfile, baseConfig: unknown, ctx: OverlayBuilderContext) => unknown> = {};
+const wrapTempDirs = new Set<string>();
+const hermesEphemeralSyncPairs = new Map<string, string>();
+
+// The standalone proxy listens here; `caveman start` launches it and
+// `caveman wrap` points agents at it.
+const PROXY_ADDR = "127.0.0.1:8787";
+const PROXY_URL = `http://${PROXY_ADDR}`;
+// Restores Claude Code's tool search after we take over ANTHROPIC_BASE_URL.
+// "true" matches Claude Code's own default when the variable is unset. "auto"
+// would gate it on a tool-catalog size threshold, which hosts that connect MCP
+// servers after the first request (Agent SDK apps) cross mid-session: early
+// turns inline every schema and the flip to deferred busts the prompt cache.
+const TOOL_SEARCH_DEFAULT = "true";
+// Earlier releases wrote "auto"; disable still withdraws it as ours.
+const LEGACY_TOOL_SEARCH_DEFAULTS = ["auto"];
+
+// The agent traffic target (wrap, `enable <agent>`, module wiring), resolved per
+// invocation. Signing in never moves agent traffic through a Caveman hop: the
+// managed gateway is the target only when chosen explicitly. Precedence:
+// CAVE_GATEWAY_URL env > a gateway chosen with `login --gateway-url` (or
+// CAVE_GATEWAY_URL at login) > the local proxy. `caveman start` always owns the
+// standalone local listener.
+function gatewayURL(): string {
+  return process.env.CAVE_GATEWAY_URL ?? (gatewayUrlFromConfigFile() || PROXY_URL);
+}
+
+// gatewayUrlFromConfigFile reads the explicitly chosen managed gateway straight
+// from the config (a cheap sync read on the hot wrap path). Login also stores the
+// Cloud's gateway for Cloud calls (/v1/route); that alone is not a choice.
+// Without a managed gateway it is the local runtime on the port setup moved it
+// to (`localPort`), when another program held the default one.
+function gatewayUrlFromConfigFile(): string {
+  try {
+    const parsed = JSON.parse(readFileSync(configPath(), "utf8")) as { gatewayUrl?: unknown; managedGateway?: unknown; localPort?: unknown };
+    if (parsed.managedGateway === true && typeof parsed.gatewayUrl === "string") return parsed.gatewayUrl;
+    return validLocalPort(parsed.localPort) ? `http://127.0.0.1:${parsed.localPort}` : "";
+  } catch {
+    return "";
+  }
+}
+
+function validLocalPort(port: unknown): port is number {
+  return typeof port === "number" && Number.isInteger(port) && port >= 1024 && port <= 65535;
+}
+
+// When the local runtime's port is held by a program that is not Caveman,
+// before any agent is wired: that port and the next free one. Wiring an agent
+// to a port someone else answers on would send every request to them. Once an
+// agent is wired the address stays (doctor names a conflict), and an explicit
+// CAVE_GATEWAY_URL is the user's own choice. An agent still wired to an earlier
+// login's managed gateway is getting a new address, so it pins nothing.
+async function runtimePortTaken(): Promise<{ held: string; free: number } | undefined> {
+  if (process.env.CAVE_GATEWAY_URL || process.env.CAVEMAN_LISTEN) return undefined;
+  const gw = gatewayURL();
+  if (wrapMode(gw) !== "local" || moduleHost().nativeAgents().some((agent) => agent.wired && !agentStaleRoute(agent.id))) return undefined;
+  const { host, port } = gatewayHostPort(gw);
+  if ((await portListening(host, port)) ? !(await portHeldByOther(host, port)) : await portBindable(host, port)) return undefined;
+  const free = await nextFreePort(port);
+  return free ? { held: `${host}:${port}`, free } : undefined;
+}
+
+// Whether the program answering on a port is not a Caveman runtime: ours only
+// when the listener vouches for caveman-proxy's run-state record for the port,
+// its /health/live naming the record's instance token. A live pid in the record
+// proves nothing: a crash, kill -9 or power loss leaves the record behind, and
+// the OS reuses its pid. A runtime binds before it writes that record and a
+// loaded machine answers slowly, so this is polled for briefly; asking the
+// listener directly keeps a status probe that times out from calling our own
+// runtime foreign. Without caveman-proxy nothing here can be ours; a runtime
+// too old to keep that record cannot be told apart, so it counts as ours.
+// Proving a listener foreign waits out the whole poll, and status and doctor
+// ask more than once, so the first verdict per port holds for the process.
+const portVerdicts = new Map<string, Promise<boolean>>();
+async function portHeldByOther(host: string, port: number, version = probeProxyVersion()): Promise<boolean> {
+  if (!version) return true;
+  if (!version.capabilities.includes("run_state")) return false;
+  const key = `${host}:${port}`;
+  if (!portVerdicts.has(key)) portVerdicts.set(key, (async () => {
+    for (const deadline = Date.now() + 3000; ; await sleep(100)) {
+      const token = readRawProxyRunState(port).instance_token;
+      if (token && await liveInstanceToken(host, port) === token) return false;
+      if (Date.now() >= deadline) return true;
+    }
+  })());
+  return portVerdicts.get(key)!;
+}
+
+// The instance token a runtime's /health/live publishes (to loopback callers
+// only). A wildcard bind is reached through loopback, as caveman-proxy's own
+// check does.
+function liveInstanceToken(host: string, port: number): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const dial = host === "0.0.0.0" ? "127.0.0.1" : host === "::" ? "::1" : host;
+    const req = httpRequest({ host: dial, port, path: "/health/live", timeout: 750 }, (res) => {
+      res.resume();
+      const token = res.headers["x-caveman-instance"];
+      resolve(res.statusCode === 200 && typeof token === "string" ? token : undefined);
+    });
+    req.on("timeout", () => req.destroy());
+    req.on("error", () => resolve(undefined));
+    req.end();
+  });
+}
+
+// What answers where wired agents send their requests: "running" (a Caveman
+// runtime: its run state validates against its own listener), "down"
+// (nothing: a reboot, `caveman stop`) or "other". Undefined for a managed
+// gateway, or without caveman-proxy to tell (binary-missing says so). Wiring
+// cannot see any of this: an agent wired to a runtime that is down fails every
+// request, and Codex retries forever.
+async function agentRuntimeState(): Promise<"running" | "down" | "other" | undefined> {
+  const gw = gatewayURL();
+  const version = probeProxyVersion();
+  if (wrapMode(gw) !== "local" || !version) return undefined;
+  const { host, port } = gatewayHostPort(gw);
+  if (version.capabilities.includes("run_state") && readProxyRuntimeState(port, version).owner !== "unknown") return "running";
+  if (!(await portListening(host, port))) return "down";
+  return await portHeldByOther(host, port, version) ? "other" : "running";
+}
+
+// What status and doctor say about it, with the fix. `doctor <agent> --fix`
+// starts the runtime in the background the way the agent's own hooks do;
+// aider's wiring starts none.
+function agentRuntimeLine(state: "down" | "other", agents: string[]): string {
+  const { host, port } = gatewayHostPort();
+  const agent = agents.find((id) => id !== "aider");
+  const fix = agent ? `caveman doctor ${agent} --fix` : "caveman start";
+  return state === "down"
+    ? `the local runtime is not running · start it: ${fix}`
+    : `another program holds ${host}:${port}, where your agents send their requests · stop it, then ${fix}`;
+}
+
+// Whether the runtime could bind the port. Nothing answers on a port inside a
+// Windows excluded range (Hyper-V, WSL, Docker), yet binding it fails.
+function portBindable(host: string, port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const server = netCreateServer();
+    server.once("error", () => resolve(false));
+    server.listen({ host, port, exclusive: true }, () => server.close(() => resolve(true)));
+  });
+}
+
+// The first port after `port` that nothing answers on and the runtime can bind.
+async function nextFreePort(port: number): Promise<number | undefined> {
+  for (let candidate = port + 1; candidate <= Math.min(port + 50, 65535); candidate++) {
+    if (!(await portListening("127.0.0.1", candidate)) && await portBindable("127.0.0.1", candidate)) return candidate;
+  }
+  return undefined;
+}
+
+// Origins of the base URLs native wiring wrote for an agent, from its journal.
+function journaledRouteOrigins(agent: string): string[] {
+  const routes = (readNativeJournal(agent)?.operations ?? [])
+    .flatMap((operation) => [operation.owned?.route, ...Object.values(objectValue(operation.owned?.routes))]);
+  return [...new Set(routes.flatMap((route) => {
+    try { return typeof route === "string" ? [new URL(route).origin] : []; } catch { return []; }
+  }))];
+}
+
+// The base URL an agent's wiring points at when it is not the current traffic
+// target (an earlier login's managed gateway). It stays until the person
+// re-runs setup, on/off or enable, which re-wire it.
+function agentStaleRoute(agent: string): string | undefined {
+  const target = new URL(gatewayURL()).origin;
+  return journaledRouteOrigins(agent).find((origin) => origin !== target);
+}
+
+// Where agent traffic goes, for status and doctor; `fix` only when an earlier
+// login left agents on the managed gateway without an explicit choice.
+// `next` is the command status puts on its next line.
+function agentTraffic(): { target: WrapMode; line: string; fix?: string; next?: string } {
+  const gw = gatewayURL();
+  if (wrapMode(gw) === "managed") return { target: "managed", line: `agent traffic: managed gateway (${gw})` };
+  const agents: NativeAgent[] = ["claude", "codex", "hermes", "gemini", "opencode", "pi", "aider"];
+  const earlier = agents.find((agent) => journaledRouteOrigins(agent).some((origin) => wrapMode(origin) === "managed"));
+  if (earlier) {
+    const was = journaledRouteOrigins(earlier).find((origin) => wrapMode(origin) === "managed");
+    return { target: "local", line: `agent traffic: managed gateway (${was}, from an earlier login)`, fix: "caveman setup to use the local runtime", next: "caveman setup" };
+  }
+  // A pre-v4 login stored its gateway with no choice recorded either way; v4
+  // logins record managedGateway true or false.
+  const raw = globalCapabilityDocument();
+  if (raw.managedGateway === undefined && typeof raw.gatewayUrl === "string" && raw.gatewayUrl && wrapMode(raw.gatewayUrl) === "managed") {
+    return { target: "local", line: "agent traffic: local runtime", fix: `to keep using ${raw.gatewayUrl}: caveman login --gateway-url ${raw.gatewayUrl}` };
+  }
+  return { target: "local", line: "agent traffic: local runtime" };
+}
+
+// Known agents `caveman wrap` can launch by short id come from the agent-profile
+// registry (agents/profiles/*.json, compiled to agents.generated.ts). The
+// data drives detection, the interactive picker, the install hint, and — crucially
+// — HOW each agent is pointed at the gateway (env vs inline-config injection). So
+// adding an agent is a new profile file, not a code change. Any other command
+// still runs verbatim with the generic provider base-URL injection.
+const AGENTS: AgentProfile[] = PROFILES;
+
+// binOf prefers the first installed published binary and falls back to the
+// primary name for install hints. Some packages intentionally publish aliases.
+function binOf(a: AgentProfile): string {
+  for (const name of a.binary_names) {
+    if (which(name)) return name;
+  }
+  return a.binary_names[0] ?? a.id;
+}
+
+// findAgent resolves a wrap target to a profile by id first, then by any of its
+// binary_names — so `caveman wrap opencode` and a renamed binary both match.
+function findAgent(requested: string): AgentProfile | undefined {
+  return AGENTS.find((a) => a.id === requested || a.binary_names.includes(requested));
+}
+
+type CommandGroup = "tools" | "cloud";
+type CommandHandler = (argv: string[]) => unknown | Promise<unknown>;
+type ResolvedInvocation = {
+  verb: string;
+  argv: string[];
+  group?: CommandGroup;
+  handler: CommandHandler;
+  agent?: AgentProfile;
+};
+
+type DiscoveryGroup = {
+  heading: string;
+  verbs: { verb: string; description: string; advanced?: boolean; hidden?: boolean }[];
+};
+
+const TOOL_DISCOVERY: DiscoveryGroup[] = [
+  { heading: "think", verbs: [
+    { verb: "compress", description: "compress stdin; use `compress catalog` for tool schemas" },
+    { verb: "shrink", description: "run a command and keep output recoverable" },
+    { verb: "shrink-hook", description: "internal command-output hook", hidden: true },
+    { verb: "toon", description: "convert JSON to or from compact TOON" },
+    { verb: "convert", description: "pack installed agent skills into pixels" },
+  ] },
+  { heading: "remember", verbs: [
+    { verb: "mem", description: "remember, recall, or forget durable context" },
+    { verb: "retrieve", description: "recover byte-exact compressed content" },
+  ] },
+  { heading: "execute", verbs: [
+    { verb: "mcp", description: "add or remove agent recovery tools" },
+    { verb: "hooks", description: "install or remove agent hooks" },
+    { verb: "browse", description: "browse through compressed browser tools" },
+    { verb: "skills", description: "install agent skills, optionally as pixels" },
+    { verb: "practices", description: "render a practice as SKILL.md", hidden: true },
+    { verb: "sdk", description: "print copy-ready SDK recipes" },
+  ] },
+  { heading: "inspect", verbs: [
+
+... [file ini memiliki total 24173 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: mcp/cmd/caveman-mcp/main.go ---
+// Command caveman-mcp is the Caveman MCP server over stdio. An MCP host (Claude
+// Code, Cursor, …) spawns it and speaks JSON-RPC on stdin/stdout; the three
+// caveman_* tools wrap the Caveman Engine. Logs go to stderr only — stdout
+// is the protocol channel.
+//
+// By default it opens the SHARED file recovery store (CAVEMAN_CCR_DB, else
+// ~/.caveman/ccr.db) — the same store the Caveman gateway writes — so a
+// caveman_retrieve here resolves handles the proxy disclosed (this is what lets a
+// wrapped agent recover proxy-elided detail on streaming requests). Set
+// CAVEMAN_MCP_EPHEMERAL=1 for a fresh in-memory store that touches no disk.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"sort"
+
+	"github.com/JuliusBrussee/caveman/engine"
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+	"github.com/JuliusBrussee/caveman/mcp"
+	"github.com/JuliusBrussee/caveman/mcp/codemode"
+)
+
+var version = "dev"
+
+func main() {
+	if len(os.Args) > 1 && os.Args[1] == "codemode" {
+		os.Exit(runCodemode(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "tools" {
+		os.Exit(runCompanionTools(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
+	}
+	if handled, code := handleArgs(os.Args[1:], os.Stdout, os.Stderr); handled {
+		os.Exit(code)
+	}
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		os.Exit(1)
+	}
+	defer store.Close()
+
+	eng := engine.New(store, nil)
+	srv := mcp.NewServerVersion("caveman", version, mcp.EngineTools(eng, logger), logger)
+	if err := srv.Serve(os.Stdin, os.Stdout); err != nil {
+		logger.Error("serve", "err", err)
+		os.Exit(1)
+	}
+}
+
+func runCodemode(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("codemode", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	configPath := fs.String("config", "", "Path to JSON MCP server config file (mcpServers)")
+	workspace := fs.String("workspace", "", "Workspace root directory (defaults to cwd)")
+	discover := fs.Bool("discover", false, "Auto-discover MCP servers from user-home agent configs (Claude, Codex, Gemini, Qwen, OpenCode, Cursor, OpenClaw, Hermes)")
+	trustWorkspace := fs.Bool("trust-workspace", false, "Also auto-discover workspace-local .mcp.json/.gemini/.qwen configs during --discover (opt-in for trusted repos)")
+	noBuiltins := fs.Bool("no-builtins", false, "Disable built-in repo/pr/browse structured upstreams")
+	noJS := fs.Bool("no-js", false, "Disable embedded QuickJS sandbox (use pure-Go pipeline steps only)")
+	allowWritesInExecute := fs.Bool("allow-writes-in-execute", false, "Allow mutating tools inside codemode_execute (default: read-only execute + separate codemode_mutate)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	ws := *workspace
+	if ws == "" {
+		ws, _ = os.Getwd()
+	}
+
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		return 1
+	}
+	defer store.Close()
+
+	eng := engine.New(store, nil)
+	gw := codemode.NewGateway(store, eng, logger)
+	defer gw.Close()
+	if *noJS {
+		gw.SetJSRunnerEnabled(false)
+	}
+	if *allowWritesInExecute {
+		gw.SetAllowWritesInExecute(true)
+	}
+
+	ctx := context.Background()
+	if !*noBuiltins {
+		for _, up := range []codemode.Upstream{
+			codemode.NewRepoUpstream(ws, store, eng),
+			codemode.NewPRUpstream(ws, store, eng, nil),
+			codemode.NewBrowseUpstream(eng, logger, nil),
+		} {
+			if err := gw.AddUpstream(ctx, up); err != nil {
+				logger.Warn("register builtin upstream failed", "upstream", up.Name(), "err", err)
+			}
+		}
+	}
+
+	servers := map[string]codemode.ServerConfig{}
+	if *discover || *configPath == "" {
+		home, _ := os.UserHomeDir()
+		discoverWS := ""
+		if *trustWorkspace {
+			discoverWS = ws
+		}
+		for k, v := range codemode.DiscoverUserMCPConfigs(discoverWS, home) {
+			servers[k] = v
+		}
+	}
+	if *configPath != "" {
+		loaded, err := codemode.LoadConfigFile(*configPath)
+		if err != nil {
+			logger.Error("load codemode config", "path", *configPath, "err", err)
+			return 1
+		}
+		for k, v := range loaded {
+			servers[k] = v
+		}
+	}
+
+	names := make([]string, 0, len(servers))
+	for name := range servers {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		up, err := codemode.StartUpstream(ctx, name, servers[name], logger)
+		if err != nil {
+			logger.Warn("downstream mcp server skipped", "server", name, "err", err)
+			continue
+		}
+		if err := gw.AddUpstream(ctx, up); err != nil {
+			logger.Warn("index downstream mcp server failed", "server", name, "err", err)
+			if closer, ok := up.(io.Closer); ok {
+				_ = closer.Close()
+			}
+		}
+	}
+
+	srv := mcp.NewServerVersion("caveman-codemode", version, gw.Tools(), logger)
+	if err := srv.Serve(stdin, stdout); err != nil {
+		logger.Error("serve codemode", "err", err)
+		return 1
+	}
+	return 0
+}
+
+// runCompanionTools serves Caveman's bounded structured tools (repo, pr,
+// optional lazy browse, and caveman_retrieve) directly as flat MCP tools
+// without wrapping external MCP servers — designed to plug straight into
+// harnesses with native codemodes (Claude Code, Codex CLI, OpenCode).
+func runCompanionTools(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("tools", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	workspace := fs.String("workspace", "", "Workspace root directory (defaults to cwd)")
+	noBrowse := fs.Bool("no-browse", false, "Disable lazy browser_snapshot/browser_act/browser_eval tools")
+	noRetrieve := fs.Bool("no-retrieve", false, "Omit caveman_retrieve (use when caveman wrap already registers caveman MCP)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	ws := *workspace
+	if ws == "" {
+		ws, _ = os.Getwd()
+	}
+
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		return 1
+	}
+	defer store.Close()
+
+	eng := engine.New(store, nil)
+	tools, cleanup := codemode.CompanionToolsWithOptions(ws, store, eng, logger, codemode.CompanionOptions{
+		IncludeBrowse:   !*noBrowse,
+		IncludeRetrieve: !*noRetrieve,
+	})
+	defer func() { _ = cleanup() }()
+
+	srv := mcp.NewServerVersion("caveman-tools", version, tools, logger)
+	if err := srv.Serve(stdin, stdout); err != nil {
+		logger.Error("serve companion tools", "err", err)
+		return 1
+	}
+	return 0
+}
+
+func handleArgs(args []string, stdout, stderr io.Writer) (bool, int) {
+	if len(args) == 0 {
+		return false, 0
+	}
+	if len(args) == 2 && args[0] == "version" && args[1] == "--json" {
+		err := json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.mcp.version.v1",
+			"capabilities": []string{"mcp_recovery", "build_stamped_version", "recovery_verification", "codemode"},
+		})
+		if err != nil {
+			return true, 1
+		}
+		return true, 0
+	}
+	_, _ = io.WriteString(stderr, "usage: caveman-mcp [version --json]\n")
+	return true, 2
+}
+
+// openRecoveryStore opens the shared file CCR store the proxy uses, so handles are
+// resolvable across processes. CAVEMAN_MCP_EPHEMERAL=1 forces an in-memory store
+// (no disk). The path mirrors the proxy: CAVEMAN_CCR_DB, else ~/.caveman/ccr.db.
+func openRecoveryStore() (*ccr.Store, error) {
+	if os.Getenv("CAVEMAN_MCP_EPHEMERAL") == "1" {
+		return ccr.OpenMemory()
+	}
+	path := os.Getenv("CAVEMAN_CCR_DB")
+	if path == "" {
+		home := os.Getenv("CAVEMAN_HOME")
+		if home == "" {
+			h, err := os.UserHomeDir()
+			if err != nil {
+				return ccr.OpenMemory()
+			}
+			home = filepath.Join(h, ".caveman")
+		}
+		if err := os.MkdirAll(home, 0o700); err != nil {
+			return nil, fmt.Errorf("create recovery directory %q: %w", home, err)
+		}
+		path = filepath.Join(home, "ccr.db")
+	}
+	return ccr.Open(path)
+}
+
+
+
+--- File: src/plugins/opencode/server.js ---
+// caveman — opencode 2.x entry point.
+//
+// opencode 2 dropped the 1.x plugin API: it loads this directory's
+// `server.js` and wants a default export `{ id, setup(ctx) }`. opencode 1.x
+// never loads this file: the opencode.json entry names this directory, which
+// 1.x imports through package.json `main` (plugin.js).
+//
+// No second implementation: this adapts plugin.js's 1.x hooks to the 2.x API
+// (https://opencode.ai/v2/docs/build/plugins/migrate-v1):
+//   event                               → ctx.event.subscribe()
+//   chat.message                        → ctx.session.hook('prompt')
+//   experimental.chat.system.transform  → ctx.session.hook('context')
+
+import { CavemanPlugin } from './plugin.js';
+
+// One active setup per location. opencode 2 can find this directory twice:
+// the `plugin` entry in opencode.json (1.x needs it) and the auto-discovery of
+// plugins/. opencode 2.0.29 activates one copy (it drops a duplicate plugin
+// id), but nothing here relied on that. A second active setup would register
+// a second event subscriber, prompt hook and context hook: two banners per
+// request, and every /caveman applied twice. The registry is process-wide
+// (globalThis + Symbol.for) because a second copy can be a second module
+// instance. The key is the location, because one opencode 2 service can run
+// this plugin for several projects at once.
+//
+// A later setup for the same location is a no-op until the first one is
+// disposed. opencode 2.0.29 closes the old plugin scope before it loads the
+// new one on a reload, so a reload still activates the new copy.
+const ACTIVE = Symbol.for('caveman.opencode.setup');
+const active = globalThis[ACTIVE] instanceof Set ? globalThis[ACTIVE] : (globalThis[ACTIVE] = new Set());
+
+function locationKey(ctx) {
+  const location = ctx && ctx.location;
+  if (!location || typeof location.directory !== 'string') return '';
+  return location.directory + '\0' + (location.workspaceID || '');
+}
+
+export default {
+  id: 'caveman',
+  async setup(ctx) {
+    const key = locationKey(ctx);
+    if (active.has(key)) return () => {};
+    active.add(key);
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      active.delete(key);
+    };
+
+    let hooks;
+    try {
+      hooks = await CavemanPlugin(ctx);
+    } catch (error) {
+      release();
+      throw error;
+    }
+
+    // Subagent sessions: their prompts are written by the model, so they must
+    // not switch the user's mode.
+    const children = new Set();
+    const controller = new AbortController();
+    (async () => {
+      for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
+        if (event?.type === 'session.created' && event.data?.parentID) children.add(event.data.sessionID);
+        await hooks.event({ event });
+      }
+    })().catch(() => {});
+
+    // The prompt text is mutable; plugin.js rewrites it for /caveman status.
+    try {
+      await ctx.session.hook('prompt', async (event) => {
+        if (!event.prompt || typeof event.prompt.text !== 'string') return;
+        if (children.has(event.sessionID)) return;
+        const part = { type: 'text', text: event.prompt.text };
+        await hooks['chat.message']({}, { parts: [part] });
+        event.prompt.text = part.text;
+      });
+
+      await ctx.session.hook('context', async (event) => {
+        const system = [];
+        await hooks['experimental.chat.system.transform']({}, { system });
+        for (const text of system) event.system.push({ type: 'text', text });
+      });
+    } catch (error) {
+      // A failed setup must not leave the location marked as active.
+      controller.abort();
+      release();
+      throw error;
+    }
+
+    return () => {
+      controller.abort();
+      release();
+    };
+  },
+};
+
+
+
+--- File: engine/cmd/caveman-wasm/main.go ---
+//go:build js && wasm
+
+// Command caveman-wasm is the engine compiled for the browser. It registers
+// JS-callable globals — cavemanCompress, cavemanDetect, cavemanRetrieve — backed
+// by the same compressors as the native engine, with an in-memory CCR store.
+// Build it with `GOOS=js GOARCH=wasm go build ./engine/cmd/caveman-wasm`. Token
+// figures are local estimates.
+package main
+
+import (
+	"syscall/js"
+
+	"github.com/JuliusBrussee/caveman/engine"
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+)
+
+func main() {
+	store, err := ccr.OpenMemory()
+	if err != nil {
+		panic(err) // an in-memory store cannot fail to open; if it does, fail loudly
+	}
+	eng := engine.New(store, nil)
+
+	js.Global().Set("cavemanCompress", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) < 1 || args[0].Type() != js.TypeString {
+			return passThrough("")
+		}
+		return compress(eng, args[0].String())
+	}))
+
+	js.Global().Set("cavemanDetect", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) < 1 || args[0].Type() != js.TypeString {
+			return engine.TypeText
+		}
+		return eng.Detect([]byte(args[0].String()))
+	}))
+
+	js.Global().Set("cavemanRetrieve", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) < 1 || args[0].Type() != js.TypeString {
+			return map[string]any{"ok": false, "error": "cave_invalid_arguments"}
+		}
+		original, err := eng.Retrieve(args[0].String())
+		if err != nil {
+			return map[string]any{"ok": false, "error": "cave_unknown_handle"}
+		}
+		return map[string]any{"ok": true, "original": string(original)}
+	}))
+
+	// Signal readiness to the host page if it provided a callback, then block so
+	// the registered functions stay callable for the page's lifetime.
+	if ready := js.Global().Get("cavemanReady"); ready.Type() == js.TypeFunction {
+		ready.Invoke()
+	}
+	select {}
+}
+
+// compress runs the engine and returns a plain JS object. It is fail-closed: on
+// any engine error it returns the original unchanged with ratio 0 — never throws.
+func compress(eng *engine.Engine, input string) any {
+	res, err := eng.Compress([]byte(input), engine.Options{Mode: engine.ModeCompress})
+	if err != nil {
+		return passThrough(input)
+	}
+	var handle any
+	if res.RecoveryHandle != "" {
+		handle = res.RecoveryHandle
+	}
+	return map[string]any{
+		"output":            string(res.Output),
+		"ratio":             res.Ratio,
+		"tokens_before":     res.TokensBefore,
+		"tokens_after":      res.TokensAfter,
+		"token_count_basis": res.TokenCountBasis,
+		"basis":             res.Basis,
+		"content_type":      res.ContentType,
+		"recovery_handle":   handle,
+	}
+}
+
+func passThrough(input string) any {
+	return map[string]any{
+		"output":            input,
+		"ratio":             0.0,
+		"tokens_before":     0,
+		"tokens_after":      0,
+		"token_count_basis": "unavailable",
+		"basis":             engine.BasisInferred,
+		"content_type":      engine.TypeText,
+		"recovery_handle":   nil,
+	}
+}
+
+
+
+--- File: proxy/cmd/caveman-proxy/main.go ---
+// Command caveman-proxy is the standalone byte-safe proxy binary. `caveman start`
+// launches it; it loads caveman.yaml, opens the local ~/.caveman/ spend store,
+// and serves the byte-safe lifecycle on 127.0.0.1:8787 with zero cloud
+// dependencies. Every savings figure it records is `inferred`.
+//
+// Subcommands:
+//
+//	caveman-proxy          serve the proxy (default)
+//	caveman-proxy serve    serve the proxy
+//	caveman-proxy stats    print local spend summary JSON; --recent N prints newest rows
+//	caveman-proxy trial    analyze/report/export local trial data
+//	caveman-proxy usage    import/link/refresh/unlink local usage data
+//	caveman-proxy learn    scan/report/apply/applied/simulate the local setup profiler
+//	                       scan [--repo substring] --retro [--behavior-budget-ms N] [--retro-budget-ms N]
+//	                       bounds both passes and adds the retrospective
+//	                       "would-have-saved" block for the scanned window
+package main
+
+import (
+	"cmp"
+	"context"
+	"crypto/subtle"
+	"crypto/tls"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"maps"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+	"github.com/JuliusBrussee/caveman/mem"
+	"github.com/JuliusBrussee/caveman/proxy/internal/cloudlink"
+	"github.com/JuliusBrussee/caveman/proxy/internal/config"
+	"github.com/JuliusBrussee/caveman/proxy/internal/identity"
+	"github.com/JuliusBrussee/caveman/proxy/internal/nativehook"
+	"github.com/JuliusBrussee/caveman/proxy/internal/nativeruntime"
+	"github.com/JuliusBrussee/caveman/proxy/internal/runstate"
+	"github.com/JuliusBrussee/caveman/proxy/internal/securehome"
+	"github.com/JuliusBrussee/caveman/proxy/internal/sessionusage"
+	"github.com/JuliusBrussee/caveman/proxy/internal/standalone"
+	"github.com/JuliusBrussee/caveman/proxy/internal/store"
+	"github.com/JuliusBrussee/caveman/shared/platform/env"
+	"github.com/JuliusBrussee/caveman/shared/platform/redact"
+	"gopkg.in/yaml.v3"
+)
+
+var version = "dev"
+
+func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr}))
+	cmd := "serve"
+	if len(os.Args) > 1 {
+		cmd = os.Args[1]
+	}
+	switch cmd {
+	case "stats":
+		runStats(logger, os.Args[2:])
+	case "agent-evidence":
+		runAgentEvidence(logger, os.Args[2:])
+	case "trial":
+		runTrial(logger, os.Args[2:])
+	case "usage":
+		runUsage(logger, os.Args[2:])
+	case "learn":
+		// learn prints its result document on stdout; a failure has to reach
+		// stderr, which is the only stream the CLI surfaces when the child exits
+		// non-zero.
+		runLearn(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr})), os.Args[2:])
+	case "status":
+		// status prints one JSON document on stdout, which the CLI parses whole.
+		// Its diagnostics go to stderr so a config error cannot interleave a
+		// second JSON object into that document.
+		runStatus(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr})), os.Args[2:])
+	case "version":
+		runVersion(os.Args[2:])
+	case "recovery-store":
+		// Prints one JSON document on stdout for the CLI; diagnostics go to
+		// stderr.
+		runRecoveryStore(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr})), os.Args[2:])
+	case "native-why":
+		runNativeWhy(logger, os.Args[2:])
+	case "native-hook":
+		runNativeHookBridge(os.Args[2:])
+	case "provider-login":
+		runProviderLogin(os.Args[2:])
+	case "serve":
+		runServe(logger)
+	default:
+		logger.Error("unknown caveman-proxy subcommand", "command", cmd)
+		os.Exit(2)
+	}
+}
+
+const nativeHookMaxPayloadBytes = 2 * 1024 * 1024
+
+func runNativeHookBridge(args []string) {
+	if len(args) == 0 {
+		return
+	}
+	agent := args[0]
+	adapter := argFlag(args[1:], "--adapter", "")
+	node := argFlag(args[1:], "--node", "")
+	home := env.String("CAVEMAN_HOME", "")
+	if home == "" {
+		userHome, err := os.UserHomeDir()
+		if err != nil {
+			return
+		}
+		home = filepath.Join(userHome, ".caveman")
+	}
+	raw, err := readNativeHookPayload(os.Stdin)
+	if err != nil || len(raw) > nativeHookMaxPayloadBytes {
+		return
+	}
+	_ = nativehook.Run(context.Background(), home, agent, adapter, node, raw, os.Stdout, os.Stderr)
+}
+
+func readNativeHookPayload(r io.Reader) ([]byte, error) {
+	raw := make([]byte, 0, 4096)
+	buf := make([]byte, 16*1024)
+	for {
+		n, err := r.Read(buf)
+		if n > 0 {
+			if len(raw)+n > nativeHookMaxPayloadBytes {
+				return nil, fmt.Errorf("native hook payload too large")
+			}
+			raw = append(raw, buf[:n]...)
+			if json.Valid(raw) {
+				return raw, nil
+			}
+		}
+		if err != nil {
+			if err == io.EOF {
+				return raw, nil
+			}
+			return nil, err
+		}
+	}
+}
+
+func runNativeWhy(logger *slog.Logger, args []string) {
+	decisionID := argFlag(args, "--decision", "")
+	if decisionID == "" && len(args) == 1 && !strings.HasPrefix(args[0], "-") {
+		decisionID = args[0]
+	}
+	if decisionID == "" {
+		fmt.Fprintln(os.Stderr, "usage: caveman-proxy native-why --decision <dec_id>")
+		os.Exit(2)
+	}
+	home := mustHome(logger)
+	recovery, err := ccr.Open(ccrPath(home))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "cannot open local Decision Ledger")
+		os.Exit(1)
+	}
+	defer recovery.Close()
+	explanation, err := nativeruntime.ExplainDecision(recovery, decisionID)
+	if errors.Is(err, ccr.ErrNotFound) {
+		fmt.Fprintf(os.Stderr, "decision %s not found\n", decisionID)
+		os.Exit(1)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	printJSON(explanation)
+}
+
+func runAgentEvidence(logger *slog.Logger, args []string) {
+	home := mustHome(logger)
+	sessionID := argFlag(args, "--session", "")
+	buildSHA256 := argFlag(args, "--build", "")
+	planSHA256 := argFlag(args, "--plan", "")
+	spend, err := store.Open(dbPath(home), logger)
+	if err != nil {
+		logger.Error("cannot open local spend store", "error", err)
+		os.Exit(1)
+	}
+	defer spend.Close()
+	evidence, err := spend.AgentEvidenceForBuild(sessionID, buildSHA256, planSHA256)
+	if err != nil {
+		logger.Error("cannot read agent evidence", "error", err)
+		os.Exit(2)
+	}
+	printJSON(map[string]any{
+		"schema":       "caveman.agent.evidence.v1",
+		"basis":        "inferred",
+		"verified_usd": 0,
+		"requests":     evidence,
+	})
+}
+
+func runServe(logger *slog.Logger) {
+	home := mustHome(logger)
+	// The wrap CLI spawns this process detached with stdio ignored, so without
+	// a file every warning the proxy emits (upstream failures, copy errors) is
+	// lost and field reports like #897 arrive with no proxy-side evidence.
+	if f := openProxyLog(filepath.Join(home, "proxy.log"), proxyLogMaxBytes); f != nil {
+		defer f.Close()
+		logger = slog.New(slog.NewJSONHandler(io.MultiWriter(os.Stdout, f), &slog.HandlerOptions{ReplaceAttr: redact.SlogReplaceAttr}))
+	}
+	cfg, err := config.Load(env.String("CAVEMAN_CONFIG", filepath.Join(home, "caveman.yaml")))
+	if err != nil {
+		logger.Error("cannot load caveman.yaml", "error", err)
+		os.Exit(1)
+	}
+	for _, skipped := range cfg.SkippedCABundles {
+		logger.Warn("CA bundle env var names an unusable file; skipped", "env", skipped.Env, "error", skipped.Error)
+	}
+	spend, err := store.Open(dbPath(home), logger)
+	if err != nil {
+		logger.Error("cannot open local spend store", "error", err)
+		os.Exit(1)
+	}
+	defer spend.Close()
+	recovery, sessionMarkerKey := initializeNativePersistence(home, ccrPath(home), &cfg, logger)
+	if recovery != nil {
+		defer recovery.Close()
+	}
+
+	// One CCR store backs both exact S4 recovery and typed native-agent session
+	// objects. Record mode still never writes recovery originals: it only permits
+	// metadata-safe native runtime state when an installed host pack sends events.
+	opts := standalone.Options{SessionMarkerKey: sessionMarkerKey, Logger: logger}
+	// Identity and TLS the operator configured never degrade to something
+	// weaker: an unreadable token map, OIDC setting or certificate stops startup.
+	ids, err := standalone.NewIdentity(cfg, logger)
+	if err != nil {
+		logger.Error("cannot load middleware identity", "error", err)
+		os.Exit(1)
+	}
+	var serverTLS *identity.ServerTLS
+	if cfg.TLS.CertFile != "" {
+		if serverTLS, err = identity.NewServerTLS(cfg.TLS.CertFile, cfg.TLS.KeyFile, cfg.TLS.ClientCAFile); err != nil {
+			logger.Error("cannot load TLS listener configuration", "error", err)
+			os.Exit(1)
+		}
+		ids.UseServerTLS(serverTLS) // client certificates re-verify per request
+	}
+	var middlewareStore store.MiddlewareStore = spend
+	if databaseURL := cfg.Middleware.DatabaseURL; databaseURL != "" {
+		shared, err := store.OpenPostgresMiddleware(context.Background(), databaseURL)
+		if err != nil {
+			logger.Error("cannot open the middleware Postgres store", "error", err)
+			os.Exit(1)
+		}
+		defer shared.Close()
+		middlewareStore = shared
+	}
+	framework, err := standalone.NewMiddleware(cfg, middlewareStore, recovery, version, logger, ids)
+	switch {
+	case err != nil && cfg.Middleware.Configured():
+		// A middleware the operator configured (a shared store, keys, identity,
+		// limits) that cannot start exits (and restarts) rather than serving
+		// 503s behind a ready probe. Errors carry no secrets; key errors never
+		// echo the key.
+		logger.Error("framework middleware unavailable", "code", "runtime_initialization", "error", err)
+		os.Exit(1)
+	case err != nil:
+		// The default local middleware: inference keeps working, and readiness
+		// reports the middleware "degraded" (see gateway.Server.ready).
+		logger.Warn("framework middleware unavailable", "code", "runtime_initialization", "error", err)
+		opts.Middleware = middlewareDown{err}
+	default:
+		opts.Middleware = framework
+	}
+	switch {
+	case (cfg.Mode == "compress" || cfg.Mode == "pixel") && recovery != nil:
+		// With the logger: a recovery store that cannot be written stops
+		// compression, and that must not be silent (#1149).
+		opts.Compressor = standalone.NewEngineCompressorWithTrimLevel(recovery, logger, cfg.TrimLevel)
+		// The spend store doubles as the durable replacement cache that keeps a
+		// compressed message byte-identical on every later turn of a conversation.
+		opts.PrefixCache = spend
+	case cfg.ObserveEstimate && cfg.Mode == "record":
+		opts.Compressor = standalone.NewEstimateCompressorWithTrimLevel(cfg.TrimLevel)
+		opts.ObserveEstimate = true
+	}
+	var nativeRuntime *nativeruntime.Runtime
+	var flushRows func() // set once the server exists, before anything serves
+	if recovery != nil {
+		usage := usageAfterFlush{flush: func() { flushRows() }, spend: spend}
+		nativeRuntime = nativeruntime.NewWithReceiptsAndUsage(recovery, filepath.Join(home, "receipts"), usage)
+		// A request the runtime closes unanswered fails open at the host; say so
+		// here, or a runtime that answers nothing looks healthy (#1279).
+		nativeRuntime.Logger = logger
+		opts.SessionFallback = func(now time.Time, provider, model string) (string, string) {
+			return nativeRuntime.UniqueRecentSession(now, 5*time.Second, provider, model)
+		}
+	}
+
+	// Routing asks and runtime/v1 events, only while the CLI is signed in with
+	// the routing module on; every Cloud failure keeps the asked model.
+	link := cloudlink.New(home, logger)
+	link.Start() // the keychain read starts now, not on the first request
+	opts.Cloud = link
+	if nativeRuntime != nil {
+		// A session or prompt starting warms the route path before its model request.
+		nativeRuntime.OnTurnStart = link.Prime
+	}
+	// Rows are finished and written off the request path; server.Close below
+	// writes the last of them before the deferred spend.Close.
+	opts.AsyncRecord = true
+	opts.CacheWarm = cacheWarmSwitch(home, os.Getenv("CAVEMAN_CACHE_WARM"))
+	opts.CacheWarmState = filepath.Join(home, "cache-warm-gaps.json")
+	server := standalone.New(cfg, spend, opts)
+	flushRows = server.Flush
+
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if framework != nil {
+		// Expiry sweeps and batched retrieve renewals, off the request path.
+		go framework.Run(ctx)
+	}
+	reloaders := map[string]identity.Reloader{}
+	if cfg.Middleware.TokenMapFile != "" {
+		reloaders["token_map"] = ids
+	}
+	if serverTLS != nil {
+		reloaders["tls"] = serverTLS
+	}
+	if len(reloaders) > 0 {
+		// Rotated tokens and renewed certificates apply without a restart: on
+		// file change (Kubernetes Secret updates included) or SIGHUP.
+		go identity.Watch(ctx, logger, 10*time.Second, reloaders)
+	}
+	if nativeRuntime != nil {
+		go func() {
+			if err := nativeruntime.Serve(ctx, home, nativeRuntime); err != nil && ctx.Err() == nil {
+				logger.Warn("native runtime unavailable; hooks remain fail-open", "error", err)
+			}
+		}()
+	}
+	// A base URL can outlive the wrapper or any observed hook session. Never
+	// retire its listener on an idle clock, even when an old install exports
+	// CAVEMAN_NATIVE_IDLE_TIMEOUT. Only an explicit stop or process failure ends it.
+
+	handler := server.Handler()
+	if nativeRuntime != nil {
+		// Keep accepting heartbeats from older CLIs. Listener lifetime no longer
+		// depends on these beacons or on native session tracking.
+		handler = withKeepalive(handler, nativeRuntime.Keepalive)
+	}
+	srv := &http.Server{
+		Addr:              cfg.Listen,
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+		MaxHeaderBytes:    1 << 20,
+	}
+	listener, err := net.Listen("tcp", cfg.Listen)
+	if err != nil {
+		logger.Error("cannot bind proxy listener", "addr", cfg.Listen, "error", err)
+		os.Exit(1)
+	}
+	if serverTLS != nil {
+		listener = tls.NewListener(listener, serverTLS.Config())
+	}
+	state, err := runstate.New(cfg.Listen, cfg.Mode, env.String("CAVEMAN_PROXY_OWNER", "start"), version)
+	if err != nil {
+		_ = listener.Close()
+		logger.Error("cannot create proxy run state", "error", err)
+		os.Exit(1)
+	}
+	// Publish active gate inputs so a later wrap can prove a reused proxy matches
+	// its requested recovery contract before making a compression claim.
+	state.RecoveryViaMCP = env.String("CAVEMAN_RECOVERY", "") == "mcp"
+	state.CompatUpstreams = compatUpstreams(cfg)
+	state.ProviderUpstreams = standalone.ProviderUpstreams(cfg)
+	state.CompatForwardHeaders = make(map[string][]string)
+	for name, mount := range cfg.CompatUpstreams() {
+		state.CompatForwardHeaders[name] = append([]string(nil), mount.ForwardHeaders...)
+	}
+	srv.Handler = withRunState(handler, state, loopbackListen(cfg.Listen), cancel)
+	if err := runstate.Write(home, state); err != nil {
+		_ = listener.Close()
+		logger.Error("cannot write proxy run state", "error", err)
+		os.Exit(1)
+	}
+	// Whether inbound requests are gated is the difference between a loopback
+	// dev proxy and one reachable from a VPC. Log the fact, never the token.
+	var mechanisms []string
+	for mechanism, on := range map[string]bool{"token": cfg.AuthToken != "", "token_map": cfg.Middleware.TokenMapFile != "",
+		"oidc": cfg.Middleware.OIDC.Issuer != "", "mtls": cfg.TLS.ClientCAFile != ""} {
+		if on {
+			mechanisms = append(mechanisms, mechanism)
+		}
+
+... [file ini memiliki total 1365 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: browse/cmd/caveman-browse/main.go ---
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/JuliusBrussee/caveman/browse"
+	"github.com/JuliusBrussee/caveman/engine"
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+	"github.com/JuliusBrussee/caveman/mcp"
+)
+
+func main() {
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	// Before runDirect, which opens the recovery store.
+	if len(os.Args) > 1 && os.Args[1] == "version" {
+		runVersion(os.Args[2:], os.Stdout)
+		return
+	}
+	if len(os.Args) > 1 {
+		runDirect(logger, os.Args[1:])
+		return
+	}
+
+	// Installed before Chrome launches: a signal during startup is held until
+	// runUntilSignal sees it, so the deferred Close calls below still run.
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	defer cancel()
+
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		os.Exit(1)
+	}
+	defer store.Close()
+
+	driver, err := browse.NewCDPDriver(context.Background(), browse.CDPOptions{
+		Endpoint:    os.Getenv("CAVEMAN_BROWSE_CDP"),
+		UserDataDir: os.Getenv("CAVEMAN_BROWSE_USER_DATA_DIR"),
+		BrowserPath: os.Getenv("CAVEMAN_BROWSE_CHROME"),
+		Headless:    os.Getenv("CAVEMAN_BROWSE_HEADFUL") != "1",
+	})
+	if err != nil {
+		logger.Error("open browser driver", "err", err)
+		os.Exit(1)
+	}
+	defer driver.Close()
+
+	eng := engine.New(store, nil)
+	session := browse.NewSession(eng, driver, logger)
+	defer session.Close()
+
+	srv := mcp.NewServer("caveman-browse", browse.BrowserTools(session), logger)
+	if err := runUntilSignal(ctx, srv, os.Stdin, os.Stdout); err != nil {
+		logger.Error("serve", "err", err)
+		os.Exit(1)
+	}
+}
+
+// version is the build version (go build -ldflags "-X main.version=...").
+var version = "dev"
+
+// runVersion prints the version, or with --json {version, schema, capabilities}: the
+// shape every caveman binary answers so the CLI can probe what a build supports.
+// The capabilities are the MCP server (no arguments) and its direct commands.
+func runVersion(args []string, stdout io.Writer) {
+	if len(args) > 0 && args[0] == "--json" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.browse.version.v1",
+			"capabilities": []string{"mcp", "snapshot", "act", "eval", "recover", "close"},
+		})
+		return
+	}
+	fmt.Fprintln(stdout, version)
+}
+
+// runUntilSignal returns as soon as srv.Serve finishes or ctx is done, instead of
+// blocking on it directly: an unwrapped call cannot be interrupted by a signal, so
+// main's deferred Close calls never run and the browser is orphaned.
+func runUntilSignal(ctx context.Context, srv *mcp.Server, in io.Reader, out io.Writer) error {
+	serveErr := make(chan error, 1)
+	go func() { serveErr <- srv.Serve(in, out) }()
+	select {
+	case err := <-serveErr:
+		return err
+	case <-ctx.Done():
+		return nil
+	}
+}
+
+func openRecoveryStore() (*ccr.Store, error) {
+	if os.Getenv("CAVEMAN_BROWSE_EPHEMERAL") == "1" {
+		return ccr.OpenMemory()
+	}
+	path := os.Getenv("CAVEMAN_CCR_DB")
+	if path == "" {
+		home := os.Getenv("CAVEMAN_HOME")
+		if home == "" {
+			h, err := os.UserHomeDir()
+			if err != nil {
+				return ccr.OpenMemory()
+			}
+			home = filepath.Join(h, ".caveman")
+		}
+		path = filepath.Join(home, "ccr.db")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, err
+	}
+	return ccr.Open(path)
+}
+
+type directState struct {
+	Endpoint string                   `json:"endpoint"`
+	TargetID string                   `json:"target_id"`
+	Targets  map[string]browse.Target `json:"targets"`
+	Owned    bool                     `json:"owned"`
+}
+
+func runDirect(logger *slog.Logger, args []string) {
+	store, err := openRecoveryStore()
+	if err != nil {
+		logger.Error("open recovery store", "err", err)
+		os.Exit(1)
+	}
+	defer store.Close()
+	eng := engine.New(store, nil)
+	switch args[0] {
+	case "snapshot":
+		session, driver, endpoint, owned, started := directBrowserSession(logger, eng, "")
+		url := ""
+		if len(args) > 1 {
+			url = args[1]
+		}
+		query := ""
+		if len(args) > 2 {
+			query = strings.Join(args[2:], " ")
+		}
+		res := callTool(session, browse.ToolSnapshot, map[string]any{"url": url, "query": query})
+		if !res.IsError {
+			saveDirectState(logger, directState{Endpoint: endpoint, TargetID: driver.TargetID(), Targets: session.TargetsSnapshot(), Owned: owned})
+		} else if started {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			if err := driver.Shutdown(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Warn("close browser after failed first snapshot", "err", err)
+			}
+			cancel()
+		}
+		writeDirectResult(res)
+	case "act":
+		if len(args) < 3 {
+			logger.Error("usage: caveman-browse act <uid> <action> [text]")
+			os.Exit(2)
+		}
+		state := loadDirectState(logger)
+		session, _, _, _, _ := directBrowserSession(logger, eng, state.TargetID)
+		session.LoadTargets(state.Targets)
+		payload := map[string]any{"uid": args[1], "action": args[2]}
+		if len(args) > 3 {
+			text := strings.Join(args[3:], " ")
+			payload["text"] = text
+			payload["option"] = text
+		}
+		writeDirectResult(callTool(session, browse.ToolAct, payload))
+	case "eval":
+		if len(args) < 2 {
+			logger.Error("usage: caveman-browse eval <expression>")
+			os.Exit(2)
+		}
+		state := loadDirectState(logger)
+		session, _, _, _, _ := directBrowserSession(logger, eng, state.TargetID)
+		writeDirectResult(callTool(session, browse.ToolEval, map[string]any{"expression": strings.Join(args[1:], " ")}))
+	case "recover":
+		if len(args) < 2 {
+			logger.Error("usage: caveman-browse recover <handle> [query]")
+			os.Exit(2)
+		}
+		session := browse.NewSession(eng, nilDriver{}, logger)
+		if len(args) > 2 {
+			writeDirectResult(callTool(session, browse.ToolRecover, map[string]any{"recovery_handle": args[1], "query": strings.Join(args[2:], " ")}))
+		} else {
+			writeDirectResult(callTool(session, browse.ToolRecover, map[string]any{"recovery_handle": args[1]}))
+		}
+	case "close":
+		closeDirectBrowser(logger, eng)
+	default:
+		logger.Error("unknown caveman-browse command", "command", args[0])
+		os.Exit(2)
+	}
+}
+
+func callTool(session *browse.Session, name string, payload any) mcp.ToolResult {
+	b, _ := json.Marshal(payload)
+	for _, tool := range browse.BrowserTools(session) {
+		if tool.Name == name {
+			return tool.Handler(b)
+		}
+	}
+	return mcp.ToolError("cave_unknown_tool", "unknown tool")
+}
+
+func writeDirectResult(res mcp.ToolResult) {
+	if len(res.Content) > 0 {
+		if res.IsError {
+			os.Stderr.WriteString(res.Content[0].Text)
+			os.Stderr.WriteString("\n")
+		} else {
+			os.Stdout.WriteString(res.Content[0].Text)
+			os.Stdout.WriteString("\n")
+		}
+	}
+	if res.IsError {
+		os.Exit(1)
+	}
+}
+
+func directBrowserSession(logger *slog.Logger, eng *engine.Engine, targetID string) (*browse.Session, *browse.CDPDriver, string, bool, bool) {
+	endpoint, owned, started := directEndpoint(logger)
+	driver, err := browse.NewCDPDriver(context.Background(), browse.CDPOptions{
+		Endpoint:    endpoint,
+		BrowserPath: os.Getenv("CAVEMAN_BROWSE_CHROME"),
+		Headless:    os.Getenv("CAVEMAN_BROWSE_HEADFUL") != "1",
+		TargetID:    targetID,
+	})
+	if err != nil {
+		logger.Error("open browser driver", "err", err)
+		os.Exit(1)
+	}
+	return browse.NewSession(eng, driver, logger), driver, endpoint, owned, started
+}
+
+func directEndpoint(logger *slog.Logger) (string, bool, bool) {
+	if endpoint := os.Getenv("CAVEMAN_BROWSE_CDP"); endpoint != "" {
+		return endpoint, false, false
+	}
+	port := 9333
+	if raw := os.Getenv("CAVEMAN_BROWSE_PORT"); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed <= 0 || parsed > 65535 {
+			logger.Error("invalid CAVEMAN_BROWSE_PORT", "value", raw)
+			os.Exit(2)
+		}
+		port = parsed
+	}
+	endpoint := "http://127.0.0.1:" + strconv.Itoa(port)
+	if chromeHealthy(endpoint) {
+		return endpoint, directStateOwnsEndpoint(endpoint), false
+	}
+	pid := launchDirectChrome(logger, port)
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		if chromeHealthy(endpoint) {
+			return endpoint, true, true
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if err := terminateDetachedProcess(pid); err != nil {
+		logger.Warn("terminate unready Chrome", "pid", pid, "err", err)
+	}
+	logger.Error("browser did not become ready", "endpoint", endpoint)
+	os.Exit(1)
+	return endpoint, false, false
+}
+
+func directStateOwnsEndpoint(endpoint string) bool {
+	b, err := os.ReadFile(statePath())
+	if err != nil {
+		return false
+	}
+	var state directState
+	return json.Unmarshal(b, &state) == nil && state.Owned && state.Endpoint == endpoint
+}
+
+func chromeHealthy(endpoint string) bool {
+	client := http.Client{Timeout: 500 * time.Millisecond}
+	resp, err := client.Get(strings.TrimRight(endpoint, "/") + "/json/version")
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return false
+	}
+	var version struct {
+		WebSocketDebuggerURL string `json:"webSocketDebuggerUrl"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&version); err != nil {
+		return false
+	}
+	return strings.HasPrefix(version.WebSocketDebuggerURL, "ws://") || strings.HasPrefix(version.WebSocketDebuggerURL, "wss://")
+}
+
+func launchDirectChrome(logger *slog.Logger, port int) int {
+	chrome := os.Getenv("CAVEMAN_BROWSE_CHROME")
+	if chrome == "" {
+		chrome = defaultChromePath()
+	}
+	if chrome == "" {
+		logger.Error("cannot find Chrome; set CAVEMAN_BROWSE_CHROME")
+		os.Exit(1)
+	}
+	profile := os.Getenv("CAVEMAN_BROWSE_USER_DATA_DIR")
+	if profile == "" {
+		profile = browse.DefaultUserDataDir(os.Getenv("CAVEMAN_HOME"))
+	}
+	if err := os.MkdirAll(profile, 0o700); err != nil {
+		logger.Error("create browse profile", "err", err)
+		os.Exit(1)
+	}
+	args := []string{
+		"--no-first-run",
+		"--no-default-browser-check",
+		"--disable-gpu",
+		"--remote-debugging-port=" + strconv.Itoa(port),
+		"--user-data-dir=" + profile,
+		"about:blank",
+	}
+	if os.Getenv("CAVEMAN_BROWSE_HEADFUL") != "1" {
+		args = append([]string{"--headless=new"}, args...)
+	}
+	logPath := filepath.Join(filepath.Dir(statePath()), "browse-chrome.log")
+	logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		logger.Error("open Chrome log", "err", err)
+		os.Exit(1)
+	}
+	cmd := exec.Command(chrome, args...)
+	configureDetachedProcess(cmd)
+	cmd.Stdin = nil
+	cmd.Stdout = logFile
+	cmd.Stderr = logFile
+	if err := cmd.Start(); err != nil {
+		_ = logFile.Close()
+		logger.Error("launch Chrome", "err", err)
+		os.Exit(1)
+	}
+	pid := cmd.Process.Pid
+	if err := cmd.Process.Release(); err != nil {
+		logger.Warn("release Chrome process", "err", err)
+	}
+	_ = logFile.Close()
+	return pid
+}
+
+func closeDirectBrowser(logger *slog.Logger, eng *engine.Engine) {
+	state := loadDirectState(logger)
+	if !state.Owned {
+		_ = os.Remove(statePath())
+		writeDirectResult(mcp.ToolText(map[string]any{"ok": true, "note": "external CDP browser left running; local state removed"}))
+		return
+	}
+	if !chromeHealthy(state.Endpoint) {
+		_ = os.Remove(statePath())
+		writeDirectResult(mcp.ToolText(map[string]any{"ok": true, "note": "browser already closed; stale state removed"}))
+		return
+	}
+	_, driver, _, _, _ := directBrowserSession(logger, eng, state.TargetID)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	err := driver.Shutdown(ctx)
+	if err != nil && !errors.Is(err, context.Canceled) {
+		logger.Error("close browser", "err", err)
+		os.Exit(1)
+	}
+	_ = os.Remove(statePath())
+	writeDirectResult(mcp.ToolText(map[string]any{"ok": true}))
+}
+
+func defaultChromePath() string {
+	candidates := defaultChromeCandidates(runtime.GOOS, os.Getenv)
+	for _, path := range candidates {
+		if st, err := os.Stat(path); err == nil && !st.IsDir() {
+			return path
+		}
+	}
+	for _, name := range []string{"google-chrome", "chromium", "chrome"} {
+		if path, err := exec.LookPath(name); err == nil {
+			return path
+		}
+	}
+	return ""
+}
+
+func defaultChromeCandidates(goos string, getenv func(string) string) []string {
+	if goos == "darwin" {
+
+... [file ini memiliki total 510 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: engine/cmd/caveman-engine/main.go ---
+// Command caveman-engine is the standalone compression-engine binary that the
+// CLI and other tools shell out to. Token figures are local estimates.
+//
+// Subcommands:
+//
+//	caveman-engine compress        compress stdin → stdout; JSON report on stderr
+//	caveman-engine detect          print the detected content type of stdin
+//	caveman-engine retrieve <h> [q] print the original bytes for a CCR handle; with
+//	                               a query, only the most relevant sections (BM25)
+//	caveman-engine stats           print aggregate compression stats as JSON
+//	caveman-engine registry        print transform capability registry JSON
+//	caveman-engine toon encode     JSON stdin → lossless TOON stdout (stateless)
+//	caveman-engine toon decode     TOON stdin → JSON stdout (stateless)
+//	caveman-engine pixel render    text file → <file>.pxN.png pages + JSONL metrics
+//	caveman-engine pixel simulate  request JSON → pixel TransformInfo JSON
+//	caveman-engine evals run [--fixtures DIR]
+//	                               run embedded or caller-supplied eval fixtures
+//	caveman-engine version [--json] print the version; --json adds capabilities
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"runtime/debug"
+	"strconv"
+	"strings"
+
+	"github.com/JuliusBrussee/caveman/engine"
+	"github.com/JuliusBrussee/caveman/engine/ccr"
+	"github.com/JuliusBrussee/caveman/engine/compressors"
+	"github.com/JuliusBrussee/caveman/engine/evals"
+	"github.com/JuliusBrussee/caveman/engine/pixel"
+	"github.com/JuliusBrussee/caveman/engine/tokens"
+)
+
+const maxStdinBytes int64 = 64 << 20
+
+// version is the build version (go build -ldflags "-X main.version=...").
+var version = "dev"
+
+// runVersion prints the version, or with --json {version, schema, capabilities}: the
+// shape every caveman binary answers so the CLI can probe what a build supports.
+// The capabilities are its subcommands.
+func runVersion(args []string, stdout io.Writer) {
+	if len(args) > 0 && args[0] == "--json" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.engine.version.v1",
+			"capabilities": []string{"compress", "detect", "retrieve", "stats", "registry", "toon", "pixel", "evals"},
+		})
+		return
+	}
+	fmt.Fprintln(stdout, version)
+}
+
+// exitInternalError is the status for an engine defect that reached the CLI as
+// a panic. It is deliberately distinct from fatal()'s 1 (an operational or
+// usage failure the caller can act on) and from the unknown-subcommand 2, so a
+// wrapper can tell "caveman is misconfigured" from "the engine has a bug on
+// this payload" — #1522 reported `caveman tools shrink` reading the latter as
+// the former and telling the user to run `caveman setup`.
+const exitInternalError = 3
+
+func main() {
+	args := os.Args[1:]
+	cmd := "help"
+	if len(args) > 0 {
+		cmd = args[0]
+	}
+	if code := guardInternalError(cmd, os.Stderr, func() { dispatch(cmd, args) }); code != 0 {
+		os.Exit(code)
+	}
+}
+
+// guardInternalError converts a panic out of the engine into a readable error
+// and a non-zero status, instead of a Go panic trace and the runtime's exit 2.
+//
+// The engine is reachable by payload shape alone: #1508's whitespace-only
+// listing body and #1522's `{"exit_code":0,"output":"\n"}` tool result both
+// panicked inside unwrapFileWrapper. The proxy already turns such a panic into
+// a per-segment decline (Server.safeEngineCall), so the request fails open; the
+// CLI had no equivalent and surfaced a raw trace, which reads as a crashed tool
+// rather than a bug report worth filing.
+//
+// This is a backstop for a defect, not an excuse for one, so the stack still
+// goes to stderr — it is what makes the report actionable. It changes no data
+// path: a panic in `compress` happens before emitCompressResult writes, so
+// stdout was empty then and is empty now. A panic on another goroutine cannot
+// be recovered here and still takes the process down.
+func guardInternalError(cmd string, stderr io.Writer, run func()) (code int) {
+	defer func() {
+		v := recover()
+		if v == nil {
+			return
+		}
+		code = exitInternalError
+		fmt.Fprintf(stderr, "caveman-engine: internal error in %q: %v\n", cmd, v)
+		fmt.Fprintln(stderr, "nothing was written to stdout and no input was transformed.")
+		fmt.Fprintln(stderr, "this is a bug in the compression engine, not a configuration problem.")
+		fmt.Fprintln(stderr, "please report it with the command you ran and, if you can share it, the input:")
+		fmt.Fprintln(stderr, "  https://github.com/JuliusBrussee/caveman/issues")
+		fmt.Fprintf(stderr, "\n%s", debug.Stack())
+	}()
+	run()
+	return 0
+}
+
+func dispatch(cmd string, args []string) {
+	switch cmd {
+	case "compress":
+		runCompress(args[1:])
+	case "detect":
+		runDetect()
+	case "retrieve":
+		runRetrieve(args[1:])
+	case "stats":
+		runStats()
+	case "registry":
+		runRegistry()
+	case "toon":
+		runTOON(args[1:])
+	case "pixel":
+		runPixel(args[1:])
+	case "evals":
+		runEvals(args[1:])
+	case "version":
+		runVersion(args[1:], os.Stdout)
+	case "help", "--help", "-h":
+		fmt.Fprintln(os.Stderr, "caveman-engine compress | detect | retrieve <handle> | stats | registry | toon encode|decode | pixel render|simulate | evals run [--fixtures DIR] | version [--json]")
+	default:
+		fmt.Fprintf(os.Stderr, "unknown caveman-engine subcommand: %s\n", cmd)
+		os.Exit(2)
+	}
+}
+
+// openEngine opens the on-disk recovery store under ~/.caveman/ and builds the
+// engine with the default offline counter.
+func openEngine() (*engine.Engine, func()) {
+	store, err := ccr.Open(ccrPath())
+	if err != nil {
+		fatal("cannot open recovery store: %v", err)
+	}
+	return engine.New(store, nil), func() { _ = store.Close() }
+}
+
+func runCompress(args []string) {
+	forcedType := ""
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--type":
+			if i+1 >= len(args) {
+				fatal("usage: caveman-engine compress [--type <content-type>]")
+			}
+			forcedType = args[i+1]
+			if forcedType == "auto" {
+				forcedType = ""
+			}
+			i++
+		default:
+			fatal("unknown compress flag: %s", args[i])
+		}
+	}
+	input, err := readBoundedInput(os.Stdin, maxStdinBytes)
+	if err != nil {
+		fatal("read stdin: %v", err)
+	}
+	eng, closeFn := openEngine()
+	defer closeFn()
+	res, err := eng.Compress(input, engine.Options{Mode: engine.ModeCompress, Type: forcedType})
+	if err := emitCompressResult(input, res, err, os.Stdout, os.Stderr); err != nil {
+		fatal("compress: %v", err)
+	}
+}
+
+type compressReport struct {
+	engine.Result
+	Error string `json:"error,omitempty"`
+}
+
+// emitCompressResult preserves the engine's byte-safety contract at the CLI
+// boundary. CCR failures are expected operational conditions: the engine has
+// already returned an accounted pass-through result, so stdout must still get
+// the original bytes. Any contradictory result fails rather than guessing.
+func emitCompressResult(input []byte, res engine.Result, compressErr error, stdout, stderr io.Writer) error {
+	code := ""
+	if compressErr != nil {
+		if !bytes.Equal(res.Output, input) || !res.PassedThrough() || res.TokensAfter != res.TokensBefore {
+			return fmt.Errorf("unsafe recovery failure result: %w", compressErr)
+		}
+		code = "cave_ccr_unavailable"
+		if errors.Is(compressErr, ccr.ErrBudgetExceeded) {
+			code = "cave_ccr_budget_exceeded"
+		}
+	}
+	if _, err := stdout.Write(res.Output); err != nil {
+		return fmt.Errorf("write stdout: %w", err)
+	}
+	// Report stays on stderr so stdout remains clean payload bytes.
+	report, err := json.Marshal(compressReport{Result: res, Error: code})
+	if err != nil {
+		return fmt.Errorf("encode report: %w", err)
+	}
+	if _, err := fmt.Fprintln(stderr, string(report)); err != nil {
+		return fmt.Errorf("write report: %w", err)
+	}
+	return nil
+}
+
+func runDetect() {
+	input, err := readBoundedInput(os.Stdin, maxStdinBytes)
+	if err != nil {
+		fatal("read stdin: %v", err)
+	}
+	// Detection needs no store.
+	eng := engine.New(nil, nil)
+	fmt.Println(eng.Detect(input))
+}
+
+func runRetrieve(args []string) {
+	if len(args) < 1 {
+		fatal("usage: caveman-engine retrieve <handle> [query]")
+	}
+	eng, closeFn := openEngine()
+	defer closeFn()
+	// A second arg narrows the recovery to the sections most relevant to the query
+	// (the same BM25 path the MCP caveman_retrieve tool uses); no query returns the
+	// byte-exact original.
+	query := ""
+	if len(args) >= 2 {
+		query = args[1]
+	}
+	original, err := eng.RetrieveQuery(args[0], query)
+	if err != nil {
+		fatal("retrieve: %v", err)
+	}
+	if _, err := os.Stdout.Write(original); err != nil {
+		fatal("write stdout: %v", err)
+	}
+}
+
+func runStats() {
+	eng, closeFn := openEngine()
+	defer closeFn()
+	stats, err := eng.Stats()
+	if err != nil {
+		fatal("stats: %v", err)
+	}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(stats); err != nil {
+		fatal("stats output: %v", err)
+	}
+}
+
+func runRegistry() {
+	manifest, err := compressors.Default().CapabilityManifest()
+	if err != nil {
+		fatal("registry: %v", err)
+	}
+	if _, err := os.Stdout.Write(append(manifest, '\n')); err != nil {
+		fatal("write stdout: %v", err)
+	}
+}
+
+// runTOON handles `caveman-engine toon encode|decode` — a stateless, CCR-free
+// JSON⇄TOON converter. It exists so an agent can emit the compact TOON form (and
+// have downstream recover JSON) or read a TOON rendering of large JSON, WITHOUT
+// ever writing or reading the verbose JSON in its own context. The conversion
+// output must not be fed back into the agent that produced the other form — that
+// would double the tokens the agent sees and defeat the point.
+func runTOON(args []string) {
+	if len(args) < 1 {
+		fatal("usage: caveman-engine toon encode|decode")
+	}
+	input, err := readBoundedInput(os.Stdin, maxStdinBytes)
+	if err != nil {
+		fatal("read stdin: %v", err)
+	}
+	var out []byte
+	switch args[0] {
+	case "encode":
+		out, err = toonEncodeBytes(input)
+	case "decode":
+		out, err = toonDecodeBytes(input)
+	default:
+		fatal("usage: caveman-engine toon encode|decode")
+	}
+	if err != nil {
+		fatal("toon %s: %v", args[0], err)
+	}
+	if _, err := os.Stdout.Write(out); err != nil {
+		fatal("write stdout: %v", err)
+	}
+}
+
+func readBoundedInput(r io.Reader, maxBytes int64) ([]byte, error) {
+	input, err := io.ReadAll(io.LimitReader(r, maxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(input)) > maxBytes {
+		return nil, fmt.Errorf("cave_input_too_large: stdin exceeds %d bytes", maxBytes)
+	}
+	return input, nil
+}
+
+func runPixel(args []string) {
+	if len(args) < 1 {
+		pixelUsage()
+		os.Exit(2)
+	}
+	switch args[0] {
+	case "render":
+		runPixelRender(args[1:])
+	case "simulate":
+		runPixelSimulate(args[1:])
+	case "help", "--help", "-h":
+		pixelUsage()
+	default:
+		fatal("usage: caveman-engine pixel render|simulate")
+	}
+}
+
+func pixelUsage() {
+	fmt.Fprintln(os.Stderr, "usage: caveman-engine pixel render [--cols N] [--multicol N] [--density conservative|balanced|max] [--dense] [--no-reflow] <file>")
+	fmt.Fprintln(os.Stderr, "  render reflows by default to match pxpipe export; --no-reflow preserves hard line layout.")
+	fmt.Fprintln(os.Stderr, "  --density picks the pack geometry (default balanced; falsey CAVE_PIXEL_DENSITY → conservative): conservative uses the standard mono grid; balanced uses a denser zebra grid; max adds a 2-layer red/blue overlay. An invalid --density is a usage error; the flag wins over CAVE_PIXEL_DENSITY.")
+	fmt.Fprintln(os.Stderr, "  --density and --dense compose: --dense is the pxpipe content-shrink + multi-column packing, --density is the per-cell geometry it draws with (the 2-layer max overlay applies to single-column output only).")
+	fmt.Fprintln(os.Stderr, "usage: caveman-engine pixel simulate [--model MODEL] [--density conservative|balanced|max] <request.json>")
+	fmt.Fprintln(os.Stderr, "  simulate sniffs request JSON without network: input -> OpenAI Responses, contents -> Gemini, messages -> Anthropic Messages. --model overrides or fills the body model. --density overrides CAVE_PIXEL_DENSITY for the simulated transform (still reader-model gated).")
+}
+
+// resolvePixelDensity turns a CLI --density flag into a level. The flag is the
+// dev-tool surface, so it is LOUD: an invalid value is a usage error, not a silent
+// fall to conservative (the engine's env path stays fail-closed instead). An empty
+// flag defers to CAVE_PIXEL_DENSITY (default balanced, falsey → conservative).
+func resolvePixelDensity(flag string) pixel.DensityLevel {
+	if flag == "" {
+		return pixel.DensityFromEnv()
+	}
+	switch pixel.DensityLevel(strings.ToLower(strings.TrimSpace(flag))) {
+	case pixel.DensityConservative:
+		return pixel.DensityConservative
+	case pixel.DensityBalanced:
+		return pixel.DensityBalanced
+	case pixel.DensityMax:
+		return pixel.DensityMax
+	default:
+		fatal("--density must be one of conservative|balanced|max (got %q)", flag)
+		return pixel.DensityConservative // unreachable; fatal exits
+	}
+}
+
+func runPixelRender(args []string) {
+	cols := pixel.DefaultCols
+	colsSet := false
+	multicol := 1
+	dense := false
+	reflow := true
+	densityFlag := ""
+	file := ""
+	usage := "usage: caveman-engine pixel render [--cols N] [--multicol N] [--density conservative|balanced|max] [--dense] [--no-reflow] <file>"
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--cols":
+			i++
+			if i >= len(args) {
+				fatal(usage)
+			}
+			cols = parsePositiveInt("--cols", args[i])
+			colsSet = true
+		case "--multicol":
+			i++
+			if i >= len(args) {
+				fatal(usage)
+			}
+			multicol = parsePositiveInt("--multicol", args[i])
+		case "--density":
+			i++
+			if i >= len(args) {
+				fatal(usage)
+			}
+			densityFlag = args[i]
+		case "--dense":
+			dense = true
+		case "--no-reflow":
+			reflow = false
+		case "--help", "-h":
+			pixelUsage()
+			return
+		default:
+			if len(args[i]) > 0 && args[i][0] == '-' {
+				fatal("unknown pixel render flag: %s", args[i])
+			}
+
+... [file ini memiliki total 836 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/device-auth/package.json ---
+{
+  "name": "@caveman-ai/device-auth",
+  "version": "0.1.0",
+  "description": "Shared Caveman device authorization client.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
+
+
+
+--- File: packages/device-auth/src/index.ts ---
+export interface DeviceCode {
+  device_code: string;
+  user_code: string;
+  verification_uri: string;
+  verification_uri_complete?: string;
+  expires_in: number;
+  interval?: number;
+  gateway_url?: string;
+}
+
+export interface DeviceCredentials {
+  access_token: string;
+  refresh_token?: string;
+  gateway_api_key?: string;
+  gateway_key_id?: string;
+  project_id?: string;
+  delivery_ack_token?: string;
+  [key: string]: unknown;
+}
+
+export interface DeviceGrant {
+  code: DeviceCode;
+  credentials: DeviceCredentials;
+  acknowledge(): Promise<void>;
+}
+
+export function nextDevicePollIntervalMs(currentMs: number, errorCode?: string): number {
+  const current = Math.max(0, Number.isFinite(currentMs) ? currentMs : 0);
+  return errorCode === "slow_down" ? current + 5000 : current;
+}
+
+// DeviceAuthError carries the HTTP status and the server's error code so a
+// caller can tell "sign-in is closed here" (403 cave_device_login_disabled, or
+// 404 where the endpoint does not exist) from a broken network.
+export class DeviceAuthError extends Error {
+  readonly status: number;
+  readonly code: string | undefined;
+  constructor(message: string, status: number, code: string | undefined) {
+    super(message);
+    this.name = "DeviceAuthError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+// An abort ends the wait early; the next request then throws the abort reason.
+function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      resolve();
+    }, { once: true });
+  });
+}
+
+function errorCode(body: unknown): string | undefined {
+  const error = (body as { error?: unknown } | null)?.error;
+  if (typeof error === "string") return error;
+  const code = (error as { code?: unknown } | null | undefined)?.code;
+  return typeof code === "string" ? code : undefined;
+}
+
+function requestSignal(signal: AbortSignal | undefined, timeoutMs: number): AbortSignal {
+  const timeout = AbortSignal.timeout(timeoutMs);
+  return signal === undefined ? timeout : AbortSignal.any([signal, timeout]);
+}
+
+async function acknowledge(
+  options: {
+    baseURL: string;
+    client: string;
+    code: DeviceCode;
+    credentials: DeviceCredentials;
+    fetcher: typeof globalThis.fetch;
+    signal?: AbortSignal;
+    sleep: (ms: number) => Promise<void>;
+  },
+): Promise<void> {
+  const durable = Boolean(options.credentials.refresh_token || options.credentials.gateway_api_key ||
+    options.credentials.gateway_key_id || options.credentials.project_id);
+  if (!durable) return;
+  const ackToken = options.credentials.delivery_ack_token;
+  if (typeof ackToken !== "string" || ackToken === "") {
+    throw new Error("device login failed: server did not provide a delivery acknowledgement token");
+  }
+  let lastError = "unknown error";
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const response = await options.fetcher(`${options.baseURL}/api/v1/auth/device/ack`, {
+        method: "POST",
+        redirect: "manual",
+        headers: {
+          authorization: `Bearer ${options.credentials.access_token}`,
+          "content-type": "application/json",
+          "x-cave-client": options.client,
+        },
+        body: JSON.stringify({ device_code: options.code.device_code, ack_token: ackToken }),
+        signal: requestSignal(options.signal, 5000),
+      });
+      if (response.ok) return;
+      const body = await response.json().catch(() => null) as { error?: { code?: unknown } } | null;
+      const code = typeof body?.error?.code === "string" ? body.error.code : `HTTP ${response.status}`;
+      lastError = code;
+      if (response.status < 500 && response.status !== 429) break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+    }
+    if (attempt < 4) await options.sleep(Math.min(2000, 200 * 2 ** attempt));
+  }
+  throw new Error(`device credential delivery acknowledgement failed (${lastError}); credentials were persisted locally but the server may revoke them after the delivery window`);
+}
+
+export async function runCavemanDeviceFlow(options: {
+  baseURL: string;
+  client: string;
+  fetch?: typeof globalThis.fetch;
+  signal?: AbortSignal;
+  sleep?: (ms: number) => Promise<void>;
+  onCode?: (code: DeviceCode) => void | Promise<void>;
+}): Promise<DeviceGrant> {
+  const fetcher = options.fetch ?? globalThis.fetch;
+  const wait = options.sleep ?? ((ms: number) => defaultSleep(ms, options.signal));
+  const baseURL = options.baseURL.replace(/\/$/, "");
+  // Device codes never follow redirects: a redirected endpoint is not the
+  // control plane the user asked to sign in to.
+  const codeResponse = await fetcher(`${baseURL}/api/v1/auth/device/code`, {
+    method: "POST",
+    redirect: "error",
+    headers: { "content-type": "application/json", "x-cave-client": options.client },
+    body: "{}",
+    signal: requestSignal(options.signal, 5000),
+  });
+  if (!codeResponse.ok) {
+    const body = await codeResponse.json().catch(() => null);
+    throw new DeviceAuthError(`device authorization failed: HTTP ${codeResponse.status}`, codeResponse.status, errorCode(body));
+  }
+  const rawCode = await codeResponse.json().catch(() => null) as Partial<DeviceCode> | null;
+  if (rawCode === null || typeof rawCode.device_code !== "string" || rawCode.device_code === "" ||
+    typeof rawCode.user_code !== "string" || typeof rawCode.verification_uri !== "string" ||
+    typeof rawCode.expires_in !== "number" || !Number.isFinite(rawCode.expires_in) || rawCode.expires_in <= 0) {
+    throw new Error(`device authorization failed: ${JSON.stringify(rawCode)}`);
+  }
+  const code = rawCode as DeviceCode;
+  await options.onCode?.(structuredClone(code));
+  let intervalMs = Math.max(0, Number(code.interval ?? 5)) * 1000;
+  const deadline = Date.now() + code.expires_in * 1000;
+  while (Date.now() < deadline) {
+    let payload: Record<string, unknown>;
+    let status = 0;
+    let retryAfterMs = 0;
+    try {
+      const response = await fetcher(`${baseURL}/api/v1/auth/device/token`, {
+        method: "POST",
+        redirect: "manual",
+        headers: { "content-type": "application/json", "x-cave-client": options.client },
+        body: JSON.stringify({ device_code: code.device_code }),
+        signal: requestSignal(options.signal, 5000),
+      });
+      status = response.status;
+      const retryAfter = response.headers.get("retry-after");
+      if (retryAfter !== null) {
+        const seconds = Number(retryAfter);
+        if (Number.isFinite(seconds) && seconds >= 0) retryAfterMs = seconds * 1000;
+      }
+      payload = status >= 300 && status < 400 ? {} : await response.json() as Record<string, unknown>;
+    } catch (error) {
+      if (options.signal?.aborted) throw options.signal.reason;
+      if (Date.now() >= deadline) {
+        throw new Error(`device login polling failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+      await wait(Math.max(intervalMs, retryAfterMs, 200));
+      continue;
+    }
+    if (status >= 300 && status < 400) throw new Error("device login refused a redirected token endpoint");
+    if (status === 429) {
+      await wait(Math.max(intervalMs, retryAfterMs, 200));
+      continue;
+    }
+    const accessToken = typeof payload.access_token === "string" ? payload.access_token : "";
+    if (accessToken !== "") {
+      // A token on an error response is not a grant.
+      if (status < 200 || status >= 300) throw new Error(`device login failed: token response HTTP ${status}`);
+      const credentials = { ...payload, access_token: accessToken } as DeviceCredentials;
+      let acknowledged = false;
+      return {
+        code: structuredClone(code),
+        credentials: structuredClone(credentials),
+        async acknowledge() {
+          if (acknowledged) return;
+          await acknowledge({
+            baseURL,
+            client: options.client,
+            code,
+            credentials,
+            fetcher,
+            ...(options.signal === undefined ? {} : { signal: options.signal }),
+            sleep: wait,
+          });
+          acknowledged = true;
+        },
+      };
+    }
+    const errorCode = typeof payload.error === "string" ? payload.error : "";
+    if (errorCode === "slow_down") intervalMs = nextDevicePollIntervalMs(intervalMs, errorCode);
+    else if (errorCode !== "" && errorCode !== "authorization_pending") {
+      throw new Error(`device login failed: ${errorCode}`);
+    }
+    await wait(Math.max(intervalMs, 200));
+  }
+  throw new Error("device login timed out before approval");
+}
+
+
+
+--- File: shrink/cmd/caveman-shrink/main.go ---
+// Command caveman-shrink compresses MCP/OpenAI tool catalogs.
+//
+//	caveman-shrink               compress stdin → stdout; JSON report on stderr
+//	caveman-shrink shrink        same as above (explicit)
+//	caveman-shrink lint FILE     print per-tool inferred token reductions
+//	caveman-shrink recover HAND  print the original catalog for a recovery handle
+//	caveman-shrink version       print the version; --json adds capabilities
+//
+// Everything it reports is `inferred`. The S4 compress path is fail-open: on any
+// problem it forwards the original bytes unchanged. A shrink writes the original to
+// the durable recovery store (CAVEMAN_CCR_DB / ~/.caveman/ccr.db), so a handle it
+// prints resolves later via `recover`.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+
+	"github.com/JuliusBrussee/caveman/shrink"
+)
+
+const maxStdinBytes int64 = 32 << 20
+
+// version is the build version (go build -ldflags "-X main.version=...").
+var version = "dev"
+
+// runVersion prints the version, or with --json {version, schema, capabilities}: the
+// shape every caveman binary answers so the CLI can probe what a build supports.
+// The capabilities are its subcommands.
+func runVersion(args []string, stdout io.Writer) {
+	if len(args) > 0 && args[0] == "--json" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.shrink.version.v1",
+			"capabilities": []string{"shrink", "lint", "recover"},
+		})
+		return
+	}
+	fmt.Fprintln(stdout, version)
+}
+
+func main() {
+	args := os.Args[1:]
+	cmd := "shrink"
+	if len(args) > 0 {
+		cmd = args[0]
+	}
+	switch cmd {
+	case "shrink":
+		runShrink()
+	case "lint":
+		runLint(args[1:])
+	case "recover":
+		runRecover(args[1:])
+	case "version":
+		runVersion(args[1:], os.Stdout)
+	case "help", "--help", "-h":
+		fmt.Fprintln(os.Stderr, "caveman-shrink [shrink] | lint <file> | recover <handle> | version [--json]")
+	default:
+		// No subcommand: treat the whole invocation as a shrink over stdin.
+		runShrink()
+	}
+}
+
+func runShrink() {
+	input, err := readBoundedInput(os.Stdin, maxStdinBytes)
+	if err != nil {
+		fatal("read stdin: %v", err)
+	}
+	res, err := shrink.Shrink(input)
+	if err != nil {
+		// Byte-safe: forward the original unchanged rather than fail.
+		_, _ = os.Stdout.Write(input)
+		fmt.Fprintf(os.Stderr, `{"ratio":0,"basis":"inferred","note":"passed through: %v"}`+"\n", err)
+		return
+	}
+	if _, err := os.Stdout.Write(res.Output); err != nil {
+		fatal("write stdout: %v", err)
+	}
+	report, _ := json.Marshal(res)
+	fmt.Fprintln(os.Stderr, string(report))
+}
+
+func readBoundedInput(r io.Reader, maxBytes int64) ([]byte, error) {
+	input, err := io.ReadAll(io.LimitReader(r, maxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(input)) > maxBytes {
+		return nil, fmt.Errorf("cave_input_too_large: stdin exceeds %d bytes", maxBytes)
+	}
+	return input, nil
+}
+
+func runLint(args []string) {
+	if len(args) < 1 {
+		fatal("usage: caveman-shrink lint <file>")
+	}
+	input, err := os.ReadFile(args[0])
+	if err != nil {
+		fatal("read %s: %v", args[0], err)
+	}
+	rep, err := shrink.Lint(input)
+	if err != nil {
+		fatal("lint: %v", err)
+	}
+	fmt.Printf("%-28s %10s %10s %8s\n", "TOOL", "BEFORE", "AFTER", "RATIO")
+	for _, t := range rep.Tools {
+		fmt.Printf("%-28s %10d %10d %7.1f%%\n", t.Name, t.TokensBefore, t.TokensAfter, t.Ratio*100)
+	}
+	fmt.Printf("%-28s %10d %10d %7.1f%%  (basis: %s)\n", "TOTAL", rep.TokensBefore, rep.TokensAfter, rep.Ratio*100, rep.Basis)
+}
+
+func runRecover(args []string) {
+	if len(args) < 1 {
+		fatal("usage: caveman-shrink recover <handle>")
+	}
+	original, err := shrink.Recover(args[0])
+	if err != nil {
+		fatal("recover %s: %v", args[0], err)
+	}
+	if _, err := os.Stdout.Write(original); err != nil {
+		fatal("write stdout: %v", err)
+	}
+}
+
+func fatal(format string, args ...any) {
+	fmt.Fprintf(os.Stderr, format+"\n", args...)
+	os.Exit(1)
+}
+
+
+
+--- File: skills/caveman-learn/package.json ---
+{
+  "name": "@caveman/skill-caveman-learn",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Consent-gated editing skill that closes the loop on a Caveman learn report: review ranked token sinks and apply cost-lowering fixes (trim config, offload recurring context to cavemem) with per-edit approval, a net-token-negative gate, and a never-make-the-agent-dumber guard.",
+  "files": ["SKILL.md"],
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.mjs"
+  }
+}
+
+
+
+--- File: src/plugins/opencode/package.json ---
+{
+  "name": "caveman-opencode-plugin",
+  "version": "0.1.0",
+  "description": "caveman plugin for opencode — terse mode tracking + slash commands",
+  "type": "module",
+  "main": "plugin.js",
+  "private": true
+}
+
+
+
+--- File: packages/pi-extension/package.json ---
+{
+  "name": "@caveman-ai/pi",
+  "version": "0.4.0",
+  "description": "Native Caveman extension for the Pi coding agent \u2014 proxy routing, exact-recovery caveman_retrieve tool, native lifecycle events, Core injection, and tool-output shrinking.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git",
+    "directory": "packages/pi-extension"
+  },
+  "homepage": "https://getcaveman.dev",
+  "keywords": [
+    "pi-package",
+    "caveman"
+  ],
+  "pi": {
+    "extensions": [
+      "./dist/index.mjs"
+    ]
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/bundle.mjs",
+    "lint": "tsc --noEmit",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test --test-force-exit tests/protocol.runtime.mjs tests/provider.runtime.mjs tests/provider-compat.runtime.mjs tests/recovery.runtime.mjs tests/portable-command.runtime.mjs tests/integration.runtime.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.6.0",
+    "@earendil-works/pi-coding-agent": "1.6.0",
+    "@types/node": "24.19.2",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "undici": "8.12.4"
+  }
+}
+
+
+
+--- File: packages/pi-extension/src/index.ts ---
+import { publishedForwardHeadersOf, publishedUpstreamsOf } from "../../cli/src/provider-routing.ts";
+// Caveman native extension for Pi. One model-visible tool (caveman_retrieve),
+// lifecycle bridged into the Caveman native runtime, gated provider routing to
+// the local proxy, byte-stable Core injection, and post-tool output shrinking.
+//
+// Factory rule: register everything synchronously, start nothing. Pi runs
+// factories for non-session invocations (model listing), so every background
+// resource (proxy check, MCP child) waits for session_start.
+
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { Type } from "typebox";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { HookBridge, promptDigest, taskContinuation, taskTerms, taskType } from "./lifecycle.ts";
+import { MAX_CONTEXT_BYTES, additionalContextOf, isLoopbackUrl } from "./protocol.ts";
+import { ProviderRouter } from "./provider.ts";
+import { CodemodeClient, RecoveryClient } from "./recovery.ts";
+import { shrinkToolResult } from "./tool-output.ts";
+
+const HEALTH_TIMEOUT_MS = 750;
+const RECOVERY_TOOL = "caveman_retrieve";
+
+function cavemanHome(): string {
+  return process.env.CAVEMAN_HOME || join(homedir(), ".caveman");
+}
+
+// The CLI's config is $CAVEMAN_HOME/cloud.json; the pre-v4
+// ~/.caveman-cloud/config.json counts only while the new file does not exist.
+// Its gatewayUrl is the traffic target only when chosen at login
+// (managedGateway); signing in alone keeps the local proxy, on the port setup
+// moved it to (localPort) when another program held 8787.
+function gatewayUrl(): string {
+  const env = process.env.CAVE_GATEWAY_URL?.trim();
+  if (env) return env;
+  for (const path of [join(cavemanHome(), "cloud.json"), join(homedir(), ".caveman-cloud", "config.json")]) {
+    let raw: string;
+    try {
+      raw = readFileSync(path, "utf8");
+    } catch {
+      continue;
+    }
+    try {
+      const config = JSON.parse(raw);
+      if (config.managedGateway === true && typeof config.gatewayUrl === "string" && config.gatewayUrl) return config.gatewayUrl;
+      if (Number.isInteger(config.localPort) && config.localPort >= 1024 && config.localPort <= 65535) return `http://127.0.0.1:${config.localPort}`;
+    } catch { /* unreadable config — default below */ }
+    break;
+  }
+  return "http://127.0.0.1:8787";
+}
+
+type RunState = { instanceToken: string; recoveryViaMcp: boolean; compatUpstreams: Record<string, string>; providerUpstreams: Record<string, string>; compatForwardHeaders: Record<string, string[]> };
+
+// readRunState returns the gate inputs the running proxy published, or undefined
+// when no valid run-state file for this gateway exists.
+function readRunState(gateway: string): RunState | undefined {
+  let port: string;
+  try {
+    const url = new URL(gateway);
+    if (!isLoopbackUrl(gateway) || url.pathname !== "/" || url.search || url.hash || url.username || url.password) return undefined;
+    port = url.port || (url.protocol === "https:" ? "443" : "80");
+  } catch {
+    return undefined;
+  }
+  try {
+    const state = JSON.parse(readFileSync(join(cavemanHome(), "run", `${port}.json`), "utf8"));
+    // A SIGKILL'd proxy leaves its run-state file behind by design; mirror the
+    // CLI's field validation and require the recorded pid to still be alive so
+    // a stale file (or a stranger on the port) can never open the gate.
+    if (state?.schema !== "caveman.proxy.run.v1") return undefined;
+    if (!Number.isSafeInteger(state.pid) || state.pid < 1 || state.port !== Number(port)
+      || typeof state.instance_token !== "string" || !state.instance_token) return undefined;
+    if (state.owner !== "wrap" && state.owner !== "start") return undefined;
+    try {
+      process.kill(state.pid, 0);
+    } catch {
+      return undefined;
+    }
+    // compat_upstreams is absent in files written by an older proxy.
+    return { instanceToken: state.instance_token, recoveryViaMcp: state.recovery_via_mcp === true, compatUpstreams: publishedUpstreamsOf(state.compat_upstreams), providerUpstreams: publishedUpstreamsOf(state.provider_upstreams), compatForwardHeaders: publishedForwardHeadersOf(state.compat_forward_headers) };
+  } catch {
+    return undefined;
+  }
+}
+
+async function proxyAliveOnce(gateway: string, instanceToken: string): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${gateway.replace(/\/+$/, "")}/health/live`, { signal: controller.signal, redirect: "error" });
+    await response.body?.cancel();
+    return response.ok && response.headers.get("x-caveman-instance") === instanceToken;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// A proxy the SessionStart hook just autostarted may be a few hundred ms behind
+// the first probe; retry briefly before declaring the session direct.
+async function readLiveRunState(gateway: string): Promise<RunState | undefined> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const state = readRunState(gateway);
+    if (state && await proxyAliveOnce(gateway, state.instanceToken)) return state;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+  return undefined;
+}
+
+export default function (pi: ExtensionAPI) {
+  const bridge = new HookBridge();
+  const recovery = new RecoveryClient();
+  const codemodeEnabled = process.env.CAVEMAN_PI_CODEMODE === "1";
+  const codemode = codemodeEnabled ? new CodemodeClient() : undefined;
+  let router: ProviderRouter | undefined;
+  let sessionId = "default";
+  let coreContext: string | undefined;
+  let pendingContext: string[] = [];
+  let pendingBytes = 0;
+  let gateDone = false;
+  // Set while the runtime answers hooks, so a PostToolUse that gets nothing is
+  // read as the runtime going quiet rather than as "no replacement this time".
+  let runtimeReachable = false;
+  let warnedNoReply = false;
+
+  const notify = (ctx: ExtensionContext | undefined, message: string, kind: "warning" | "info") => {
+    if (ctx?.hasUI) ctx.ui.notify(message, kind);
+    else process.stderr.write(`${message}\n`);
+  };
+
+  // Diagnostics only; CAVEMAN_PI_DEBUG=1 traces handler entry/exit to stderr.
+  const debug = (message: string) => {
+    if (process.env.CAVEMAN_PI_DEBUG === "1") process.stderr.write(`[caveman-pi] ${message}\n`);
+  };
+
+  // An extension exception must never crash Pi.
+  const guardedBase = <H extends (...args: never[]) => unknown>(fn: H, label = fn.name || "handler"): H =>
+    (async (...args: Parameters<H>) => {
+      try {
+        debug(`enter ${label}`);
+        const result = await fn(...args);
+        debug(`exit ${label}`);
+        return result;
+      } catch (error) {
+        process.stderr.write(`caveman pi extension: ${(error as Error).message}\n`);
+        return undefined;
+      }
+    }) as unknown as H;
+
+  const GUARD = (label: string) => <H extends (...args: never[]) => unknown>(fn: H): H => guardedBase(fn, label);
+  const GUARD_session_start = GUARD("session_start");
+  const GUARD_model_select = GUARD("model_select");
+  const GUARD_before_agent_start = GUARD("before_agent_start");
+  const GUARD_turn_start = GUARD("turn_start");
+  const GUARD_turn_end = GUARD("turn_end");
+  const GUARD_tool_call = GUARD("tool_call");
+  const GUARD_tool_result = GUARD("tool_result");
+  const GUARD_session_before_compact = GUARD("session_before_compact");
+  const GUARD_session_compact = GUARD("session_compact");
+  const GUARD_session_shutdown = GUARD("session_shutdown");
+
+  pi.registerTool({
+    name: RECOVERY_TOOL,
+    label: "Retrieve compressed context",
+    description: "Recover exact original content from a Caveman recovery handle.",
+    parameters: Type.Object({
+      recovery_handle: Type.String({ description: "Exact ccr_ handle returned by Caveman or copied from a <<ccr:HANDLE>> marker." }),
+      query: Type.Optional(Type.String({ description: "Optional. Omit it to get the entire original. With it, only a matching excerpt is returned, with gaps marked. Use one broad description covering every detail needed." })),
+    }),
+    async execute(_toolCallId, params, signal) {
+      const result = await recovery.retrieve(params.recovery_handle, params.query, signal);
+      // MCP errors surface as Pi tool errors (thrown), never as fabricated content.
+      if (result.isError) throw new Error(result.text || "caveman_retrieve failed");
+      return { content: [{ type: "text", text: result.text }], details: { recovery_handle: params.recovery_handle } };
+    },
+  });
+
+  if (codemode) {
+    // Native opt-in Code-Mode tools (only registered when CAVEMAN_PI_CODEMODE=1;
+    // zero extra tools or processes for normal Pi sessions). Lazy child boot on
+    // first call preserves Pi's synchronous factory rule.
+    pi.registerTool({
+      name: "codemode_search_tools",
+      label: "Search Code-Mode MCP tools",
+      description: "Search connected MCP & built-in repo/pr/browse tools by keyword and return compact typed signatures plus read/write access tags.",
+      parameters: Type.Object({
+        query: Type.String({ description: "Keywords describing the action or resource." }),
+        server: Type.Optional(Type.String({ description: "Optional MCP server filter." })),
+        limit: Type.Optional(Type.Number({ description: "Max tools to return (default 8, max 25)." })),
+      }),
+      async execute(_toolCallId, params, signal) {
+        const result = await codemode.callTool("codemode_search_tools", params as Record<string, unknown>, signal);
+        if (result.isError) throw new Error(result.text || "codemode_search_tools failed");
+        return { content: [{ type: "text", text: result.text }], details: { tool: "codemode_search_tools" } };
+      },
+    });
+    pi.registerTool({
+      name: "codemode_execute",
+      label: "Run read-only Code-Mode pipeline",
+      description: "Run a read-only multi-step sandboxed MCP pipeline (`steps`) or embedded QuickJS async JS snippet (`code`) in one turn. Large raw payloads are archived in CCR.",
+      parameters: Type.Object({
+        steps: Type.Optional(Type.Array(Type.Record(Type.String(), Type.Unknown()), { description: "Ordered read-only pipeline steps." })),
+        code: Type.Optional(Type.String({ description: "Embedded QuickJS async JS body using `await mcp.server.tool(args)`." })),
+        return_step: Type.Optional(Type.String({ description: "Step id to return in steps mode." })),
+        max_output_chars: Type.Optional(Type.Number({ description: "Optional max output chars before engine compression." })),
+        timeout_ms: Type.Optional(Type.Number({ description: "Optional timeout ms for code mode." })),
+      }),
+      async execute(_toolCallId, params, signal) {
+        const result = await codemode.callTool("codemode_execute", params as Record<string, unknown>, signal);
+        if (result.isError) throw new Error(result.text || "codemode_execute failed");
+        return { content: [{ type: "text", text: result.text }], details: { tool: "codemode_execute" } };
+      },
+    });
+    pi.registerTool({
+      name: "codemode_mutate",
+      label: "Run write-capable Code-Mode call",
+      description: "Execute state-changing MCP tool call(s) via single `tool`+`args`, `steps`, or `code`.",
+      parameters: Type.Object({
+        tool: Type.Optional(Type.String({ description: "Single tool formatted as `server.tool_name`." })),
+        args: Type.Optional(Type.Record(Type.String(), Type.Unknown(), { description: "Arguments for single-tool mode." })),
+        steps: Type.Optional(Type.Array(Type.Record(Type.String(), Type.Unknown()), { description: "Optional multi-step pipeline with writes permitted." })),
+        code: Type.Optional(Type.String({ description: "Optional embedded QuickJS async JS body with writes permitted." })),
+        return_step: Type.Optional(Type.String({ description: "Step id to return in steps mode." })),
+        max_output_chars: Type.Optional(Type.Number({ description: "Optional max output chars." })),
+        timeout_ms: Type.Optional(Type.Number({ description: "Optional timeout ms for code mode." })),
+      }),
+      async execute(_toolCallId, params, signal) {
+        const result = await codemode.callTool("codemode_mutate", params as Record<string, unknown>, signal);
+        if (result.isError) throw new Error(result.text || "codemode_mutate failed");
+        return { content: [{ type: "text", text: result.text }], details: { tool: "codemode_mutate" } };
+      },
+    });
+  }
+
+  pi.on("session_start", GUARD_session_start(async (_event: unknown, ctx: ExtensionContext) => {
+    router ??= new ProviderRouter(pi, (message, kind) => notify(ctx, message, kind));
+    // A new/resumed/forked session replaces the runtime; reset everything.
+    gateDone = false;
+    coreContext = undefined;
+    pendingContext = [];
+    pendingBytes = 0;
+    runtimeReachable = false;
+    warnedNoReply = false;
+    // A failed gate in a replacement session must not retain the old route.
+    if (!(await router.closeGate(ctx))) {
+      gateDone = true;
+      return;
+    }
+    try {
+      sessionId = ctx.sessionManager.getSessionId() || "default";
+    } catch {
+      sessionId = "default";
+    }
+    const start = await bridge.call("SessionStart", { session_id: sessionId });
+    coreContext = additionalContextOf(start);
+    runtimeReachable = start !== undefined;
+    if (!start) {
+      // No native runtime reachable means no Core and no lifecycle decisions;
+      // routing without them would be compression theater.
+      gateDone = true;
+      notify(ctx, "Caveman: direct mode, no compression this session (caveman native runtime unreachable)", "warning");
+      return;
+    }
+
+    // Recovery gate: route only when the proxy is alive AND it published MCP
+    // recovery AND this session's recovery client actually initialized. Both
+    // must be TRUE — this extension always registers caveman_retrieve, which
+    // disables the proxy's server-side retrieve fallback, so a "both false"
+    // session could never compress anything and must stay direct instead.
+    const gateway = gatewayUrl();
+    const published = await readLiveRunState(gateway);
+    const recoveryReady = published ? await recovery.ensure() : false;
+    gateDone = true;
+    if (!published) {
+      notify(ctx, "Caveman: direct mode, no compression this session (local proxy not running)", "warning");
+      return;
+    }
+    if (!published.recoveryViaMcp || !recoveryReady) {
+      notify(ctx, "Caveman: direct mode, no compression this session (recovery not available — run `caveman doctor pi`)", "warning");
+      return;
+    }
+    await router.openGate(gateway, ctx, published.compatUpstreams, published.providerUpstreams, published.compatForwardHeaders);
+  }));
+
+  pi.on("model_select", GUARD_model_select(async (event: { model: ExtensionContext["model"] }, ctx: ExtensionContext) => {
+    // Covers /model, Ctrl+P cycling, and resume/fork restores. Before the gate
+    // has run (restore fires early), routing is deferred to session_start.
+    if (gateDone) await router?.apply(event.model, ctx);
+  }));
+
+  pi.on("before_agent_start", GUARD_before_agent_start(async (event: { prompt?: string; systemPrompt: string }, ctx: ExtensionContext) => {
+    // Provider registration changes can refresh Pi's active model without a
+    // model_select event. Recheck that current object before every new turn.
+    if (gateDone) await router?.apply(ctx.model, ctx);
+    // Pi 1.1+ also fires this for extension-sent custom messages, which carry no prompt.
+    const prompt = event.prompt ?? "";
+    const response = await bridge.call("UserPromptSubmit", {
+      session_id: sessionId,
+      model: ctx.model?.id,
+      provider: ctx.model?.provider,
+      prompt: promptDigest(prompt),
+      task_type: taskType(prompt),
+      task_terms: taskTerms(prompt),
+      task_continuation: taskContinuation(prompt),
+    });
+    const dynamic = [additionalContextOf(response), ...pendingContext].filter(Boolean) as string[];
+    pendingContext = [];
+    pendingBytes = 0;
+    if (!coreContext && dynamic.length === 0) return undefined;
+    // Core is appended byte-stably every turn (prefix caching). Dynamic context
+    // changes per prompt, so it rides a hidden message at the tail of this run
+    // instead: in the system prompt it would rewrite the provider's prompt cache
+    // from the system prompt onward, twice per prompt (#1364).
+    const result: { systemPrompt?: string; message?: { customType: string; content: string; display: boolean } } = {};
+    if (coreContext) result.systemPrompt = [event.systemPrompt, coreContext].filter(Boolean).join("\n\n");
+    if (dynamic.length > 0) result.message = { customType: "caveman-context", content: dynamic.join("\n\n"), display: false };
+    return result;
+  }));
+
+  pi.on("turn_start", GUARD_turn_start(() => { void bridge.call("ModelBefore", { session_id: sessionId }); }));
+  pi.on("turn_end", GUARD_turn_end(async () => {
+    await bridge.call("ModelAfter", { session_id: sessionId });
+    void bridge.call("Stop", { session_id: sessionId });
+  }));
+
+  pi.on("tool_call", GUARD_tool_call(async (event: { toolName: string; input: Record<string, unknown> }) => {
+    const response = await bridge.call("PreToolUse", {
+      session_id: sessionId,
+      tool_name: event.toolName,
+      tool_input: event.input,
+    });
+    const context = additionalContextOf(response);
+    // MAX_CONTEXT_BYTES caps ONE response, but these accumulate across every
+    // tool call of a turn and drain only at the next before_agent_start — a
+    // tool-heavy turn otherwise joins unbounded bytes into the system prompt.
+    const bytes = context ? Buffer.byteLength(context, "utf8") : 0;
+    if (context && pendingBytes + bytes <= MAX_CONTEXT_BYTES) {
+      pendingContext.push(context);
+      pendingBytes += bytes;
+    }
+  }));
+
+  // caveman_retrieve's own output is the recovered ORIGINAL. Shrinking it hands
+  // the model a fresh ccr:// mask (the proxy's classifyTool files it as an
+  // ObjectCommandResult and masks anything past ~4 KB), so recovery loops
+  // instead of terminating — and registering this tool disabled the proxy's
+  // server-side retrieve loop, so nothing else would strip it.
+  // A shrink hands the model a ccr:// handle plus an instruction to call
+  // caveman_retrieve, so it is only ever compression when this session can
+  // actually make that call. `pi --tools read,bash` and a subagent with its own
+  // `tools:` list both replace the active set, dropping caveman_retrieve out of
+  // it — and the model then sees a placeholder it has no tool to redeem, which
+  // loses the original output rather than compressing it (issue #1211).
+  //
+  // This is the same rule the proxy enforces for every other host in
+  // mcpRecoveryAvailable ("compression must never outrun recovery"); this
+  // extension is the one path that shrinks in-process, so the proxy's body
+  // inspection never sees these results and it has to check for itself. The
+  // session_start gate above is not enough: it proves the MACHINE published MCP
+  // recovery, not that THIS session declares the tool to the model.
+  //
+  // Checked per result, not cached: setActiveTools() can change the set mid-
+  // session. caveman_retrieve registers with the default `direct` exposure,
+  // which Pi declares to the model and makes callable only WHILE ACTIVE, so
+  // active-set membership is exactly callability for this tool (a codemode or
+  // deferred tool would stay callable while inactive; this one is neither).
+  //
+  // A host that cannot answer fails CLOSED. Skipping a shrink costs this turn's
+  // compression; shrinking without recovery destroys the user's tool output.
+  const recoveryCallable = (): boolean => {
+    try {
+      return typeof pi.getActiveTools === "function" && pi.getActiveTools().includes(RECOVERY_TOOL);
+    } catch {
+      return false;
+    }
+  };
+
+  const isCodeModeTool = (name: string): boolean =>
+    name === "codemode_execute" || name === "codemode_mutate" || name === "codemode_search_tools";
+
+  pi.on("tool_result", GUARD_tool_result((event: Parameters<typeof shrinkToolResult>[2], ctx: ExtensionContext) =>
+    event.toolName === RECOVERY_TOOL || isCodeModeTool(event.toolName) || !recoveryCallable() ? undefined : shrinkToolResult(bridge, sessionId, event, recovery, () => {
+      // The runtime answered SessionStart and then stopped answering, so
+      // shrinking has silently stopped for the rest of the session: the user
+      // pays full token cost with nothing to show for it (#1287). Say so once.
+      // A session that never reached a runtime already got the "native runtime
+      // unreachable" notice above, so gate on reachable to avoid saying it twice.
+      // One empty reply can also just be a hook that outran HOOK_TIMEOUT_MS, and
+      // every later result is still attempted, so hedge rather than assert.
+      if (!runtimeReachable || warnedNoReply) return;
+      warnedNoReply = true;
+      notify(ctx, "Caveman: tool-output shrinking may be off this session (the native runtime gave no reply)", "warning");
+    })));
+
+  pi.on("session_before_compact", GUARD_session_before_compact(() => { void bridge.call("PreCompact", { session_id: sessionId }); }));
+
+  pi.on("session_compact", GUARD_session_compact(async () => {
+    const response = await bridge.call("PostCompact", { session_id: sessionId });
+
+... [file ini memiliki total 411 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/sdk/python/pyproject.toml ---
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# Public PyPI distribution name. `caveman` belongs to an unrelated project;
+# keep distribution and import names distinct (`import caveman_cloud`).
+name = "caveman-sdk"
+version = "1.2.0"
+description = "Stdlib-only Python client for Caveman gateway tracing, tool deferral, checkpoints, and recoverable compression."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+dependencies = []
+authors = [{name = "Caveman"}]
+keywords = ["agents", "ai", "llm", "observability", "opentelemetry", "optimization"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://docs.caveman.so/docs/sdk/python"
+Repository = "https://github.com/JuliusBrussee/caveman"
+Issues = "https://github.com/JuliusBrussee/caveman/issues"
+
+[tool.setuptools]
+packages = ["caveman_cloud", "caveman_cloud.middleware"]
+
+[tool.setuptools.package-data]
+caveman_cloud = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+
+
+--- File: packages/subagent-tax/package.json ---
+{
+  "name": "subagent-tax",
+  "version": "0.1.0",
+  "description": "Measure how big a prefix each coding harness on your machine sends per call — local capture sink, no provider API calls.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git",
+    "directory": "packages/subagent-tax"
+  },
+  "homepage": "https://caveman.so",
+  "keywords": ["llm", "tokens", "agent", "benchmark", "claude-code", "codex", "gemini-cli", "opencode"],
+  "bin": {
+    "subagent-tax": "./run.mjs"
+  },
+  "files": [
+    "run.mjs",
+    "lib",
+    "tests",
+    "fixtures",
+    "METHOD.md",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}
+
+
+
+--- File: packages/cli/src/harnesses/index.ts ---
+import {
+  aiderAdapter,
+  aiderConfigDir,
+  aiderConfigPath,
+  kiloAdapter,
+  kiloConfigDir,
+  kiloConfigLocation,
+  kiloConfigPath,
+  openClawConfigPath,
+  openClawStateDir,
+  openclawAdapter,
+  piAdapter,
+  piAgentDir,
+  piConfigPath,
+  piNativeExtensionPath,
+  qwenAdapter,
+  qwenConfigPathFromEnv,
+  qwenResolveHomeRoot,
+  type KiloConfigLocation,
+} from "./additional.js";
+import { claudeAdapter, claudeConfigDir, claudeGlobalConfigPath, claudeNativeHookPath, claudeSettingsPath, validateClaudeConfigText } from "./claude.js";
+import { codexAdapter, codexConfigPath, codexHomeDir, codexHooksPath, validateCodexConfigText } from "./codex.js";
+import { geminiAdapter, geminiConfigDir, geminiEnvPath, geminiSettingsPath, validateGeminiConfigText } from "./gemini.js";
+import { hermesAdapter, hermesConfigPath, hermesHome, hermesNativePluginPath, validateHermesConfigText } from "./hermes.js";
+import { opencodeAdapter, opencodeConfigDir, opencodeConfigPath, opencodeNativePluginPath, validateOpencodeConfigText } from "./opencode.js";
+import type { HarnessAdapter, HarnessId } from "./types.js";
+
+export type { HarnessAdapter, HarnessConfigValidation, HarnessDoctorReport, HarnessId } from "./types.js";
+export type { KiloConfigLocation };
+export {
+  formatShellInvocation,
+  hasTopLevelYamlKey,
+  parseJsoncObject,
+  readTopLevelYamlScalar,
+  stripJsoncComments,
+  validateYamlStructure,
+} from "./shared.js";
+export {
+  aiderAdapter,
+  aiderConfigDir,
+  aiderConfigPath,
+  claudeAdapter,
+  claudeConfigDir,
+  claudeGlobalConfigPath,
+  claudeNativeHookPath,
+  claudeSettingsPath,
+  codexAdapter,
+  codexConfigPath,
+  codexHomeDir,
+  codexHooksPath,
+  geminiAdapter,
+  geminiConfigDir,
+  geminiEnvPath,
+  geminiSettingsPath,
+  hermesAdapter,
+  hermesConfigPath,
+  hermesHome,
+  hermesNativePluginPath,
+  kiloAdapter,
+  kiloConfigDir,
+  kiloConfigLocation,
+  kiloConfigPath,
+  openClawConfigPath,
+  openClawStateDir,
+  openclawAdapter,
+  opencodeAdapter,
+  opencodeConfigDir,
+  opencodeConfigPath,
+  opencodeNativePluginPath,
+  piAdapter,
+  piAgentDir,
+  piConfigPath,
+  piNativeExtensionPath,
+  qwenAdapter,
+  qwenConfigPathFromEnv,
+  qwenResolveHomeRoot,
+  validateClaudeConfigText,
+  validateCodexConfigText,
+  validateGeminiConfigText,
+  validateHermesConfigText,
+  validateOpencodeConfigText,
+};
+
+export const HARNESS_ADAPTERS: Readonly<Record<HarnessId, HarnessAdapter>> = Object.freeze({
+  aider: aiderAdapter,
+  claude: claudeAdapter,
+  codex: codexAdapter,
+  gemini: geminiAdapter,
+  hermes: hermesAdapter,
+  kilo: kiloAdapter,
+  openclaw: openclawAdapter,
+  opencode: opencodeAdapter,
+  pi: piAdapter,
+  qwen: qwenAdapter,
+});
+
+export function getHarnessAdapter(id: HarnessId): HarnessAdapter {
+  return HARNESS_ADAPTERS[id];
+}
+
+
+
+--- File: skills/caveman-explore/package.json ---
+{
+  "name": "@caveman/skill-caveman-explore",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only FastContext exploration skill with parallel repository search and citation-only output.",
+  "files": ["SKILL.md"],
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.mjs"
+  }
+}
+
+
+
+--- File: packages/sdk/typescript/package.json ---
+{
+  "name": "@caveman-ai/sdk",
+  "version": "1.2.0",
+  "description": "Zero-dependency TypeScript client for Caveman gateway tracing, tool deferral, checkpoints, and recoverable compression.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "default": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./middleware": {
+      "import": {
+        "types": "./dist/middleware/index.d.ts",
+        "default": "./dist/middleware/index.js"
+      },
+      "default": {
+        "types": "./dist/middleware/index.d.cts",
+        "default": "./dist/middleware/index.js"
+      }
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "middleware": [
+        "./dist/middleware/index.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git",
+    "directory": "packages/sdk/typescript"
+  },
+  "homepage": "https://docs.caveman.so/docs/sdk/typescript",
+  "bugs": {
+    "url": "https://github.com/JuliusBrussee/caveman/issues"
+  },
+  "keywords": [
+    "agents",
+    "ai",
+    "llm",
+    "observability",
+    "opentelemetry",
+    "optimization"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/cjs-types.mjs",
+    "prepack": "npm run build",
+    "lint": "tsc --noEmit",
+    "test": "npm run build && npm run test:types && npm run test:node",
+    "test:types": "tsc --project tsconfig.test.json",
+    "test:node": "node --test --test-force-exit tests/*.runtime.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

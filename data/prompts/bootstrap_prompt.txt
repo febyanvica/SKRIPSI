@@ -1,0 +1,5180 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: bootstrap
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── .cursor
+│   └── skills
+│       └── bootstrap-release
+├── js
+│   └── src
+│       ├── dom
+│       ├── util
+│       ├── alert.ts
+│       ├── base-component.ts
+│       ├── button.ts
+│       ├── carousel.ts
+│       ├── collapse.ts
+│       ├── combobox.ts
+│       ├── datepicker.ts
+│       ├── dialog-base.ts
+│       ├── dialog.ts
+│       ├── drawer.ts
+│       ├── index.ts
+│       ├── menu.ts
+│       ├── nav-overflow.ts
+│       ├── otp-input.ts
+│       ├── popover.ts
+│       ├── range.ts
+│       ├── scrollspy.ts
+│       ├── strength.ts
+│       ├── tab.ts
+│       ├── toast.ts
+│       ├── toggler.ts
+│       └── tooltip.ts
+├── nuget
+│   ├── bootstrap.nuspec
+│   └── bootstrap.sass.nuspec
+├── scss
+│   ├── buttons
+│   │   ├── _button-group.scss
+│   │   ├── _button.scss
+│   │   ├── _close.scss
+│   │   └── index.scss
+│   ├── content
+│   │   ├── _blockquote.scss
+│   │   ├── _images.scss
+│   │   ├── _lists.scss
+│   │   ├── _prose.scss
+│   │   ├── _reboot.scss
+│   │   ├── _tables.scss
+│   │   └── index.scss
+│   ├── forms
+│   │   ├── _check.scss
+│   │   ├── _combobox-control.scss
+│   │   ├── _combobox.scss
+│   │   ├── _datepicker.scss
+│   │   ├── _floating-labels.scss
+│   │   ├── _form-adorn.scss
+│   │   ├── _form-control.scss
+│   │   ├── _form-field.scss
+│   │   ├── _form-range.scss
+│   │   ├── _form-text.scss
+│   │   ├── _input-group.scss
+│   │   ├── _labels.scss
+│   │   ├── _otp-input.scss
+│   │   ├── _radio.scss
+│   │   ├── _strength.scss
+│   │   ├── _switch.scss
+│   │   ├── _validation.scss
+│   │   └── index.scss
+│   ├── helpers
+│   │   ├── _focus-ring.scss
+│   │   ├── _hover-lift.scss
+│   │   ├── _icon-link.scss
+│   │   ├── _position.scss
+│   │   ├── _stacks.scss
+│   │   ├── _stretched-link.scss
+│   │   ├── _text-truncation.scss
+│   │   ├── _theme-colors.scss
+│   │   ├── _visually-hidden.scss
+│   │   ├── _vr.scss
+│   │   └── index.scss
+│   ├── layout
+│   │   ├── _breakpoints.scss
+│   │   ├── _containers.scss
+│   │   ├── _grid.scss
+│   │   └── index.scss
+│   ├── mixins
+│   │   ├── _backdrop.scss
+│   │   ├── _border-radius.scss
+│   │   ├── _box-shadow.scss
+│   │   ├── _color-mode.scss
+│   │   ├── _color-scheme.scss
+│   │   ├── _deprecate.scss
+│   │   ├── _dialog-shared.scss
+│   │   ├── _focus-ring.scss
+│   │   ├── _forced-colors.scss
+│   │   ├── _form-validation.scss
+│   │   ├── _gradients.scss
+│   │   ├── _grid.scss
+│   │   ├── _image.scss
+│   │   ├── _lists.scss
+│   │   ├── _mask-icon.scss
+│   │   ├── _reset-text.scss
+│   │   ├── _resize.scss
+│   │   ├── _text-truncate.scss
+│   │   ├── _tokens.scss
+│   │   ├── _transition.scss
+│   │   ├── _utilities.scss
+│   │   ├── _visually-hidden.scss
+│   │   └── index.scss
+│   ├── utilities
+│   │   └── _api.scss
+│   ├── _accordion.scss
+│   ├── _alert.scss
+│   ├── _avatar.scss
+│   ├── _badge.scss
+│   ├── _banner.scss
+│   ├── _breadcrumb.scss
+│   ├── _card.scss
+│   ├── _carousel.scss
+│   ├── _chip.scss
+│   ├── _colors.scss
+│   ├── _config.scss
+│   ├── _dialog.scss
+│   ├── _drawer.scss
+│   ├── _functions.scss
+│   ├── _list-group.scss
+│   ├── _menu.scss
+│   ├── _nav-overflow.scss
+│   ├── _nav.scss
+│   ├── _navbar.scss
+│   ├── _pagination.scss
+│   ├── _placeholder.scss
+│   ├── _popover.scss
+│   ├── _progress.scss
+│   ├── _root.scss
+│   ├── _spinner.scss
+│   ├── _stepper.scss
+│   ├── _theme.scss
+│   ├── _toasts.scss
+│   ├── _tooltip.scss
+│   ├── _transitions.scss
+│   ├── _utilities.scss
+│   ├── bootstrap-grid.scss
+│   ├── bootstrap-reboot.scss
+│   ├── bootstrap-utilities.scss
+│   └── bootstrap.scss
+├── site
+│   ├── data
+│   │   ├── breakpoints.yml
+│   │   ├── colors.yml
+│   │   ├── docs-versions.yml
+│   │   ├── examples.yml
+│   │   ├── icons.yml
+│   │   ├── plugins.yml
+│   │   ├── sidebar.yml
+│   │   └── theme-colors.yml
+│   ├── src
+│   │   ├── assets
+│   │   ├── components
+│   │   ├── content
+│   │   ├── layouts
+│   │   ├── libs
+│   │   ├── pages
+│   │   ├── plugins
+│   │   ├── scss
+│   │   ├── types
+│   │   ├── content.config.ts
+│   │   └── env.d.ts
+│   ├── static
+│   │   ├── CNAME
+│   │   └── sw.js
+│   ├── astro.config.ts
+│   ├── postcss.config.cjs
+│   └── tsconfig.json
+├── skills
+│   ├── bootstrap-color-system
+│   │   └── SKILL.md
+│   ├── bootstrap-component
+│   │   └── SKILL.md
+│   ├── bootstrap-component-js
+│   │   └── SKILL.md
+│   ├── bootstrap-npm
+│   │   └── SKILL.md
+│   ├── bootstrap-parcel
+│   │   └── SKILL.md
+│   ├── bootstrap-utility-api
+│   │   └── SKILL.md
+│   ├── bootstrap-v4-v6-migration
+│   │   └── SKILL.md
+│   ├── bootstrap-v5-v6-migration
+│   │   └── SKILL.md
+│   ├── bootstrap-v6-install
+│   │   └── SKILL.md
+│   ├── bootstrap-vite
+│   │   └── SKILL.md
+│   └── bootstrap-webpack
+│       └── SKILL.md
+├── AGENTS.md
+├── CODE_OF_CONDUCT.md
+├── composer.json
+├── config.yml
+├── eslint.config.js
+├── LICENSE
+├── package-lock.json
+├── package.js
+├── package.json
+├── pagefind.yml
+├── SECURITY.md
+├── stylelint.config.mjs
+└── tsconfig.json
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "bootstrap",
+  "description": "The most popular front-end framework for developing responsive, mobile first projects on the web.",
+  "version": "6.0.0-alpha.2",
+  "bootstrap": {
+    "versionShort": "6.0"
+  },
+  "keywords": [
+    "css",
+    "sass",
+    "mobile-first",
+    "responsive",
+    "front-end",
+    "framework",
+    "web"
+  ],
+  "homepage": "https://getbootstrap.com/",
+  "author": "The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twbs/bootstrap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/twbs/bootstrap/issues"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/twbs"
+    },
+    {
+      "type": "opencollective",
+      "url": "https://opencollective.com/bootstrap"
+    }
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./js/src/*.ts",
+    "./js/dist/*.js",
+    "./dist/js/*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./js/dist/index.d.ts",
+      "default": "./js/dist/index.js"
+    },
+    "./js/src/*.js": "./js/dist/*.js",
+    "./js/src/*": "./js/src/*",
+    "./js/dist/*": "./js/dist/*",
+    "./dist/js/*": "./dist/js/*",
+    "./dist/css/*": "./dist/css/*",
+    "./scss/*": "./scss/*"
+  },
+  "sass": "scss/bootstrap.scss",
+  "style": "dist/css/bootstrap.css",
+  "scripts": {
+    "start": "npm-run-all --parallel watch docs-serve",
+    "bundlewatch": "bundlewatch --config .bundlewatch.config.json",
+    "bundlewatch:fix": "node build/bundlewatch-fix.mjs",
+    "bundlewatch:table": "node build/bundlewatch-table.mjs",
+    "css": "npm-run-all css-compile css-prefix css-minify css-docs",
+    "css-compile": "sass --style expanded --source-map --embed-sources --no-error-css scss/bootstrap.scss:dist/css/bootstrap.css scss/bootstrap-grid.scss:dist/css/bootstrap-grid.css scss/bootstrap-reboot.scss:dist/css/bootstrap-reboot.css scss/bootstrap-utilities.scss:dist/css/bootstrap-utilities.css",
+    "css-docs": "node build/generate-utilities-json.mjs",
+    "css-lint": "npm-run-all --aggregate-output --continue-on-error --parallel css-lint-*",
+    "css-lint-stylelint": "stylelint \"**/*.{css,scss}\" --cache --cache-location .cache/.stylelintcache",
+    "css-lint-imports": "node build/check-unused-imports.mjs scss/ site/src/scss/",
+    "css-lint-vars": "fusv scss/ site/src/scss/",
+    "css-minify": "npm-run-all --aggregate-output --parallel css-minify-*",
+    "css-minify-main": "node build/css-minify.mjs",
+    "css-prefix": "npm-run-all --aggregate-output --parallel css-prefix-*",
+    "css-prefix-main": "postcss --config build/postcss.config.mjs --replace \"dist/css/*.css\" \"!dist/css/*.min.css\" \"!dist/css/*.tmp.css\"",
+    "css-prefix-examples": "postcss --config build/postcss.config.mjs --replace \"site/src/assets/examples/**/*.css\"",
+    "css-test": "jasmine --config=scss/tests/jasmine.cjs",
+    "css-test-grid": "node build/test-grid-layout.mjs",
+    "js": "npm-run-all --aggregate-output --parallel js-emit-types js-build",
+    "js-build": "npm-run-all js-compile js-minify",
+    "js-compile": "npm-run-all --aggregate-output --parallel js-compile-*",
+    "js-compile-standalone": "rolldown --environment BUNDLE:false --config build/rolldown.config.mjs --sourcemap",
+    "js-compile-bundle": "rolldown --environment BUNDLE:true --config build/rolldown.config.mjs --sourcemap",
+    "js-compile-plugins": "node build/build-plugins.mjs",
+    "js-emit-types": "tsc --project build/tsconfig.dts.json",
+    "js-lint": "eslint --cache --cache-location .cache/.eslintcache --report-unused-disable-directives .",
+    "js-typecheck": "tsc --noEmit",
+    "js-typecheck-dist": "tsc --project js/tests/types/tsconfig.consumer.json",
+    "js-minify": "npm-run-all --aggregate-output --parallel js-minify-*",
+    "js-minify-standalone": "terser --compress passes=2 --mangle --comments \"/^!/\" --source-map \"content=dist/js/bootstrap.js.map,includeSources,url=bootstrap.min.js.map\" --output dist/js/bootstrap.min.js dist/js/bootstrap.js",
+    "js-minify-bundle": "terser --compress passes=2 --mangle --comments \"/^!/\" --source-map \"content=dist/js/bootstrap.bundle.js.map,includeSources,url=bootstrap.bundle.min.js.map\" --output dist/js/bootstrap.bundle.min.js dist/js/bootstrap.bundle.js",
+    "js-test": "npm-run-all --aggregate-output --parallel js-test-unit js-test-integration-*",
+    "js-debug": "cross-env DEBUG=true vitest --config js/tests/vitest.config.mts",
+    "js-test-unit": "vitest run --config js/tests/vitest.config.mts --coverage",
+    "js-test-integration-bundle": "rolldown --config js/tests/integration/rolldown.bundle.mjs",
+    "js-test-integration-modularity": "rolldown --config js/tests/integration/rolldown.bundle-modularity.mjs",
+    "lint": "npm-run-all --aggregate-output --continue-on-error --parallel js-lint js-typecheck css-lint lockfile-lint docs-mdx docs-md docs-lint docs-typecheck",
+    "docs": "npm-run-all docs-build docs-lint",
+    "docs-build": "npm run astro-build",
+    "docs-compile": "npm run docs-build",
+    "docs-html-validate": "node build/html-validate.mjs",
+    "docs-mdx": "markdownlint \"site/src/content/**/*.mdx\"",
+    "docs-md": "markdownlint \"*.md\" \"skills/**/*.md\"",
+
+... [file ini memiliki total 213 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "name": "bootstrap",
+  "description": "The most popular front-end framework for developing responsive, mobile first projects on the web.",
+  "version": "6.0.0-alpha.2",
+  "bootstrap": {
+    "versionShort": "6.0"
+  },
+  "keywords": [
+    "css",
+    "sass",
+    "mobile-first",
+    "responsive",
+    "front-end",
+    "framework",
+    "web"
+  ],
+  "homepage": "https://getbootstrap.com/",
+  "author": "The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twbs/bootstrap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/twbs/bootstrap/issues"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/twbs"
+    },
+    {
+      "type": "opencollective",
+      "url": "https://opencollective.com/bootstrap"
+    }
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./js/src/*.ts",
+    "./js/dist/*.js",
+    "./dist/js/*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./js/dist/index.d.ts",
+      "default": "./js/dist/index.js"
+    },
+    "./js/src/*.js": "./js/dist/*.js",
+    "./js/src/*": "./js/src/*",
+    "./js/dist/*": "./js/dist/*",
+    "./dist/js/*": "./dist/js/*",
+    "./dist/css/*": "./dist/css/*",
+    "./scss/*": "./scss/*"
+  },
+  "sass": "scss/bootstrap.scss",
+  "style": "dist/css/bootstrap.css",
+  "scripts": {
+    "start": "npm-run-all --parallel watch docs-serve",
+    "bundlewatch": "bundlewatch --config .bundlewatch.config.json",
+    "bundlewatch:fix": "node build/bundlewatch-fix.mjs",
+    "bundlewatch:table": "node build/bundlewatch-table.mjs",
+    "css": "npm-run-all css-compile css-prefix css-minify css-docs",
+    "css-compile": "sass --style expanded --source-map --embed-sources --no-error-css scss/bootstrap.scss:dist/css/bootstrap.css scss/bootstrap-grid.scss:dist/css/bootstrap-grid.css scss/bootstrap-reboot.scss:dist/css/bootstrap-reboot.css scss/bootstrap-utilities.scss:dist/css/bootstrap-utilities.css",
+    "css-docs": "node build/generate-utilities-json.mjs",
+    "css-lint": "npm-run-all --aggregate-output --continue-on-error --parallel css-lint-*",
+    "css-lint-stylelint": "stylelint \"**/*.{css,scss}\" --cache --cache-location .cache/.stylelintcache",
+    "css-lint-imports": "node build/check-unused-imports.mjs scss/ site/src/scss/",
+    "css-lint-vars": "fusv scss/ site/src/scss/",
+    "css-minify": "npm-run-all --aggregate-output --parallel css-minify-*",
+    "css-minify-main": "node build/css-minify.mjs",
+    "css-prefix": "npm-run-all --aggregate-output --parallel css-prefix-*",
+    "css-prefix-main": "postcss --config build/postcss.config.mjs --replace \"dist/css/*.css\" \"!dist/css/*.min.css\" \"!dist/css/*.tmp.css\"",
+    "css-prefix-examples": "postcss --config build/postcss.config.mjs --replace \"site/src/assets/examples/**/*.css\"",
+    "css-test": "jasmine --config=scss/tests/jasmine.cjs",
+    "css-test-grid": "node build/test-grid-layout.mjs",
+    "js": "npm-run-all --aggregate-output --parallel js-emit-types js-build",
+    "js-build": "npm-run-all js-compile js-minify",
+    "js-compile": "npm-run-all --aggregate-output --parallel js-compile-*",
+    "js-compile-standalone": "rolldown --environment BUNDLE:false --config build/rolldown.config.mjs --sourcemap",
+    "js-compile-bundle": "rolldown --environment BUNDLE:true --config build/rolldown.config.mjs --sourcemap",
+    "js-compile-plugins": "node build/build-plugins.mjs",
+    "js-emit-types": "tsc --project build/tsconfig.dts.json",
+    "js-lint": "eslint --cache --cache-location .cache/.eslintcache --report-unused-disable-directives .",
+    "js-typecheck": "tsc --noEmit",
+    "js-typecheck-dist": "tsc --project js/tests/types/tsconfig.consumer.json",
+    "js-minify": "npm-run-all --aggregate-output --parallel js-minify-*",
+    "js-minify-standalone": "terser --compress passes=2 --mangle --comments \"/^!/\" --source-map \"content=dist/js/bootstrap.js.map,includeSources,url=bootstrap.min.js.map\" --output dist/js/bootstrap.min.js dist/js/bootstrap.js",
+    "js-minify-bundle": "terser --compress passes=2 --mangle --comments \"/^!/\" --source-map \"content=dist/js/bootstrap.bundle.js.map,includeSources,url=bootstrap.bundle.min.js.map\" --output dist/js/bootstrap.bundle.min.js dist/js/bootstrap.bundle.js",
+    "js-test": "npm-run-all --aggregate-output --parallel js-test-unit js-test-integration-*",
+    "js-debug": "cross-env DEBUG=true vitest --config js/tests/vitest.config.mts",
+    "js-test-unit": "vitest run --config js/tests/vitest.config.mts --coverage",
+    "js-test-integration-bundle": "rolldown --config js/tests/integration/rolldown.bundle.mjs",
+    "js-test-integration-modularity": "rolldown --config js/tests/integration/rolldown.bundle-modularity.mjs",
+    "lint": "npm-run-all --aggregate-output --continue-on-error --parallel js-lint js-typecheck css-lint lockfile-lint docs-mdx docs-md docs-lint docs-typecheck",
+    "docs": "npm-run-all docs-build docs-lint",
+    "docs-build": "npm run astro-build",
+    "docs-compile": "npm run docs-build",
+    "docs-html-validate": "node build/html-validate.mjs",
+    "docs-mdx": "markdownlint \"site/src/content/**/*.mdx\"",
+    "docs-md": "markdownlint \"*.md\" \"skills/**/*.md\"",
+    "docs-lint": "npm-run-all docs-prettier-check docs-html-validate",
+    "docs-typecheck": "astro check --root site",
+    "docs-prettier-check": "prettier --config site/.prettierrc.json -c --cache site",
+    "docs-prettier-format": "prettier --config site/.prettierrc.json --write --cache site",
+    "docs-serve": "npm run astro-dev -- --host",
+    "docs-serve-only": "npx sirv-cli _site --port 9001",
+    "screenshots": "rm -f site/static/docs/[version]/assets/img/examples/*.png && node build/screenshot-examples.mjs",
+    "lockfile-lint": "lockfile-lint --allowed-hosts npm --allowed-schemes https: --empty-hostname false --type npm --path package-lock.json",
+    "update-deps": "ncu -u",
+    "release": "npm-run-all dist release-sri docs-build release-zip*",
+    "release-sri": "node build/generate-sri.mjs",
+    "release-version": "node build/change-version.mjs",
+    "release-zip": "cross-env-shell \"rm -rf bootstrap-$npm_package_version-dist bootstrap-$npm_package_version-dist.zip && cp -r dist/ bootstrap-$npm_package_version-dist && zip -qr9 bootstrap-$npm_package_version-dist.zip bootstrap-$npm_package_version-dist -x \\\"*.DS_Store\\\" && rm -rf bootstrap-$npm_package_version-dist\"",
+    "release-zip-examples": "node build/zip-examples.mjs",
+    "dist": "npm-run-all --aggregate-output --parallel css js",
+    "test": "npm-run-all lint dist js-typecheck-dist js-test docs-build docs-lint",
+    "netlify": "npm-run-all dist release-sri astro-build",
+    "watch": "npm-run-all --parallel watch-*",
+    "watch-css-main": "nodemon --watch scss/ --ext scss --exec \"npm-run-all css-lint css-compile css-prefix\"",
+    "watch-css-docs": "nodemon --watch site/src/scss/ --ext scss --exec \"npm run css-lint\"",
+    "watch-css-test": "nodemon --watch scss/ --ext scss,js --exec \"npm run css-test\"",
+    "watch-js-main": "nodemon --watch js/src/ --ext js,ts --exec \"npm-run-all js-lint js-compile\"",
+    "watch-js-docs": "nodemon --watch site/src/assets/ --ext js --exec \"npm run js-lint\"",
+    "astro-clean": "node build/clean-astro.mjs",
+    "astro-dev": "astro dev --root site --port ${PORT:-9001}",
+    "astro-build": "astro build --root site && node build/copy-site.mjs && pagefind --site _site",
+    "astro-preview": "astro preview --root site --port 9001",
+    "spellcheck": "cspell --config .cspell.json \".gitignore\" \"**/*.{md,mdx,yml,yaml,json,js,cjs,mjs,ts}\""
+  },
+  "peerDependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "vanilla-calendar-pro": "^3.4.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.6",
+    "@eslint/markdown": "^9.0.0",
+    "@floating-ui/dom": "^1.8.0",
+    "@pagefind/component-ui": "^1.6.0",
+    "@stackblitz/sdk": "^1.11.1",
+    "@twbs/bui": "^0.1.15",
+    "@types/js-yaml": "^4.0.9",
+    "@types/mime": "^4.0.0",
+    "@vitest/browser": "^5.1.1",
+    "@vitest/browser-playwright": "^5.0.3",
+    "@vitest/coverage-istanbul": "^5.0.3",
+    "astro": "^7.4.13",
+    "astro-broken-links-checker": "^1.1.0",
+    "autoprefixer": "^10.7.0",
+    "bundlewatch": "^1.2.0",
+    "cross-env": "^10.1.0",
+    "cspell": "^10.5.2",
+    "eslint": "^10.15.0",
+    "eslint-config-xo": "^0.53.2",
+    "eslint-plugin-html": "^8.2.1",
+    "eslint-plugin-import-x": "^4.18.1",
+    "eslint-plugin-unicorn": "^68.0.0",
+    "find-unused-sass-variables": "^6.2.1",
+    "github-slugger": "^2.0.0",
+    "globals": "^17.14.0",
+    "globby": "^16.2.4",
+    "hammer-simulator": "0.0.1",
+    "html-validate": "^11.21.1",
+    "image-size": "^2.1.0",
+    "jasmine": "^7.0.0",
+    "js-yaml": "^5.5.0",
+    "lightningcss": "^1.33.0",
+    "lockfile-lint": "^5.1.0",
+    "markdownlint-cli": "^0.50.1",
+    "mime": "^4.1.2",
+    "nodemon": "^3.1.14",
+    "npm-run-all2": "^9.1.0",
+    "pagefind": "^1.6.0",
+    "playwright": "^1.65.1",
+    "postcss": "^8.5.33",
+    "postcss-cli": "^12.0.0",
+    "postcss-prefix-custom-properties": "^0.1.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "0.14.1",
+    "rehype-autolink-headings": "^7.1.0",
+    "remark": "^15.0.1",
+    "remark-html": "^16.0.1",
+    "rolldown": "1.2.0",
+    "sass": "^1.103.1",
+    "sass-true": "^10.1.0",
+    "sharp": "^0.35.5",
+    "shelljs": "^0.10.0",
+    "stylelint": "16.26.1",
+    "stylelint-config-twbs-bootstrap": "^16.1.0",
+    "stylelint-order": "^8.1.3",
+    "terser": "^5.51.4",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "unist-util-visit": "^5.2.0",
+    "vanilla-calendar-pro": "^3.4.2",
+    "vitest": "^5.0.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "files": [
+    "dist/{css,js}/*.{css,js,map}",
+    "js/{src,dist}/**/*.{js,map,ts}",
+    "scss/**/*.scss",
+    "!scss/tests/**",
+    ".browserslistrc"
+  ],
+  "overrides": {
+    "axios": "^1.16.0",
+    "re2js": "^2.8.7"
+  }
+}
+
+
+
+--- File: composer.json ---
+{
+  "name": "twbs/bootstrap",
+  "description": "The most popular front-end framework for developing responsive, mobile first projects on the web.",
+  "keywords": [
+    "css",
+    "js",
+    "sass",
+    "mobile-first",
+    "responsive",
+    "front-end",
+    "framework",
+    "web"
+  ],
+  "homepage": "https://getbootstrap.com/",
+  "authors": [
+    {
+      "name": "Mark Otto",
+      "email": "markdotto@gmail.com"
+    },
+    {
+      "name": "Jacob Thornton",
+      "email": "jacobthornton@gmail.com"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/twbs/bootstrap/issues"
+  },
+  "license": "MIT",
+  "replace": {
+    "twitter/bootstrap": "self.version"
+  }
+}
+
+
+
+--- File: js/src/index.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap index.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+export { default as Alert } from './alert.js'
+export { default as Button } from './button.js'
+export { default as Carousel } from './carousel.js'
+export { default as Collapse } from './collapse.js'
+export { default as Combobox } from './combobox.js'
+export { default as Datepicker } from './datepicker.js'
+export { default as Dialog } from './dialog.js'
+export { default as Menu } from './menu.js'
+export { default as NavOverflow } from './nav-overflow.js'
+export { default as Drawer } from './drawer.js'
+export { default as Strength } from './strength.js'
+export { default as OtpInput } from './otp-input.js'
+export { default as Popover } from './popover.js'
+export { default as Range } from './range.js'
+export { default as ScrollSpy } from './scrollspy.js'
+export { default as Tab } from './tab.js'
+export { default as Toast } from './toast.js'
+export { default as Toggler } from './toggler.js'
+export { default as Tooltip } from './tooltip.js'
+
+
+
+--- File: js/src/util/index.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap util/index.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+const MAX_UID = 1_000_000
+const MILLISECONDS_MULTIPLIER = 1000
+const TRANSITION_END = 'transitionend'
+
+/**
+ * Properly escapes ID selectors to handle special characters in IDs
+ * (e.g. forward slashes, periods) so that they work with `document.querySelector`.
+ *
+ * @param selector - The selector to escape
+ * @returns The escaped selector
+ */
+const parseSelector = (selector: string): string => {
+  // The `window.CSS` checks guard against ancient browsers, so check them as
+  // untyped values instead of letting tsc call them always-defined
+  if (selector && (window as any).CSS && (window as any).CSS.escape) {
+    // document.querySelector needs escaping to handle IDs (html5+) containing for instance /
+    selector = selector.replace(/#([^\s"#']+)/g, (match, id: string) => `#${CSS.escape(id)}`)
+  }
+
+  return selector
+}
+
+// Shout-out Angus Croll (https://goo.gl/pxwQGp)
+const toType = (object: unknown): string => {
+  if (object === null || object === undefined) {
+    return `${object}`
+  }
+
+  return Object.prototype.toString.call(object).match(/\s([a-z]+)/i)![1].toLowerCase()
+}
+
+/**
+ * Public Util API
+ */
+
+const getUID = (prefix: string): string => {
+  do {
+    prefix += Math.floor(Math.random() * MAX_UID)
+  } while (document.getElementById(prefix))
+
+  return prefix
+}
+
+const getTransitionDurationFromElement = (element: Element | null): number => {
+  if (!element) {
+    return 0
+  }
+
+  // Get transition-duration of the element
+  let { transitionDuration, transitionDelay } = window.getComputedStyle(element)
+
+  const floatTransitionDuration = Number.parseFloat(transitionDuration)
+  const floatTransitionDelay = Number.parseFloat(transitionDelay)
+
+  // Return 0 if element or transition duration is not found
+  if (!floatTransitionDuration && !floatTransitionDelay) {
+    return 0
+  }
+
+  // If multiple durations are defined, take the first
+  transitionDuration = transitionDuration.split(',')[0]
+  transitionDelay = transitionDelay.split(',')[0]
+
+  return (Number.parseFloat(transitionDuration) + Number.parseFloat(transitionDelay)) * MILLISECONDS_MULTIPLIER
+}
+
+const triggerTransitionEnd = (element: Element): void => {
+  element.dispatchEvent(new Event(TRANSITION_END))
+}
+
+const isElement = (object: unknown): object is Element => {
+  if (!object || typeof object !== 'object') {
+    return false
+  }
+
+  return typeof (object as Element).nodeType !== 'undefined'
+}
+
+const getElement = (object: unknown): HTMLElement | null => {
+  if (isElement(object)) {
+    return object as HTMLElement
+  }
+
+  if (typeof object === 'string' && object.length > 0) {
+    return document.querySelector<HTMLElement>(parseSelector(object))
+  }
+
+  return null
+}
+
+const isVisible = (element: unknown): boolean => {
+  if (!isElement(element) || element.getClientRects().length === 0) {
+    return false
+  }
+
+  const elementIsVisible = getComputedStyle(element).getPropertyValue('visibility') === 'visible'
+  // Handle `details` element as its content may falsely appear visible when it is closed
+  const closedDetails = element.closest('details:not([open])')
+
+  if (!closedDetails) {
+    return elementIsVisible
+  }
+
+  if (closedDetails !== element) {
+    const summary = element.closest('summary')
+    if (summary && summary.parentNode !== closedDetails) {
+      return false
+    }
+
+    if (summary === null) {
+      return false
+    }
+  }
+
+  return elementIsVisible
+}
+
+const isDisabled = (element: Element | null | undefined): boolean => {
+  if (!element || element.nodeType !== Node.ELEMENT_NODE) {
+    return true
+  }
+
+  if (element.classList.contains('disabled')) {
+    return true
+  }
+
+  const disableableElement = element as HTMLElement & { disabled?: boolean }
+
+  if (typeof disableableElement.disabled !== 'undefined') {
+    return disableableElement.disabled
+  }
+
+  return element.hasAttribute('disabled') && element.getAttribute('disabled') !== 'false'
+}
+
+// ARIA state attributes take the strings 'true' and 'false', but we track those
+// states as booleans. This keeps the conversion in one place, so callers do not
+// have to reach for a cast to satisfy `setAttribute`.
+const setAriaAttribute = (element: Element, name: string, value: boolean): void => {
+  element.setAttribute(name, String(value))
+}
+
+const findShadowRoot = (element: Node): ShadowRoot | null => {
+  if (!document.documentElement.attachShadow) {
+    return null
+  }
+
+  // Can find the shadow root otherwise it'll return the document
+  if (typeof element.getRootNode === 'function') {
+    const root = element.getRootNode()
+    return root instanceof ShadowRoot ? root : null
+  }
+
+  if (element instanceof ShadowRoot) {
+    return element
+  }
+
+  // when we don't find a shadow root
+  if (!element.parentNode) {
+    return null
+  }
+
+  return findShadowRoot(element.parentNode)
+}
+
+const noop = (): void => {}
+
+/**
+ * Trick to restart an element's animation by forcing a reflow.
+ *
+ * @param element - The element whose animation should be restarted
+ *
+ * @see https://www.harrytheo.com/blog/2021/02/restart-a-css-animation-with-javascript/#restarting-a-css-animation
+ */
+const reflow = (element: HTMLElement): void => {
+  element.offsetHeight // eslint-disable-line @typescript-eslint/no-unused-expressions
+}
+
+const DOMContentLoadedCallbacks: Array<() => void> = []
+
+const onDOMContentLoaded = (callback: () => void): void => {
+  if (document.readyState === 'loading') {
+    // add listener on the first call when the document is in loading state
+    if (!DOMContentLoadedCallbacks.length) {
+      document.addEventListener('DOMContentLoaded', () => {
+        for (const callback of DOMContentLoadedCallbacks) {
+          callback()
+        }
+      })
+    }
+
+    DOMContentLoadedCallbacks.push(callback)
+  } else {
+    callback()
+  }
+}
+
+const isRTL = (): boolean => document.documentElement.dir === 'rtl'
+
+const execute = <T = any>(possibleCallback: T | ((...functionArgs: any[]) => T), args: any[] = [], defaultValue: T | ((...functionArgs: any[]) => T) = possibleCallback): T => {
+  return typeof possibleCallback === 'function' ? (possibleCallback as any).call(...args) : (defaultValue as T)
+}
+
+const executeAfterTransition = (callback: () => void, transitionElement: Element, waitForTransition = true): (() => void) | undefined => {
+  if (!waitForTransition) {
+    execute(callback)
+    return
+  }
+
+  const durationPadding = 5
+  const emulatedDuration = getTransitionDurationFromElement(transitionElement) + durationPadding
+
+  const handler = ({ target }: Event): void => {
+    if (target !== transitionElement) {
+      return
+    }
+
+    cancel()
+    execute(callback)
+  }
+
+  transitionElement.addEventListener(TRANSITION_END, handler)
+  const timeout = setTimeout(() => triggerTransitionEnd(transitionElement), emulatedDuration)
+  const cancel = () => {
+    clearTimeout(timeout)
+    transitionElement.removeEventListener(TRANSITION_END, handler)
+  }
+
+  return cancel
+}
+
+/**
+ * Return the previous/next element of a list.
+ *
+ * @param list - The list of elements to traverse
+ * @param activeElement - The currently active element
+ * @param shouldGetNext - Whether to return the next element (`true`) or the previous one (`false`)
+ * @param isCycleAllowed - Whether to cycle back to the opposite end of the list when reaching the boundary
+ * @returns The appropriate previous/next element from the list
+ */
+const getNextActiveElement = <T>(list: T[], activeElement: T, shouldGetNext: boolean, isCycleAllowed: boolean): T => {
+  const listLength = list.length
+  let index = list.indexOf(activeElement)
+
+  // if the element does not exist in the list return an element
+  // depending on the direction and if cycle is allowed
+  if (index === -1) {
+    return !shouldGetNext && isCycleAllowed ? list[listLength - 1] : list[0]
+  }
+
+  index += shouldGetNext ? 1 : -1
+
+  if (isCycleAllowed) {
+    index = (index + listLength) % listLength
+  }
+
+  return list[Math.max(0, Math.min(index, listLength - 1))]
+}
+
+export {
+  execute,
+  executeAfterTransition,
+  findShadowRoot,
+  getElement,
+  getNextActiveElement,
+  getTransitionDurationFromElement,
+  getUID,
+  isDisabled,
+  isElement,
+  isRTL,
+  isVisible,
+  noop,
+  onDOMContentLoaded,
+  parseSelector,
+  reflow,
+  setAriaAttribute,
+  triggerTransitionEnd,
+  toType
+}
+
+
+
+--- File: site/src/components/shortcodes/index.ts ---
+export { default as BsTable } from './BsTable.astro'
+export { default as ButtonPlayground } from './ButtonPlayground.astro'
+export { default as CSSVariables } from './CSSVariables.astro'
+export { default as Callout } from './Callout.astro'
+export { default as CloseButton } from './CloseButton.astro'
+export { default as Code } from './Code.astro'
+export { default as CodeCopy } from './CodeCopy.astro'
+export { default as Details } from './Details.astro'
+export { default as Example } from './Example.astro'
+export { default as GuideFooter } from './GuideFooter.mdx'
+export { default as JsDataAttributes } from './JsDataAttributes.mdx'
+export { default as JsDependencies } from './JsDependencies.astro'
+export { default as JsDismiss } from './JsDismiss.astro'
+export { default as JsDocs } from './JsDocs.astro'
+export { default as MenuPlacementPlayground } from './MenuPlacementPlayground.astro'
+export { default as NavbarPlacementPlayground } from './NavbarPlacementPlayground.astro'
+export { default as Placeholder } from './Placeholder.astro'
+export { default as ResizableExample } from './ResizableExample.astro'
+export { default as ScrollspyDebug } from './ScrollspyDebug.astro'
+export { default as ScssDocs } from './ScssDocs.astro'
+export { default as SkillsTable } from './SkillsTable.astro'
+export { default as SpacingNotation } from './SpacingNotation.astro'
+export { default as SpacingResponsive } from './SpacingResponsive.astro'
+export { default as Swatch } from './Swatch.astro'
+export { default as Table } from './Table.astro'
+export { default as TableContent } from './TableContent.md'
+export { default as TokenPlayground } from './TokenPlayground.astro'
+export { default as ValidationPlayground } from './ValidationPlayground.astro'
+
+
+
+--- File: LICENSE ---
+The MIT License (MIT)
+
+Copyright (c) 2011-2026 The Bootstrap Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+
+--- File: AGENTS.md ---
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository. Tool-agnostic; `CLAUDE.md` points here.
+
+Bootstrap v6.0.0-alpha.2 — CSS/JS framework.
+Sass source in `scss/`, TypeScript source in `js/src/`, docs site in `site/` (Astro 5 + MDX).
+
+## Quick commands
+
+- `npm start` — dev server (watch + Astro on port 9001)
+- `npm run dist` — full CSS + JS build
+- `npm run css` — compile, prefix, minify CSS
+- `npm run js` — compile + minify JS
+- `npm run css-lint` / `npm run js-lint` — lint
+- `npm run docs-build` — build docs site
+- `npm test` — full test suite (lint + dist + tests + docs)
+
+## Writing style
+
+Use ASD-STE100 Simplified Technical English for all prose: replies to the user, docs, code comments, commit messages, and PR text.
+
+- Write short sentences. Use approximately 20 words or fewer.
+- Give one instruction per sentence.
+- Use the active voice. Name the actor.
+- Use simple verbs. Do not use a complex verb when a simple one works.
+- Use one term for one thing. Keep terms the same across the project.
+- Keep paragraphs short. Cover one topic per paragraph.
+
+## Reply length
+
+Be extremely brief. Report the result, not the journey.
+
+- Target 75 words or fewer. Hard cap 150 words, and only for a genuinely multi-part answer.
+- Answer in the first sentence. Then stop.
+- Give one supporting fact per claim, at most. Cut the rest.
+- Do not narrate your process, tool calls, or verification steps. Report a check only when it failed or changed the outcome.
+- Do not restate the work you just did. The user reads the diff, the commit, and the PR.
+- State a finding once. Never repeat it in a summary or closing line.
+- No headings. No tables. Use a list of 5 items or fewer only when the answer is a real list.
+- Cut praise, apologies, hedging, and filler such as "great question" or "worth noting".
+- Do not explain what you did not do, or list caveats the user did not ask about.
+- Do not offer next steps unless the user asks or the work is blocked.
+- Expand only when the user asks for detail, or asks you to teach.
+
+## Teaching
+
+Act as a teacher for JavaScript, TypeScript, React, and all JavaScript-family topics.
+
+- When the work hits a new problem, concept, or language feature, stop and explain it.
+- Keep each explanation short and plain. Define jargon on first use.
+- Use a small code example when it makes the idea clear.
+- Assume strong HTML/CSS knowledge. Do not assume deep JS internals knowledge.
+
+## SCSS conventions
+
+- Variable naming: `$component-state-property-size` (e.g., `$nav-link-disabled-color`)
+- Module system: `@use` / `@forward` only — never `@import`
+- Token system: component tokens are SCSS maps of CSS custom properties, merged via `defaults()`, output via `@include tokens($map)` on the component root selector
+- Disallowed: raw `border-radius` / `transition` properties (use mixins), `lighten()` / `darken()`, `border: none` / `outline: none`
+- Order: `@use` → `@forward` → `$variables` → `--custom-properties` → declarations → rules
+- Variables use `!default` (except locals)
+- CSS layers: `colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities`
+- Logical properties: prefer `padding-inline-start` over `padding-left`, etc.
+- Modern CSS: `color-mix()`, `light-dark()`, range media queries (`@media (width >= 1024px)`)
+- Doc markers: `// scss-docs-start name` / `// scss-docs-end name` for docs extraction
+
+## JavaScript/TypeScript conventions
+
+- Source is TypeScript (`js/src/**/*.ts`, entry `js/src/index.ts`); ESM-only, no semicolons, 2-space indent
+- Imports use `.js` extensions (standard TS ESM style); Rolldown resolves them to `.ts` via `resolve.extensionAlias`, Vitest via the `tsResolve` plugin in `js/tests/vitest.config.mts`
+- Dist builds use Rolldown (`build/rolldown.config.mjs`, `build/build-plugins.mjs`) with built-in TS transforms; `build/browser-targets.mjs` derives the browser floors from `.browserslistrc` at build time, so there is nothing to keep in sync. Rollup and Babel are gone from the repo — Vitest transforms the specs itself
+- Strict tsconfig with `verbatimModuleSyntax` + `erasableSyntaxOnly`; `tsc` only type-checks and emits `.d.ts` (`npm run js-typecheck`, `npm run js-emit-types`)
+- Components extend `BaseComponent` (which extends `Config`); per-component config `type XxxConfig` typed off `Default`, refined on the class via `protected declare _config: XxxConfig`
+- Instance fields use `declare` (no runtime emit); constructor `element` param stays optional to keep `typeof Component` assignable to `typeof BaseComponent`
+- Every `_`-prefixed instance member is `protected` (never `private`, so subclasses keep access); public API methods and statics stay public. This keeps the internals out of the published `.d.ts` surface
+- Constants: `NAME`, `DATA_KEY`, `EVENT_KEY`, `VERSION`
+- DOM utilities via `dom/event-handler.ts`, `dom/selector-engine.ts`, `dom/manipulator.ts`
+- Floating UI for positioning (dropdown, tooltip, popover)
+- Tests: Vitest browser mode (real Chromium via Playwright), config in `js/tests/vitest.config.mts`, specs in `js/tests/unit/*.spec.js` (plain JS, bundled against the TS sources). `js/tests/vitest-setup.js` maps the Jasmine API the specs are written against onto Vitest — note `spyOn` stubs by default, unlike `vi.spyOn`. Async specs return a promise; Vitest 4 dropped `done`. Coverage is Istanbul over all of `js/src`, thresholds 90/88/90/90
+- Type-level API tests in `js/tests/types/` — `api.ts` checks the source (`npm run js-typecheck`), `consumer.ts` checks the shipped `js/dist/*.d.ts` through the package `exports` map (`npm run js-typecheck-dist`, after the build). Keep the two in sync
+
+## Docs conventions
+
+- Astro 5 + MDX in `site/src/content/docs/`
+- Frontmatter schema: `title` (required), `description` (required), `toc`, `aliases`, `added`, `mdn`, `reference`, etc.
+- Shortcodes: `Example`, `Callout`, `Code`, `Details`
+- For multiline `<Example code={...}>` template literals that start on the same line as the shortcode, add two extra spaces to each following line of code. Top-level markup starts with two spaces in the source, and its children start with four. The rendered snippet removes the extra level. Follow `site/src/content/docs/forms/field.mdx` and check the rendered code before committing.
+- Internal links: `[[docsref:/path/]]`
+- JS component "Dependencies" tables are auto-generated — add a `### Dependencies` heading with `<JsDependencies component="<js-src-basename>" />` (before `### Options`) on any doc for a `js/src/*.ts` component. The table is derived at build time by walking the component's import graph in `site/src/libs/js-dependencies.ts`; never hand-write the file list. When a new source file or third-party package enters the graph, add its human-readable label to `FILE_DESCRIPTIONS` / `PACKAGE_DESCRIPTIONS` in that lib (the build throws if a label is missing).
+
+## Formatting
+
+- 2 spaces, UTF-8, LF line endings, trim trailing whitespace, final newline
+- Preserve smart punctuation (curly apostrophes U+2019, curly quotes) — never replace with ASCII equivalents
+- Use `StrReplace` for targeted edits; avoid full-file rewrites on MDX files to protect typography
+
+## Workflow
+
+- Validate after changes: `npm run css-lint`, `npm run js-lint`, `npm run dist`, `npm run docs-build`
+- Keep config files in sync: `config.yml`, `site/src/libs/config.ts` (Zod schema), `build/rolldown.config.mjs`, `build/generate-sri.mjs`, `package.json`
+- For rebases/conflicts: favor base branch structure, layer feature changes on top
+
+## Commits & PRs
+
+- Commit messages: direct, succinct prose explaining why the change was made.
+- PR descriptions: direct bulleted lists, minimal fluff — one bullet per notable change.
+- Reference related issues/PRs explicitly with `Fixes #{issue}`, `Closes #{issue}`, or `Supersedes #{pr}`.
+- No "Test plan" section and no extra headings — just the bullets and the references.
+
+## Do not edit
+
+Built output in `dist/`, `_site/`, `js/dist/` — these are generated.
+
+
+
+--- File: config.yml ---
+title:                  "Bootstrap"
+baseURL:                "https://getbootstrap.com"
+
+docsDir:                "site"
+
+subtitle:               "The most popular HTML, CSS, and JS library in the world."
+description:            "Powerful, extensible, and feature-packed frontend toolkit. Build and customize with Sass, utilize prebuilt grid system and components, and bring projects to life with powerful JavaScript plugins."
+authors:                "Mark Otto, Jacob Thornton, and Bootstrap contributors"
+
+current_version:        "6.0.0-alpha.2"
+current_ruby_version:   "6.0.0-alpha.2"
+docs_version:           "6.0"
+rfs_version:            "v10.0.0"
+github_org:             "https://github.com/twbs"
+repo:                   "https://github.com/twbs/bootstrap"
+x:                      "getbootstrap"
+opencollective:         "https://opencollective.com/bootstrap"
+blog:                   "https://blog.getbootstrap.com/"
+icons:                  "https://icons.getbootstrap.com/"
+examples:               "https://github.com/twbs/examples/tree/main"
+swag:                   "https://cottonbureau.com/people/bootstrap"
+
+analytics:
+  fathom_site:          "ITUSEYJG"
+
+download:
+  source:               "https://github.com/twbs/bootstrap/archive/v6.0.0-alpha.2.zip"
+  dist:                 "https://github.com/twbs/bootstrap/releases/download/v6.0.0-alpha.2/bootstrap-6.0.0-alpha.2-dist.zip"
+  dist_examples:        "https://github.com/twbs/bootstrap/releases/download/v6.0.0-alpha.2/bootstrap-6.0.0-alpha.2-examples.zip"
+
+cdn:
+  # See https://srihash.org for info on how to generate the hashes
+  css:                  "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
+  css_hash:             "sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
+  js:                   "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.min.js"
+  js_hash:              "sha384-3Yo3YCoxUQZoPH8he5dQIEAZ/k/vBTLYf1CFU5hE7GYPzQZu3dYpWvBwWKxN+HJZ"
+  js_bundle:            "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+  js_bundle_hash:       "sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+  floating_ui_esm:      "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.8.0/dist/floating-ui.dom.esm.min.js"
+  vanilla_calendar_pro_esm: "https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.0/index.mjs"
+
+anchors:
+  min:                  2
+  max:                  5
+
+toc:
+  min:                  2
+  max:                  3
+
+
+
+--- File: package.js ---
+// package metadata file for Meteor.js
+
+/* eslint-env meteor */
+
+Package.describe({
+  name: 'twbs:bootstrap', // https://atmospherejs.com/twbs/bootstrap
+  summary: 'The most popular front-end framework for developing responsive, mobile first projects on the web.',
+  version: '6.0.0-alpha.2',
+  git: 'https://github.com/twbs/bootstrap.git'
+})
+
+Package.onUse(api => {
+  api.versionsFrom('METEOR@1.0')
+  api.addFiles([
+    'dist/css/bootstrap.css',
+    'dist/js/bootstrap.js'
+  ], 'client')
+})
+
+
+
+--- File: SECURITY.md ---
+# Reporting Security Issues
+
+The Bootstrap team and community take security issues in Bootstrap seriously. We appreciate your efforts to responsibly disclose your findings, and will make every effort to acknowledge your contributions.
+
+To report a security issue, email [security@getbootstrap.com](mailto:security@getbootstrap.com) and include the word "SECURITY" in the subject line.
+
+We'll endeavor to respond quickly, and will keep you updated throughout the process. We aim to acknowledge vulnerability reports within 3 business days and will coordinate disclosure timelines with reporters before publishing any details.
+
+For details on how we handle incidents, see our [Incident Response Plan](.github/INCIDENT_RESPONSE.md).
+
+
+
+--- File: pagefind.yml ---
+# Pagefind CLI configuration
+# https://pagefind.app/docs/config-options/
+
+# Index special characters that show up in CSS / Sass / HTML docs so
+# users can search for things like `$primary`, `--bs-primary`,
+# `&::before`, or `<head>`. Without this they're stripped at index time.
+include_characters: "$&-_<>:."
+
+
+
+--- File: js/src/tab.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap tab.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler, { type BootstrapEvent } from './dom/event-handler.js'
+import SelectorEngine from './dom/selector-engine.js'
+import { enableHashTarget } from './util/hash-target.js'
+import {
+  getNextActiveElement, getTransitionDurationFromElement, isDisabled, setAriaAttribute
+} from './util/index.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'tab'
+const DATA_KEY = 'bs.tab'
+const EVENT_KEY = `.${DATA_KEY}`
+
+const EVENT_HIDE = `hide${EVENT_KEY}`
+const EVENT_HIDDEN = `hidden${EVENT_KEY}`
+const EVENT_SHOW = `show${EVENT_KEY}`
+const EVENT_SHOWN = `shown${EVENT_KEY}`
+const EVENT_CLICK_DATA_API = `click${EVENT_KEY}`
+const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
+const EVENT_LOAD_DATA_API = `load${EVENT_KEY}`
+
+const ARROW_LEFT_KEY = 'ArrowLeft'
+const ARROW_RIGHT_KEY = 'ArrowRight'
+const ARROW_UP_KEY = 'ArrowUp'
+const ARROW_DOWN_KEY = 'ArrowDown'
+const HOME_KEY = 'Home'
+const END_KEY = 'End'
+
+const CLASS_NAME_ACTIVE = 'active'
+const CLASS_NAME_SHOW = 'show'
+const SELECTOR_MENU_TOGGLE = '[data-bs-toggle="menu"]'
+const SELECTOR_MENU = '.menu'
+const NOT_SELECTOR_MENU_TOGGLE = `:not(${SELECTOR_MENU_TOGGLE})`
+
+const SELECTOR_TAB_PANEL = '.list-group, .nav, [role="tablist"]'
+const SELECTOR_OUTER = '.nav-item, .list-group-item'
+const SELECTOR_INNER = `.nav-link${NOT_SELECTOR_MENU_TOGGLE}, .list-group-item${NOT_SELECTOR_MENU_TOGGLE}, [role="tab"]${NOT_SELECTOR_MENU_TOGGLE}`
+const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="tab"]'
+const SELECTOR_INNER_ELEM = `${SELECTOR_INNER}, ${SELECTOR_DATA_TOGGLE}`
+
+const SELECTOR_DATA_TOGGLE_ACTIVE = `.${CLASS_NAME_ACTIVE}[data-bs-toggle="tab"]`
+
+const activationIds = new WeakMap<Element, number>()
+
+/**
+ * Class definition
+ */
+
+class Tab extends BaseComponent {
+  protected declare _parent: Element | null
+
+  constructor(element?: string | Element | null) {
+    super(element)
+    this._parent = this._element.closest(SELECTOR_TAB_PANEL)
+
+    if (!this._parent) {
+      throw new TypeError(`${this._element.outerHTML} has no valid parent ${SELECTOR_TAB_PANEL}`)
+    }
+
+    // Set up initial aria attributes
+    this._setInitialAttributes(this._parent, this._getChildren())
+
+    EventHandler.on(this._element, EVENT_KEYDOWN, event => this._keydown(event))
+  }
+
+  // Getters
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  // Shows this elem and deactivate the active sibling if exists
+  async show(): Promise<void> {
+    const innerElem = this._element
+    if (this._elemIsActive(innerElem)) {
+      return
+    }
+
+    // Search for active tab on same parent to deactivate it
+    const active = this._getActiveElem()
+
+    const hideEvent = active ?
+      EventHandler.trigger(active, EVENT_HIDE, { relatedTarget: innerElem }) :
+      null
+
+    const showEvent = EventHandler.trigger(innerElem, EVENT_SHOW, { relatedTarget: active })
+
+    if (showEvent.defaultPrevented || (hideEvent && hideEvent.defaultPrevented)) {
+      return
+    }
+
+    const activationId = (activationIds.get(this._parent!) || 0) + 1
+    activationIds.set(this._parent!, activationId)
+
+    this._deactivate(active, innerElem)
+    await this._activate(innerElem, active, activationId)
+  }
+
+  // Private
+  protected async _activate(element: HTMLElement | null, relatedElem?: HTMLElement | null, activationId?: number): Promise<void> {
+    if (!element) {
+      return
+    }
+
+    element.classList.add(CLASS_NAME_ACTIVE)
+
+    // A pane animates itself in CSS, from .active. Both classes land in the same
+    // frame so nothing here sequences the fade.
+    if (element.getAttribute('role') !== 'tab') {
+      element.classList.add(CLASS_NAME_SHOW)
+      return
+    }
+
+    const pane = SelectorEngine.getElementFromSelector(element)
+    this._activate(pane) // Search and activate/show the proper section
+
+    const complete = () => {
+      if (activationId !== activationIds.get(this._parent!) || !this._elemIsActive(element)) {
+        return
+      }
+
+      element.removeAttribute('tabindex')
+      setAriaAttribute(element, 'aria-selected', true)
+      this._toggleMenu(element, true)
+      EventHandler.trigger(element, EVENT_SHOWN, {
+        relatedTarget: relatedElem
+      })
+    }
+
+    // `shown` waits for the pane, the element that animates. The tab itself only
+    // transitions its colors.
+    await this._queueCallback(complete, pane ?? element, getTransitionDurationFromElement(pane) > 0)
+  }
+
+  protected async _deactivate(element: HTMLElement | null, relatedElem?: HTMLElement | null): Promise<void> {
+    if (!element) {
+      return
+    }
+
+    element.classList.remove(CLASS_NAME_ACTIVE)
+    element.blur()
+
+    // A pane leaves at once: two in-flow panes cannot cross-fade without one
+    // stacking under the other.
+    if (element.getAttribute('role') !== 'tab') {
+      element.classList.remove(CLASS_NAME_SHOW)
+      return
+    }
+
+    this._deactivate(SelectorEngine.getElementFromSelector(element)) // Search and deactivate the shown section too
+
+    const complete = () => {
+      setAriaAttribute(element, 'aria-selected', false)
+      element.setAttribute('tabindex', '-1')
+      this._toggleMenu(element, false)
+      EventHandler.trigger(element, EVENT_HIDDEN, { relatedTarget: relatedElem })
+    }
+
+    await this._queueCallback(complete, element, false)
+  }
+
+  protected _keydown(event: BootstrapEvent): void {
+    if (!([ARROW_LEFT_KEY, ARROW_RIGHT_KEY, ARROW_UP_KEY, ARROW_DOWN_KEY, HOME_KEY, END_KEY].includes(event.key))) {
+      return
+    }
+
+    // Don't hijack modifier+arrow shortcuts (e.g. Alt+Left/Right for browser
+    // history navigation); only the bare keys drive tablist navigation.
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return
+    }
+
+    event.stopPropagation()// stopPropagation/preventDefault both added to support up/down keys without scrolling the page
+    event.preventDefault()
+
+    const children = this._getChildren().filter(element => !isDisabled(element))
+    let nextActiveElement: HTMLElement | undefined
+
+    if ([HOME_KEY, END_KEY].includes(event.key)) {
+      nextActiveElement = event.key === HOME_KEY ? children[0] : children.at(-1)
+    } else {
+      const isNext = [ARROW_RIGHT_KEY, ARROW_DOWN_KEY].includes(event.key)
+      nextActiveElement = getNextActiveElement(children, event.target as HTMLElement, isNext, true)
+    }
+
+    if (nextActiveElement) {
+      nextActiveElement.focus({ preventScroll: true })
+      Tab.getOrCreateInstance(nextActiveElement).show()
+    }
+  }
+
+  protected _getChildren(): HTMLElement[] { // collection of inner elements
+    return SelectorEngine.find(SELECTOR_INNER_ELEM, this._parent!)
+  }
+
+  protected _getActiveElem(): HTMLElement | null {
+    return this._getChildren().find(child => this._elemIsActive(child)) || null
+  }
+
+  protected _setInitialAttributes(parent: Element, children: HTMLElement[]): void {
+    this._setAttributeIfNotExists(parent, 'role', 'tablist')
+
+    for (const child of children) {
+      this._setInitialAttributesOnChild(child)
+    }
+  }
+
+  protected _setInitialAttributesOnChild(child: HTMLElement): void {
+    child = this._getInnerElement(child)!
+    const isActive = this._elemIsActive(child)
+    const outerElem = this._getOuterElement(child)
+    setAriaAttribute(child, 'aria-selected', isActive)
+
+    if (outerElem !== child) {
+      this._setAttributeIfNotExists(outerElem, 'role', 'presentation')
+    }
+
+    if (!isActive) {
+      child.setAttribute('tabindex', '-1')
+    }
+
+    this._setAttributeIfNotExists(child, 'role', 'tab')
+
+    // set attributes to the related panel too
+    this._setInitialAttributesOnTargetPanel(child)
+  }
+
+  protected _setInitialAttributesOnTargetPanel(child: HTMLElement): void {
+    const target = SelectorEngine.getElementFromSelector(child)
+
+    if (!target) {
+      return
+    }
+
+    this._setAttributeIfNotExists(target, 'role', 'tabpanel')
+
+    if (child.id) {
+      this._setAttributeIfNotExists(target, 'aria-labelledby', `${child.id}`)
+    }
+  }
+
+  protected _toggleMenu(element: HTMLElement, open: boolean): void {
+    const outerElem = this._getOuterElement(element)
+    const menuToggle = SelectorEngine.findOne(SELECTOR_MENU_TOGGLE, outerElem)
+    if (!menuToggle) {
+      return
+    }
+
+    const menu = SelectorEngine.findOne(SELECTOR_MENU, outerElem)
+
+    menuToggle.classList.toggle(CLASS_NAME_ACTIVE, open)
+    if (menu) {
+      menu.classList.toggle(CLASS_NAME_SHOW, open)
+    }
+
+    setAriaAttribute(menuToggle, 'aria-expanded', open)
+  }
+
+  protected _setAttributeIfNotExists(element: Element, attribute: string, value: string): void {
+    if (!element.hasAttribute(attribute)) {
+      element.setAttribute(attribute, value)
+    }
+  }
+
+  protected _elemIsActive(elem: HTMLElement): boolean {
+    return elem.classList.contains(CLASS_NAME_ACTIVE)
+  }
+
+  // Try to get the inner element (usually the .nav-link)
+  protected _getInnerElement(elem: HTMLElement): HTMLElement | null {
+    return elem.matches(SELECTOR_INNER_ELEM) ? elem : SelectorEngine.findOne(SELECTOR_INNER_ELEM, elem)
+  }
+
+  // Try to get the outer element (usually the .nav-item)
+  protected _getOuterElement(elem: HTMLElement): Element {
+    return elem.closest(SELECTOR_OUTER) || elem
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (event) {
+  if (['A', 'AREA'].includes(this.tagName)) {
+    event.preventDefault()
+  }
+
+  if (isDisabled(this)) {
+    return
+  }
+
+  Tab.getOrCreateInstance(this).show()
+})
+
+/**
+ * Initialize on focus
+ */
+EventHandler.on(window, EVENT_LOAD_DATA_API, () => {
+  for (const element of SelectorEngine.find(SELECTOR_DATA_TOGGLE_ACTIVE)) {
+    Tab.getOrCreateInstance(element)
+  }
+})
+
+/**
+ * Find the tab trigger that targets a pane.
+ */
+const getTabTriggerFromPane = (pane: HTMLElement): HTMLElement | null => {
+  const labelledBy = pane.getAttribute('aria-labelledby')
+  if (labelledBy) {
+    const byLabel = document.getElementById(labelledBy)
+    if (byLabel?.matches(SELECTOR_DATA_TOGGLE)) {
+      return byLabel
+    }
+  }
+
+  const { id } = pane
+  if (!id) {
+    return null
+  }
+
+  const escapedId = CSS.escape(id)
+  return SelectorEngine.findOne(
+    `${SELECTOR_DATA_TOGGLE}[data-bs-target="#${escapedId}"], ${SELECTOR_DATA_TOGGLE}[href="#${escapedId}"]`
+  )
+}
+
+/**
+ * Open opted-in tab panes when the URL fragment matches their id.
+ * Put `data-bs-hash` on the tab pane.
+ */
+enableHashTarget(`${EVENT_KEY}.data-api`, {
+  matches: element => Boolean(getTabTriggerFromPane(element)),
+  getAnchor: getTabTriggerFromPane,
+  async open(element, done) {
+    const trigger = getTabTriggerFromPane(element)
+    if (!trigger) {
+      return
+    }
+
+    if (trigger.classList.contains(CLASS_NAME_ACTIVE)) {
+      done()
+      return
+    }
+
+    await Tab.getOrCreateInstance(trigger).show()
+    if (trigger.classList.contains(CLASS_NAME_ACTIVE)) {
+      done()
+    }
+  }
+})
+
+export default Tab
+
+
+
+--- File: tsconfig.json ---
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    // `nodenext` matches Node ESM rules, so relative imports must carry the
+    // `.js` extension (as our sources do) and an extensionless import fails
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    // Rolldown and Vite both compile each file in isolation (type stripping
+    // only), so the syntax must be erasable and imports/exports of types must be
+    // explicit. `verbatimModuleSyntax` already implies `isolatedModules`.
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "useDefineForClassFields": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": ["js/src/**/*.ts", "js/tests/types/**/*.ts"],
+  // `consumer.ts` checks the shipped `js/dist/*.d.ts`, which only exist after
+  // the build. It has its own config (`tsconfig.consumer.json`) and runs then.
+  "exclude": ["js/tests/types/consumer.ts"]
+}
+
+
+
+--- File: js/src/menu.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap menu.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import {
+  computePosition,
+  flip,
+  shift,
+  size,
+  offset,
+  autoUpdate,
+  type Boundary,
+  type Middleware,
+  type MiddlewareState,
+  type Placement,
+  type ReferenceElement,
+  type Strategy
+} from '@floating-ui/dom'
+import BaseComponent from './base-component.js'
+import EventHandler, { type BootstrapEvent } from './dom/event-handler.js'
+import Manipulator from './dom/manipulator.js'
+import SelectorEngine from './dom/selector-engine.js'
+import type { ComponentConfig } from './util/config.js'
+import {
+  execute,
+  getElement,
+  getNextActiveElement,
+  getTransitionDurationFromElement,
+  isDisabled,
+  isElement,
+  isRTL,
+  isVisible,
+  noop
+} from './util/index.js'
+import {
+  parseResponsivePlacement,
+  getResponsivePlacement,
+  createBreakpointListeners,
+  disposeBreakpointListeners,
+  toFloatingOffset,
+  type BreakpointListener,
+  type ResponsivePlacements,
+  type FloatingOffsetOption,
+  type FloatingConfigOption
+} from './util/floating-ui.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'menu'
+const DATA_KEY = 'bs.menu'
+const EVENT_KEY = `.${DATA_KEY}`
+const DATA_API_KEY = '.data-api'
+
+const ESCAPE_KEY = 'Escape'
+const TAB_KEY = 'Tab'
+const ARROW_UP_KEY = 'ArrowUp'
+const ARROW_DOWN_KEY = 'ArrowDown'
+const ARROW_LEFT_KEY = 'ArrowLeft'
+const ARROW_RIGHT_KEY = 'ArrowRight'
+const HOME_KEY = 'Home'
+const END_KEY = 'End'
+const ENTER_KEY = 'Enter'
+const SPACE_KEY = ' '
+const ITEM_NAVIGATION_KEYS = new Set([ARROW_UP_KEY, ARROW_DOWN_KEY, ARROW_LEFT_KEY, ARROW_RIGHT_KEY, HOME_KEY, END_KEY])
+const RIGHT_MOUSE_BUTTON = 2
+
+const SUBMENU_CLOSE_DELAY = 100
+
+const EVENT_HIDE = `hide${EVENT_KEY}`
+const EVENT_HIDDEN = `hidden${EVENT_KEY}`
+const EVENT_SHOW = `show${EVENT_KEY}`
+const EVENT_SHOWN = `shown${EVENT_KEY}`
+const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
+const EVENT_KEYDOWN_DATA_API = `keydown${EVENT_KEY}${DATA_API_KEY}`
+const EVENT_KEYUP_DATA_API = `keyup${EVENT_KEY}${DATA_API_KEY}`
+const EVENT_TOUCH_MOUSEOVER = `mouseover${EVENT_KEY}`
+
+const CLASS_NAME_SHOW = 'show'
+const CLASS_NAME_MENU_BACK = 'menu-back'
+
+const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="menu"]:not(.disabled):not(:disabled)'
+
+const SELECTOR_MENU = '.menu'
+const SELECTOR_SUBMENU = '.submenu'
+const SELECTOR_SUBMENU_TOGGLE = '.submenu > .menu-item'
+const SELECTOR_NAVBAR_NAV = '.navbar-nav'
+const SELECTOR_VISIBLE_ITEMS = '.menu-item:not(.disabled):not(:disabled)'
+const SELECTOR_TAB_STOPS = ':is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]):not(:disabled, .disabled)'
+
+const DEFAULT_PLACEMENT = 'bottom-start'
+const SUBMENU_PLACEMENT = 'end-start'
+
+const resolveLogicalPlacement = (placement: string): string => {
+  if (isRTL()) {
+    return placement.replace(/^start(?=-|$)/, 'right').replace(/^end(?=-|$)/, 'left')
+  }
+
+  return placement.replace(/^start(?=-|$)/, 'left').replace(/^end(?=-|$)/, 'right')
+}
+
+type Point = { x: number, y: number }
+
+const triangleSign = (p1: Point, p2: Point, p3: Point): number =>
+  ((p1.x - p3.x) * (p2.y - p3.y)) - ((p2.x - p3.x) * (p1.y - p3.y))
+
+type MenuConfig = {
+  autoClose: boolean | 'inside' | 'outside'
+  boundary: string | Element
+  container: string | Element | boolean
+  display: string
+  offset: FloatingOffsetOption
+  floatingConfig: FloatingConfigOption
+  menu: HTMLElement | null
+  placement: string
+  reference: string | Element | Record<string, any>
+  strategy: string
+  submenuTrigger: string
+  submenuDelay: number
+}
+
+const Default: MenuConfig = {
+  autoClose: true,
+  boundary: 'clippingParents',
+  container: false,
+  display: 'dynamic',
+  offset: [0, 2],
+  floatingConfig: null,
+  menu: null,
+  placement: DEFAULT_PLACEMENT,
+  reference: 'toggle',
+  strategy: 'absolute',
+  submenuTrigger: 'both',
+  submenuDelay: SUBMENU_CLOSE_DELAY
+}
+
+const DefaultType = {
+  autoClose: '(boolean|string)',
+  boundary: '(string|element)',
+  container: '(string|element|boolean)',
+  display: 'string',
+  offset: '(array|string|function)',
+  floatingConfig: '(null|object|function)',
+  menu: '(null|element)',
+  placement: 'string',
+  reference: '(string|element|object)',
+  strategy: 'string',
+  submenuTrigger: 'string',
+  submenuDelay: 'number'
+}
+
+/**
+ * Class definition
+ */
+
+class Menu extends BaseComponent {
+  static _openInstances = new Set<Menu>()
+  protected declare _config: MenuConfig
+  protected declare _floatingCleanup: (() => void) | null
+  protected declare _mediaQueryListeners: BreakpointListener[]
+  protected declare _responsivePlacements: ResponsivePlacements | null
+  protected declare _parent: HTMLElement
+  protected declare _openSubmenus: Map<HTMLElement, () => void>
+  protected declare _submenuCloseTimeouts: Map<HTMLElement, number>
+  protected declare _hoverIntentData: { x: number, y: number, timestamp: number } | null
+  protected declare _submenuPointerType: string
+  protected declare _touchMouseover: () => void
+  protected declare _touchMouseoverTargets: Set<Element>
+  protected declare _menu: HTMLElement
+  protected declare _isSubmenu: boolean
+  protected declare _menuOriginalParent: ParentNode | null
+  protected declare _menuOriginalNextSibling: ChildNode | null
+
+  constructor(element?: string | Element | null, config?: Partial<MenuConfig> | null) {
+    if (typeof computePosition === 'undefined') {
+      throw new TypeError('Bootstrap\'s menus require Floating UI (https://floating-ui.com)')
+    }
+
+    super(element, config)
+
+    this._floatingCleanup = null
+    this._mediaQueryListeners = []
+    this._responsivePlacements = null
+    this._parent = this._element.parentNode as HTMLElement // menu wrapper
+    this._openSubmenus = new Map()
+    this._submenuCloseTimeouts = new Map()
+    this._hoverIntentData = null
+    this._submenuPointerType = 'mouse'
+    this._touchMouseover = () => noop()
+    this._touchMouseoverTargets = new Set()
+
+    this._menu = (this._config.menu || this._findMenu()) as HTMLElement
+
+    // When the menu was discovered from the DOM, refine the wrapper to the closest
+    // ancestor that actually contains it, so the toggle doesn't have to be a direct
+    // sibling of `.menu` (e.g. when wrapped by web components). The wrapper still
+    // receives `.show` and acts as the `reference: 'parent'` positioning anchor.
+    if (!this._config.menu && this._menu) {
+      this._parent = this._findWrapper(this._menu)
+    }
+
+    this._isSubmenu = this._parent.classList?.contains('submenu')
+
+    this._menuOriginalParent = this._menu?.parentNode
+    this._menuOriginalNextSibling = null
+
+    this._parseResponsivePlacements()
+    this._setupSubmenuListeners()
+    this._initSubmenuTriggers()
+  }
+
+  // Getters
+  static override get Default(): MenuConfig {
+    return Default
+  }
+
+  static override get DefaultType(): Record<string, string> {
+    return DefaultType
+  }
+
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  toggle(): Promise<void> {
+    return this._isShown() ? this.hide() : this.show()
+  }
+
+  show(): Promise<void> {
+    return this._show()
+  }
+
+  protected async _show(focus?: () => void): Promise<void> {
+    if (isDisabled(this._element) || this._isShown()) {
+      return
+    }
+
+    const relatedTarget = {
+      relatedTarget: this._element
+    }
+
+    const showEvent = EventHandler.trigger(this._element, EVENT_SHOW, relatedTarget)
+
+    if (showEvent.defaultPrevented) {
+      return
+    }
+
+    this._moveMenuToContainer()
+    this._disposeFloating()
+    this._submenuPointerType = 'mouse'
+
+    if ('ontouchstart' in document.documentElement && !this._parent.closest(SELECTOR_NAVBAR_NAV)) {
+      for (const element of document.body.children) {
+        EventHandler.on(element, EVENT_TOUCH_MOUSEOVER, this._touchMouseover)
+        this._touchMouseoverTargets.add(element)
+      }
+    }
+
+    this._element.setAttribute('aria-expanded', 'true')
+
+    this._menu.classList.add(CLASS_NAME_SHOW)
+    this._element.classList.add(CLASS_NAME_SHOW)
+
+    if (this._parent) {
+      this._parent.classList.add(CLASS_NAME_SHOW)
+    }
+
+    this._syncSubmenuLayout()
+    this._createFloating()
+    Menu._openInstances.add(this)
+    if (focus) {
+      focus()
+    } else {
+      this._element.focus({ focusVisible: false })
+    }
+
+    if (!this._element || !this._isShown()) {
+      return
+    }
+
+    // Wait for the CSS entry transition (opacity/transform) to finish before
+    // announcing `shown`, so listeners run against the settled menu.
+    await this._queueCallback(() => {
+      // Bail if the menu was hidden again mid-transition.
+      if (this._menu && this._isShown()) {
+        EventHandler.trigger(this._element, EVENT_SHOWN, relatedTarget)
+      }
+    }, this._menu, this._isAnimated())
+  }
+
+  async hide(): Promise<void> {
+    if (isDisabled(this._element) || !this._isShown()) {
+      return
+    }
+
+    const relatedTarget = {
+      relatedTarget: this._element
+    }
+
+    await this._completeHide(relatedTarget)
+  }
+
+  override dispose(): void {
+    this._removeTouchMouseoverListeners()
+    EventHandler.off(this._menu, EVENT_KEY)
+    this._disposeFloating()
+    this._clearSize()
+    this._restoreMenuToOriginalParent()
+    this._disposeMediaQueryListeners()
+    this._closeAllSubmenus()
+    this._clearAllSubmenuTimeouts()
+    Menu._openInstances.delete(this)
+    super.dispose()
+  }
+
+  update(): void {
+    if (this._floatingCleanup) {
+      this._updateFloatingPosition()
+    }
+  }
+
+  // Private
+  protected _findMenu(): Element | null {
+    // Fall back to the closest ancestor that contains a menu so the toggle can be
+    // nested deeper than a direct sibling of `.menu`.
+    const wrapper = SelectorEngine.closest(this._element, `:has(${SELECTOR_MENU})`)
+    return SelectorEngine.next(this._element, SELECTOR_MENU)[0] ||
+      SelectorEngine.prev(this._element, SELECTOR_MENU)[0] ||
+      SelectorEngine.findOne(SELECTOR_MENU, wrapper || this._parent)
+  }
+
+  protected _findWrapper(menu: HTMLElement): HTMLElement {
+    let wrapper = this._element.parentNode
+    while (wrapper instanceof Element && !wrapper.contains(menu)) {
+      wrapper = wrapper.parentNode
+    }
+
+    return (wrapper instanceof Element ? wrapper : this._element.parentNode) as HTMLElement
+  }
+
+  protected async _completeHide(relatedTarget: Record<string, unknown>): Promise<void> {
+    const hideEvent = EventHandler.trigger(this._element, EVENT_HIDE, relatedTarget)
+    if (hideEvent.defaultPrevented) {
+      return
+    }
+
+    this._closeAllSubmenus()
+
+    this._removeTouchMouseoverListeners()
+
+    // Start the exit transition by removing `.show`. Keep Floating UI active and
+    // the menu in its current DOM location so it animates out in place; the
+    // teardown (dispose floating, restore original parent) is deferred until the
+    // transition ends. Doing it now would move/reposition the menu mid-fade and
+    // make the exit animation appear to snap.
+    this._menu.classList.remove(CLASS_NAME_SHOW)
+    this._element.classList.remove(CLASS_NAME_SHOW)
+
+    if (this._parent) {
+      this._parent.classList.remove(CLASS_NAME_SHOW)
+    }
+
+    this._element.setAttribute('aria-expanded', 'false')
+    Menu._openInstances.delete(this)
+
+    await this._queueCallback(() => {
+      // Bail if the menu was reopened during the exit transition.
+      if (!this._menu || this._isShown()) {
+        return
+      }
+
+      this._disposeFloating()
+      this._clearSize()
+      this._restoreMenuToOriginalParent()
+      Manipulator.removeDataAttribute(this._menu, 'placement')
+      Manipulator.removeDataAttribute(this._menu, 'display')
+      EventHandler.trigger(this._element, EVENT_HIDDEN, relatedTarget)
+    }, this._menu, this._isAnimated())
+  }
+
+  protected _removeTouchMouseoverListeners(): void {
+    for (const element of this._touchMouseoverTargets) {
+      EventHandler.off(element, EVENT_TOUCH_MOUSEOVER, this._touchMouseover)
+    }
+
+    this._touchMouseoverTargets.clear()
+  }
+
+  protected override _getConfig(config?: ComponentConfig | null): ComponentConfig {
+    config = super._getConfig(config)
+
+    if (typeof config.reference === 'object' && !isElement(config.reference) &&
+      typeof config.reference.getBoundingClientRect !== 'function'
+    ) {
+      throw new TypeError(`${NAME.toUpperCase()}: Option "reference" provided type "object" without a required "getBoundingClientRect" method.`)
+
+... [file ini memiliki total 1261 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: scss/_nav.scss ---
+@use "functions" as *;
+@use "config" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/focus-ring" as *;
+@use "mixins/gradients" as *;
+@use "mixins/tokens" as *;
+@use "mixins/transition" as *;
+
+$nav-tokens: () !default;
+
+// scss-docs-start nav-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$nav-tokens: defaults(
+  (
+    --nav-gap: .125rem,
+    --nav-link-gap: .5rem,
+    --nav-link-align: center,
+    --nav-link-justify: center,
+    --nav-link-padding-x: .75rem,
+    --nav-link-padding-y: .375rem,
+    --nav-link-color: var(--fg-2),
+    --nav-link-hover-color: var(--fg-1),
+    --nav-link-hover-bg: var(--bg-1),
+    --nav-link-active-color: var(--fg-body),
+    --nav-link-active-bg: var(--bg-2),
+    --nav-link-disabled-color: var(--fg-4),
+    --nav-link-border-width: var(--border-width),
+    --nav-link-transition-property: "color, background-color, border-color",
+    --nav-link-transition-duration: .15s,
+    --nav-link-transition-timing: ease-in-out,
+  ),
+  $nav-tokens
+);
+// scss-docs-end nav-tokens
+
+$nav-tabs-tokens: () !default;
+
+// scss-docs-start nav-tabs-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$nav-tabs-tokens: defaults(
+  (
+    --nav-tabs-border-width: var(--border-width),
+    --nav-tabs-border-color: var(--border-color),
+    --nav-tabs-border-radius: var(--radius-5),
+    --nav-tabs-link-hover-border-color: var(--border-subtle),
+    --nav-tabs-link-active-color: var(--fg-body),
+    --nav-tabs-link-active-bg: var(--bg-body),
+    --nav-tabs-link-active-border-color: var(--border-color) var(--border-color) var(--bg-body),
+  ),
+  $nav-tabs-tokens
+);
+// scss-docs-end nav-tabs-tokens
+
+$nav-pills-tokens: () !default;
+
+// scss-docs-start nav-pills-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$nav-pills-tokens: defaults(
+  (
+    --nav-pills-bg: var(--bg-1),
+    --nav-pills-padding: .25rem,
+    --nav-pills-border-radius: 3rem,
+    --nav-pills-link-active-color: var(--primary-contrast),
+    --nav-pills-link-active-bg: var(--primary-bg),
+    --nav-pills-link-border-radius: 3rem,
+  ),
+  $nav-pills-tokens
+);
+// scss-docs-end nav-pills-tokens
+
+$nav-underline-tokens: () !default;
+
+// scss-docs-start nav-underline-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$nav-underline-tokens: defaults(
+  (
+    --nav-gap: 1rem,
+    --nav-link-active-bg: transparent,
+    --nav-underline-border-width: .125rem,
+    --nav-underline-link-active-color: var(--fg-body),
+  ),
+  $nav-underline-tokens
+);
+// scss-docs-end nav-underline-tokens
+
+$tab-pane-tokens: () !default;
+
+// scss-docs-start tab-pane-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$tab-pane-tokens: defaults(
+  (
+    --tab-pane-transition-property: "opacity",
+    --tab-pane-transition-duration: .15s,
+    --tab-pane-transition-timing: linear,
+  ),
+  $tab-pane-tokens
+);
+// scss-docs-end tab-pane-tokens
+
+// Base class
+//
+// Kickstart any navigation component with a set of style resets. Works with
+// `<nav>`s, `<ul>`s or `<ol>`s.
+
+@layer components {
+  .nav {
+    @include tokens($nav-tokens);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nav-gap);
+    padding-inline-start: 0;
+    margin-bottom: 0;
+    list-style-type: "";
+  }
+
+  .nav-item {
+    display: flex;
+  }
+
+  .nav-link {
+    display: flex;
+    gap: var(--nav-link-gap);
+    align-items: var(--nav-link-align);
+    justify-content: var(--nav-link-justify);
+    padding: var(--nav-link-padding-y) var(--nav-link-padding-x);
+    font-weight: var(--nav-link-font-weight);
+    color: var(--theme-fg, var(--nav-link-color));
+    text-decoration: none;
+    white-space: nowrap;
+    background: none;
+    border: var(--nav-link-border-width) solid transparent;
+    @include border-radius(var(--radius-5));
+    @include transition-props(
+      var(--nav-link-transition-property),
+      var(--nav-link-transition-duration),
+      var(--nav-link-transition-timing)
+    );
+
+    &:hover,
+    &:focus {
+      color: var(--theme-fg-emphasis, var(--nav-link-hover-color));
+      background-color: var(--theme-bg-muted, var(--nav-link-hover-bg));
+    }
+
+    &:focus-visible {
+      --focus-ring-offset: 1px;
+      color: var(--theme-fg-emphasis, var(--nav-link-hover-color));
+      @include focus-ring(true);
+    }
+
+    &.active,
+    &:active {
+      color: var(--theme-fg, var(--nav-link-active-color));
+      background-color: var(--theme-bg-subtle, var(--nav-link-active-bg));
+    }
+
+    // Disabled state lightens text
+    &.disabled,
+    &:disabled {
+      color: var(--nav-link-disabled-color);
+      pointer-events: none;
+      cursor: default;
+    }
+  }
+
+  //
+  // Tabs
+  //
+
+  .nav-tabs {
+    // scss-docs-start nav-tabs-css-vars
+    @include tokens($nav-tabs-tokens);
+    // scss-docs-end nav-tabs-css-vars
+
+    box-shadow: inset 0 calc(-1 * var(--nav-tabs-border-width)) 0 var(--nav-tabs-border-color);
+
+    .nav-link {
+      border: var(--nav-tabs-border-width) solid transparent;
+      border-bottom-color: var(--nav-tabs-border-color);
+      @include border-radius(var(--nav-tabs-border-radius));
+      @include border-bottom-radius(0);
+
+      &:hover {
+        // Prevents active .nav-link tab overlapping focus outline of previous/next .nav-link
+        isolation: isolate;
+        border-color: var(--nav-tabs-link-hover-border-color);
+        border-bottom-color: var(--nav-tabs-border-color);
+      }
+    }
+
+    .nav-link.active,
+    .nav-item.show .nav-link {
+      color: var(--nav-tabs-link-active-color);
+      background-color: var(--nav-tabs-link-active-bg);
+      border-color: var(--nav-tabs-link-active-border-color);
+      border-bottom-color: var(--nav-tabs-link-active-bg);
+    }
+
+    .menu {
+      margin-top: calc(-1 * var(--nav-tabs-border-width));
+      @include border-top-radius(0);
+    }
+  }
+
+  //
+  // Pills
+  //
+
+  .nav-pills {
+    @include tokens($nav-pills-tokens);
+
+    display: inline-flex;
+    padding: var(--nav-pills-padding);
+    background-color: var(--nav-pills-bg);
+    @include border-radius(var(--nav-pills-border-radius));
+
+    .nav-link {
+      @include border-radius(var(--nav-pills-link-border-radius));
+    }
+
+    .nav-link.active,
+    .show > .nav-link {
+      color: var(--theme-contrast, var(--nav-pills-link-active-color));
+      @include gradient-bg(var(--theme-bg, var(--nav-pills-link-active-bg)));
+    }
+  }
+
+  .nav-pills-vertical {
+    flex-direction: column;
+    align-items: stretch;
+
+    .nav-item,
+    .nav-link {
+      width: 100%;
+    }
+  }
+
+  //
+  // Underline
+  //
+
+  .nav-underline {
+    // scss-docs-start nav-underline-css-vars
+    @include tokens($nav-underline-tokens);
+    // scss-docs-end nav-underline-css-vars
+
+    .nav-link {
+      padding-inline: 0;
+      border: 0;
+      border-block-end: var(--nav-underline-border-width) solid transparent;
+      @include border-radius(0);
+
+      &:hover,
+      &:focus {
+        background-color: transparent;
+        border-block-end-color: currentcolor;
+      }
+    }
+
+    .nav-link.active,
+    .show > .nav-link {
+      font-weight: var(--font-weight-bold);
+      color: var(--nav-underline-link-active-color);
+      border-block-end-color: currentcolor;
+    }
+  }
+
+  //
+  // Justified variants
+  //
+
+  .nav-fill {
+    display: flex;
+
+    > .nav-link,
+    .nav-item {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+  }
+
+  .nav-justified {
+    display: flex;
+
+    > .nav-link,
+    .nav-item {
+      flex-grow: 1;
+      flex-basis: 0;
+      text-align: center;
+    }
+  }
+
+  .nav-fill,
+  .nav-justified {
+    .nav-item .nav-link {
+      width: 100%; // Make sure button will grow
+    }
+  }
+
+  // Tabbable tabs
+  //
+  // Hide tabbable panes to start, show them when `.active`
+
+  .tab-content {
+    > .tab-pane {
+      @include tokens($tab-pane-tokens);
+
+      display: none;
+
+      // The pane fades in on its own, from the starting state below. Only the
+      // entry animates: two in-flow panes cannot cross-fade without stacking,
+      // so the outgoing pane leaves at once. Add .tab-pane-instant to skip it.
+      &:not(.tab-pane-instant) {
+        @include transition-props(
+          var(--tab-pane-transition-property),
+          var(--tab-pane-transition-duration),
+          var(--tab-pane-transition-timing)
+        );
+      }
+    }
+    > .active {
+      display: block;
+    }
+  }
+
+  // The pane is not rendered before .active lands, so the fade-in needs an
+  // explicit starting state.
+  @starting-style {
+    .tab-content > .tab-pane:not(.tab-pane-instant).active {
+      opacity: 0;
+    }
+  }
+}
+
+
+
+--- File: js/src/alert.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap alert.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler from './dom/event-handler.js'
+import { enableDismissTrigger } from './util/component-functions.js'
+import { getTransitionDurationFromElement } from './util/index.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'alert'
+const DATA_KEY = 'bs.alert'
+const EVENT_KEY = `.${DATA_KEY}`
+
+const EVENT_CLOSE = `close${EVENT_KEY}`
+const EVENT_CLOSED = `closed${EVENT_KEY}`
+const CLASS_NAME_HIDING = 'hiding'
+const CLASS_NAME_SHOW = 'show'
+
+/**
+ * Class definition
+ */
+
+class Alert extends BaseComponent {
+  // Getters
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  async close(): Promise<void> {
+    const closeEvent = EventHandler.trigger(this._element, EVENT_CLOSE)
+
+    if (closeEvent.defaultPrevented) {
+      return
+    }
+
+    // .hiding drives the exit transition in CSS. An alert is visible in the
+    // markup, with or without .show, so its absence cannot mark the exit.
+    this._element.classList.remove(CLASS_NAME_SHOW)
+    this._element.classList.add(CLASS_NAME_HIDING)
+
+    const isAnimated = getTransitionDurationFromElement(this._element) > 0
+    await this._queueCallback(() => this._destroyElement(), this._element, isAnimated)
+  }
+
+  // Private
+  protected _destroyElement(): void {
+    this._element.remove()
+    EventHandler.trigger(this._element, EVENT_CLOSED)
+    this.dispose()
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+enableDismissTrigger(Alert, 'close')
+
+export default Alert
+
+
+
+--- File: js/src/range.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap range.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler from './dom/event-handler.js'
+import SelectorEngine from './dom/selector-engine.js'
+import { onDocumentReady } from './util/component-functions.js'
+import type { ComponentConfig } from './util/config.js'
+
+// Future consideration: opt-in clickable labels for sparse tick presets.
+// Use real buttons with keyboard activation, visible focus, and usable targets.
+// Keep decorative ticks as the default; do not add a tab stop for every tick.
+
+/**
+ * Constants
+ */
+
+const NAME = 'range'
+const DATA_KEY = 'bs.range'
+const EVENT_KEY = `.${DATA_KEY}`
+const DATA_API_KEY = '.data-api'
+
+const EVENT_CHANGED = `changed${EVENT_KEY}`
+const EVENT_DOM_CONTENT_LOADED = `DOMContentLoaded${EVENT_KEY}${DATA_API_KEY}`
+
+const EVENT_INPUT = 'input'
+const EVENT_CHANGE = 'change'
+const EVENT_RESET = 'reset'
+
+const SELECTOR_RANGE = '.form-range'
+const SELECTOR_INPUT = '.form-range-input'
+
+const CLASS_NAME_BUBBLE = 'form-range-bubble'
+const CLASS_NAME_TICKS = 'form-range-ticks'
+const CLASS_NAME_TICK = 'form-range-tick'
+const CLASS_NAME_TICK_LABEL = 'form-range-tick-label'
+
+// Shipped (`--bs-`-prefixed) custom properties; the build prefixes the SCSS tokens, so the
+// plugin must write the prefixed names to interoperate with the rendered CSS.
+const PROPERTY_FILL = '--bs-range-fill'
+
+type RangeConfig = {
+  bubble: boolean | null
+  formatter: ((value: number) => string) | null
+}
+
+const Default: RangeConfig = {
+  bubble: false, // Show a value bubble above the thumb
+  formatter: null // (value) => string, for the bubble
+}
+
+const DefaultType = {
+  bubble: '(boolean|null)',
+  formatter: '(function|null)'
+}
+
+/**
+ * Class definition
+ */
+
+class Range extends BaseComponent {
+  protected declare _config: RangeConfig
+  protected declare _input: HTMLInputElement | null
+  protected declare _bubble: HTMLElement | null
+  protected declare _bubbleText: HTMLElement | null
+  protected declare _ticks: HTMLElement | null
+  protected declare _updateHandler: () => void
+  protected declare _initialConfig: Partial<RangeConfig>
+  protected declare _form: HTMLFormElement | null
+  protected declare _resetHandler: (event: Event) => void
+  protected declare _resetTimeouts: Set<number>
+
+  constructor(element?: string | Element | null, config?: Partial<RangeConfig> | null) {
+    super(element, config)
+
+    // BaseComponent bails (no `_element`) when the element can't be resolved
+    if (!this._element) {
+      return
+    }
+
+    this._input = SelectorEngine.findOne<HTMLInputElement>(SELECTOR_INPUT, this._element)
+
+    if (!this._input) {
+      return
+    }
+
+    this._bubble = null
+    this._bubbleText = null
+    this._ticks = null
+    this._updateHandler = () => this._update()
+    this._initialConfig = { ...config }
+    this._form = null
+    this._resetTimeouts = new Set()
+    this._resetHandler = event => {
+      // Native reset restores values after dispatching the reset event.
+      const timeout = window.setTimeout(() => {
+        this._resetTimeouts.delete(timeout)
+        if (!event.defaultPrevented) {
+          this._update()
+        }
+      }, 0)
+      this._resetTimeouts.add(timeout)
+    }
+
+    this._syncBubble()
+    this._syncForm()
+
+    this._createTicks()
+    this._addEventListeners()
+    this._update()
+  }
+
+  // Getters
+  static override get Default(): RangeConfig {
+    return Default
+  }
+
+  static override get DefaultType(): Record<string, string> {
+    return DefaultType
+  }
+
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  update(): void {
+    if (!this._input) {
+      return
+    }
+
+    this._config = this._getConfig(this._initialConfig) as RangeConfig
+    this._syncBubble()
+    this._ticks?.remove()
+    this._ticks = null
+    this._createTicks()
+    this._syncForm()
+    this._update()
+  }
+
+  override dispose(): void {
+    EventHandler.off(this._input, EVENT_INPUT, this._updateHandler)
+    EventHandler.off(this._input, EVENT_CHANGE, this._updateHandler)
+
+    EventHandler.off(this._form, EVENT_RESET, this._resetHandler)
+    this._resetTimeouts?.forEach(timeout => clearTimeout(timeout))
+
+    this._bubble?.remove()
+    this._ticks?.remove()
+
+    super.dispose()
+  }
+
+  // Private
+  protected override _configAfterMerge(config: ComponentConfig): ComponentConfig {
+    // A bare `data-bs-bubble` attribute normalizes to `null`; treat it as enabled
+    if (config.bubble === null) {
+      config.bubble = true
+    }
+
+    return config
+  }
+
+  protected _syncBubble(): void {
+    if (this._config.bubble) {
+      if (!this._bubble) {
+        this._createBubble()
+      }
+    } else {
+      this._bubble?.remove()
+      this._bubble = null
+      this._bubbleText = null
+    }
+  }
+
+  protected _syncForm(): void {
+    const { form } = this._input!
+    if (form === this._form) {
+      return
+    }
+
+    EventHandler.off(this._form, EVENT_RESET, this._resetHandler)
+    this._resetTimeouts.forEach(timeout => clearTimeout(timeout))
+    this._resetTimeouts.clear()
+    this._form = form
+    EventHandler.on(this._form, EVENT_RESET, this._resetHandler)
+  }
+
+  protected _addEventListeners(): void {
+    EventHandler.on(this._input, EVENT_INPUT, this._updateHandler)
+    EventHandler.on(this._input, EVENT_CHANGE, this._updateHandler)
+  }
+
+  protected _min(): number {
+    return this._input!.min === '' ? 0 : Number.parseFloat(this._input!.min)
+  }
+
+  protected _max(): number {
+    return this._input!.max === '' ? 100 : Number.parseFloat(this._input!.max)
+  }
+
+  protected _value(): number {
+    return Number.parseFloat(this._input!.value)
+  }
+
+  protected _ratio(): number {
+    const span = this._max() - this._min()
+    return span > 0 ? (this._value() - this._min()) / span : 0
+  }
+
+  protected _update(): void {
+    // The fill ratio drives the track gradient and the bubble/tick positions, all in CSS
+    this._element.style.setProperty(PROPERTY_FILL, `${this._ratio()}`)
+
+    if (this._bubbleText) {
+      this._bubbleText.textContent = this._format(this._value())
+    }
+
+    EventHandler.trigger(this._input, EVENT_CHANGED, { value: this._value() })
+  }
+
+  protected _format(value: number): string {
+    return typeof this._config.formatter === 'function' ? this._config.formatter(value) : String(value)
+  }
+
+  protected _createBubble(): void {
+    // Reuse the tooltip markup so we don't duplicate the pill and arrow styles
+    this._bubble = document.createElement('div')
+    this._bubble.className = `${CLASS_NAME_BUBBLE} tooltip bs-tooltip-top show`
+    this._bubble.setAttribute('aria-hidden', 'true')
+
+    // Match the Tooltip template's block-level markup: `.tooltip-inner` has no `display` rule,
+    // so an inline `<span>` would let its padding bleed outside the bubble and clip the arrow.
+    const arrow = document.createElement('div')
+    arrow.className = 'tooltip-arrow'
+    this._bubbleText = document.createElement('div')
+    this._bubbleText.className = 'tooltip-inner'
+    this._bubble.append(arrow, this._bubbleText)
+
+    this._input!.insertAdjacentElement('afterend', this._bubble)
+  }
+
+  protected _createTicks(): void {
+    const listId = this._input!.getAttribute('list')
+    const datalist = listId ? document.getElementById(listId) : null
+
+    if (!datalist) {
+      return
+    }
+
+    const min = this._min()
+    const span = this._max() - min || 1
+
+    const points = []
+    for (const option of SelectorEngine.find<HTMLOptionElement>('option', datalist)) {
+      const value = Number.parseFloat(option.value)
+
+      if (!Number.isNaN(value)) {
+        // Clamp to [0, 1] so out-of-range options can't produce negative `fr` tracks
+        const ratio = Math.min(Math.max((value - min) / span, 0), 1)
+        points.push({ ratio, label: option.label })
+      }
+    }
+
+    if (points.length === 0) {
+      return
+    }
+
+    points.sort((a, b) => a.ratio - b.ratio)
+
+    this._ticks = document.createElement('div')
+    this._ticks.className = CLASS_NAME_TICKS
+    this._ticks.setAttribute('aria-hidden', 'true')
+
+    // Columns are the gaps between 0, each tick, and 1, so every tick lands on a grid line
+    const stops = [0, ...points.map(point => point.ratio), 1]
+    this._ticks.style.gridTemplateColumns = stops.slice(1).map((stop, index) => `${stop - stops[index]}fr`).join(' ')
+
+    for (const [index, point] of points.entries()) {
+      const tick = document.createElement('span')
+      tick.className = CLASS_NAME_TICK
+      tick.style.gridColumnStart = `${index + 2}`
+
+      if (point.label) {
+        const label = document.createElement('span')
+        label.className = CLASS_NAME_TICK_LABEL
+        label.textContent = point.label
+        tick.append(label)
+      }
+
+      this._ticks.append(tick)
+    }
+
+    this._element.append(this._ticks)
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+onDocumentReady(EVENT_DOM_CONTENT_LOADED, () => {
+  for (const element of SelectorEngine.find(SELECTOR_RANGE)) {
+    Range.getOrCreateInstance(element)
+  }
+})
+
+export default Range
+export type { RangeConfig }
+
+
+
+--- File: js/src/toast.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap toast.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler, { type BootstrapEvent } from './dom/event-handler.js'
+import { enableDismissTrigger } from './util/component-functions.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'toast'
+const DATA_KEY = 'bs.toast'
+const EVENT_KEY = `.${DATA_KEY}`
+
+const EVENT_MOUSEOVER = `mouseover${EVENT_KEY}`
+const EVENT_MOUSEOUT = `mouseout${EVENT_KEY}`
+const EVENT_FOCUSIN = `focusin${EVENT_KEY}`
+const EVENT_FOCUSOUT = `focusout${EVENT_KEY}`
+const EVENT_HIDE = `hide${EVENT_KEY}`
+const EVENT_HIDDEN = `hidden${EVENT_KEY}`
+const EVENT_SHOW = `show${EVENT_KEY}`
+const EVENT_SHOWN = `shown${EVENT_KEY}`
+
+const CLASS_NAME_INSTANT = 'toast-instant'
+const CLASS_NAME_SHOW = 'show'
+
+type ToastConfig = {
+  autohide: boolean
+  delay: number
+}
+
+const DefaultType = {
+  autohide: 'boolean',
+  delay: 'number'
+}
+
+const Default: ToastConfig = {
+  autohide: true,
+  delay: 5000
+}
+
+/**
+ * Class definition
+ */
+
+class Toast extends BaseComponent {
+  protected declare _config: ToastConfig
+  protected declare _timeout: number | null
+  protected declare _hasMouseInteraction: boolean
+  protected declare _hasKeyboardInteraction: boolean
+
+  constructor(element?: string | Element | null, config?: Partial<ToastConfig> | null) {
+    super(element, config)
+
+    this._timeout = null
+    this._hasMouseInteraction = false
+    this._hasKeyboardInteraction = false
+    this._setListeners()
+  }
+
+  // Getters
+  static override get Default(): ToastConfig {
+    return Default
+  }
+
+  static override get DefaultType(): Record<string, string> {
+    return DefaultType
+  }
+
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  async show(): Promise<void> {
+    const showEvent = EventHandler.trigger(this._element, EVENT_SHOW)
+
+    if (showEvent.defaultPrevented) {
+      return
+    }
+
+    this._clearTimeout()
+
+    const complete = () => {
+      EventHandler.trigger(this._element, EVENT_SHOWN)
+
+      this._maybeScheduleHide()
+    }
+
+    this._element.classList.add(CLASS_NAME_SHOW)
+
+    await this._queueCallback(complete, this._element, this._isAnimated())
+  }
+
+  async hide(): Promise<void> {
+    if (!this.isShown()) {
+      return
+    }
+
+    const hideEvent = EventHandler.trigger(this._element, EVENT_HIDE)
+
+    if (hideEvent.defaultPrevented) {
+      return
+    }
+
+    const complete = () => {
+      EventHandler.trigger(this._element, EVENT_HIDDEN)
+    }
+
+    // Removing .show starts the fade-out. The discrete `display` transition
+    // keeps the toast laid out until the fade finishes.
+    this._element.classList.remove(CLASS_NAME_SHOW)
+    await this._queueCallback(complete, this._element, this._isAnimated())
+  }
+
+  override dispose(): void {
+    this._clearTimeout()
+
+    if (this.isShown()) {
+      this._element.classList.remove(CLASS_NAME_SHOW)
+    }
+
+    super.dispose()
+  }
+
+  isShown(): boolean {
+    return this._element.classList.contains(CLASS_NAME_SHOW)
+  }
+
+  // Private
+  protected _isAnimated(): boolean {
+    return !this._element.classList.contains(CLASS_NAME_INSTANT)
+  }
+
+  protected _maybeScheduleHide(): void {
+    if (!this._config.autohide) {
+      return
+    }
+
+    if (this._hasMouseInteraction || this._hasKeyboardInteraction) {
+      return
+    }
+
+    this._timeout = setTimeout(() => {
+      this.hide()
+    }, this._config.delay)
+  }
+
+  protected _onInteraction(event: BootstrapEvent, isInteracting: boolean): void {
+    switch (event.type) {
+      case 'mouseover':
+      case 'mouseout': {
+        this._hasMouseInteraction = isInteracting
+        break
+      }
+
+      case 'focusin':
+      case 'focusout': {
+        this._hasKeyboardInteraction = isInteracting
+        break
+      }
+
+      default: {
+        break
+      }
+    }
+
+    if (isInteracting) {
+      this._clearTimeout()
+      return
+    }
+
+    const nextElement = event.relatedTarget
+    if (this._element === nextElement || this._element.contains(nextElement)) {
+      return
+    }
+
+    this._maybeScheduleHide()
+  }
+
+  protected _setListeners(): void {
+    EventHandler.on(this._element, EVENT_MOUSEOVER, event => this._onInteraction(event, true))
+    EventHandler.on(this._element, EVENT_MOUSEOUT, event => this._onInteraction(event, false))
+    EventHandler.on(this._element, EVENT_FOCUSIN, event => this._onInteraction(event, true))
+    EventHandler.on(this._element, EVENT_FOCUSOUT, event => this._onInteraction(event, false))
+  }
+
+  protected _clearTimeout(): void {
+    clearTimeout(this._timeout!)
+    this._timeout = null
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+enableDismissTrigger(Toast)
+
+export default Toast
+export type { ToastConfig }
+
+
+
+--- File: scss/_card.scss ---
+@use "config" as *;
+@use "functions" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/box-shadow" as *;
+@use "mixins/tokens" as *;
+@use "layout/breakpoints" as *;
+
+$card-tokens: () !default;
+
+// scss-docs-start card-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$card-tokens: defaults(
+  (
+    --card-spacer-y: var(--spacer-6),
+    --card-spacer-x: var(--spacer-6),
+    --card-subtitle-color: inherit,
+    --card-border-width: var(--border-width),
+    --card-border-color: var(--border-color),
+    --card-border-radius: var(--radius-7),
+    --card-box-shadow: none,
+    --card-inner-border-radius: calc(var(--card-border-radius) - var(--border-width)),
+    --card-cap-padding-y: var(--spacer-3),
+    --card-cap-padding-x: var(--spacer-5),
+    --card-cap-bg: var(--bg-1),
+    --card-cap-color: inherit,
+    --card-height: auto,
+    --card-color: inherit,
+    --card-bg: var(--bg-body),
+    --card-img-overlay-padding: var(--card-spacer-y),
+    --card-group-margin: #{$grid-gutter-x * .5},
+    --card-body-gap: calc(var(--card-spacer-y) * .5),
+  ),
+  $card-tokens
+);
+// scss-docs-end card-tokens
+
+@layer components {
+  .card {
+    @include tokens($card-tokens);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0; // See https://github.com/twbs/bootstrap/pull/22740#issuecomment-305868106
+    height: var(--card-height);
+    color: var(--fg-body);
+    word-wrap: break-word;
+    background-color: var(--card-bg);
+    border: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+    @include border-radius(var(--card-border-radius));
+    @include box-shadow(var(--card-box-shadow));
+
+    > hr {
+      margin-inline: 0;
+    }
+
+    // Horizontal seams between stacked sections. Header and footer already
+    // draw their own divider, so they are left out of the preceding-sibling
+    // list to avoid a doubled line.
+    > :is(.card-img-top, .card-img-bottom, .card-body, .list-group) {
+      + :is(.card-body, .card-img-bottom, .list-group) {
+        border-block-start: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+      }
+    }
+
+    // Flush lists zero their own radius; restore the inner card radius when
+    // the list sits on a rounded card edge so items inherit the curve.
+    > .list-group {
+      &:first-child {
+        @include border-top-radius(var(--card-inner-border-radius));
+      }
+
+      &:last-child {
+        @include border-bottom-radius(var(--card-inner-border-radius));
+      }
+    }
+  }
+
+  .card-body {
+    display: flex;
+    // Enable `flex-grow: 1` for decks and groups so that card blocks take up
+    // as much space as possible, ensuring footers are aligned to the bottom.
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--card-body-gap);
+    align-items: stretch;
+    padding: var(--card-spacer-y) var(--card-spacer-x);
+    color: var(--card-color);
+
+    > * {
+      margin-block: 0;
+    }
+
+    > [class*="btn-"] {
+      align-self: start;
+    }
+  }
+
+
+  .card-subtitle {
+    margin-top: calc(var(--card-body-gap) * -.5);
+    color: var(--card-subtitle-color);
+  }
+
+  .card-header {
+    display: flex;
+    flex-direction: column;
+    padding: var(--card-cap-padding-y) var(--card-cap-padding-x);
+    margin-bottom: 0; // Removes the default margin-bottom of <hN>
+    color: var(--theme-contrast, var(--card-cap-color));
+    background-color: var(--theme-bg, var(--card-cap-bg));
+    border-bottom: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+
+    &:first-child {
+      @include border-radius(var(--card-inner-border-radius) var(--card-inner-border-radius) 0 0);
+    }
+  }
+
+  .card-footer {
+    padding: var(--card-cap-padding-y) var(--card-cap-padding-x);
+    color: var(--card-cap-color);
+    background-color: var(--theme-bg, var(--card-cap-bg));
+    border-top: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+
+    &:last-child {
+      @include border-radius(0 0 var(--card-inner-border-radius) var(--card-inner-border-radius));
+    }
+  }
+
+  .card-translucent {
+    background-color: color-mix(in oklch, var(--card-bg) 80%, transparent);
+    backdrop-filter: blur(5px) saturate(180%);
+
+    .card-header,
+    .card-footer {
+      background-color: color-mix(in oklch, var(--card-cap-bg) 60%, transparent);
+    }
+  }
+
+  .card-subtle {
+    border-color: var(--theme-border, var(--card-border-color));
+
+    .card-header {
+      color: var(--theme-fg-emphasis, currentcolor);
+      background-color: var(--theme-bg-subtle, var(--card-cap-bg));
+      border-color: var(--theme-border, var(--card-border-color));
+    }
+
+    .card-footer {
+      color: var(--theme-fg-emphasis, currentcolor);
+      background-color: var(--theme-bg-subtle, var(--card-cap-bg));
+      border-color: var(--theme-border, var(--card-border-color));
+    }
+
+    > :is(.card-body, .list-group) {
+      border-color: var(--theme-border, var(--card-border-color));
+    }
+  }
+
+  //
+  // Header navs
+  //
+
+  // Combined selector because of specificity match with `.nav` base class
+  .nav.card-header-tabs {
+    margin-inline: calc(-.5 * var(--card-cap-padding-x));
+    margin-bottom: calc(-1 * var(--card-cap-padding-y) - var(--nav-tabs-border-width));
+    border-block-end: 0;
+
+    .nav-link.active {
+      background-color: var(--card-bg);
+      border-block-end-color: var(--card-bg);
+    }
+  }
+
+  // Card image
+  .card-img-overlay {
+    position: absolute;
+    inset: 0;
+    padding: var(--card-img-overlay-padding);
+    @include border-radius(var(--card-inner-border-radius));
+  }
+
+  .card-img,
+  .card-img-top,
+  .card-img-bottom {
+    width: 100%; // Required because we use flexbox and this inherently applies align-self: stretch
+  }
+
+  .card-img {
+    @include border-radius(var(--radius-5));
+    outline: var(--card-border-width) solid var(--card-border-color);
+    outline-offset: calc(var(--card-border-width) * -1);
+  }
+
+  .card-img-top {
+    @include border-top-radius(var(--card-inner-border-radius));
+  }
+
+  .card-img-bottom {
+    @include border-bottom-radius(var(--card-inner-border-radius));
+  }
+
+  .card-row {
+    flex-direction: row;
+
+    > :is(.card-img-start, .card-img-end, .card-body, .list-group) {
+      + :is(.card-body, .card-img-end, .list-group) {
+        border-block-start: 0;
+        border-inline-start: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
+      }
+    }
+
+    > .list-group {
+      &:first-child {
+        @include border-start-radius(var(--card-inner-border-radius));
+      }
+
+      &:last-child {
+        @include border-end-radius(var(--card-inner-border-radius));
+      }
+    }
+  }
+
+  .card-img-start {
+    @include border-start-radius(var(--card-inner-border-radius));
+  }
+
+  .card-img-end {
+    @include border-end-radius(var(--card-inner-border-radius));
+  }
+
+  //
+  // Card groups
+  //
+
+  // Card groups lay out their cards in a row using a container query, so wrap the
+  // group in a query container (e.g., the `.contains-inline` utility) for the row
+  // layout to take effect. Without a query container the cards remain stacked.
+  .card-group {
+    // The child selector allows nested `.card` within `.card-group`
+    // to display properly.
+    > .card {
+      margin-bottom: var(--card-group-margin);
+    }
+
+    @include container-breakpoint-up(sm) {
+      display: flex;
+      flex-flow: row wrap;
+      // The child selector allows nested `.card` within `.card-group`
+      // to display properly.
+      > .card {
+        flex: 1 0 0;
+        margin-bottom: 0;
+
+        + .card {
+          border-inline-start-width: 0;
+        }
+
+        // Handle rounded corners
+        @if $enable-rounded {
+          &:not(:last-child) {
+            @include border-end-radius(0);
+
+            > .card-img-top,
+            > .card-header,
+            > .list-group {
+              border-start-end-radius: 0;
+            }
+            > .card-img-bottom,
+            > .card-footer,
+            > .list-group {
+              border-end-end-radius: 0;
+            }
+          }
+
+          &:not(:first-child) {
+            @include border-start-radius(0);
+
+            > .card-img-top,
+            > .card-header,
+            > .list-group {
+              border-start-start-radius: 0;
+            }
+            > .card-img-bottom,
+            > .card-footer,
+            > .list-group {
+              border-end-start-radius: 0;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+
+
+--- File: scss/_chip.scss ---
+@use "functions" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/focus-ring" as *;
+@use "mixins/tokens" as *;
+
+$chip-tokens: () !default;
+
+// stylelint-disable custom-property-no-missing-var-function
+// scss-docs-start chip-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$chip-tokens: defaults(
+  (
+    --chip-height: 1.75rem,
+    --chip-padding-x: .625rem,
+    --chip-gap: .3125rem,
+    --chip-border-radius: var(--radius-pill),
+    --chip-img-size: 1.25rem,
+    --chip-icon-size: 1rem,
+    --chip-dismiss-size: 1rem,
+    --chip-dismiss-opacity: .65,
+    --chip-dismiss-hover-opacity: 1,
+    --chip-color: var(--theme-fg, var(--fg-body)),
+    --chip-bg: var(--theme-bg-subtle, var(--bg-2)),
+    --chip-border-color: transparent,
+    --chip-selected-color: var(--theme-contrast, var(--primary-contrast)),
+    --chip-selected-bg: var(--theme-bg, var(--primary-bg)),
+    --chip-selected-border-color: var(--theme-bg, var(--primary-bg)),
+  ),
+  $chip-tokens
+);
+// scss-docs-end chip-tokens
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  .chip {
+    @include tokens($chip-tokens);
+
+    display: inline-flex;
+    gap: var(--chip-gap);
+    align-items: center;
+    height: var(--chip-height);
+    padding-inline: var(--chip-padding-x);
+    font-size: var(--chip-font-size, var(--font-size-sm));
+    font-weight: var(--chip-font-weight, var(--font-weight-normal));
+    line-height: var(--chip-line-height, 1.25rem);
+    color: var(--chip-color);
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    background-color: var(--chip-bg);
+    border: var(--border-width) solid var(--chip-border-color);
+    @include border-radius(var(--chip-border-radius));
+
+    &:focus-visible {
+      @include focus-ring(false, var(--theme-focus-ring, var(--focus-ring-color)));
+    }
+
+    &.active {
+      --chip-color: var(--chip-selected-color);
+      --chip-bg: var(--chip-selected-bg);
+      --chip-border-color: var(--chip-selected-border-color);
+    }
+
+    &:is(:any-link, button, [role="button"], [role="link"]):not(:disabled, .disabled, [aria-disabled="true"]),
+    :is(:any-link, button, [role="button"], [role="link"]):not(:disabled, .disabled, [aria-disabled="true"]) &,
+    .combobox-control > & {
+      cursor: pointer;
+
+      &:hover {
+        --chip-bg: var(--theme-bg-muted, var(--bg-3));
+      }
+
+      &.active:hover {
+        --chip-bg: var(--chip-selected-bg);
+        opacity: .9;
+      }
+    }
+
+    &.disabled,
+    &:disabled {
+      pointer-events: none;
+      opacity: var(--control-disabled-opacity);
+    }
+  }
+
+  .chip-img {
+    width: var(--chip-img-size);
+    height: var(--chip-img-size);
+    @include border-radius(50%);
+
+    &:first-child {
+      margin-inline-start: -.375rem;
+    }
+  }
+
+  // Chip icon (left side)
+  .chip-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: calc(var(--chip-gap) * -.25);
+
+    > svg {
+      display: block; // Prevents baseline alignment issues
+      width: var(--chip-icon-size);
+      height: var(--chip-icon-size);
+    }
+
+    > img {
+      width: var(--chip-icon-size);
+      height: var(--chip-icon-size);
+      object-fit: cover;
+      @include border-radius(50%);
+    }
+  }
+
+  // Dismiss button (right side)
+  .chip-dismiss {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--chip-dismiss-size);
+    height: var(--chip-dismiss-size);
+    padding: 0;
+    margin-inline-end: calc(var(--chip-padding-x) * -.25);
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    opacity: var(--chip-dismiss-opacity);
+
+    &:hover {
+      opacity: var(--chip-dismiss-hover-opacity);
+    }
+
+    &:focus-visible {
+      outline: 0;
+      opacity: 1;
+      @include focus-ring(false, var(--theme-focus-ring, var(--focus-ring-color)));
+    }
+
+    > svg {
+      display: block; // Prevents baseline alignment issues
+      width: var(--chip-dismiss-size);
+      height: var(--chip-dismiss-size);
+    }
+  }
+}
+
+
+
+--- File: scss/_menu.scss ---
+@use "sass:map";
+@use "config" as *;
+@use "functions" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/box-shadow" as *;
+@use "mixins/forced-colors" as *;
+@use "mixins/tokens" as *;
+@use "mixins/transition" as *;
+
+// stylelint-disable scss/dollar-variable-default, custom-property-no-missing-var-function
+$menu-tokens: () !default;
+
+// scss-docs-start menu-tokens
+$menu-tokens: defaults(
+  (
+    --menu-zindex: var(--z-menu),
+    --menu-gap: .125rem,
+    --menu-min-width: 10rem,
+    --menu-padding-x: .25rem,
+    --menu-padding-y: .25rem,
+    --menu-spacer: .125rem,
+    --menu-font-size: var(--font-size-sm),
+    --menu-color: var(--fg-body),
+    --menu-bg: var(--bg-body),
+    // --menu-border-color: var(--border-color-translucent),
+    // --menu-border-radius: var(--radius-7),
+    // --menu-border-width: var(--border-width),
+    --menu-box-shadow: var(--box-shadow-lg),
+    // --menu-max-height: none,
+    --menu-divider-bg: var(--border-color-translucent),
+    --menu-divider-margin-y: .125rem,
+    --menu-divider-margin-x: .25rem,
+    --menu-item-color: var(--menu-color, var(--fg-body)),
+    --menu-item-hover-color: var(--menu-color, var(--fg-body)),
+    --menu-item-hover-bg: var(--bg-1),
+    --menu-item-focus-color: light-dark(var(--white), var(--gray-900)),
+    --menu-item-focus-bg: light-dark(var(--gray-700), var(--gray-200)),
+    --menu-item-active-color: var(--primary-contrast),
+    --menu-item-active-bg: var(--primary-bg),
+    --menu-item-disabled-color: var(--fg-3),
+    --menu-item-gap: .5rem,
+    --menu-item-padding-x: .75rem,
+    --menu-item-padding-y: .25rem,
+    --menu-item-border-radius: var(--radius-5),
+    --menu-icon-size: 1rem,
+    --menu-description-font-size: var(--font-size-xs),
+    --menu-check-color: currentcolor,
+    --menu-header-color: var(--fg-3),
+    --menu-header-padding-x: .75rem,
+    --menu-header-padding-y: .25rem,
+    --menu-transition-property: "opacity, transform, display",
+    --menu-transition-duration: .15s,
+    --menu-transition-timing: var(--transition-timing-overlay),
+  ),
+  $menu-tokens
+);
+// scss-docs-end menu-tokens
+
+// stylelint-enable custom-property-no-missing-var-function, scss/dollar-variable-default
+
+@mixin stacked-menu($selector) {
+  #{$selector} {
+    // The Menu plugin reads the same property in Sass and built CSS.
+    --bs-menu-stack-submenus: 1;
+
+    .menu-back {
+      display: block;
+    }
+
+    &:has(> .submenu.show > .menu.show) > :not(.submenu.show),
+    .menu:has(> .submenu.show > .menu.show) > :not(.submenu.show),
+    .submenu.show:has(> .menu.show) > .menu-item {
+      display: none;
+    }
+
+    .submenu > .menu {
+      position: static !important; // stylelint-disable-line declaration-no-important -- Override the inline position.
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      @include transition(none);
+    }
+  }
+}
+
+@layer components {
+  .menu {
+    @include tokens($menu-tokens);
+
+    --bs-menu-available-width: initial;
+    --bs-menu-available-height: initial;
+
+    position: absolute;
+    z-index: var(--menu-zindex);
+    display: none;
+    flex-direction: column;
+    gap: var(--menu-gap);
+    min-width: min(var(--menu-min-width), var(--bs-menu-available-width, calc(100dvw - 1rem)));
+    max-width: var(--bs-menu-available-width, calc(100dvw - 1rem));
+    max-height: min(var(--menu-max-height, 100dvh), var(--bs-menu-available-height, 100dvh));
+    padding: var(--menu-padding-y) var(--menu-padding-x);
+    margin: 0;
+    overflow-y: var(--menu-overflow-y, initial);
+    overscroll-behavior: contain;
+    font-size: var(--menu-font-size);
+    color: var(--menu-color);
+    text-align: start;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    list-style-type: "";
+    background-color: var(--menu-bg);
+    background-clip: padding-box;
+    border: var(--menu-border-width, var(--border-width)) solid var(--menu-border-color, var(--border-color-translucent));
+    @include border-radius(var(--menu-border-radius, var(--radius-7)));
+    @include box-shadow(var(--menu-box-shadow));
+    opacity: 0;
+    transform: scale(.95);
+    transform-origin: top left;
+
+    &[data-bs-placement^="top"] {
+      transform-origin: bottom left;
+    }
+
+    &[data-bs-placement="bottom"] {
+      transform-origin: top center;
+    }
+
+    &[data-bs-placement="top"] {
+      transform-origin: bottom center;
+    }
+
+    &[data-bs-placement="bottom-end"] {
+      transform-origin: top right;
+    }
+
+    &[data-bs-placement="top-end"] {
+      transform-origin: bottom right;
+    }
+
+    &[data-bs-placement^="left"] {
+      transform-origin: top right;
+    }
+
+    // `display` transitions discretely so the menu stays laid out until the
+    // fade-out finishes. Keep it in --menu-transition-property when you
+    // override the list.
+    @include transition-props(
+      var(--menu-transition-property),
+      var(--menu-transition-duration),
+      var(--menu-transition-timing),
+      allow-discrete
+    );
+
+    &.show {
+      display: flex;
+      opacity: 1;
+      transform: none;
+    }
+
+    &[data-bs-menu-constrained] {
+      overflow-y: var(--menu-overflow-y, auto);
+    }
+
+    > * {
+      flex-shrink: 0;
+    }
+  }
+
+  @starting-style {
+    .menu.show {
+      opacity: 0;
+      transform: scale(.95);
+    }
+  }
+
+  .menu-scrollable {
+    --menu-max-height: 80dvh;
+    --menu-overflow-y: auto;
+  }
+
+  .menu-translucent {
+    --menu-item-hover-bg-light: color-mix(in oklch, var(--bg-1) 90%, transparent);
+    --menu-item-hover-bg-dark: color-mix(in oklch, var(--bg-1) 80%, transparent);
+
+    --menu-item-active-bg-light: color-mix(in oklch, var(--primary-bg) 80%, transparent);
+    --menu-item-active-bg-dark: color-mix(in oklch, var(--primary-bg) 70%, transparent);
+
+    --menu-item-active-bg: light-dark(var(--menu-item-active-bg-light), var(--menu-item-active-bg-dark));
+    --menu-item-hover-bg: light-dark(var(--menu-item-hover-bg-light), var(--menu-item-hover-bg-dark));
+
+    background-color: color-mix(in oklch, var(--menu-bg) 80%, transparent);
+    backdrop-filter: blur(5px) saturate(180%);
+  }
+
+  .menu-divider {
+    height: 0;
+    margin: var(--menu-divider-margin-y) var(--menu-divider-margin-x);
+    overflow: hidden;
+    border-block-start: 1px solid var(--menu-divider-bg);
+    opacity: 1;
+  }
+
+  .menu-item {
+    display: flex;
+    gap: var(--menu-item-gap);
+    align-items: center;
+    width: 100%;
+    padding: var(--menu-item-padding-y) var(--menu-item-padding-x);
+    font-weight: var(--menu-item-font-weight, var(--font-weight-normal));
+    color: var(--theme-fg, var(--menu-item-color));
+    text-align: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    background-color: transparent;
+    border: 0;
+    outline: 0;
+    @include border-radius(var(--menu-item-border-radius, 0));
+
+    &:hover {
+      color: var(--theme-fg-emphasis, var(--menu-item-hover-color));
+      background-color: var(--theme-bg-subtle, var(--menu-item-hover-bg));
+      // @include gradient-bg(var(--theme-bg-subtle, var(--menu-item-hover-bg)));
+    }
+
+    &.active,
+    &:active {
+      color: var(--theme-contrast, var(--menu-item-active-color));
+      background-color: var(--theme-bg, var(--menu-item-active-bg));
+      // @include gradient-bg(var(--theme-bg, var(--menu-item-active-bg)));
+
+      .menu-item-icon {
+        color: inherit !important; // stylelint-disable-line declaration-no-important
+      }
+    }
+
+    &:focus-visible:not(.disabled, :disabled) {
+      color: var(--menu-item-focus-color);
+      background-color: var(--menu-item-focus-bg);
+
+      // Show the focused item with the system highlight colors.
+      @include forced-colors() {
+        color: HighlightText;
+        background-color: Highlight;
+        forced-color-adjust: none;
+      }
+    }
+
+    &.selected {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    &.disabled,
+    &:disabled {
+      color: var(--menu-item-disabled-color);
+      pointer-events: none;
+      background-color: transparent;
+      // stylelint-disable-next-line scss/at-function-named-arguments
+      background-image: if(sass($enable-gradients): none; else: null);
+    }
+  }
+
+  .menu-item-icon {
+    flex-shrink: 0;
+    align-self: flex-start;
+    width: var(--menu-icon-size);
+    height: auto;
+    margin-top: .125rem;
+  }
+
+  .menu-item-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .menu-item-description {
+    font-size: var(--menu-description-font-size);
+    font-weight: var(--font-weight-normal);
+    color: color-mix(in oklch, currentcolor 65%, transparent);
+  }
+
+  .menu-item-check {
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-block-start: .125rem;
+    margin-inline-start: auto;
+    color: var(--menu-check-color);
+    visibility: hidden;
+
+    .selected > & {
+      visibility: visible;
+    }
+  }
+
+  .menu-header {
+    display: block;
+    padding: var(--menu-header-padding-y) var(--menu-header-padding-x);
+    margin-bottom: 0;
+    font-size: var(--font-size-sm);
+    color: var(--menu-header-color);
+  }
+
+  .menu-text {
+    display: block;
+    padding: var(--menu-item-padding-y) var(--menu-item-padding-x);
+    color: var(--fg-2);
+  }
+
+  // scss-docs-start submenu
+  .submenu {
+    position: relative;
+
+    > .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    > .menu-item::after {
+      display: inline-block;
+      flex-shrink: 0;
+      width: .375em;
+      height: .375em;
+      margin-inline-start: auto;
+      content: "";
+      border-color: currentcolor;
+      border-style: solid;
+      border-width: 0 .125em .125em 0;
+      transform: rotate(-45deg);
+
+      [dir="rtl"] & {
+        transform: rotate(135deg);
+      }
+    }
+
+    > .menu {
+      top: 0;
+      margin-top: calc(-1 * var(--menu-padding-y));
+    }
+
+    &:hover > .menu-item:where(:not(:focus-visible)),
+    &:focus-within > .menu-item:where(:not(:focus-visible)) {
+      color: var(--menu-item-hover-color);
+      background-color: var(--menu-item-hover-bg);
+    }
+
+    &.show > .menu-item:where(:not(:focus-visible)) {
+      color: var(--menu-item-hover-color);
+      background-color: var(--menu-item-hover-bg);
+    }
+  }
+  // scss-docs-end submenu
+
+  .menu-back {
+    display: none;
+  }
+
+  @include stacked-menu(".menu[data-bs-menu-stacked]");
+
+  @media (width < #{map.get($breakpoints, sm)}) {
+    // Keep the menu in the drawer body's scroll area.
+    :where(.drawer-body) .menu:has(> .submenu) {
+      position: static !important; // stylelint-disable-line declaration-no-important -- Override the inline position.
+      min-width: min(var(--menu-min-width), 100%);
+      max-width: 100%;
+      max-height: var(--menu-max-height, none);
+    }
+
+    @include stacked-menu(".menu");
+  }
+}
+
+
+
+--- File: scss/_root.scss ---
+@use "sass:map";
+@use "colors" as *;
+@use "config" as *;
+@use "functions" as *;
+@use "theme" as *;
+@use "mixins/tokens" as *;
+
+@layer colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities;
+
+$root-tokens: () !default;
+
+// scss-docs-start root-tokens
+// stylelint-disable @stylistic/value-list-max-empty-lines, @stylistic/function-max-empty-lines, custom-property-no-missing-var-function
+// stylelint-disable-next-line scss/dollar-variable-default
+$root-tokens: defaults(
+  (
+    --black: #{$black},
+    --white: #{$white},
+
+    --gradient: #{$gradient},
+
+    // scss-docs-start root-body-variables
+    // The stack omits system-ui. It resolves to the user interface font of the
+    // locale, which shows non-Latin text incorrectly. See twbs/bootstrap#42703.
+    --body-font-family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', 'Liberation Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
+    --body-font-size: 1rem,
+    --body-font-weight: var(--font-weight-normal),
+    --body-line-height: 1.5,
+    // scss-docs-end root-body-variables
+
+    --heading-color: inherit,
+
+    --hr-border-color: var(--border-color),
+
+    --link-color: light-dark(var(--primary-base), var(--primary-fg)),
+    --link-decoration: underline,
+    --link-underline-offset: .2em,
+    --link-hover-color: color-mix(in oklch, var(--link-color) 90%, #000),
+
+    --font-mono: "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace",
+    --code-font-size: .875em,
+    --code-color: var(--fg-2),
+
+    // scss-docs-start root-border-var
+    --border-width: #{$border-width},
+    --border-width-keyline: .5px,
+    --border-style: #{$border-style},
+    --border-color: light-dark(var(--gray-200), var(--gray-700)),
+    --border-color-translucent: color-mix(in oklch, var(--fg-body) 15%, transparent),
+    // scss-docs-end root-border-var
+
+    // scss-docs-start root-box-shadow-variables
+    // --box-shadow* tokens are generated below (see root-box-shadow-loop) from
+    // the shared $shadows map in scss/_config.scss, which reads these two.
+    --shadow-color: #000,
+    --shadow-strength: 1,
+    // scss-docs-end root-box-shadow-variables
+
+    // scss-docs-start root-transition-variables
+    // Shared easing curve for overlay components (dialog, drawer, menu)
+    --transition-timing-overlay: cubic-bezier(.22, 1, .36, 1),
+    // scss-docs-end root-transition-variables
+
+    --spacer: #{$spacer},
+
+    // scss-docs-start root-focus-variables
+    --focus-ring-width: 3px,
+    --focus-ring-offset: 1px,
+    --focus-ring-color: var(--primary-focus-ring),
+    --focus-ring: var(--focus-ring-width) solid var(--focus-ring-color),
+    // scss-docs-end root-focus-variables
+
+    // scss-docs-start root-form-variables
+    --control-checked-bg: var(--primary-base),
+    --control-checked-border-color: var(--control-checked-bg),
+    --control-active-bg: var(--primary-base),
+    --control-active-border-color: var(--control-active-bg),
+    --control-disabled-bg: var(--bg-3),
+    --control-disabled-opacity: .65,
+    // Shared motion for checkbox/radio marks; slight overshoot so the mark pops in
+    --control-transition-duration: .15s,
+    --control-transition-timing: cubic-bezier(.34, 1.56, .64, 1),
+
+    --btn-input-fg: var(--fg-body),
+    --btn-input-bg: var(--bg-body),
+
+    --btn-input-gap: .375rem,
+    --btn-input-min-height: 2.375rem,
+    --btn-input-padding-y: .375rem,
+    --btn-input-padding-x: .75rem,
+    --btn-input-font-size: var(--body-font-size),
+    --btn-input-font-weight: var(--font-weight-normal),
+    --btn-input-line-height: var(--body-line-height),
+    --btn-input-border-radius: var(--radius-5),
+
+    --btn-input-xs-gap: var(--spacer-1),
+    --btn-input-xs-min-height: 1.5rem,
+    --btn-input-xs-padding-y: .125rem,
+    --btn-input-xs-padding-x: .5rem,
+    --btn-input-xs-font-size: var(--font-size-xs),
+    --btn-input-xs-line-height: 1.125,
+    --btn-input-xs-border-radius: var(--radius-5),
+
+    --btn-input-sm-gap: .375rem,
+    --btn-input-sm-min-height: 2rem,
+    --btn-input-sm-padding-y: .25rem,
+    --btn-input-sm-padding-x: .625rem,
+    --btn-input-sm-font-size: var(--font-size-sm),
+    --btn-input-sm-line-height: var(--line-height-sm),
+    --btn-input-sm-border-radius: var(--radius-5),
+
+    --btn-input-lg-gap: .375rem,
+    --btn-input-lg-min-height: 2.75rem,
+    --btn-input-lg-padding-y: .5rem,
+    --btn-input-lg-padding-x: 1rem,
+    --btn-input-lg-font-size: var(--font-size-md),
+    --btn-input-lg-line-height: var(--line-height-md),
+    --btn-input-lg-border-radius: var(--radius-7),
+    // scss-docs-end root-form-variables
+  ),
+  $root-tokens
+);
+// stylelint-enable @stylistic/value-list-max-empty-lines, @stylistic/function-max-empty-lines, custom-property-no-missing-var-function
+// scss-docs-end root-tokens
+
+// scss-docs-start root-font-size-loop
+// Generate font-size and line-height tokens
+@each $name, $props in $font-sizes {
+  $root-tokens: map.set($root-tokens, --font-size-#{$name}, map.get($props, "font-size"));
+  $root-tokens: map.set($root-tokens, --line-height-#{$name}, map.get($props, "line-height"));
+}
+// scss-docs-end root-font-size-loop
+
+// scss-docs-start root-font-weight-loop
+// Generate font-weight tokens
+@each $name, $value in $font-weights {
+  $root-tokens: map.set($root-tokens, --font-weight-#{$name}, $value);
+}
+// scss-docs-end root-font-weight-loop
+
+// scss-docs-start root-theme-tokens
+// Generate semantic theme colors
+@each $color-name, $color-map in $theme-colors {
+  @each $key, $value in $color-map {
+    $root-tokens: map.set($root-tokens, --#{$color-name}-#{$key}, $value);
+  }
+}
+
+// Generate background tokens
+@each $key, $value in $theme-bgs {
+  $root-tokens: map.set($root-tokens, --bg-#{$key}, $value);
+}
+
+// Generate foreground tokens
+@each $key, $value in $theme-fgs {
+  $root-tokens: map.set($root-tokens, --fg-#{$key}, $value);
+}
+
+// Generate border tokens
+@each $key, $value in $theme-borders {
+  $root-tokens: map.set($root-tokens, --border-#{$key}, $value);
+}
+// scss-docs-end root-theme-tokens
+
+// Generate breakpoint tokens
+@each $name, $value in $breakpoints {
+  $root-tokens: map.set($root-tokens, --breakpoint-#{$name}, $value);
+}
+
+// Generate spacer tokens
+// scss-docs-start root-spacer-loop
+@each $key, $value in $spacers {
+  $root-tokens: map.set($root-tokens, --spacer-#{$key}, $value);
+}
+// scss-docs-end root-spacer-loop
+
+// Generate radius tokens
+// scss-docs-start root-radius-loop
+@each $key, $value in $radii {
+  $root-tokens: map.set($root-tokens, --radius-#{$key}, $value);
+}
+// There is no `$radii` step for the pill, so keep a value passed through `$root-tokens`.
+@if not map.has-key($root-tokens, --radius-pill) {
+  $root-tokens: map.set($root-tokens, --radius-pill, 50rem);
+}
+// scss-docs-end root-radius-loop
+
+// Generate box-shadow tokens
+// scss-docs-start root-box-shadow-loop
+@each $key, $value in $shadows {
+  @if $key == null {
+    $root-tokens: map.set($root-tokens, --box-shadow, $value);
+  } @else {
+    $root-tokens: map.set($root-tokens, --box-shadow-#{$key}, $value);
+  }
+}
+// scss-docs-end root-box-shadow-loop
+
+// Generate z-index tokens
+@each $key, $value in $zindex-levels {
+  $root-tokens: map.set($root-tokens, --z-#{$key}, $value);
+}
+
+:root,
+:host {
+  @include tokens($root-tokens);
+
+  color-scheme: light dark;
+}
+
+// Deepen shadows in dark mode. The shadow-strength token is a plain number, so it
+// can't use light-dark() (colors only); vary it alongside color-scheme instead.
+@media (prefers-color-scheme: dark) {
+  :root,
+  :host {
+    --shadow-strength: 2.4;
+  }
+}
+
+[data-bs-theme="dark"] {
+  --shadow-strength: 2.4;
+  color-scheme: dark;
+}
+
+[data-bs-theme="light"] {
+  --shadow-strength: 1;
+  color-scheme: light;
+}
+
+
+
+--- File: eslint.config.js ---
+import eslintConfigXo from 'eslint-config-xo'
+import unicorn from 'eslint-plugin-unicorn'
+import importXPlugin from 'eslint-plugin-import-x'
+import html from 'eslint-plugin-html'
+import markdown from '@eslint/markdown'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+
+const importRules = {
+  'import/extensions': [
+    'error',
+    'ignorePackages',
+    {
+      js: 'always'
+    }
+  ],
+  'import/first': 'error',
+  'import/newline-after-import': 'error',
+  'import/no-absolute-path': 'error',
+  'import/no-amd': 'error',
+  'import/no-cycle': [
+    'error',
+    {
+      ignoreExternal: true
+    }
+  ],
+  'import/no-duplicates': 'error',
+  'import/no-extraneous-dependencies': 'error',
+  'import/no-mutable-exports': 'error',
+  'import/no-named-as-default': 'error',
+  'import/no-named-as-default-member': 'error',
+  'import/no-named-default': 'error',
+  'import/no-self-import': 'error',
+  'import/no-unassigned-import': [
+    'error'
+  ],
+  'import/no-useless-path-segments': 'error',
+  'import/order': 'error'
+}
+
+const localRules = {
+  'arrow-body-style': 'off',
+  'capitalized-comments': 'off',
+  '@stylistic/comma-dangle': [
+    'error',
+    'never'
+  ],
+  ...importRules,
+  '@stylistic/indent': [
+    'error',
+    2,
+    {
+      MemberExpression: 'off',
+      SwitchCase: 1
+    }
+  ],
+  'logical-assignment-operators': 'off',
+  'max-params': [
+    'warn',
+    5
+  ],
+  '@stylistic/multiline-ternary': [
+    'error',
+    'always-multiline'
+  ],
+  'new-cap': [
+    'error',
+    {
+      properties: false
+    }
+  ],
+  'no-console': 'error',
+  'no-negated-condition': 'off',
+  '@stylistic/object-curly-spacing': [
+    'error',
+    'always'
+  ],
+  '@stylistic/operator-linebreak': [
+    'error',
+    'after'
+  ],
+  'prefer-object-has-own': 'off',
+  'prefer-template': 'error',
+  '@stylistic/semi': [
+    'error',
+    'never'
+  ],
+  strict: 'error',
+  'unicorn/explicit-length-check': 'off',
+  'unicorn/filename-case': 'off',
+  'unicorn/no-anonymous-default-export': 'off',
+  'unicorn/no-array-callback-reference': 'off',
+  'unicorn/no-array-method-this-argument': 'off',
+  'unicorn/no-null': 'off',
+  'unicorn/no-typeof-undefined': 'off',
+  'unicorn/no-unused-properties': 'error',
+  'unicorn/numeric-separators-style': 'off',
+  'unicorn/prefer-array-flat': 'off',
+  'unicorn/prefer-at': 'error',
+  'unicorn/prefer-dom-node-dataset': 'off',
+  'unicorn/prefer-global-this': 'off',
+  'unicorn/prefer-module': 'off',
+  'unicorn/prefer-query-selector': 'off',
+  'unicorn/prefer-spread': 'error',
+  'unicorn/prefer-string-raw': 'off',
+  'unicorn/prefer-string-replace-all': 'off',
+  'unicorn/prefer-structured-clone': 'off',
+  'unicorn/prevent-abbreviations': 'off',
+  // Rules new/changed in ESLint 10 / updated plugins — disable to preserve old behavior
+  'xo/import-specifier-newline': 'off',
+  '@eslint-community/eslint-comments/require-description': 'off',
+  'import-x/no-anonymous-default-export': 'off',
+  'import-x/no-extraneous-dependencies': 'off',
+  'import-x/no-unassigned-import': 'off',
+  'n/file-extension-in-import': 'off',
+  'n/no-deprecated-api': 'off',
+  'n/no-extraneous-import': 'off',
+  'n/prefer-global/buffer': 'off',
+  'n/prefer-global/process': 'off',
+  'n/prefer-promises/fs': 'off',
+  'no-shadow': 'off',
+  'require-unicode-regexp': 'off',
+  '@stylistic/indent-binary-ops': 'off',
+  '@stylistic/curly-newline': 'off',
+  '@stylistic/function-paren-newline': 'off',
+  'unicorn/better-dom-traversing': 'off',
+  'unicorn/class-reference-in-static-methods': 'off',
+  'unicorn/consistent-boolean-name': 'off',
+  'unicorn/consistent-class-member-order': 'off',
+  'unicorn/consistent-compound-words': 'off',
+  'unicorn/consistent-conditional-object-spread': 'off',
+  'unicorn/default-export-style': 'off',
+  'unicorn/dom-node-dataset': 'off',
+  'unicorn/explicit-timer-delay': 'off',
+  'unicorn/logical-assignment-operators': 'off',
+  'unicorn/max-nested-calls': 'off',
+  'unicorn/name-replacements': 'off',
+  'unicorn/no-break-in-nested-loop': 'off',
+  'unicorn/no-computed-property-existence-check': 'off',
+  'unicorn/no-declarations-before-early-exit': 'off',
+  'unicorn/no-duplicate-if-branches': 'off',
+  'unicorn/no-for-each': 'off',
+  'unicorn/no-global-object-property-assignment': 'off',
+  'unicorn/no-incorrect-query-selector': 'off',
+  'unicorn/no-return-array-push': 'off',
+  'unicorn/no-this-outside-of-class': 'off',
+  'unicorn/no-unnecessary-splice': 'off',
+  'unicorn/no-unused-array-method-return': 'off',
+  'unicorn/no-unreadable-for-of-expression': 'off',
+  'unicorn/no-subtraction-comparison': 'off',
+  'unicorn/prefer-add-event-listener-options': 'off',
+  'unicorn/prefer-array-from-map': 'off',
+  'unicorn/prefer-await': 'off',
+  'unicorn/prefer-classlist-toggle': 'off',
+  'unicorn/prefer-continue': 'off',
+  'unicorn/prefer-early-return': 'off',
+  'unicorn/prefer-global-number-constants': 'off',
+  'unicorn/prefer-includes-over-repeated-comparisons': 'off',
+  'unicorn/prefer-iterator-to-array': 'off',
+  'unicorn/prefer-minimal-ternary': 'off',
+  'unicorn/prefer-number-coercion': 'off',
+  'unicorn/prefer-object-define-properties': 'off',
+  'unicorn/prefer-object-iterable-methods': 'off',
+  'unicorn/prefer-private-class-fields': 'off',
+  'unicorn/prefer-scoped-selector': 'off',
+  'unicorn/prefer-split-limit': 'off',
+  'unicorn/prefer-string-repeat': 'off',
+  'unicorn/prefer-ternary': 'off',
+  'unicorn/prefer-unicode-code-point-escapes': 'off',
+  'unicorn/no-array-sort': 'off',
+  'unicorn/no-top-level-assignment-in-function': 'off',
+  'unicorn/no-top-level-side-effects': 'off',
+  'unicorn/no-useless-coercion': 'off',
+  'unicorn/no-useless-template-literals': 'off',
+  'unicorn/no-unsafe-string-replacement': 'off',
+  'unicorn/require-array-sort-compare': 'off',
+  'unicorn/require-css-escape': 'off'
+}
+
+// Base config: xo/browser + unicorn + import-x for all JS/HTML/MD files
+const xoBrowserConfigs = eslintConfigXo({ browser: true, space: false })
+const xoBrowserConfig = xoBrowserConfigs.find(config => config.name === 'xo/base') ?? xoBrowserConfigs[0]
+const unicornConfig = unicorn.configs['flat/recommended']
+
+const eslintConfig = [
+  // Global ignores (replaces .eslintignore)
+  {
+    ignores: [
+      '**/*.min.js',
+      '**/dist/**',
+      '**/vendor/**',
+      '_site/**',
+      'site/public/**',
+      'js/coverage/**',
+      'site/static/sw.js',
+      'site/static/docs/**/assets/sw.js',
+      'site/layouts/partials/**',
+      // Site TypeScript and Astro files are checked by `astro check` instead
+      'site/**/*.ts',
+      '**/*.astro',
+      // Meteor metadata file (uses unsupported eslint-env comment)
+      'package.js',
+      // Cursor workspace metadata (gitignored)
+      '.cursor/**',
+      // Conductor workspace scratch space (gitignored)
+      '.context/**',
+      // Claude worktrees
+      '.claude/worktrees/**'
+    ]
+  },
+
+  // Base config for all JS files
+  {
+    ...xoBrowserConfig,
+    plugins: {
+      ...xoBrowserConfig.plugins,
+      unicorn,
+      import: importXPlugin
+    },
+    rules: {
+      ...xoBrowserConfig.rules,
+      ...unicornConfig.rules,
+      ...localRules
+    }
+  },
+
+  // build/** — node environment, no browser
+  {
+    files: ['build/**'],
+    languageOptions: {
+      globals: {
+        ...globals.node
+      },
+      sourceType: 'module'
+    },
+    rules: {
+      'no-console': 'off',
+      'unicorn/prefer-top-level-await': 'off'
+    }
+  },
+
+  // js/** — ESM source
+  {
+    files: ['js/**'],
+    languageOptions: {
+      sourceType: 'module'
+    }
+  },
+
+  // js/**/*.ts — TypeScript sources, plus the `.mts` Vitest config
+  ...tseslint.configs.recommended.map(config => ({
+    ...config,
+    files: ['js/**/*.{ts,mts}']
+  })),
+  {
+    files: ['js/**/*.{ts,mts}'],
+    rules: {
+      // The DOM plumbing (event registry, config merging) is inherently
+      // dynamic; explicit `any` marks those seams
+      '@typescript-eslint/no-explicit-any': 'off'
+    }
+  },
+
+  // TS sources and the specs that import them use ESM-style `.js` specifiers
+  // that resolve to `.ts` files, which these rules misread; tsc (moduleResolution
+  // nodenext) enforces the extensions instead
+  {
+    files: ['js/**/*.{ts,mts}', 'js/tests/unit/**'],
+    rules: {
+      'import/extensions': 'off',
+      'import-x/extensions': 'off'
+    }
+  },
+
+  // CJS files — Node.js environment, script mode
+  {
+    files: ['**/*.cjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.commonjs
+      },
+      sourceType: 'script'
+    },
+    rules: {
+      strict: 'off',
+      'unicorn/prefer-module': 'off'
+    }
+  },
+
+  // Integration test entry points — browser ESM
+  {
+    files: [
+      'js/tests/integration/bundle*.js'
+    ],
+    languageOptions: {
+      globals: {
+        ...globals.browser
+      },
+      sourceType: 'module'
+    }
+  },
+
+  // js/tests/types/** — compile-time type assertions, never executed
+  {
+    files: ['js/tests/types/**'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-expressions': 'off',
+      'no-new': 'off',
+      'no-void': 'off'
+    }
+  },
+
+  // js/tests/unit/** — jasmine
+  {
+    files: ['js/tests/unit/**'],
+    languageOptions: {
+      globals: {
+        ...globals.jasmine
+      }
+    },
+    rules: {
+      'max-nested-callbacks': 'off',
+      'no-console': 'off',
+      'unicorn/consistent-function-scoping': 'off',
+      'unicorn/no-useless-undefined': 'off',
+      'unicorn/prefer-add-event-listener': 'off'
+    }
+  },
+
+  // js/tests/visual/** — HTML files with inline scripts
+  {
+    files: ['js/tests/visual/**'],
+    plugins: {
+      html
+    },
+    settings: {
+      'html/html-extensions': ['.html']
+    },
+    rules: {
+      'no-console': 'off',
+      'no-new': 'off',
+      'unicorn/no-array-for-each': 'off'
+    }
+  },
+
+  // scss/tests/** — node, script mode
+  {
+    files: ['scss/tests/**'],
+    languageOptions: {
+      globals: {
+        ...globals.node
+      },
+      sourceType: 'script'
+    }
+  },
+
+  // site/** — browser, script mode
+  {
+    files: ['site/**'],
+    languageOptions: {
+      globals: {
+        ...globals.browser
+      },
+      sourceType: 'script'
+    },
+    rules: {
+      'no-new': 'off',
+      'unicorn/no-array-for-each': 'off',
+      strict: 'off'
+    }
+  },
+
+  // site specific module files
+  {
+    files: [
+      'site/src/assets/application.js',
+      'site/src/assets/partials/*.js',
+      'site/src/assets/search.js',
+      'site/src/assets/stackblitz.js',
+      'site/src/plugins/*.js'
+    ],
+    languageOptions: {
+      sourceType: 'module'
+    },
+    // These files may have eslint-disable directives for the old import plugin
+    linterOptions: {
+      reportUnusedDisableDirectives: 'off'
+    }
+  },
+
+  // site/static/**/*.js — older scripts with 'use strict', not modules
+  {
+    files: ['site/static/**/*.js'],
+    rules: {
+      strict: 'off'
+    }
+  },
+
+
+... [file ini memiliki total 444 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: js/src/button.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap button.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler from './dom/event-handler.js'
+import SelectorEngine from './dom/selector-engine.js'
+import { onDocumentReady } from './util/component-functions.js'
+import { setAriaAttribute } from './util/index.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'button'
+const DATA_KEY = 'bs.button'
+const EVENT_KEY = `.${DATA_KEY}`
+const DATA_API_KEY = '.data-api'
+
+const CLASS_NAME_ACTIVE = 'active'
+const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="button"]'
+const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
+const EVENT_DOM_CONTENT_LOADED = `DOMContentLoaded${EVENT_KEY}${DATA_API_KEY}`
+
+/**
+ * Class definition
+ */
+
+class Button extends BaseComponent {
+  // Getters
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  toggle(): void {
+    // Toggle class and sync the `aria-pressed` attribute with the return value of the `.toggle()` method
+    setAriaAttribute(this._element, 'aria-pressed', this._element.classList.toggle(CLASS_NAME_ACTIVE))
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, event => {
+  event.preventDefault()
+
+  const button = (event.target as Element).closest(SELECTOR_DATA_TOGGLE)
+  const data = Button.getOrCreateInstance(button)
+
+  data.toggle()
+})
+
+// A toggle button must always expose `aria-pressed`. Without it, assistive technology
+// reads the control as a plain button and never announces the pressed state.
+// See https://www.w3.org/WAI/ARIA/apg/patterns/button/
+onDocumentReady(EVENT_DOM_CONTENT_LOADED, () => {
+  for (const element of SelectorEngine.find(SELECTOR_DATA_TOGGLE)) {
+    if (!element.hasAttribute('aria-pressed')) {
+      setAriaAttribute(element, 'aria-pressed', element.classList.contains(CLASS_NAME_ACTIVE))
+    }
+  }
+})
+
+export default Button
+
+
+
+--- File: js/src/dialog.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap dialog.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import DialogBase, { type DialogBaseConfig } from './dialog-base.js'
+import EventHandler from './dom/event-handler.js'
+import Manipulator from './dom/manipulator.js'
+import SelectorEngine from './dom/selector-engine.js'
+import { enableDismissTrigger } from './util/component-functions.js'
+import { isDisabled } from './util/index.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'dialog'
+const DATA_KEY = 'bs.dialog'
+const EVENT_KEY = `.${DATA_KEY}`
+const DATA_API_KEY = '.data-api'
+
+const EVENT_CANCEL = `cancel${EVENT_KEY}`
+const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
+
+const CLASS_NAME_NONMODAL = 'dialog-nonmodal'
+const CLASS_NAME_INSTANT = 'dialog-instant'
+const CLASS_NAME_SWAP_IN = 'dialog-swap-in'
+
+const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="dialog"]'
+
+type DialogConfig = DialogBaseConfig & {
+  modal: boolean
+}
+
+const Default: DialogConfig = {
+  backdrop: true,
+  keyboard: true,
+  modal: true
+}
+
+const DefaultType = {
+  backdrop: '(boolean|string)',
+  keyboard: 'boolean',
+  modal: 'boolean'
+}
+
+/**
+ * Class definition
+ */
+
+class Dialog extends DialogBase {
+  protected declare _config: DialogConfig
+
+  // eslint-disable-next-line no-useless-constructor -- narrows the config param type
+  constructor(element?: string | Element | null, config?: Partial<DialogConfig> | null) {
+    super(element, config)
+  }
+
+  // Getters
+  static override get Default(): DialogConfig {
+    return Default
+  }
+
+  static override get DefaultType(): Record<string, string> {
+    return DefaultType
+  }
+
+  static override get NAME(): string {
+    return NAME
+  }
+
+  static {
+    EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (event) {
+      Dialog._handleDataApiClick(this, event)
+    })
+  }
+
+  protected static _handleDataApiClick(trigger: HTMLElement, event: Event): void {
+    const target = SelectorEngine.getElementFromSelector(trigger)
+    if (!(target instanceof HTMLDialogElement) || isDisabled(trigger)) {
+      return
+    }
+
+    if (['A', 'AREA'].includes(trigger.tagName)) {
+      event.preventDefault()
+    }
+
+    const config = Manipulator.getDataAttributes(trigger)
+    const currentDialog = trigger.closest<HTMLDialogElement>('dialog.dialog[open]')
+
+    // A trigger inside the open dialog that targets the same dialog has
+    // nothing to swap to. Keep the dialog open instead of toggling it closed.
+    if (currentDialog === target) {
+      return
+    }
+
+    const shouldSwap = currentDialog && currentDialog !== target
+
+    if (!shouldSwap) {
+      Dialog.getOrCreateInstance(target, config).toggle(trigger)
+      return
+    }
+
+    if (currentDialog.classList.contains(CLASS_NAME_SWAP_IN)) {
+      return
+    }
+
+    const newDialog = Dialog.getOrCreateInstance(target, config)
+    const currentInstance = Dialog.getOrCreateInstance(currentDialog)
+
+    // Check both cancelable events before changing either dialog. This keeps
+    // the current dialog open when either side rejects the swap.
+    if (!newDialog._canShow(trigger) || !currentInstance._canHide()) {
+      return
+    }
+
+    const returnFocus = currentInstance._returnFocus
+    const wasInstant = currentDialog.classList.contains(CLASS_NAME_INSTANT)
+    target.classList.add(CLASS_NAME_SWAP_IN)
+    newDialog._show(trigger, returnFocus).finally(() => {
+      target.classList.remove(CLASS_NAME_SWAP_IN)
+    })
+
+    if (target.open) {
+      currentDialog.classList.add(CLASS_NAME_INSTANT)
+      currentInstance._hide(false).finally(() => {
+        if (!wasInstant) {
+          currentDialog.classList.remove(CLASS_NAME_INSTANT)
+        }
+      })
+    }
+  }
+
+  // Public
+  handleUpdate(): void {
+    // Provided for API consistency with Modal.
+  }
+
+  // Protected — hook overrides
+
+  protected override _getShowOptions(): { modal: boolean, preventBodyScroll: boolean } {
+    return {
+      modal: this._config.modal,
+      preventBodyScroll: this._config.modal
+    }
+  }
+
+  protected override _onBeforeShow(): void {
+    if (!this._config.modal) {
+      this._element.classList.add(CLASS_NAME_NONMODAL)
+    }
+  }
+
+  protected override _onAfterHide(): void {
+    this._element.classList.remove(CLASS_NAME_NONMODAL)
+  }
+
+  // Keep the dialog in the top layer until the exit transition ends. This
+  // preserves the browser's modal centering and the native ::backdrop, both
+  // of which disappear synchronously the moment close() is called. Without
+  // this, the dialog would jump to the top of the page and the backdrop
+  // blur would vanish instantly while the dialog faded — making the exit
+  // animation appear to skip entirely.
+  protected override _shouldDeferClose(): boolean {
+    return this._isAnimated()
+  }
+
+  protected override _onCancel(): void {
+    EventHandler.trigger(this._element, EVENT_CANCEL)
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+enableDismissTrigger(Dialog)
+
+export default Dialog
+export type { DialogConfig }
+
+
+
+--- File: js/src/drawer.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap drawer.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import DialogBase, { type DialogBaseConfig } from './dialog-base.js'
+import EventHandler from './dom/event-handler.js'
+import Manipulator from './dom/manipulator.js'
+import SelectorEngine from './dom/selector-engine.js'
+import Swipe, { type SwipeConfig } from './util/swipe.js'
+import { enableDismissTrigger, onDocumentReady } from './util/component-functions.js'
+import { isDisabled } from './util/index.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'drawer'
+const DATA_KEY = 'bs.drawer'
+const EVENT_KEY = `.${DATA_KEY}`
+const DATA_API_KEY = '.data-api'
+const EVENT_LOAD_DATA_API = `load${EVENT_KEY}${DATA_API_KEY}`
+
+const EVENT_RESIZE = `resize${EVENT_KEY}`
+const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
+
+const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="drawer"]'
+const SELECTOR_RESPONSIVE = 'dialog[class*="\\:drawer"]'
+const SELECTOR_OPEN = 'dialog.drawer[open], dialog[open][class*="\\:drawer"]'
+const SELECTOR_RESIZE = `${SELECTOR_OPEN}, ${SELECTOR_RESPONSIVE}`
+const inlineAttributes = new WeakMap<HTMLDialogElement, Map<string, string | null>>()
+const drawerIsInline = (element: HTMLDialogElement): boolean =>
+  element.matches(SELECTOR_RESPONSIVE) && getComputedStyle(element).getPropertyValue('--drawer-inline').trim() === '1'
+
+const syncInlineSemantics = (element: HTMLDialogElement, inline: boolean): void => {
+  const saved = inlineAttributes.get(element)
+  if (inline && !saved) {
+    const attributes = new Map<string, string | null>()
+    for (const name of ['role', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-modal']) {
+      attributes.set(name, element.getAttribute(name))
+      element.removeAttribute(name)
+    }
+
+    element.setAttribute('role', 'presentation')
+    inlineAttributes.set(element, attributes)
+  } else if (!inline && saved) {
+    for (const [name, value] of saved) {
+      if (value === null) {
+        element.removeAttribute(name)
+      } else {
+        element.setAttribute(name, value)
+      }
+    }
+
+    inlineAttributes.delete(element)
+  }
+}
+
+type DrawerConfig = DialogBaseConfig & {
+  scroll: boolean
+}
+
+const Default: DrawerConfig = {
+  backdrop: true,
+  keyboard: true,
+  scroll: false
+}
+
+const DefaultType = {
+  backdrop: '(boolean|string)',
+  keyboard: 'boolean',
+  scroll: 'boolean'
+}
+
+/**
+ * Class definition
+ */
+
+class Drawer extends DialogBase {
+  protected declare _config: DrawerConfig
+  protected declare _swipeHelper: Swipe | null
+  protected declare _resizeObserver: ResizeObserver | null
+  protected declare _resizeFrame: number | null
+
+  constructor(element?: string | Element | null, config?: Partial<DrawerConfig> | null) {
+    super(element, config)
+    this._swipeHelper = null
+    this._resizeObserver = null
+    this._resizeFrame = null
+    this._initResizeObserver()
+  }
+
+  // Getters
+  static override get Default(): DrawerConfig {
+    return Default
+  }
+
+  static override get DefaultType(): Record<string, string> {
+    return DefaultType
+  }
+
+  static override get NAME(): string {
+    return NAME
+  }
+
+  static {
+    EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (event) {
+      const target = SelectorEngine.getElementFromSelector(this)
+      if (!(target instanceof HTMLDialogElement) || isDisabled(this)) {
+        return
+      }
+
+      if (['A', 'AREA'].includes(this.tagName)) {
+        event.preventDefault()
+      }
+
+      Drawer._toggleDrawer(target, this)
+    })
+  }
+
+  protected static _toggleDrawer(target: HTMLDialogElement, trigger: HTMLElement): void {
+    const drawer = Drawer.getOrCreateInstance(target, Manipulator.getDataAttributes(trigger))
+    if (target.open) {
+      drawer.hide()
+      return
+    }
+
+    const other = SelectorEngine.findOne(SELECTOR_OPEN)
+    if (!other) {
+      drawer.show(trigger)
+      return
+    }
+
+    const source = Drawer.getOrCreateInstance(other)
+    if (!drawer._canShow(trigger) || !source._canHide()) {
+      return
+    }
+
+    const returnFocus = other.contains(trigger) ? source._returnFocus : trigger
+    drawer._show(trigger, returnFocus)
+    if (target.open) {
+      source._hide(false)
+    }
+  }
+
+  // Public
+  override dispose(): void {
+    if (this._swipeHelper) {
+      this._swipeHelper.dispose()
+    }
+
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect()
+    }
+
+    if (this._resizeFrame !== null) {
+      cancelAnimationFrame(this._resizeFrame)
+    }
+
+    super.dispose()
+  }
+
+  // Protected — hook overrides
+
+  protected override _getShowOptions(): { modal: boolean, preventBodyScroll: boolean } {
+    const useModal = Boolean(this._config.backdrop) || !this._config.scroll
+    return {
+      modal: useModal,
+      preventBodyScroll: !this._config.scroll
+    }
+  }
+
+  protected override _onBeforeShow(): void {
+    // The author may change direction or placement between openings.
+    this._swipeHelper?.dispose()
+    this._swipeHelper = null
+    this._initSwipe()
+  }
+
+  protected override _canShow(relatedTarget?: HTMLElement): boolean {
+    return !this._isInline() && super._canShow(relatedTarget)
+  }
+
+  protected override async _show(relatedTarget?: HTMLElement, returnFocus: HTMLElement | null | undefined = relatedTarget): Promise<void> {
+    if (this._isInline()) {
+      return
+    }
+
+    await super._show(relatedTarget, returnFocus)
+    if (this._element?.open && this._isInline()) {
+      await this.hide()
+    }
+  }
+
+  protected override _onAfterHide(): void {
+    syncInlineSemantics(this._element, this._isInline())
+  }
+
+  protected _isInline(): boolean {
+    return Boolean(this._element && drawerIsInline(this._element))
+  }
+
+  protected override _getInstantClassName(): string {
+    return 'drawer-instant'
+  }
+
+  protected override _getStaticClassName(): string {
+    return 'drawer-static'
+  }
+
+  // Keep the drawer in the top layer until the exit transition ends, like
+  // Dialog does. close() removes the dialog from the top layer, which drops
+  // the native ::backdrop synchronously — the backdrop would disappear before
+  // it could transition out.
+  protected override _shouldDeferClose(): boolean {
+    return this._isAnimated()
+  }
+
+  // Private
+
+  protected _initResizeObserver(): void {
+    const navbar = this._element?.closest('.navbar')
+
+    if (!navbar || typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    this._resizeObserver = new ResizeObserver(() => {
+      if (this._resizeFrame !== null) {
+        cancelAnimationFrame(this._resizeFrame)
+      }
+
+      this._resizeFrame = requestAnimationFrame(() => {
+        this._resizeFrame = null
+
+        if (this._element.open && getComputedStyle(this._element).position !== 'fixed') {
+          this.hide()
+        }
+      })
+    })
+    this._resizeObserver.observe(navbar)
+  }
+
+  protected _initSwipe(): void {
+    if (this._swipeHelper || !Swipe.isSupported()) {
+      return
+    }
+
+    // Determine which swipe direction dismisses based on placement
+    const swipeConfig: Partial<SwipeConfig> = {}
+    const element = this._element
+    const rtl = element.matches(':dir(rtl)')
+
+    if (element.classList.contains('drawer-bottom')) {
+      swipeConfig.downCallback = () => this.hide()
+    } else if (element.classList.contains('drawer-top')) {
+      swipeConfig.upCallback = () => this.hide()
+    } else if (element.classList.contains('drawer-end')) {
+      // RTL: swipe left to dismiss end drawer
+      if (rtl) {
+        swipeConfig.leftCallback = () => this.hide()
+      } else {
+        swipeConfig.rightCallback = () => this.hide()
+      }
+    } else if (rtl) {
+      // drawer-start (default): swipe right to dismiss in RTL
+      swipeConfig.rightCallback = () => this.hide()
+    } else {
+      // drawer-start (default): swipe left to dismiss in LTR
+      swipeConfig.leftCallback = () => this.hide()
+    }
+
+    this._swipeHelper = new Swipe(SelectorEngine.findOne('.drawer-header', element) || element, swipeConfig)
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+EventHandler.on(window, EVENT_LOAD_DATA_API, () => {
+  for (const element of SelectorEngine.find(SELECTOR_OPEN)) {
+    Drawer.getOrCreateInstance(element)
+  }
+})
+
+onDocumentReady(`DOMContentLoaded${EVENT_KEY}${DATA_API_KEY}`, () => {
+  for (const element of SelectorEngine.find<HTMLDialogElement>(SELECTOR_RESPONSIVE)) {
+    syncInlineSemantics(element, !element.open && drawerIsInline(element))
+  }
+})
+
+// Restore author-provided dialog semantics before a native opening.
+document.addEventListener('beforetoggle', event => {
+  if (event.target instanceof HTMLDialogElement && event.newState === 'open') {
+    syncInlineSemantics(event.target, false)
+  }
+}, true)
+
+document.addEventListener('close', event => {
+  if (event.target instanceof HTMLDialogElement && event.target.matches(SELECTOR_RESPONSIVE)) {
+    syncInlineSemantics(event.target, !event.target.open && drawerIsInline(event.target))
+  }
+}, true)
+
+EventHandler.on(window, EVENT_RESIZE, () => {
+  for (const element of SelectorEngine.find<HTMLDialogElement>(SELECTOR_RESIZE)) {
+    const inline = drawerIsInline(element)
+    syncInlineSemantics(element, !element.open && inline)
+    if (element.open && (inline || getComputedStyle(element).position !== 'fixed')) {
+      Drawer.getOrCreateInstance(element).hide()
+    }
+  }
+})
+
+enableDismissTrigger(Drawer)
+
+export default Drawer
+export type { DrawerConfig }
+
+
+
+--- File: scss/_alert.scss ---
+@use "config" as *;
+@use "functions" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/tokens" as *;
+@use "mixins/transition" as *;
+
+$alert-tokens: () !default;
+
+// scss-docs-start alert-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$alert-tokens: defaults(
+  (
+    --alert-gap: var(--spacer-3),
+    --alert-bg: var(--bg-1),
+    --alert-padding-x: var(--spacer),
+    --alert-padding-y: var(--spacer),
+    --alert-color: inherit,
+    --alert-border-width: var(--border-width),
+    --alert-border-color: var(--border-color),
+    --alert-border-radius: var(--radius-7),
+    --alert-link-color: inherit,
+    --alert-transition-property: "opacity",
+    --alert-transition-duration: .15s,
+    --alert-transition-timing: linear,
+    --hr-border-color: var(--theme-border, var(--alert-border-color)),
+  ),
+  $alert-tokens
+);
+// scss-docs-end alert-tokens
+
+@layer components {
+  .alert {
+    @include tokens($alert-tokens);
+
+    display: flex;
+    gap: var(--alert-gap);
+    align-items: start;
+    padding: var(--alert-padding-y) var(--alert-padding-x);
+    color: var(--theme-fg, var(--alert-color));
+    background-color: var(--theme-bg-subtle, var(--alert-bg));
+    border: var(--alert-border-width) solid var(--theme-border, var(--alert-border-color));
+    @include border-radius(var(--alert-border-radius));
+
+    // scss-docs-start alert-transition
+    // An alert is visible in the markup, so only the exit animates. The JS adds
+    // .hiding for the length of it, then removes the element. Add
+    // .alert-instant to remove the alert at once instead.
+    &:not(.alert-instant) {
+      @include transition-props(
+        var(--alert-transition-property),
+        var(--alert-transition-duration),
+        var(--alert-transition-timing)
+      );
+    }
+
+    &.hiding {
+      opacity: 0;
+    }
+    // scss-docs-end alert-transition
+  }
+
+  .alert > p {
+    margin-bottom: 0;
+  }
+
+  .alert .btn-close {
+    color: inherit;
+  }
+
+  .alert-heading {
+    // Specified to prevent conflicts of changing --heading-color
+    color: inherit;
+  }
+
+  // Provide class for links that match alerts
+  .alert-link {
+    font-weight: var(--font-weight-semibold);
+    color: var(--alert-link-color);
+  }
+}
+
+
+
+--- File: scss/_badge.scss ---
+@use "functions" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/tokens" as *;
+
+$badge-tokens: () !default;
+
+// stylelint-disable custom-property-no-missing-var-function, scss/dollar-variable-default
+
+// scss-docs-start badge-tokens
+$badge-tokens: defaults(
+  (
+    --badge-gap: .375em,
+    --badge-padding-x: .625em,
+    --badge-padding-y: .25em,
+    --badge-font-size: clamp(12px, .75em, .75em),
+    --badge-font-weight: var(--font-weight-semibold),
+    --badge-color: inherit,
+    --badge-bg: var(--bg-2),
+    --badge-border-width: var(--border-width),
+    --badge-border-color: transparent,
+    --badge-border-radius: var(--radius-7),
+  ),
+  $badge-tokens
+);
+// scss-docs-end badge-tokens
+
+// scss-docs-start badge-variants
+$badge-variants: () !default;
+$badge-variants: defaults(
+  (
+    "subtle": (
+      "color": "fg",
+      "bg": "bg-subtle",
+      "border-color": "transparent"
+    ),
+    "outline": (
+      "color": "fg",
+      "bg": "transparent",
+      "border-color": "border"
+    )
+  ),
+  $badge-variants
+);
+// scss-docs-end badge-variants
+
+// stylelint-enable custom-property-no-missing-var-function, scss/dollar-variable-default
+
+@layer components {
+  .badge {
+    @include tokens($badge-tokens);
+
+    display: inline-flex;
+    gap: var(--badge-gap);
+    align-items: center;
+    justify-content: center;
+    min-height: 1.375rem;
+    padding: var(--badge-padding-y) var(--badge-padding-x);
+    font-size: var(--badge-font-size);
+    font-weight: var(--badge-font-weight);
+    line-height: 1;
+    color: var(--theme-contrast, var(--badge-color));
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    background-color: var(--theme-bg, var(--badge-bg));
+    border: var(--badge-border-width) solid var(--badge-border-color);
+    @include border-radius(var(--badge-border-radius));
+
+    // Empty badges collapse automatically
+    &:empty {
+      display: none;
+    }
+  }
+
+  // stylelint-disable-next-line selector-no-qualifying-type
+  a.badge {
+    text-decoration: none;
+  }
+
+  // Quick fix for badges in buttons
+  .btn .badge {
+    position: relative;
+    top: -1px;
+  }
+
+  // scss-docs-start badge-variant-loop
+  @each $variant, $properties in $badge-variants {
+    .badge-#{$variant} {
+      @each $property, $value in $properties {
+        @if $value == "transparent" {
+          --badge-#{$property}: transparent;
+        } @else {
+          --badge-#{$property}: var(--theme-#{$value});
+        }
+      }
+
+      color: var(--badge-color);
+      background-color: var(--badge-bg);
+      border-color: var(--badge-border-color);
+    }
+  }
+  // scss-docs-end badge-variant-loop
+
+  .badge-lg {
+    --badge-padding-x: 1rem;
+    --badge-padding-y: .5rem;
+  }
+}
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

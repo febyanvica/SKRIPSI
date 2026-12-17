@@ -1,0 +1,573 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: Makefile ---
+.DEFAULT_GOAL := prepare
+
+.PHONY: help
+help: ## Show available make targets.
+	@echo "Available make targets:"
+	@awk 'BEGIN { FS = ":.*## " } /^[A-Za-z0-9_.-]+:.*## / { printf "  %-20s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+.PHONY: install-prek
+install-prek: ## Install prek and repo git hooks.
+	@echo "==> Installing prek"
+	@uv tool install prek
+	@echo "==> Installing git hooks with prek"
+	@uv tool run prek install
+
+.PHONY: prepare
+prepare: download-deps install-prek ## Sync dependencies for all workspace packages and install prek hooks.
+	@echo "==> Syncing dependencies for all workspace packages"
+	@uv sync --frozen --all-extras --all-packages
+
+.PHONY: prepare-build
+prepare-build: download-deps ## Sync dependencies for releases without workspace sources.
+	@echo "==> Syncing dependencies for release builds (no sources)"
+	@uv sync --all-extras --all-packages --no-sources
+
+# for kimi web development
+.PHONY: web-back web-front
+web-back: ## Start web backend with uvicorn (reload enabled).
+	@LOG_LEVEL=DEBUG uv run uvicorn kimi_cli.web.app:create_app --factory --reload --port 5494
+web-front: ## Start web frontend (vite dev server).
+	@npm --prefix web run dev
+
+# for kimi vis development
+.PHONY: vis-back vis-front
+vis-back: ## Start vis backend with uvicorn (reload enabled).
+	@LOG_LEVEL=DEBUG uv run uvicorn kimi_cli.vis.app:create_app --factory --reload --port 5495
+vis-front: ## Start vis frontend (vite dev server).
+	@npm --prefix vis run dev
+
+.PHONY: format format-kimi-cli format-kosong format-pykaos format-kimi-sdk format-web
+format: format-kimi-cli format-kosong format-pykaos format-kimi-sdk format-web ## Auto-format all workspace packages.
+format-kimi-cli: ## Auto-format Kimi Code CLI sources with ruff.
+	@echo "==> Formatting Kimi Code CLI sources"
+	@uv run ruff check --fix
+	@uv run ruff format
+format-kosong: ## Auto-format kosong sources with ruff.
+	@echo "==> Formatting kosong sources"
+	@uv run --project packages/kosong --directory packages/kosong ruff check --fix
+	@uv run --project packages/kosong --directory packages/kosong ruff format
+format-pykaos: ## Auto-format pykaos sources with ruff.
+	@echo "==> Formatting pykaos sources"
+	@uv run --project packages/kaos --directory packages/kaos ruff check --fix
+	@uv run --project packages/kaos --directory packages/kaos ruff format
+format-kimi-sdk: ## Auto-format kimi-sdk sources with ruff.
+	@echo "==> Formatting kimi-sdk sources"
+	@uv run --project sdks/kimi-sdk --directory sdks/kimi-sdk ruff check --fix
+	@uv run --project sdks/kimi-sdk --directory sdks/kimi-sdk ruff format
+format-web: ## Auto-format web sources with npm run format.
+	@echo "==> Formatting web sources"
+	@if command -v npm >/dev/null 2>&1; then \
+		npm --prefix web run format; \
+	else \
+		echo "npm not found. Install Node.js (npm) to run web formatting."; \
+		exit 1; \
+	fi
+.PHONY: check check-kimi-cli check-kosong check-pykaos check-kimi-sdk check-web
+check: check-kimi-cli check-kosong check-pykaos check-kimi-sdk check-web ## Run linting and type checks for all packages.
+check-kimi-cli: ## Run linting and type checks for Kimi Code CLI.
+	@echo "==> Checking Kimi Code CLI (ruff + pyright + ty; ty is non-blocking)"
+	@uv run ruff check
+	@uv run ruff format --check
+	@uv run pyright
+	@uv run ty check || true
+check-kosong: ## Run linting and type checks for kosong.
+	@echo "==> Checking kosong (ruff + pyright + ty; ty is non-blocking)"
+	@uv run --project packages/kosong --directory packages/kosong ruff check
+	@uv run --project packages/kosong --directory packages/kosong ruff format --check
+	@uv run --project packages/kosong --directory packages/kosong pyright
+	@uv run --project packages/kosong --directory packages/kosong ty check || true
+check-pykaos: ## Run linting and type checks for pykaos.
+	@echo "==> Checking pykaos (ruff + pyright + ty; ty is non-blocking)"
+	@uv run --project packages/kaos --directory packages/kaos ruff check
+	@uv run --project packages/kaos --directory packages/kaos ruff format --check
+	@uv run --project packages/kaos --directory packages/kaos pyright
+	@uv run --project packages/kaos --directory packages/kaos ty check || true
+check-kimi-sdk: ## Run linting and type checks for kimi-sdk.
+	@echo "==> Checking kimi-sdk (ruff + pyright + ty; ty is non-blocking)"
+	@uv run --project sdks/kimi-sdk --directory sdks/kimi-sdk ruff check
+	@uv run --project sdks/kimi-sdk --directory sdks/kimi-sdk ruff format --check
+	@uv run --project sdks/kimi-sdk --directory sdks/kimi-sdk pyright
+	@uv run --project sdks/kimi-sdk --directory sdks/kimi-sdk ty check || true
+check-web: ## Run linting and type checks for web.
+	@echo "==> Checking web (biome + tsc)"
+	@if command -v npm >/dev/null 2>&1; then \
+		npm --prefix web run lint && npm --prefix web run typecheck; \
+	else \
+		echo "npm not found. Install Node.js (npm) to run web checks."; \
+		exit 1; \
+	fi
+.PHONY: test test-kimi-cli test-kosong test-pykaos test-kimi-sdk
+test: test-kimi-cli test-kosong test-pykaos test-kimi-sdk ## Run all test suites.
+test-kimi-cli: ## Run Kimi Code CLI tests.
+	@echo "==> Running Kimi Code CLI tests"
+	@uv run pytest tests -vv
+	@uv run pytest tests_e2e -vv
+test-kosong: ## Run kosong tests (including doctests).
+	@echo "==> Running kosong tests"
+	@uv run --project packages/kosong --directory packages/kosong pytest --doctest-modules -vv
+test-pykaos: ## Run pykaos tests.
+	@echo "==> Running pykaos tests"
+	@uv run --project packages/kaos --directory packages/kaos pytest tests -vv
+test-kimi-sdk: ## Run kimi-sdk tests.
+	@echo "==> Running kimi-sdk tests"
+	@uv run --project sdks/kimi-sdk --directory sdks/kimi-sdk pytest tests -vv
+.PHONY: build build-kimi-cli build-kosong build-pykaos build-kimi-sdk build-bin build-bin-onedir
+build: build-web build-vis build-kimi-cli build-kosong build-pykaos build-kimi-sdk ## Build Python packages for release.
+build-kimi-cli: build-web build-vis ## Build the kimi-cli and kimi-code sdists and wheels.
+	@echo "==> Injecting build SHA"
+	@uv run scripts/inject_build_sha.py
+	@echo "==> Building kimi-cli distributions"
+	@uv build --package kimi-cli --no-sources --out-dir dist
+	@echo "==> Building kimi-code distributions"
+	@uv build --package kimi-code --no-sources --out-dir dist
+build-kosong: ## Build the kosong sdist and wheel.
+	@echo "==> Building kosong distributions"
+	@uv build --package kosong --no-sources --out-dir dist/kosong
+build-pykaos: ## Build the pykaos sdist and wheel.
+	@echo "==> Building pykaos distributions"
+	@uv build --package pykaos --no-sources --out-dir dist/pykaos
+build-kimi-sdk: ## Build the kimi-sdk sdist and wheel.
+	@echo "==> Building kimi-sdk distributions"
+	@uv build --package kimi-sdk --no-sources --out-dir dist/kimi-sdk
+build-web: ## Build web UI and sync into kimi-cli package.
+	@echo "==> Building web UI"
+	@uv run scripts/build_web.py
+build-vis: ## Build vis UI and sync into kimi-cli package.
+	@echo "==> Building vis UI"
+	@uv run scripts/build_vis.py
+build-bin: build-web build-vis ## Build the standalone executable with PyInstaller (one-file mode).
+	@echo "==> Injecting build SHA"
+	@KIMI_BUILD_SHA=$$(git rev-parse HEAD 2>/dev/null | cut -c1-12) uv run scripts/inject_build_sha.py
+	@echo "==> Building PyInstaller binary (one-file)"
+	@KIMI_BUILD_SHA=$$(git rev-parse HEAD 2>/dev/null | cut -c1-12) uv run pyinstaller kimi.spec
+	@mkdir -p dist/onefile
+	@if [ -f dist/kimi.exe ]; then mv dist/kimi.exe dist/onefile/; elif [ -f dist/kimi ]; then mv dist/kimi dist/onefile/; fi
+build-bin-onedir: build-web build-vis ## Build the standalone executable with PyInstaller (one-dir mode).
+	@echo "==> Injecting build SHA"
+	@KIMI_BUILD_SHA=$$(git rev-parse HEAD 2>/dev/null | cut -c1-12) uv run scripts/inject_build_sha.py
+	@echo "==> Building PyInstaller binary (one-dir)"
+	@rm -rf dist/onedir dist/kimi
+	@KIMI_BUILD_SHA=$$(git rev-parse HEAD 2>/dev/null | cut -c1-12) PYINSTALLER_ONEDIR=1 uv run pyinstaller kimi.spec
+	@if [ -f dist/kimi/kimi-exe.exe ]; then mv dist/kimi/kimi-exe.exe dist/kimi/kimi.exe; elif [ -f dist/kimi/kimi-exe ]; then mv dist/kimi/kimi-exe dist/kimi/kimi; fi
+	@mkdir -p dist/onedir && mv dist/kimi dist/onedir/
+.PHONY: ai-test
+ai-test: ## Run the test suite with Kimi Code CLI.
+	@echo "==> Running AI test suite"
+	@uv run tests_ai/scripts/run.py tests_ai
+
+.PHONY: gen-changelog gen-docs
+gen-changelog: ## Generate changelog with Kimi Code CLI.
+	@echo "==> Generating changelog"
+	@uv run kimi --yolo --prompt /skill:gen-changelog
+gen-docs: ## Generate user docs with Kimi Code CLI.
+	@echo "==> Generating user docs"
+	@uv run kimi --yolo --prompt /skill:gen-docs
+
+include src/kimi_cli/deps/Makefile
+
+
+
+--- File: AGENTS.md ---
+# Kimi Code CLI
+
+## Quick commands (use uv)
+
+- `make prepare` (sync deps for all workspace packages and install git hooks)
+- `make format`
+- `make check`
+- `make test`
+- `make ai-test`
+- `make build` / `make build-bin`
+
+If running tools directly, use `uv run ...`.
+
+## Project overview
+
+Kimi Code CLI is a Python CLI agent for software engineering workflows. It supports an interactive
+shell UI, ACP server mode for IDE integrations, and MCP tool loading.
+
+## Tech stack
+
+- Python 3.12+ (tooling configured for 3.14)
+- CLI framework: Typer
+- Async runtime: asyncio
+- LLM framework: kosong
+- MCP integration: fastmcp
+- Logging: loguru
+- Package management/build: uv + uv_build; PyInstaller for binaries
+- Tests: pytest + pytest-asyncio; lint/format: ruff; types: pyright + ty
+
+## Architecture overview
+
+- **CLI entry**: `src/kimi_cli/cli/__init__.py` (Typer) parses flags (UI mode, agent spec, config, MCP)
+  and routes into `KimiCLI` in `src/kimi_cli/app.py`.
+- **App/runtime setup**: `KimiCLI.create` loads config (`src/kimi_cli/config.py`), chooses a
+  model/provider (`src/kimi_cli/llm.py`), builds a `Runtime` (`src/kimi_cli/soul/agent.py`),
+  loads an agent spec, restores `Context`, then constructs `KimiSoul`.
+- **Agent specs**: YAML under `src/kimi_cli/agents/` loaded by `src/kimi_cli/agentspec.py`.
+  Specs can `extend` base agents, select tools by import path, and register builtin subagent
+  types via the `subagents` field. Subagent instances are persisted separately under the session
+  directory and can be resumed by `agent_id`. System prompts live alongside specs; builtin args
+  include `KIMI_NOW`, `KIMI_WORK_DIR`, `KIMI_WORK_DIR_LS`, `KIMI_AGENTS_MD`, `KIMI_SKILLS`, `KIMI_OS`, `KIMI_SHELL`
+  (this file is injected via `KIMI_AGENTS_MD`).
+- **Tooling**: `src/kimi_cli/soul/toolset.py` loads tools by import path, injects dependencies,
+  and runs tool calls. Built-in tools live in `src/kimi_cli/tools/` (agent, shell, file, web,
+  todo, background, dmail, think, plan). MCP tools are loaded via `fastmcp`; CLI management is
+  in `src/kimi_cli/mcp.py` and stored in the share dir.
+- **Subagents**: `LaborMarket` in `src/kimi_cli/soul/agent.py` registers builtin subagent types.
+  The `Agent` tool (`src/kimi_cli/tools/agent/`) creates or resumes subagent instances, while
+  `SubagentStore` persists instance metadata, prompts, wire logs, and context under
+  `session/subagents/<agent_id>/`.
+- **Core loop**: `src/kimi_cli/soul/kimisoul.py` is the main agent loop. It accepts user input,
+  handles slash commands (`src/kimi_cli/soul/slash.py`), appends to `Context`
+  (`src/kimi_cli/soul/context.py`), calls the LLM (kosong), runs tools, and performs compaction
+  (`src/kimi_cli/soul/compaction.py`) when needed.
+- **Approvals**: `src/kimi_cli/soul/approval.py` is the tool-facing facade. `ApprovalRuntime`
+  in `src/kimi_cli/approval_runtime/` is the session-level source of truth for pending approvals,
+  and approval requests are projected onto the root wire stream for Shell/Web style UIs.
+- **UI/Wire**: `src/kimi_cli/soul/run_soul` connects `KimiSoul` to a `Wire`
+  (`src/kimi_cli/wire/`) so UI loops can stream events. UIs live in `src/kimi_cli/ui/`
+  (shell/print/acp/wire).
+- **Shell UI**: `src/kimi_cli/ui/shell/` handles interactive TUI input, shell command mode,
+  and slash command autocomplete; it is the default interactive experience.
+- **Slash commands**: Soul-level commands live in `src/kimi_cli/soul/slash.py`; shell-level
+  commands live in `src/kimi_cli/ui/shell/slash.py`. The shell UI exposes both and dispatches
+  based on the registry. Standard skills register `/skill:<skill-name>` and load `SKILL.md`
+  as a user prompt; flow skills register `/flow:<skill-name>` and execute the embedded flow.
+
+## Major modules and interfaces
+
+- `src/kimi_cli/app.py`: `KimiCLI.create(...)` and `KimiCLI.run(...)` are the main programmatic
+  entrypoints; this is what UI layers use.
+- `src/kimi_cli/soul/agent.py`: `Runtime` (config, session, builtins), `Agent` (system prompt +
+  toolset), and `LaborMarket` (builtin subagent type registry).
+- `src/kimi_cli/soul/kimisoul.py`: `KimiSoul.run(...)` is the loop boundary; it emits Wire
+  messages and executes tools via `KimiToolset`.
+- `src/kimi_cli/soul/context.py`: conversation history + checkpoints; used by DMail for
+  checkpointed replies.
+- `src/kimi_cli/soul/toolset.py`: load tools, run tool calls, bridge to MCP tools.
+- `src/kimi_cli/ui/*`: shell/print/acp frontends; they consume `Wire` messages.
+- `src/kimi_cli/wire/*`: event types and transport used between soul and UI.
+
+## Repo map
+
+- `src/kimi_cli/agents/`: built-in agent YAML specs and prompts
+- `src/kimi_cli/prompts/`: shared prompt templates
+- `src/kimi_cli/soul/`: core runtime/loop, context, compaction, approvals
+- `src/kimi_cli/tools/`: built-in tools
+- `src/kimi_cli/ui/`: UI frontends (shell/print/acp/wire)
+- `src/kimi_cli/acp/`: ACP server components
+- `packages/kosong/`, `packages/kaos/`: workspace deps
+  + Kosong is an LLM abstraction layer designed for modern AI agent applications.
+    It unifies message structures, asynchronous tool orchestration, and pluggable
+    chat providers so you can build agents with ease and avoid vendor lock-in.
+  + PyKAOS is a lightweight Python library providing an abstraction layer for agents
+    to interact with operating systems. File operations and command executions via KAOS
+    can be easily switched between local environment and remote systems over SSH.
+- `tests/`, `tests_ai/`: test suites
+- `klips`: Kimi Code CLI Improvement Proposals
+
+## Conventions and quality
+
+- Python >=3.12 (ty config uses 3.14); line length 100.
+- Ruff handles lint + format (rules: E, F, UP, B, SIM, I); pyright + ty for type checks.
+- Tests use pytest + pytest-asyncio; files are `tests/test_*.py`.
+- CLI entry points: `kimi` / `kimi-cli` -> `src/kimi_cli/__main__.py` (routes to `src/kimi_cli/cli/__init__.py`).
+- User config: `~/.kimi/config.toml`; logs, sessions, and MCP config live in `~/.kimi/`.
+
+## Git commit messages
+
+Conventional Commits format:
+
+```
+<type>(<scope>): <subject>
+```
+
+Allowed types:
+`feat`, `fix`, `test`, `refactor`, `chore`, `style`, `docs`, `perf`, `build`, `ci`, `revert`.
+
+## Versioning
+
+The project follows a **minor-bump-only** versioning scheme (`MAJOR.MINOR.PATCH`):
+
+- **Patch** version is always `0`. Never bump it.
+- **Minor** version is bumped for any change: new features, improvements, bug fixes, etc.
+- **Major** version is only changed by explicit manual decision; it stays unchanged during
+  normal development.
+
+Examples: `0.68.0` → `0.69.0` → `0.70.0`; never `0.68.1`.
+
+This rule applies to all packages in the repo (root, `packages/*`, `sdks/*`) as well as release
+and skill workflows.
+
+## Release workflow
+
+For the full procedure, follow the `release` skill (`.agents/skills/release/SKILL.md`). The summary:
+
+1. Ensure `main` is up to date (pull latest).
+2. Create a release branch, e.g. `bump-0.68` or `bump-pykaos-0.5.3`.
+3. Update `CHANGELOG.md`: add a new `## 0.68 (YYYY-MM-DD)` section below `## Unreleased` (do not rename `## Unreleased`).
+4. Update `pyproject.toml` version.
+5. Run `uv sync` to align `uv.lock`.
+6. Commit the branch and open a PR.
+7. Merge the PR, then switch back to `main` and pull latest.
+8. Tag and push:
+   - `git tag 0.68` or `git tag pykaos-0.5.3`
+   - `git push --tags`
+9. GitHub Actions handles the release after tags are pushed.
+
+
+
+--- File: flake.nix ---
+{
+  description = "kimi-cli flake";
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixpkgs-unstable";
+    systems.url = "github:nix-systems/default";
+    pyproject-nix = {
+      url = "github:pyproject-nix/pyproject.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    uv2nix = {
+      url = "github:pyproject-nix/uv2nix";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    pyproject-build-systems = {
+      url = "github:pyproject-nix/build-system-pkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+  outputs =
+    {
+      self,
+      nixpkgs,
+      systems,
+      pyproject-nix,
+      uv2nix,
+      pyproject-build-systems,
+    }:
+    let
+      allSystems = import systems;
+      forAllSystems =
+        f:
+        nixpkgs.lib.genAttrs allSystems (
+          system:
+          let
+            pkgs = import nixpkgs {
+              inherit system;
+              config.allowUnfree = true;
+            };
+          in
+          f { inherit system pkgs; }
+        );
+    in
+    {
+      packages = forAllSystems (
+        { pkgs, ... }:
+        let
+          kimi-cli =
+            let
+              inherit (pkgs)
+                lib
+                callPackage
+                python313
+                runCommand
+                ripgrep
+                stdenvNoCC
+                makeWrapper
+                versionCheckHook
+                ;
+              python = python313;
+              pyproject = lib.importTOML ./pyproject.toml;
+              workspace = uv2nix.lib.workspace.loadWorkspace { workspaceRoot = ./.; };
+              overlay = workspace.mkPyprojectOverlay {
+                sourcePreference = "wheel";
+              };
+              extraBuildOverlay = final: prev: {
+                # Add setuptools build dependency for ripgrepy
+                ripgrepy = prev.ripgrepy.overrideAttrs (old: {
+                  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.setuptools ];
+                });
+              };
+              pythonSet = (callPackage pyproject-nix.build.packages { inherit python; }).overrideScope (
+                lib.composeManyExtensions [
+                  pyproject-build-systems.overlays.wheel
+                  overlay
+                  extraBuildOverlay
+                ]
+              );
+              kimiCliPackage = pythonSet.mkVirtualEnv "kimi-cli-virtual-env-${pyproject.project.version}" workspace.deps.default;
+            in
+            stdenvNoCC.mkDerivation ({
+              pname = "kimi-cli";
+              version = pyproject.project.version;
+
+              dontUnpack = true;
+
+              nativeBuildInputs = [ makeWrapper ];
+              buildInputs = [ ripgrep ];
+
+              installPhase = ''
+                runHook preInstall
+
+                mkdir -p $out/bin
+                makeWrapper ${kimiCliPackage}/bin/kimi $out/bin/kimi \
+                  --prefix PATH : ${lib.makeBinPath [ ripgrep ]} \
+                  --set KIMI_CLI_NO_AUTO_UPDATE "1"
+
+                runHook postInstall
+              '';
+
+              nativeInstallCheckInputs = [
+                versionCheckHook
+              ];
+              versionCheckProgramArg = "--version";
+              doInstallCheck = true;
+
+              meta = {
+                description = "Kimi Code CLI is a new CLI agent that can help you with your software development tasks and terminal operations";
+                license = lib.licenses.asl20;
+                sourceProvenance = with lib.sourceTypes; [ fromSource ];
+                maintainers = with lib.maintainers; [
+                  xiaoxiangmoe
+                ];
+                mainProgram = "kimi";
+              };
+            });
+        in
+        {
+          inherit kimi-cli;
+          default = kimi-cli;
+        }
+      );
+      formatter = forAllSystems ({ pkgs, ... }: pkgs.nixfmt-tree);
+    };
+}
+
+
+
+--- File: kimi.spec ---
+# -*- mode: python ; coding: utf-8 -*-
+
+import os
+
+from kimi_cli.utils.pyinstaller import datas, hiddenimports
+
+# Read codesign identity from environment variable (for macOS signing in CI)
+codesign_identity = os.environ.get("APPLE_SIGNING_IDENTITY", None)
+
+# Read build mode from environment variable (onedir mode for directory-based distribution)
+onedir_mode = os.environ.get("PYINSTALLER_ONEDIR", "0") == "1"
+
+a = Analysis(
+    ["src/kimi_cli/cli/__main__.py"],
+    pathex=[],
+    binaries=[],
+    datas=datas,
+    hiddenimports=hiddenimports,
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    noarchive=False,
+    optimize=0,
+)
+pyz = PYZ(a.pure)
+
+if onedir_mode:
+    # one-dir mode: EXE contains only scripts, binaries/datas collected separately
+    # Use a different name for EXE to avoid conflict with COLLECT directory
+    exe = EXE(
+        pyz,
+        a.scripts,
+        exclude_binaries=True,
+        name="kimi-exe",
+        debug=False,
+        bootloader_ignore_signals=False,
+        strip=False,
+        upx=True,
+        upx_exclude=[],
+        runtime_tmpdir=None,
+        console=True,
+        disable_windowed_traceback=False,
+        argv_emulation=False,
+        target_arch=None,
+        codesign_identity=codesign_identity,
+        entitlements_file=None,
+    )
+    coll = COLLECT(
+        exe,
+        a.binaries,
+        a.datas,
+        strip=False,
+        upx=True,
+        upx_exclude=[],
+        name="kimi",
+    )
+else:
+    # one-file mode (default): all binaries/datas bundled into single executable
+    exe = EXE(
+        pyz,
+        a.scripts,
+        a.binaries,
+        a.datas,
+        [],
+        name="kimi",
+        debug=False,
+        bootloader_ignore_signals=False,
+        strip=False,
+        upx=True,
+        upx_exclude=[],
+        runtime_tmpdir=None,
+        console=True,
+        disable_windowed_traceback=False,
+        argv_emulation=False,
+        target_arch=None,
+        codesign_identity=codesign_identity,
+        entitlements_file=None,
+    )
+
+
+
+--- File: pytest.ini ---
+[pytest]
+asyncio_mode = auto
+
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+This project has been archived and is no longer maintained. **No version of Kimi CLI (Python), kosong, pykaos, or kimi-sdk receives security updates.** We strongly recommend migrating to [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code). See the [migration guide](https://moonshotai.github.io/kimi-code/en/guides/migration).
+
+## Reporting a Vulnerability
+
+- For vulnerabilities in Kimi Code CLI, please follow its [security policy](https://github.com/MoonshotAI/kimi-code/security/policy).
+- Vulnerabilities that affect only this archived project will not be fixed. If you believe an issue also affects Kimi Code CLI or other Moonshot AI services, please report it privately through the channel above, or email code@moonshot.ai with "[security]" in the subject.
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

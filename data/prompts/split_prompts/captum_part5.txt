@@ -1,0 +1,635 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: captum/_utils/gradient.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+import threading
+import typing
+import warnings
+from collections import defaultdict
+from typing import (
+    Any,
+    Callable,
+    cast,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+)
+
+import torch
+from captum._utils.common import (
+    _reduce_list,
+    _run_forward,
+    _sort_key_list,
+    _verify_select_neuron,
+)
+from captum._utils.sample_gradient import SampleGradientWrapper
+from captum._utils.typing import (
+    ModuleOrModuleList,
+    SliceIntType,
+    TargetType,
+    TensorOrTupleOfTensorsGeneric,
+)
+from torch import device, Tensor
+from torch.nn import Module
+
+
+def apply_gradient_requirements(
+    inputs: Tuple[Tensor, ...], warn: bool = True
+) -> List[bool]:
+    """
+    Iterates through tuple on input tensors and sets requires_grad to be true on
+    each Tensor, and ensures all grads are set to zero. To ensure that the input
+    is returned to its initial state, a list of flags representing whether or not
+     a tensor originally required grad is returned.
+    """
+    assert isinstance(
+        inputs, (tuple, list)
+    ), "Inputs should be wrapped in a tuple or list prior to preparing for gradients"
+    grad_required = []
+    for index, input in enumerate(inputs):
+        assert isinstance(input, torch.Tensor), "Given input is not a torch.Tensor"
+        grad_required.append(input.requires_grad)
+        inputs_dtype = input.dtype
+        # Note: torch 1.2 doesn't support is_complex for dtype that's why we check
+        # on the existence of is_complex method.
+        if not inputs_dtype.is_floating_point and not (
+            hasattr(inputs_dtype, "is_complex") and inputs_dtype.is_complex
+        ):
+            if warn:
+                message = f"""Input Tensor {index} has a dtype of {inputs_dtype}.
+                    Gradients cannot be activated
+                    for these data types."""
+                warnings.warn(message, stacklevel=2)
+        elif not input.requires_grad:
+            if warn:
+                warnings.warn(
+                    "Input Tensor %d did not already require gradients, "
+                    "required_grads has been set automatically." % index,
+                    stacklevel=2,
+                )
+            input.requires_grad_()
+    return grad_required
+
+
+def undo_gradient_requirements(
+    inputs: Tuple[Tensor, ...], grad_required: List[bool]
+) -> None:
+    """
+    Iterates through list of tensors, zeros each gradient, and sets required
+    grad to false if the corresponding index in grad_required is False.
+    This method is used to undo the effects of prepare_gradient_inputs, making
+    grads not required for any input tensor that did not initially require
+    gradients.
+    """
+
+    assert isinstance(
+        inputs, tuple
+    ), "Inputs should be wrapped in a tuple prior to preparing for gradients."
+    assert len(inputs) == len(
+        grad_required
+    ), "Input tuple length should match gradient mask."
+    for index, input in enumerate(inputs):
+        assert isinstance(input, torch.Tensor), "Given input is not a torch.Tensor"
+        if not grad_required[index]:
+            input.requires_grad_(False)
+
+
+def compute_gradients(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    target_ind: TargetType = None,
+    additional_forward_args: Optional[object] = None,
+) -> Tuple[Tensor, ...]:
+    r"""
+    Computes gradients of the output with respect to inputs for an
+    arbitrary forward function.
+
+    Args:
+
+        forward_fn: forward function. This can be for example model's
+                    forward function.
+        input:      Input at which gradients are evaluated,
+                    will be passed to forward_fn.
+        target_ind: Index of the target class for which gradients
+                    must be computed (classification only).
+        additional_forward_args: Additional input arguments that forward
+                    function requires. It takes an empty tuple (no additional
+                    arguments) if no additional arguments are required
+    """
+    with torch.autograd.set_grad_enabled(True):
+        # runs forward pass
+        outputs = _run_forward(forward_fn, inputs, target_ind, additional_forward_args)
+        # _run_forward may return future of Tensor,
+        # but we don't support it here now
+        # And it will fail before here.
+        outputs = cast(Tensor, outputs)
+        assert outputs[0].numel() == 1, (
+            "Target not provided when necessary, cannot"
+            " take gradient with respect to multiple outputs."
+        )
+        # Passing a materialized all-ones grad_outputs keeps a single autograd root
+        # while matching torch.unbind(outputs) behavior
+        grads = torch.autograd.grad(
+            outputs, inputs, grad_outputs=torch.ones_like(outputs)
+        )
+    return grads
+
+
+def _neuron_gradients(
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    saved_layer: Dict[device, Tuple[Tensor, ...]],
+    key_list: List[device],
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    gradient_neuron_selector: Union[int, Tuple[Union[int, slice], ...], Callable],
+) -> Tuple[Tensor, ...]:
+    with torch.autograd.set_grad_enabled(True):
+        gradient_tensors = []
+        for key in key_list:
+            current_out_tensor = _verify_select_neuron(
+                saved_layer[key], gradient_neuron_selector
+            )
+            gradient_tensors.append(
+                torch.autograd.grad(
+                    (
+                        torch.unbind(current_out_tensor)
+                        if current_out_tensor.numel() > 1
+                        else current_out_tensor
+                    ),
+                    inputs,
+                )
+            )
+        _total_gradients = _reduce_list(gradient_tensors, sum)
+    return _total_gradients
+
+
+@typing.overload
+# pyre-fixme[43]: The implementation of `_forward_layer_eval` does not accept all
+#  possible arguments of overload defined on line `170`.
+def _forward_layer_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    layer: List[Module],
+    additional_forward_args: Optional[object] = None,
+    device_ids: Union[None, List[int]] = None,
+    attribute_to_layer_input: bool = False,
+    grad_enabled: bool = False,
+) -> List[Tuple[Tensor, ...]]: ...
+
+
+@typing.overload
+# pyre-fixme[43]: The implementation of `_forward_layer_eval` does not accept all
+#  possible arguments of overload defined on line `158`.
+def _forward_layer_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    layer: Module,
+    additional_forward_args: Optional[object] = None,
+    device_ids: Union[None, List[int]] = None,
+    attribute_to_layer_input: bool = False,
+    grad_enabled: bool = False,
+) -> Tuple[Tensor, ...]: ...
+
+
+def _forward_layer_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    layer: ModuleOrModuleList,
+    additional_forward_args: Optional[object] = None,
+    device_ids: Union[None, List[int]] = None,
+    attribute_to_layer_input: bool = False,
+    grad_enabled: bool = False,
+) -> Union[Tuple[Tensor, ...], List[Tuple[Tensor, ...]]]:
+    # pyrefly: ignore [no-matching-overload]
+    return _forward_layer_eval_with_neuron_grads(
+        forward_fn,
+        inputs,
+        # pyre-fixme[6]: For 3rd argument expected `Module` but got
+        #  `ModuleOrModuleList`.
+        layer,
+        additional_forward_args=additional_forward_args,
+        gradient_neuron_selector=None,
+        grad_enabled=grad_enabled,
+        device_ids=device_ids,
+        attribute_to_layer_input=attribute_to_layer_input,
+    )
+
+
+@typing.overload
+# pyre-fixme[43]: The implementation of `_forward_layer_distributed_eval` does not
+#  accept all possible arguments of overload defined on line `203`.
+def _forward_layer_distributed_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Any,
+    layer: ModuleOrModuleList,
+    target_ind: TargetType = None,
+    additional_forward_args: Optional[object] = None,
+    attribute_to_layer_input: bool = False,
+    forward_hook_with_return: Literal[False] = False,
+    require_layer_grads: bool = False,
+) -> Dict[Module, Dict[device, Tuple[Tensor, ...]]]: ...
+
+
+@typing.overload
+# pyre-fixme[43]: The implementation of `_forward_layer_distributed_eval` does not
+#  accept all possible arguments of overload defined on line `216`.
+def _forward_layer_distributed_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Any,
+    layer: ModuleOrModuleList,
+    target_ind: TargetType = None,
+    additional_forward_args: Optional[object] = None,
+    attribute_to_layer_input: bool = False,
+    *,
+    forward_hook_with_return: Literal[True],
+    require_layer_grads: bool = False,
+) -> Tuple[Dict[Module, Dict[device, Tuple[Tensor, ...]]], Tensor]: ...
+
+
+def _forward_layer_distributed_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Any,
+    layer: ModuleOrModuleList,
+    target_ind: TargetType = None,
+    additional_forward_args: Optional[object] = None,
+    attribute_to_layer_input: bool = False,
+    forward_hook_with_return: bool = False,
+    require_layer_grads: bool = False,
+) -> Union[
+    Tuple[Dict[Module, Dict[device, Tuple[Tensor, ...]]], Tensor],
+    Dict[Module, Dict[device, Tuple[Tensor, ...]]],
+]:
+    r"""
+    A helper function that allows to set a hook on model's `layer`, run the forward
+    pass and returns intermediate layer results, stored in a dictionary,
+    and optionally also the output of the forward function. The keys in the
+    dictionary are the device ids and the values are corresponding intermediate layer
+    results, either the inputs or the outputs of the layer depending on whether we set
+    `attribute_to_layer_input` to True or False.
+    This is especially useful when we execute forward pass in a distributed setting,
+    using `DataParallel`s for example.
+    """
+    saved_layer: Dict[Module, Dict[device, Tuple[Tensor, ...]]] = defaultdict(dict)
+    lock = threading.Lock()
+    # pyre-fixme[9]: all_layers has type `List[Module]`; used as
+    #  `Union[List[Variable[ModuleOrModuleList <: [Module, List[Module]]]],
+    #  Variable[ModuleOrModuleList <: [Module, List[Module]]]]`.
+    all_layers: List[Module] = [layer] if isinstance(layer, Module) else layer
+
+    # Set a forward hook on specified module and run forward pass to
+    # get layer output tensor(s).
+    # For DataParallel models, each partition adds entry to dictionary
+    # with key as device and value as corresponding Tensor.
+    # pyre-fixme[3]: Return type must be annotated.
+    # pyre-fixme[2]: Parameter must be annotated.
+    def hook_wrapper(original_module):
+        # pyre-fixme[53]: Captured variable `lock` is not annotated.
+        # pyre-fixme[53]: Captured variable `original_module` is not annotated.
+        # pyre-fixme[3]: Return type must be annotated.
+        # pyre-fixme[2]: Parameter must be annotated.
+        def forward_hook(module, inp, out=None):
+            eval_tsrs = inp if attribute_to_layer_input else out
+            raw_eval_tsrs = eval_tsrs
+            is_eval_tuple_or_list = isinstance(raw_eval_tsrs, (tuple, list))
+
+            if not is_eval_tuple_or_list:
+                eval_tsrs = (eval_tsrs,)
+            else:
+                eval_tsrs = tuple(
+                    eval_tsr
+                    for eval_tsr in raw_eval_tsrs
+                    if isinstance(eval_tsr, Tensor)
+                )
+            assert len(eval_tsrs) > 0, (
+                "Forward hook did not obtain any tensor inputs or outputs for "
+                "given layer."
+            )
+            if require_layer_grads:
+                apply_gradient_requirements(eval_tsrs, warn=False)
+            with lock:
+                # Note that cloning behaviour of `eval_tsr` is different
+                # when `forward_hook_with_return` is set to True. This is because
+                # otherwise `backward()` on the last output layer won't execute.
+                if forward_hook_with_return:
+                    saved_layer[original_module][eval_tsrs[0].device] = eval_tsrs
+                    if not is_eval_tuple_or_list:
+                        eval_tsrs_to_return = eval_tsrs[0].clone()
+                    elif isinstance(raw_eval_tsrs, list):
+                        eval_tsr_iter = iter(eval_tsr.clone() for eval_tsr in eval_tsrs)
+                        eval_tsrs_to_return = [
+                            (
+                                next(eval_tsr_iter)
+                                if isinstance(eval_tsr, Tensor)
+                                else eval_tsr
+                            )
+                            for eval_tsr in raw_eval_tsrs
+                        ]
+                    else:
+                        eval_tsr_iter = iter(eval_tsr.clone() for eval_tsr in eval_tsrs)
+                        eval_tsrs_to_return = tuple(
+                            (
+                                next(eval_tsr_iter)
+                                if isinstance(eval_tsr, Tensor)
+                                else eval_tsr
+                            )
+                            for eval_tsr in raw_eval_tsrs
+                        )
+                    return eval_tsrs_to_return
+                else:
+                    saved_layer[original_module][eval_tsrs[0].device] = tuple(
+                        eval_tsr.clone() for eval_tsr in eval_tsrs
+                    )
+
+        return forward_hook
+
+    all_hooks = []
+    try:
+        for single_layer in all_layers:
+            if attribute_to_layer_input:
+                all_hooks.append(
+                    single_layer.register_forward_pre_hook(hook_wrapper(single_layer))
+                )
+            else:
+                all_hooks.append(
+                    single_layer.register_forward_hook(hook_wrapper(single_layer))
+                )
+        output = _run_forward(
+            forward_fn,
+            inputs,
+            target=target_ind,
+            additional_forward_args=additional_forward_args,
+        )
+        # _run_forward may return future of Tensor,
+        # but we don't support it here now
+        # And it will fail before here.
+        output = cast(Tensor, output)
+    finally:
+        for hook in all_hooks:
+            hook.remove()
+
+    if len(saved_layer) == 0:
+        raise AssertionError("Forward hook did not obtain any outputs for given layer")
+
+    if forward_hook_with_return:
+        return saved_layer, output
+    return saved_layer
+
+
+def _gather_distributed_tensors(
+    saved_layer: Dict[device, Tuple[Tensor, ...]],
+    device_ids: Union[None, List[int]] = None,
+    key_list: Union[None, List[device]] = None,
+) -> Tuple[Tensor, ...]:
+    r"""
+    A helper function to concatenate intermediate layer results stored on
+    different devices in `saved_layer`. `saved_layer` is a dictionary that
+    contains `device_id` as a key and intermediate layer results (either
+
+... [file ini memiliki total 1065 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: captum/_utils/progress.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+import typing
+from typing import (
+    Any,
+    Callable,
+    Iterable,
+    Iterator,
+    Optional,
+    Protocol,
+    runtime_checkable,
+    TextIO,
+    TypeVar,
+    Union,
+)
+
+from tqdm.auto import tqdm
+from typing_extensions import Self
+
+T = TypeVar("T")
+IterableType = TypeVar("IterableType", covariant=True)
+ProgressCallback = Callable[[Optional[int], float], None]
+
+
+@runtime_checkable
+class ForwardProgressListener(Protocol):
+    """Receives the planned and completed model forwards for an attribution."""
+
+    def on_plan(self, total: int) -> None: ...
+
+    def on_forward_complete(self) -> None: ...
+
+    def on_forward_failed(self) -> None: ...
+
+
+@runtime_checkable
+class SupportsForwardProgressPlan(Protocol):
+    """Attribution algorithm that can predict its model-forward count."""
+
+    def expected_forward_count(self, *args: Any, **kwargs: Any) -> int: ...
+
+
+@runtime_checkable
+class BaseProgress(Protocol):
+    """
+    Protocol defining the base progress bar interfaced with
+    context manager support.
+    Note: This protocol is based on the tqdm type stubs.
+    """
+
+    # pyrefly: ignore [not-a-type]
+    def __enter__(self) -> Self: ...
+
+    def __exit__(
+        self,
+        exc_type: object,
+        exc_value: object,
+        exc_traceback: object,
+    ) -> None: ...
+
+    def close(self) -> None: ...
+
+
+@runtime_checkable
+class IterableProgress(BaseProgress, Iterable[IterableType], Protocol[IterableType]):
+    """Protocol for progress bars that support iteration.
+
+    Note: This protocol is based on the tqdm type stubs.
+    """
+
+    ...
+
+
+@runtime_checkable
+class Progress(BaseProgress, Protocol):
+    """Protocol for progress bars that support manual updates.
+    Note: This protocol is based on the tqdm type stubs.
+    """
+
+    # This is a weird definition of Progress, but it's what tqdm does.
+    def update(self, n: float | None = 1) -> bool | None: ...
+
+
+class DisableErrorIOWrapper(object):
+    def __init__(self, wrapped: TextIO) -> None:
+        """
+        The wrapper around a TextIO object to ignore write errors like tqdm
+        https://github.com/tqdm/tqdm/blob/bcce20f771a16cb8e4ac5cc5b2307374a2c0e535/tqdm/utils.py#L131
+        """
+        self._wrapped = wrapped
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self._wrapped, name)
+
+    @staticmethod
+    def _wrapped_run(
+        func: Callable[..., T], *args: object, **kwargs: object
+    ) -> Union[T, None]:
+        try:
+            return func(*args, **kwargs)
+        except OSError as e:
+            if e.errno != 5:
+                raise
+        except ValueError as e:
+            if "closed" not in str(e):
+                raise
+        return None
+
+    def write(self, *args: object, **kwargs: object) -> Optional[int]:
+        return self._wrapped_run(self._wrapped.write, *args, **kwargs)
+
+    def flush(self, *args: object, **kwargs: object) -> None:
+        return self._wrapped_run(self._wrapped.flush, *args, **kwargs)
+
+
+class NullProgress(IterableProgress[IterableType], Progress):
+    """Passthrough class that implements the progress API.
+
+    This class implements the tqdm and SimpleProgressBar api but
+    does nothing. This class can be used as a stand-in for an
+    optional progressbar, most commonly in the case of nested
+    progress bars.
+    """
+
+    def __init__(
+        self,
+        iterable: Optional[Iterable[IterableType]] = None,
+        *args: Any,
+        **kwargs: Any,
+    ) -> None:
+        del args, kwargs
+        self.iterable = iterable
+
+    def __iter__(self) -> Iterator[IterableType]:
+        iterable = self.iterable
+        if not iterable:
+            yield from ()
+            return
+        for it in iterable:
+            yield it
+
+    # pyrefly: ignore [not-a-type]
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: object,
+        exc_value: object,
+        exc_traceback: object,
+    ) -> None:
+        self.close()
+
+    def update(self, n: float | None = 1) -> bool | None:
+        return None
+
+    def close(self) -> None:
+        pass
+
+
+@typing.overload
+def progress(
+    iterable: None = None,
+    desc: Optional[str] = None,
+    total: Optional[int] = None,
+    file: Optional[TextIO] = None,
+    mininterval: float = 0.5,
+    **kwargs: object,
+) -> Progress: ...
+
+
+@typing.overload
+def progress(
+    iterable: Iterable[IterableType],
+    desc: Optional[str] = None,
+    total: Optional[int] = None,
+    file: Optional[TextIO] = None,
+    mininterval: float = 0.5,
+    **kwargs: object,
+) -> IterableProgress[IterableType]: ...
+
+
+def progress(
+    iterable: Optional[Iterable[IterableType]] = None,
+    desc: Optional[str] = None,
+    total: Optional[int] = None,
+    file: Optional[TextIO] = None,
+    mininterval: float = 0.5,
+    **kwargs: object,
+) -> Union[Progress, IterableProgress[IterableType]]:
+    # pyrefly: ignore [bad-return, no-matching-overload]
+    return tqdm(
+        iterable,
+        desc=desc,
+        total=total,
+        file=file,
+        mininterval=mininterval,
+        **kwargs,
+    )
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

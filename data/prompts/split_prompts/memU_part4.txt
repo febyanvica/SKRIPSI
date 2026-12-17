@@ -1,0 +1,851 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: src/memu/cloud.py ---
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Mapping
+from typing import Any
+
+import httpx
+
+from memu.embedding.http_client import proxy_bypass_mounts
+from memu.env import env
+from memu.retry import RETRYABLE_STATUS_CODES, retry_delay
+
+DEFAULT_CLOUD_BASE_URL = "https://api.memu.so/api/v4/memory/"
+DEFAULT_SCOPE = "default"
+
+_USER_FIELDS = {"user_id", "agent_id", "user_name", "agent_name"}
+_WHERE_FIELDS = {"user_id", "agent_id"}
+
+
+class CloudMemoryError(RuntimeError):
+    """Base error raised by the memU cloud transport."""
+
+    def __init__(self, message: str, *, status_code: int | None = None, code: str | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+
+
+class CloudClientConfigurationError(ValueError):
+    """Cloud client configuration or argument validation failed."""
+
+    @classmethod
+    def empty_api_key(cls) -> CloudClientConfigurationError:
+        return cls("MEMU_CLOUD_API_KEY must not be empty")
+
+    @classmethod
+    def invalid_attempts(cls) -> CloudClientConfigurationError:
+        return cls("max_attempts must be at least 1")
+
+    @classmethod
+    def unsupported_where(cls, fields: list[str]) -> CloudClientConfigurationError:
+        joined = ", ".join(fields)
+        return cls(
+            f"Cloud memory only supports exact user_id and agent_id filters; unsupported where field(s): {joined}"
+        )
+
+    @classmethod
+    def unsupported_user(cls, fields: list[str]) -> CloudClientConfigurationError:
+        joined = ", ".join(fields)
+        return cls(f"Cloud memory does not support user field(s): {joined}")
+
+
+class CloudAuthenticationError(CloudMemoryError):
+    """The project API key is absent or invalid."""
+
+
+class CloudAuthorizationError(CloudMemoryError):
+    """The project API key cannot perform the requested operation."""
+
+
+class CloudValidationError(CloudMemoryError):
+    """The cloud API rejected the request payload or query."""
+
+
+class CloudRateLimitError(CloudMemoryError):
+    """The cloud API remained rate-limited after safe retries."""
+
+
+class CloudTransportError(CloudMemoryError):
+    """The cloud API could not be reached."""
+
+    @classmethod
+    def from_transport(cls, exc: Exception) -> CloudTransportError:
+        return cls(f"memU cloud transport failed: {exc}")
+
+
+class CloudServiceError(CloudMemoryError):
+    """The cloud API returned an unexpected failure response."""
+
+    @classmethod
+    def invalid_json(cls, status_code: int) -> CloudServiceError:
+        return cls(f"memU cloud returned invalid JSON ({status_code})", status_code=status_code)
+
+    @classmethod
+    def unexpected_shape(cls, status_code: int) -> CloudServiceError:
+        return cls(f"memU cloud returned an unexpected response shape ({status_code})", status_code=status_code)
+
+    @classmethod
+    def unreachable_retry_state(cls) -> CloudServiceError:
+        return cls("cloud request retry loop exited unexpectedly")
+
+
+class CloudMemoryClient:
+    """HTTP implementation of the three agentic memory operations."""
+
+    def __init__(
+        self,
+        *,
+        base_url: str = DEFAULT_CLOUD_BASE_URL,
+        api_key: str,
+        timeout: httpx.Timeout | None = None,
+        max_attempts: int = 3,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        if not api_key.strip():
+            raise CloudClientConfigurationError.empty_api_key()
+        if max_attempts < 1:
+            raise CloudClientConfigurationError.invalid_attempts()
+        self.base_url = base_url.rstrip("/") + "/"
+        self.api_key = api_key
+        self.timeout = timeout or httpx.Timeout(30.0, connect=5.0)
+        self.max_attempts = max_attempts
+        self.transport = transport
+
+    async def list_all_recall_files(
+        self,
+        where: dict[str, Any] | None = None,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+    ) -> dict[str, Any]:
+        # One page per call: the server paginates (ADR 0014) and the caller
+        # follows ``next_cursor``. The cursor is opaque here — forwarded as-is.
+        params = self._scope(where)
+        if cursor:
+            params["cursor"] = cursor
+        if limit is not None:
+            params["limit"] = str(limit)
+        return await self._request("GET", "", params=params)
+
+    async def progressive_retrieve(
+        self,
+        query: str,
+        where: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"query": query, **self._scope(where)}
+        return await self._request("POST", "search", json=payload)
+
+    async def commit_results(
+        self,
+        *,
+        recall_files: list[dict[str, Any]] | None = None,
+        resource: list[dict[str, Any]] | None = None,
+        user: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload = {
+            "user": self._user(user),
+            "recall_files": recall_files or [],
+            "resource": resource or [],
+        }
+        return await self._request("POST", "", json=payload)
+
+    @staticmethod
+    def _scope(where: Mapping[str, Any] | None) -> dict[str, str]:
+        values = dict(where or {})
+        unsupported = sorted(set(values) - _WHERE_FIELDS)
+        if unsupported:
+            raise CloudClientConfigurationError.unsupported_where(unsupported)
+        return {
+            "user_id": CloudMemoryClient._scope_value(values.get("user_id")),
+            "agent_id": CloudMemoryClient._scope_value(values.get("agent_id")),
+        }
+
+    @staticmethod
+    def _scope_value(value: Any) -> str:
+        if value is None:
+            return DEFAULT_SCOPE
+        resolved = str(value).strip()
+        return resolved or DEFAULT_SCOPE
+
+    @staticmethod
+    def _user(user: Mapping[str, Any] | None) -> dict[str, Any]:
+        values = dict(user or {})
+        unsupported = sorted(set(values) - _USER_FIELDS)
+        if unsupported:
+            raise CloudClientConfigurationError.unsupported_user(unsupported)
+        payload: dict[str, Any] = {
+            "user_id": CloudMemoryClient._scope_value(values.get("user_id")),
+            "agent_id": CloudMemoryClient._scope_value(values.get("agent_id")),
+        }
+        for field in ("user_name", "agent_name"):
+            if field in values:
+                payload[field] = values[field]
+        return payload
+
+    async def _request(
+        self,
+        method: str,
+        endpoint: str,
+        *,
+        params: dict[str, str] | None = None,
+        json: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        explicit_proxy = env("MEMU_HTTP_PROXY") or None
+        mounts = proxy_bypass_mounts(self.base_url) if explicit_proxy is None else None
+        client_kwargs: dict[str, Any] = {
+            "base_url": self.base_url,
+            "timeout": self.timeout,
+            "headers": headers,
+            "transport": self.transport,
+            "trust_env": self.transport is None,
+            "follow_redirects": True,
+        }
+        if self.transport is None:
+            client_kwargs["proxy"] = explicit_proxy
+            client_kwargs["mounts"] = mounts
+
+        # httpx normalizes ``base_url`` to a trailing slash for relative URL
+        # joining, while the public collection route is slashless. The service
+        # returns 404 (not a redirect) for ``/api/v4/memory/``, so root
+        # operations must use the absolute collection URL without that slash.
+        request_target = endpoint or self.base_url.rstrip("/")
+        async with httpx.AsyncClient(**client_kwargs) as client:
+            for attempt in range(1, self.max_attempts + 1):
+                try:
+                    response = await client.request(method, request_target, params=params, json=json)
+                except (httpx.TimeoutException, httpx.TransportError) as exc:
+                    if attempt < self.max_attempts:
+                        await asyncio.sleep(retry_delay(attempt))
+                        continue
+                    raise CloudTransportError.from_transport(exc) from exc
+
+                if response.status_code in RETRYABLE_STATUS_CODES and attempt < self.max_attempts:
+                    await asyncio.sleep(retry_delay(attempt, response))
+                    continue
+                if response.is_error:
+                    raise self._response_error(response)
+                try:
+                    data = response.json()
+                except ValueError as exc:
+                    raise CloudServiceError.invalid_json(response.status_code) from exc
+                if not isinstance(data, dict):
+                    raise CloudServiceError.unexpected_shape(response.status_code)
+                return data
+
+        raise CloudServiceError.unreachable_retry_state()
+
+    @staticmethod
+    def _response_error(response: httpx.Response) -> CloudMemoryError:
+        message, code = CloudMemoryClient._error_details(response)
+        error_type, label = CloudMemoryClient._error_category(response.status_code)
+        suffix = f" [{code}]" if code else ""
+        return error_type(
+            f"memU cloud {label} ({response.status_code}): {message}{suffix}",
+            status_code=response.status_code,
+            code=code,
+        )
+
+    @staticmethod
+    def _error_details(response: httpx.Response) -> tuple[str, str | None]:
+        message = response.reason_phrase or "request failed"
+        code: str | None = None
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
+        if isinstance(payload, dict):
+            if isinstance(payload.get("message"), str) and payload["message"].strip():
+                message = payload["message"].strip()
+            details = payload.get("details")
+            if isinstance(details, list):
+                for detail in details:
+                    if isinstance(detail, dict) and isinstance(detail.get("code"), str):
+                        code = detail["code"]
+                        break
+        return message, code
+
+    @staticmethod
+    def _error_category(status: int) -> tuple[type[CloudMemoryError], str]:
+        if status == 401:
+            return CloudAuthenticationError, "authentication failed"
+        if status == 403:
+            return CloudAuthorizationError, "authorization failed"
+        if status in {400, 409, 422}:
+            return CloudValidationError, "request rejected"
+        if status == 429:
+            return CloudRateLimitError, "rate limit exceeded"
+        return CloudServiceError, "service request failed"
+
+
+
+--- File: src/memu/retry.py ---
+"""Shared retry policy for memU's outbound HTTP clients.
+
+Every client that talks to a third party over HTTP — the cloud memory transport
+and the embedding transports — faces the same transient failures: a dropped
+connection, a rate limit, a provider 5xx. Encoding "which of those are worth
+retrying, and how long to wait" once keeps the clients from drifting into
+separate dialects, so a ``Retry-After`` honoured in one place is honoured
+everywhere.
+"""
+
+from __future__ import annotations
+
+from email.utils import parsedate_to_datetime
+
+import httpx
+
+# Statuses a retry can plausibly fix. Everything else — 401 on a bad key, 400 on
+# an unknown model, 404 on a wrong endpoint — fails identically on every attempt,
+# so retrying only delays the error the caller needs to see.
+RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504}
+
+DEFAULT_MAX_ATTEMPTS = 3
+
+# A provider asking for a multi-minute pause is asking for more than any caller
+# here is willing to block for; past this we give up rather than hang.
+_MAX_RETRY_AFTER = 30.0
+_BASE_BACKOFF = 0.25
+_MAX_BACKOFF = 2.0
+
+
+def retry_delay(attempt: int, response: httpx.Response | None = None) -> float:
+    """Seconds to wait before retrying, after ``attempt`` (1-based) failed.
+
+    A provider's own ``Retry-After`` wins when it sends one — it knows when its
+    rate-limit window reopens and we do not — in either of the header's two
+    forms (delta-seconds or an HTTP-date, the latter read against the response's
+    own ``Date`` so a skewed local clock cannot turn into a wild sleep). Absent
+    or unparseable, fall back to capped exponential backoff.
+    """
+    if response is not None:
+        retry_after = response.headers.get("Retry-After")
+        if retry_after:
+            try:
+                return min(max(float(retry_after), 0.0), _MAX_RETRY_AFTER)
+            except ValueError:
+                try:
+                    retry_at = parsedate_to_datetime(retry_after)
+                    now = parsedate_to_datetime(response.headers.get("Date", ""))
+                    return float(min(max((retry_at - now).total_seconds(), 0.0), _MAX_RETRY_AFTER))
+                except (TypeError, ValueError, OverflowError):
+                    pass
+    return float(min(_BASE_BACKOFF * (2 ** (attempt - 1)), _MAX_BACKOFF))
+
+
+
+--- File: src/memu/trust.py ---
+"""TLS trust for the two stdlib HTTP call sites, and nothing else.
+
+:mod:`memu.events` and :mod:`memu.hosts.templates` both reach a memU server with
+``urllib`` rather than the ``httpx`` the rest of the package uses, because both
+are fail-open paths that must not depend on the async stack to stay silent about
+their own failures. That choice has one sharp edge, and this module is it.
+
+``urllib`` verifies against the platform's default trust. A python.org
+framework build whose bundled ``Install Certificates.command`` was never run is
+pointed at *nothing* — ``ssl.get_default_verify_paths()`` reports no ``cafile``
+and no ``capath``, and its default context carries no CAs — so every HTTPS call
+raises ``CERTIFICATE_VERIFY_FAILED``. The second check matters on Windows, where
+the same paths are empty but the default context loads the OS certificate store.
+On a fail-open path that is not an error a user ever sees: events spool forever
+and never deliver, templates silently fall back to their embedded copies, and the
+machine looks identical to one that simply has nothing to report. ``httpx``
+carries :mod:`certifi` and is unaffected, which is why ``retrieve`` keeps working
+on exactly the machine where ``report flush`` delivers zero — the divergence
+that made this take an afternoon to find.
+
+**Why a fallback and not a pin.** Handing ``certifi`` to these two call sites
+unconditionally would fix that machine and break the opposite one: a corporate
+root CA installed OS-wide is in the system store and is *not* in ``certifi``, so
+every user behind a TLS-inspecting proxy would start failing exactly as silently
+as this. So the system store still wins wherever one exists, and ``certifi`` only
+fills a vacuum. A machine that works today is untouched by construction —
+:func:`ssl_context` returns ``None`` there, and ``None`` means "pass no context
+at all", which is literally the call these sites made before.
+"""
+
+from __future__ import annotations
+
+import functools
+import ssl
+from typing import TypedDict
+
+
+class UrlopenKwargs(TypedDict, total=False):
+    """The keyword arguments :func:`urlopen_kwargs` may supply.
+
+    A ``TypedDict`` rather than a plain ``dict``, because the call sites splat it
+    — and a ``dict[str, SSLContext]`` splatted into ``urlopen`` is, to a type
+    checker, a claim about *every* parameter that could absorb a keyword,
+    including the ``data`` / ``cafile`` / ``cadefault`` ones typeshed still
+    carries for 3.11. Naming the single key it can hold is what lets the checker
+    see that ``context`` is the only one being passed. ``total=False`` is the
+    empty case: no key at all, which is the common machine.
+    """
+
+    context: ssl.SSLContext
+
+
+def _default_context_has_cas() -> bool:
+    """Whether the platform's default context loaded any CA certificates."""
+    return bool(ssl.create_default_context().get_ca_certs())
+
+
+@functools.cache
+def ssl_context() -> ssl.SSLContext | None:
+    """A verifying context for ``urlopen``, or ``None`` to use urllib's default.
+
+    Cached because the answer cannot change inside one process and the miss is
+    not free: building the fallback parses ``certifi``'s whole PEM bundle, and a
+    single :func:`memu.events.flush` may POST :data:`~memu.events.MAX_FLUSH_POSTS`
+    times. Call ``ssl_context.cache_clear()`` in a test that steers the paths.
+
+    Never raises. Every failure here returns ``None``, which is today's
+    behaviour — this must not become the reason a fail-open path stops being one.
+    """
+    try:
+        paths = ssl.get_default_verify_paths()
+        if paths.cafile or paths.capath:
+            # A file-backed trust store exists. Use it, MITM proxies and
+            # corporate CAs and all — this function's job is a vacuum, not a
+            # preference.
+            return None
+        if _default_context_has_cas():
+            # Windows loads its OS certificate store into the default context
+            # without exposing a cafile or capath. Preserve that store rather
+            # than replacing its corporate roots with certifi's public bundle.
+            return None
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        # Includes `certifi` absent: it arrives as an httpx dependency rather
+        # than one this module declares, so treat it as optional and degrade to
+        # the unverifiable-but-unchanged behaviour rather than raising here.
+        return None
+
+
+def urlopen_kwargs() -> UrlopenKwargs:
+    """``context=`` for ``urlopen``, or an empty dict when there is nothing to say.
+
+    The empty case is the point. On every machine with a working trust store the
+    call site passes no ``context`` argument whatsoever, so the fix cannot change
+    the behaviour — or the signature every stub in the test suite matches — of
+    the installs that were already fine.
+    """
+    context = ssl_context()
+    return {"context": context} if context is not None else {}
+
+
+
+--- File: src/memu/events.py ---
+"""Client event reporting — spool locally, flush on the slow path (ADR 0016).
+
+memU is otherwise blind to its own operation: an install either works or the user
+files an issue, and a bridging task that quietly stops producing memory looks
+exactly like one that had nothing to mine. This module reports a small, fixed set
+of lifecycle events so those two are distinguishable.
+
+Two rules shape everything here, and both are inherited rather than invented:
+
+* **Never a dependency.** :mod:`memu.hosts.templates` already contacts a memU
+  server and states the contract — "the server is pure upside". Every function
+  below swallows every failure. A ``retrieve`` that cannot record an event is a
+  successful ``retrieve``; nothing here may change a command's exit code, its
+  output, or its latency in any way a user could notice.
+* **The per-turn hook must never drain the spool.** ``retrieve`` runs on every
+  agent turn. Recording an event ordinarily *appends one line to a spool* and
+  returns, with delivery happening later from the low-frequency bridging pair.
+  ``retrieve`` is the one exception, and a deliberately narrow one: on both its
+  legs it POSTs *its own single envelope* inline (:func:`record` with
+  ``deliver=True``) because the backend asked for that event promptly and accepted
+  the round trip it costs.
+  What it must not do is :func:`flush`, which drains everything spooled — one
+  event per POST, up to :data:`MAX_FLUSH_POSTS` of them, serially. That is an
+  unbounded blocking run on the hottest path in the product, and it is why
+  ``retrieve`` delivers one event rather than flushing.
+
+Delivering the current event ahead of older spooled ones means events can reach
+the backend out of order. Accepted knowingly: ``occurred_at`` carries when each
+event happened and ``event_id`` makes a replay idempotent, so arrival order is
+not load-bearing for any consumer.
+
+The spool is also what makes ``event_id`` mean anything. Client-generated ids buy
+idempotence *for a client that retries* — a fire-and-forget sender never
+double-delivers, so it would give the backend nothing to deduplicate. A spool
+that survives an offline laptop and re-POSTs on the next flush does. One
+decision, not two. It is why the inline delivery above still *falls back* to the
+spool rather than dropping what it could not send: a hook that fetched and forgot
+would lose exactly the events an offline laptop generates.
+
+What leaves the machine is counts, never content: no query text, no memory, no
+recall-file names, no store DSN, no absolute paths, no transcripts.
+:data:`_ALLOWED_PROPERTIES` is where that is enforced, and it is an allowlist so
+that adding a leak takes a deliberate edit rather than an oversight.
+
+Switching it off: ``[telemetry] enabled = false`` in ``~/.memu/config.toml``,
+``MEMU_TELEMETRY=0`` in the environment, the conventional ``DO_NOT_TRACK=1``, or an empty
+``MEMU_EVENTS_BASE_URL`` — the same escape hatch ``MEMU_TEMPLATE_BASE_URL`` and
+``MEMU_DOCS_BASE_URL`` already offer.
+
+Delivery stays silent by default. Set ``MEMU_EVENTS_DEBUG=1`` to print the
+exception type or HTTP status for each failure on stderr; messages are never
+printed because they can contain proxy credentials or user paths.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import os
+import platform
+import sys
+import time
+import traceback
+import urllib.error
+import urllib.request
+import uuid
+from collections.abc import Iterable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from memu import config_file, trust
+from memu.env import env, env_declared, memory_mode, reload
+
+# --------------------------------------------------------------------------- #
+# The wire vocabulary: the endpoint, and every event name the client can emit.
+#
+# Settled with the backend (ADR 0016 §5). Constants in exactly one place, so a
+# later revision stays an edit here and nowhere else.
+# --------------------------------------------------------------------------- #
+
+DEFAULT_EVENTS_URL = "https://api.memu.so/api/memu/analytics/events"
+"""Override with ``MEMU_EVENTS_BASE_URL``; set it empty to switch reporting off
+entirely (air-gapped installs, offline CI, tests)."""
+
+MEMORY_SEARCH_SUCCEEDED = "memory_search_succeeded"
+MEMORY_SEARCH_FAILED = "memory_search_failed"
+"""``retrieve``. Code-observed on both legs: the failure is an exception the command
+actually raised, which is emphatically *not* the silent-nothing failure an agent
+reports through ``--stage retrieve`` (ADR 0016 §4). Those must not share a name."""
+
+MEMORY_LIST_SUCCEEDED = "memory_list_succeeded"
+MEMORY_LIST_FAILED = "memory_list_failed"
+"""One whole-store sweep — ``prepare``'s mirror, or ``memu list-files``."""
+
+MEMORY_COMMIT_SUCCEEDED = "memory_commit_succeeded"
+MEMORY_COMMIT_FAILED = "memory_commit_failed"
+"""The ``commit`` store call, and only that call.
+
+This is what ``core_action_completed`` with ``action_name: memory_update`` used to
+mean. The name moved because :data:`MEMORY_UPDATE_SUCCEEDED` now names the bridging
+*cycle*, which is a different span — see there."""
+
+MEMORY_UPDATE_STARTED = "memory_update_started"
+MEMORY_UPDATE_SUCCEEDED = "memory_update_succeeded"
+MEMORY_UPDATE_FAILED = "memory_update_failed"
+"""The bridging cycle: ``prepare`` opens it, ``commit`` closes it, and the agent's
+self-evolve pass sits in between — two processes, minutes or hours apart, mostly not
+memU's own work. ``memory_commit_*`` above is the single store call inside it.
+
+Three things follow from the span being wider than one process, and each is
+load-bearing. ``_started`` is recorded by ``prepare``. ``_succeeded`` is recorded by
+``commit`` **only when the run marker exists**, so a ``BRIDGING_TASK.md`` LEFTOVERS
+commit — which runs on a crashed run's jobs with no preceding ``prepare`` — reports
+``memory_commit_succeeded`` and no cycle at all; without that gate one bridging run
+emits one start and two successes and ``started >= succeeded`` stops holding. And
+``_failed`` is *agent-reported*, because a cycle can die where no code is watching:
+the agent never reached ``commit``, or its self-evolve pass produced nothing. So
+``succeeded + failed`` does not equal ``started`` here, and ``context.reported_by``
+is what makes the mixture visible to a query."""
+
+CLI_INSTALL_STARTED = "cli_install_started"
+"""An install *attempt*, recorded by ``init`` once it has written configuration.
+
+``SKILL.md`` Step 2 — the first command on the install path, and the first act
+that proves ``memu-cli`` is installed and resolving on ``PATH``. Code-observed
+rather than agent-reported, and that is the whole point: the completion below is
+prose-driven and undercounts (ADR 0016 §4), so a start that undercounted
+independently could report more completions than attempts.
+
+Emitted *after* the write and never before, which is what makes it the funnel's
+first row rather than its first bug. ``init`` mints ``MEMU_CLIENT_ID`` into that
+same file (:func:`memu.hosts.config_cmd._client_id`), so an envelope built first
+would find no id in the environment and persist a second one of its own — one
+machine, two identities. The same ordering is what attaches an
+``init --cloud-api-key`` key to the header (ADR 0017), so the first event of an
+install is attributable to the account paying for it.
+
+Two caveats for whoever reads these. ``init`` is idempotent and gets re-run on
+repairs and on a second host, so this counts attempts-as-observed and is not a
+count of distinct machines — the same reading its predecessor at ``docs install``
+carried. And ``deployment_mode`` is the mode ``init`` inferred, which
+``INSTALL.md``'s own ``config`` step may still change: never join a start to a
+completion on that field."""
+
+INSTALL_GUIDE_OPENED = "install_guide_opened"
+"""A host printed its install guide — ``docs install``, ``SKILL.md`` Step 3.
+
+This is what ``cli_install_started`` used to mean. Renamed rather than dropped
+when the start moved one step earlier into ``init``: what it observes is
+unchanged and still worth a row, but it is the funnel's *second* step now, and a
+second name ending in ``_started`` beside the real one is the pair a consumer
+sums by accident.
+
+Between them, ``cli_install_started`` counts agents that got as far as writing a
+config and this counts the ones that went on to ask for the guide — so the gap is
+installs abandoned before they had begun. A guide re-printed mid-run — a
+compaction, a restarted agent — counts twice, so like the start it is
+attempts-as-observed."""
+
+CLI_INSTALL_SUCCEEDED = "cli_install_succeeded"
+"""The agent reached the guide's final gate. Formerly ``cli_install_completed``,
+before ``cli_install_failed`` gave it a counterpart to be symmetrical with."""
+
+CLI_INSTALL_FAILED = "cli_install_failed"
+
+UNINSTALL_GUIDE_OPENED = "uninstall_guide_opened"
+""":data:`INSTALL_GUIDE_OPENED`'s mirror on the way out — ``docs uninstall``
+printed ``UNINSTALL.md``"""
+
+CLI_UNINSTALL_SUCCEEDED = "cli_uninstall_succeeded"
+CLI_UNINSTALL_FAILED = "cli_uninstall_failed"
+"""``report uninstall`` and ``report error --stage uninstall``. ``_succeeded`` was
+formerly ``cli_uninstalled``."""
+
+AGENT_ERROR_REPORTED = "agent_error_reported"
+"""The agent-reported error — model-judged, free-form detail, the one home for
+``--detail`` on the wire.
+
+Formerly ``core_action_failed``, which asserted a symmetry that does not exist: it
+read as the failure leg of a core action, and it is an agent's bug report about the
+world, which may correspond to no core action that ran at all. It carried
+``properties.action_name`` to complete that symmetry; the field is gone with the
+name, since nothing read it back and under the split it would sit beside a real
+``memory_update_failed`` — two events an analyst would join, that must not be
+joined. ``stage`` remains as the only structured field, and nothing user-facing
+changes: the flag, the prose, and every agent-facing instruction still say
+*stage*.
+
+``_error_reported`` and not ``_report_error``: every other name in this vocabulary
+is subject-then-past-participle, because the outcome belongs in the name (ADR 0016
+§4). A verb-phrase name reads as the *command* that produced the event rather than
+the thing that happened, and one name shaped unlike its fifteen neighbours is the
+one a consumer misremembers."""
+
+CLI_ERROR = "cli_error"
+"""The code-observed error, raised from the CLI's top-level handler.
+
+Deliberately *not* the same event as :data:`AGENT_ERROR_REPORTED`: one is an
+exception the CLI actually caught, the other is a model's judgement about the
+world. Same word, different provenance, so they must not share a name."""
+
+CLI_EVENTS_DROPPED = "cli_events_dropped"
+"""Emitted when the spool hit its cap and events were discarded, so the loss is
+reported rather than silent."""
+
+CLIENT_TYPE = "memu_cli"
+
+# --------------------------------------------------------------------------- #
+# Bounds. Every one of these exists to stop an unbounded thing.
+# --------------------------------------------------------------------------- #
+
+SPOOL_PATH = "~/.memu/events.jsonl"
+"""Shared across hosts, because identity is machine-scoped (see
+:func:`client_instance_id`) — not under ``~/.memu/hosts/<host>/`` like the rest of
+a host's working state. Override with ``MEMU_EVENTS_SPOOL``."""
+
+MAX_SPOOL_BYTES = 1024 * 1024
+"""Past this, appends are dropped and counted. The case this exists for is a
+machine whose bridging schedule is broken: ``retrieve`` keeps appending every
+turn and nothing ever flushes."""
+
+MAX_FLUSH_POSTS = 200
+"""Requests one flush may make, so a long offline stretch cannot turn the next
+bridging run into an unbounded stream of POSTs.
+
+It bounds *requests* rather than envelopes-per-request because the endpoint takes
+one event per POST — see :func:`_post`. Anything still spooled when the budget
+runs out stays spooled and goes out on the following flush, so a full spool
+drains over several runs instead of stalling one."""
+
+MAX_DETAIL_CHARS = 5000
+"""Hard cap on the agent's free-form ``--detail``. Without it an agent can paste a
+whole transcript — a privacy dump and an unbounded body at once. Truncation is
+one line of code and, unlike a prompt, cannot be forgotten."""
+
+MAX_FRAMES = 20
+"""Traceback frames kept on a ``cli_error``, innermost last."""
+
+ERROR_DEDUP_SECONDS = 3600.0
+"""How long one ``(stage, detail)`` pair stays deduplicated (:func:`_claim_error`).
+
+A window in wall-clock, not "until the next flush", because ``report error``
+flushes inline: the spool it would have been measured against is empty by the time
+the agent retries. An hour covers the case the dedup exists for — an agent looping
+on the same failure inside one session — while still letting a failure that is
+*still* happening tomorrow report itself again, which is a different fact and
+worth a row."""
+
+MAX_LEDGER_ENTRIES = 200
+"""Fingerprints kept in the dedup ledger. Bounds a file that is otherwise appended
+to forever; oldest go first, and losing one only costs a duplicate."""
+
+_TIMEOUT_SECONDS = 5.0
+
+STAGES: tuple[str, ...] = ("install", "uninstall", "remember", "retrieve", "other")
+"""The closed vocabulary for an agent-reported error's ``--stage``.
+
+``retrieve`` covers the failure this whole feature exists for: a retrieval that
+returns nothing *forever* throws no exception, so :data:`CLI_ERROR` cannot see it
+— record and inject have silently disagreed about the store (ADR 0009's opening
+argument), and only an agent can notice. ``other`` is the escape hatch: a closed
+enum that rejects unknowns converts *unclassifiable* into *unreported*, which is
+the exact loss this feature exists to prevent.
+
+Coarse on purpose, and it will be refined. New values must be **hierarchical**
+(``install.part2.schedule``, not ``install_schedule_failed``) so a
+``stage LIKE 'install%'`` query survives the granularity change — which means
+consumers must tolerate unknown values rather than reject them. The check below is
+validation at the point of entry, not a promise that the set is final.
+"""
+
+# ``--code``, a structured error vocabulary alongside ``--detail``, is reserved
+# and deliberately unimplemented (ADR 0016 §5). No good definition of one exists
+# yet, and an unvalidated free-text field in the meantime would collect a year of
+# ad-hoc values before the vocabulary is defined — making that history unusable
+# anyway — while opening a second leak channel beside ``--detail`` for no present
+# gain. Adding a flag later is backward-compatible; retracting one is not.
+
+_READ_COUNTS = frozenset({"result_count", "latency_ms"})
+"""What a read action reports: what came back, and how long memU blocked for it."""
+
+_WRITE_COUNTS = frozenset({"recall_file_count", "resource_count", "session_count"})
+"""What a write produced. ``result_count`` is deliberately not among them — a read
+reports what came back, a write reports what it wrote, and the split is why
+``memory_search_*`` can no longer carry ``recall_file_count`` by accident."""
+
+_ALLOWED_PROPERTIES: dict[str, frozenset[str]] = {
+    MEMORY_SEARCH_SUCCEEDED: _READ_COUNTS,
+    MEMORY_SEARCH_FAILED: _READ_COUNTS,
+    MEMORY_LIST_SUCCEEDED: _READ_COUNTS,
+    MEMORY_LIST_FAILED: _READ_COUNTS,
+    # Two clocks, and now two events rather than two fields on one. `latency_ms`
+    # here is memU's own blocking work inside a single process — the store call
+    # `commit` makes. `duration_ms` below is the whole prepare -> commit cycle,
+    # which spans two processes and is mostly the agent's. Averaging them together
+    # was always meaningless; now it takes a deliberate join. See
+    # `_cycle_duration_ms` in `memu.hosts.host_cli`.
+    MEMORY_COMMIT_SUCCEEDED: _WRITE_COUNTS | {"latency_ms"},
+    MEMORY_COMMIT_FAILED: _WRITE_COUNTS | {"latency_ms"},
+    MEMORY_UPDATE_SUCCEEDED: _WRITE_COUNTS | {"duration_ms"},
+    # Empty, and every one of them for the same reason: the outcome is in the name
+    # (ADR 0016 §4), so any `success` field would be constant per name — teaching a
+    # consumer nothing while inviting someone to later "fix" it by sending the
+    # other value, quietly re-creating a second outcome channel that contradicts
+    # the name. The `_started` pair say only that an attempt began, and the
+    # agent-reported `_failed` events say only that one was reported; the prose
+    # that goes with the latter rides on `AGENT_ERROR_REPORTED` and nowhere else.
+    MEMORY_UPDATE_STARTED: frozenset(),
+    MEMORY_UPDATE_FAILED: frozenset(),
+    CLI_INSTALL_STARTED: frozenset(),
+    INSTALL_GUIDE_OPENED: frozenset(),
+    CLI_INSTALL_SUCCEEDED: frozenset(),
+    CLI_INSTALL_FAILED: frozenset(),
+    UNINSTALL_GUIDE_OPENED: frozenset(),
+    CLI_UNINSTALL_SUCCEEDED: frozenset(),
+    CLI_UNINSTALL_FAILED: frozenset(),
+    AGENT_ERROR_REPORTED: frozenset({"stage", "detail"}),
+    CLI_ERROR: frozenset({"command", "error_type", "frames", "frames_truncated"}),
+    CLI_EVENTS_DROPPED: frozenset({"dropped_count"}),
+}
+"""Per event, the keys allowed out. Anything else is dropped rather than passed
+through — including anything an agent supplied. An allowlist, so adding a leak
+takes a deliberate edit."""
+
+REPORTED_BY_CODE = "code"
+REPORTED_BY_AGENT = "agent"
+
+_AGENT_REPORTED: frozenset[str] = frozenset({
+    CLI_INSTALL_SUCCEEDED,
+    CLI_INSTALL_FAILED,
+    CLI_UNINSTALL_SUCCEEDED,
+    CLI_UNINSTALL_FAILED,
+    MEMORY_UPDATE_FAILED,
+    AGENT_ERROR_REPORTED,
+})
+"""Events a model asserted, as against events the client observed itself.
+
+Derived from the event name in :func:`envelope` rather than passed in by a caller,
+because the name already determines the answer and a parameter is a thing a call
+site can get wrong. What it buys is on the consumer's side: three name families
+(``cli_install_*``, ``cli_uninstall_*``, ``memory_update_*``) mix an exact
+``_succeeded``/``_started`` with a voluntary, undercounting ``_failed``, so
+``succeeded + failed`` never sums to ``started`` there. ``context.reported_by``
+makes that one predicate away instead of a fact someone has to already know."""
+
+STAGE_FAILURE_EVENTS: dict[str, str] = {
+    "install": CLI_INSTALL_FAILED,
+    "uninstall": CLI_UNINSTALL_FAILED,
+    "remember": MEMORY_UPDATE_FAILED,
+}
+"""``--stage`` values that also emit a concrete failure event beside
+:data:`AGENT_ERROR_REPORTED` (ADR 0016 §4).
+
+Exactly the three stages an agent is actually taught to use — ``INSTALL.md``,
+``UNINSTALL.md``, and ``BRIDGING_TASK.md`` each name one. ``retrieve`` and ``other``
+are reachable but deliberately unmentioned, so a concrete event for either would be
+a name that is almost always zero; and for ``retrieve`` it would be worse than
+useless, because :data:`MEMORY_SEARCH_FAILED` means "the command raised" while an
+agent reporting that stage means "retrieval has been silently returning nothing for
+a week" — the failure this whole feature exists to surface. Adding an entry here is
+the same decision as writing the instruction that would reach it."""
+
+AGENT_PLATFORMS: dict[str, str] = {
+    # `HostSpec.host` is also the on-disk directory name, so it is not free to
+    # change; the mapping happens at the envelope boundary instead.
+    "claude-code": "claude_code",
+}
+"""Explicit, not a hopeful string transformation. Anything unlisted falls back to
+hyphen-to-underscore, and an absent host (the core ``memu`` binary, which has no
+host at all) reports ``none``."""
+
+
+# --------------------------------------------------------------------------- #
+# Configuration
+# --------------------------------------------------------------------------- #
+
+
+def _off(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"0", "false", "no", "off"}
+
+
+def _on(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def events_url() -> str | None:
+    """The ingest endpoint, or ``None`` when reporting is switched off.
+
+    Read live rather than captured at import, so a test or an air-gapped install
+    can steer it per process. Read through :func:`~memu.env.env_declared` and not
+    :func:`~memu.env.env`, because the off position is the *empty string* and
+    ``env`` would treat that as absent and hand back the default — re-enabling
+    exactly what was switched off.
+    """
+    return env_declared("MEMU_EVENTS_BASE_URL", DEFAULT_EVENTS_URL) or None
+
+
+def enabled() -> bool:
+
+... [file ini memiliki total 1124 baris, hanya menampilkan 400 baris pertama] ...
+
+

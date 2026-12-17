@@ -1,0 +1,1080 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: caveman
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── .blocks
+│   ├── cli-signal-check.py
+│   └── release-smoke.py
+├── .claude-plugin
+│   ├── marketplace.json
+│   └── plugin.json
+├── .codex
+│   ├── codex-sessionstart.js
+│   ├── config.toml
+│   └── hooks.json
+├── .codex-plugin
+│   └── plugin.json
+├── .cursor-plugin
+│   └── plugin.json
+├── agents
+│   ├── delegate
+│   │   ├── caveman-delegate-mcp.mjs
+│   │   ├── portable-process.mjs
+│   │   └── portable-process.test.mjs
+│   ├── profiles
+│   │   ├── aider.json
+│   │   ├── claude.json
+│   │   ├── codex.json
+│   │   ├── gemini.json
+│   │   ├── hermes.json
+│   │   ├── kilo.json
+│   │   ├── openclaw.json
+│   │   ├── opencode.json
+│   │   ├── pi.json
+│   │   ├── qwen.json
+│   │   └── schema.json
+│   ├── agents.json
+│   ├── cavecrew-builder.md
+│   ├── cavecrew-investigator.md
+│   ├── cavecrew-reviewer.md
+│   ├── check-profile-scope.mjs
+│   ├── compile.mjs
+│   ├── drift-report.mjs
+│   ├── probe-installed.mjs
+│   ├── reserved-verbs.json
+│   └── version.mjs
+├── browse
+│   ├── cmd
+│   │   └── caveman-browse
+│   ├── scripts
+│   │   ├── copy-binary-installer.mjs
+│   │   └── playwright-aria-baseline.mjs
+│   ├── testdata
+│   │   ├── agent_checkout.html
+│   │   └── order_dashboard.html
+│   ├── AGENTS.md
+│   ├── BENCHMARK.md
+│   ├── cdp.go
+│   ├── cdp_integration_test.go
+│   ├── cdp_test.go
+│   ├── CLAUDE.md
+│   ├── LICENSE
+│   ├── NOTICE
+│   ├── package.json
+│   ├── session.go
+│   └── session_test.go
+├── commands
+│   ├── caveman-commit.toml
+│   ├── caveman-init.md
+│   ├── caveman-init.toml
+│   ├── caveman-review.toml
+│   ├── caveman-stats.toml
+│   ├── caveman.toml
+│   ├── megacave.toml
+│   └── ultracave.toml
+├── deploy
+│   ├── aws-ecs-task-definition.json
+│   ├── docker-compose.yml
+│   ├── kubernetes-ha.yaml
+│   └── kubernetes.yaml
+├── engine
+│   ├── ccr
+│   │   ├── retry_busy_test.go
+│   │   ├── sqlite_file_identity_posix.go
+│   │   ├── sqlite_file_identity_windows.go
+│   │   ├── sqlite_file_security_linux.go
+│   │   ├── sqlite_file_security_unix.go
+│   │   ├── sqlite_parent_security_posix.go
+│   │   ├── sqlite_parent_security_posix_test.go
+│   │   ├── sqlite_parent_security_windows.go
+│   │   ├── sqlite_parent_security_windows_test.go
+│   │   ├── store.go
+│   │   ├── store_budget_scale_test.go
+│   │   ├── store_consolidation_blocks_test.go
+│   │   ├── store_corrupt_test.go
+│   │   ├── store_full_test.go
+│   │   ├── store_generation.go
+│   │   ├── store_generation_test.go
+│   │   ├── store_integrity.go
+│   │   ├── store_integrity_test.go
+│   │   ├── store_locking_procfs_linux_test.go
+│   │   ├── store_locking_test.go
+│   │   ├── store_permissions_test.go
+│   │   ├── store_reclaim.go
+│   │   ├── store_reclaim_test.go
+│   │   ├── store_reopen_race_test.go
+│   │   ├── store_repair.go
+│   │   ├── store_repair_test.go
+│   │   ├── store_repositorymap_dedup_test.go
+│   │   ├── store_sqlite.go
+│   │   ├── store_test.go
+│   │   └── store_wasm.go
+│   ├── cmd
+│   │   ├── caveman-engine
+│   │   └── caveman-wasm
+│   ├── compressors
+│   │   ├── testdata
+│   │   ├── axtree.go
+│   │   ├── axtree_test.go
+│   │   ├── breadth_test.go
+│   │   ├── capabilities_test.go
+│   │   ├── code_cgo.go
+│   │   ├── code_cgo_test.go
+│   │   ├── code_cpp_realworld_test.go
+│   │   ├── code_gdscript.go
+│   │   ├── code_gdscript_test.go
+│   │   ├── code_langs_test.go
+│   │   ├── code_listing.go
+│   │   ├── code_listing_test.go
+│   │   ├── code_nocgo.go
+│   │   ├── code_options.go
+│   │   ├── code_test.go
+│   │   ├── compressor.go
+│   │   ├── config.go
+│   │   ├── config_test.go
+│   │   ├── diff.go
+│   │   ├── html.go
+│   │   ├── html_structural.go
+│   │   ├── html_structural_test.go
+│   │   ├── html_table.go
+│   │   ├── html_table_test.go
+│   │   ├── html_test.go
+│   │   ├── invariants.go
+│   │   ├── invariants_test.go
+│   │   ├── json.go
+│   │   ├── json_strategy.go
+│   │   ├── json_test.go
+│   │   ├── lineends.go
+│   │   ├── lineends_test.go
+│   │   ├── log.go
+│   │   ├── log_match_test.go
+│   │   ├── log_test.go
+│   │   ├── redundancy.go
+│   │   ├── redundancy_test.go
+│   │   ├── relevance.go
+│   │   ├── repetition.go
+│   │   ├── repetition_test.go
+│   │   ├── searchresult.go
+│   │   ├── tabular.go
+│   │   ├── tabular_test.go
+│   │   ├── terminal.go
+│   │   ├── terminal_test.go
+│   │   ├── testreport.go
+│   │   ├── testreport_test.go
+│   │   ├── text.go
+│   │   ├── tokenize_equivalence_test.go
+│   │   ├── toolschema.go
+│   │   ├── toolschema_annotations.go
+│   │   ├── toolschema_annotations_test.go
+│   │   ├── toolschema_test.go
+│   │   ├── toon.go
+│   │   ├── toon_decode.go
+│   │   ├── toon_eligible.go
+│   │   ├── toon_encode.go
+│   │   ├── toon_roundtrip_test.go
+│   │   ├── toon_test.go
+│   │   ├── zz_adversarial_probe2_test.go
+│   │   ├── zz_adversarial_probe3_test.go
+│   │   └── zz_adversarial_probe_test.go
+│   ├── contextwindow
+│   │   ├── contextwindow.go
+│   │   └── contextwindow_test.go
+│   ├── evals
+│   │   ├── cgo_off_test.go
+│   │   ├── cgo_on_test.go
+│   │   ├── graders.go
+│   │   ├── harness.go
+│   │   ├── harness_test.go
+│   │   ├── probes.go
+│   │   ├── quality.go
+│   │   └── words.go
+│   ├── image
+│   │   ├── image.go
+│   │   ├── image_test.go
+│   │   └── tokens.go
+│   ├── pixel
+│   │   ├── assets
+│   │   ├── internal
+│   │   ├── testdata
+│   │   ├── applicability.go
+│   │   ├── applicability_test.go
+│   │   ├── atlas.go
+│   │   ├── atlas_test.go
+│   │   ├── density.go
+│   │   ├── density_gate_test.go
+│   │   ├── density_test.go
+│   │   ├── doc.go
+│   │   ├── factsheet.go
+│   │   ├── factsheet_test.go
+│   │   ├── gate.go
+│   │   ├── gate_test.go
+│   │   ├── glyphs_test.go
+│   │   ├── golden_test.go
+│   │   ├── gpt_profiles.go
+│   │   ├── history_anthropic.go
+│   │   ├── history_anthropic_test.go
+│   │   ├── history_openai.go
+│   │   ├── history_openai_test.go
+│   │   ├── NOTICE
+│   │   ├── overlay.go
+│   │   ├── overlay_test.go
+│   │   ├── png.go
+│   │   ├── pricing.go
+│   │   ├── pricing_test.go
+│   │   ├── render.go
+│   │   ├── render_density_test.go
+│   │   ├── render_test.go
+│   │   ├── schemastrip.go
+│   │   ├── schemastrip_test.go
+│   │   ├── textprep.go
+│   │   ├── textprep_test.go
+│   │   ├── transform_anthropic.go
+│   │   ├── transform_anthropic_density_test.go
+│   │   ├── transform_anthropic_test.go
+│   │   ├── transform_anthropic_twolayer_test.go
+│   │   ├── transform_gemini.go
+│   │   ├── transform_gemini_metadata_test.go
+│   │   ├── transform_gemini_test.go
+│   │   ├── transform_numbers_test.go
+│   │   ├── transform_openai.go
+│   │   ├── transform_openai_density_test.go
+│   │   ├── transform_openai_regression_test.go
+│   │   ├── transform_openai_test.go
+│   │   ├── types.go
+│   │   └── types_test.go
+│   ├── safety
+│   │   ├── safety.go
+│   │   └── safety_test.go
+│   ├── testdata
+│   │   └── codex_exec_code_mode.txt
+│   ├── tokens
+│   │   ├── tokens.go
+│   │   └── tokens_test.go
+│   ├── trim2
+│   │   ├── testdata
+│   │   ├── annotate.go
+│   │   ├── annotate_units_test.go
+│   │   ├── bm25.go
+│   │   ├── eval_gate_test.go
+│   │   ├── example_test.go
+│   │   ├── features.go
+│   │   ├── LICENSE-go
+│   │   ├── model.bin
+│   │   ├── model.go
+│   │   ├── semantic.go
+│   │   ├── stage2.go
+│   │   ├── trim.go
+│   │   ├── trim_test.go
+│   │   └── units.go
+│   ├── AGENTS.md
+│   ├── axtree_test.go
+│   ├── CLAUDE.md
+│   ├── codexexec.go
+│   ├── codexexec_test.go
+│   ├── detect.go
+│   ├── detect_html_test.go
+│   ├── detect_test.go
+│   ├── edge_cases_test.go
+│   ├── engine.go
+│   ├── engine_sqlite_test.go
+│   ├── engine_test.go
+│   ├── filewrap.go
+│   ├── filewrap_test.go
+│   ├── harness_envelopes.go
+│   ├── harness_envelopes_test.go
+│   ├── LICENSE
+│   ├── listing.go
+│   ├── listing_test.go
+│   ├── release_shape_test.go
+│   ├── result.go
+│   ├── retrieve_gutter_test.go
+│   ├── retrieve_query.go
+│   ├── retrieve_query_test.go
+│   ├── simulate_test.go
+│   ├── terminal_test.go
+│   ├── toolschema_input_test.go
+│   ├── toon.go
+│   └── unwrap_bounds_test.go
+├── evals
+│   ├── prompts
+│   │   ├── en.txt
+│   │   ├── es.txt
+│   │   ├── fidelity.json
+│   │   ├── fr.txt
+│   │   └── pt.txt
+│   ├── snapshots
+│   │   ├── reminder.json
+│   │   └── results.json
+│   ├── llm_run.py
+│   ├── measure.py
+│   ├── plot.py
+│   ├── reminder_run.py
+│   ├── score_fidelity.py
+│   └── snapshot_contract.py
+├── extension
+│   ├── firefox
+│   │   └── manifest.json
+│   ├── fonts
+│   │   └── GEIST_LICENSE.txt
+│   ├── icons
+│   ├── scripts
+│   │   ├── build-extension-zip.mjs
+│   │   ├── firefox-e2e.mjs
+│   │   ├── render-store-assets.mjs
+│   │   └── verify-extension-stage.mjs
+│   ├── src
+│   │   ├── background.js
+│   │   ├── caveman.js
+│   │   ├── directive.js
+│   │   └── indicator.css
+│   ├── store-assets
+│   │   ├── compare.html
+│   │   ├── flame.js
+│   │   ├── listing.html
+│   │   └── promo.html
+│   ├── AGENTS.md
+│   ├── CLAUDE.md
+│   ├── LICENSE
+│   ├── manifest.json
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── playwright.config.mjs
+│   ├── popup.css
+│   ├── popup.html
+│   ├── popup.js
+│   └── PRIVACY.md
+├── hooks
+│   └── hooks-cursor.json
+├── installer
+│   ├── lib
+│   │   ├── command-args.js
+│   │   ├── cursor-native.js
+│   │   ├── host-hooks.js
+│   │   ├── openclaw.js
+│   │   ├── opencode-agent.js
+│   │   ├── owned-install.js
+│   │   ├── package-runner.js
+│   │   ├── platform-paths.js
+│   │   ├── portable-process.js
+│   │   ├── provider-skills.js
+│   │   └── settings.js
+│   └── install.js
+├── integrations
+│   ├── recipes
+│   │   ├── anthropic-py.json
+│   │   ├── anthropic-ts.json
+│   │   ├── crewai.json
+│   │   ├── curl.json
+│   │   ├── google-genai.json
+│   │   ├── langchain.json
+│   │   ├── litellm.json
+│   │   ├── openai-agents.json
+│   │   ├── openai-py.json
+│   │   ├── openai-ts.json
+│   │   ├── pydantic-ai.json
+│   │   └── vercel-ai-sdk.json
+│   ├── AGENTS.md
+│   ├── CLAUDE.md
+│   ├── compile.mjs
+│   └── recipes.json
+├── mcp
+│   ├── cmd
+│   │   └── caveman-mcp
+│   ├── codemode
+│   │   ├── builtin_tools.go
+│   │   ├── codemode.go
+│   │   ├── codemode_test.go
+│   │   ├── companion.go
+│   │   ├── companion_test.go
+│   │   ├── http_upstream.go
+│   │   ├── js_runner.go
+│   │   ├── stdio_js_builtin_test.go
+│   │   └── stdio_upstream.go
+│   ├── testdata
+│   │   ├── inventory_catalog_page.json
+│   │   └── webhook_delivery_events_page.json
+│   ├── AGENTS.md
+│   ├── BINARY_LICENSE.md
+│   ├── CLAUDE.md
+│   ├── engine_tools.go
+│   ├── engine_tools_retrieve_test.go
+│   ├── engine_tools_stats_test.go
+│   ├── error_handling_test.go
+│   ├── LICENSE
+│   ├── LICENSE.launcher
+│   ├── NOTICE
+│   ├── package.json
+│   ├── protocol.go
+│   ├── retrieve_integration_test.go
+│   ├── retrieve_verification_test.go
+│   ├── server.go
+│   └── server_test.go
+├── mem
+│   ├── cmd
+│   │   └── cavemem
+│   ├── js
+│   │   ├── index.mjs
+│   │   ├── LICENSE
+│   │   └── package.json
+│   ├── py
+│   │   ├── cavemem.py
+│   │   └── LICENSE
+│   ├── AGENTS.md
+│   ├── bm25.go
+│   ├── bm25_test.go
+│   ├── CLAUDE.md
+│   ├── LICENSE
+│   ├── page_cap_test.go
+│   ├── recall_budget_test.go
+│   ├── store.go
+│   ├── store_concurrency_test.go
+│   └── store_test.go
+├── packages
+│   ├── cli
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── AGENTS.md
+│   │   ├── BINARY_RELEASE
+│   │   ├── BINARY_SIGNING_PUBKEY.pub
+│   │   ├── BLOCKS_RELEASE
+│   │   ├── CLAUDE.md
+│   │   ├── LICENSE
+│   │   ├── NOTICE
+│   │   ├── package.json
+│   │   ├── PUBLISHING.md
+│   │   └── tsconfig.json
+│   ├── device-auth
+│   │   ├── src
+│   │   ├── LICENSE
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── middleware
+│   │   ├── python
+│   │   └── typescript
+│   ├── pi-extension
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── LICENSE
+│   │   ├── NOTICE
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── sdk
+│   │   ├── parity
+│   │   ├── python
+│   │   ├── typescript
+│   │   ├── AGENTS.md
+│   │   └── CLAUDE.md
+│   ├── shared
+│   │   ├── binary-installer
+│   │   └── contracts
+│   └── subagent-tax
+│       ├── lib
+│       ├── LICENSE
+│       ├── METHOD.md
+│       ├── NOTICE
+│       ├── package.json
+│       └── run.mjs
+├── plugins
+│   └── caveman
+│       ├── .codex-plugin
+│       ├── agents
+│       ├── assets
+│       └── skills
+├── proxy
+│   ├── cmd
+│   │   └── caveman-proxy
+│   ├── internal
+│   │   ├── cloudlink
+│   │   ├── config
+│   │   ├── gateway
+│   │   ├── gitsafe
+│   │   ├── identity
+│   │   ├── middleware
+│   │   ├── nativehook
+│   │   ├── nativepack
+│   │   ├── nativeruntime
+│   │   ├── pool
+│   │   ├── repointel
+│   │   ├── runstate
+│   │   ├── securehome
+│   │   ├── sessionusage
+│   │   ├── standalone
+│   │   ├── store
+│   │   └── translate
+│   ├── providers
+│   │   ├── anthropic
+│   │   ├── azureopenai
+│   │   ├── bedrock
+│   │   ├── gemini
+│   │   ├── internal
+│   │   ├── jsonsplice
+│   │   ├── openai
+│   │   ├── openaicompat
+│   │   ├── vertex
+│   │   ├── adapter.go
+│   │   ├── adapter_contract_test.go
+│   │   ├── adapter_raw_usage_test.go
+│   │   ├── adapter_usage_test.go
+│   │   ├── agentpath.go
+│   │   ├── agentpath_test.go
+│   │   ├── compression_coverage.go
+│   │   ├── compression_coverage_test.go
+│   │   ├── contract_test.go
+│   │   ├── google_credentials.go
+│   │   ├── inspect.go
+│   │   ├── inspect_test.go
+│   │   ├── stream_error_test.go
+│   │   ├── toolzone.go
+│   │   ├── toolzone_canonical_test.go
+│   │   ├── toolzone_test.go
+│   │   ├── turneffort.go
+│   │   └── usage_line_filter_test.go
+│   ├── AGENTS.md
+│   ├── CLAUDE.md
+│   ├── doc.go
+│   └── LICENSE
+├── scripts
+│   ├── build-release-binaries.mjs
+│   ├── install-local-cli.ps1
+│   ├── install-local-cli.sh
+│   ├── probe-native-codex-recovery.mjs
+│   ├── sign-binary-checksums.mjs
+│   └── test-windows-compat.mjs
+├── shared
+│   ├── platform
+│   │   ├── awscreds
+│   │   ├── awssig
+│   │   ├── cabundle
+│   │   ├── cacheguard
+│   │   ├── catalog
+│   │   ├── cost
+│   │   ├── httpx
+│   │   ├── id
+│   │   ├── kms
+│   │   ├── optimizers
+│   │   ├── postgresconfig
+│   │   ├── redact
+│   │   ├── runtimeenv
+│   │   ├── ssrf
+│   │   └── LICENSE
+│   └── provider-catalog
+│       ├── catalog
+│       ├── schemas
+│       ├── AGENTS.md
+│       ├── catalog_test.go
+│       ├── CHANGELOG.md
+│       ├── CLAUDE.md
+│       ├── CONTRIBUTING.md
+│       ├── embed.go
+│       ├── LICENSE
+│       ├── package.json
+│       ├── requirements-dev.txt
+│       └── validate_catalog.py
+├── shrink
+│   ├── cmd
+│   │   └── caveman-shrink
+│   ├── testdata
+│   │   └── catalog.json
+│   ├── AGENTS.md
+│   ├── BINARY_LICENSE.md
+│   ├── CLAUDE.md
+│   ├── LICENSE
+│   ├── LICENSE.launcher
+│   ├── NOTICE
+│   ├── package.json
+│   ├── shrink.go
+│   └── shrink_test.go
+├── skills
+│   ├── cavecrew
+│   │   └── SKILL.md
+│   ├── caveman
+│   │   └── SKILL.md
+│   ├── caveman-commit
+│   │   └── SKILL.md
+│   ├── caveman-compress
+│   │   ├── scripts
+│   │   ├── SECURITY.md
+│   │   └── SKILL.md
+│   ├── caveman-discover
+│   │   └── SKILL.md
+│   ├── caveman-evidence-review
+│   │   └── SKILL.md
+│   ├── caveman-explore
+│   │   ├── package.json
+│   │   └── SKILL.md
+│   ├── caveman-help
+│   │   └── SKILL.md
+│   ├── caveman-learn
+│   │   ├── package.json
+│   │   └── SKILL.md
+│   ├── caveman-manage
+│   │   └── SKILL.md
+│   ├── caveman-optimize
+│   │   └── SKILL.md
+│   ├── caveman-review
+│   │   └── SKILL.md
+│   ├── caveman-setup
+│   │   └── SKILL.md
+│   ├── caveman-stats
+│   │   └── SKILL.md
+│   ├── generated
+│   │   ├── aider
+│   │   ├── claude
+│   │   ├── codex
+│   │   ├── gemini
+│   │   ├── hermes
+│   │   └── opencode
+│   ├── investigate-first
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── lean-build
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── megacave
+│   │   └── SKILL.md
+│   ├── migration
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── native
+│   │   └── native-core.md
+│   ├── safe-refactor
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── surgical-patch
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── ultracave
+│   │   └── SKILL.md
+│   ├── verify-and-stop
+│   │   ├── agents
+│   │   └── SKILL.md
+│   ├── activation-rule.mjs
+│   ├── compile.mjs
+│   ├── engine-mcp-tools.json
+│   ├── registry.json
+│   └── verbs-gate.mjs
+├── src
+│   ├── hooks
+│   │   ├── cavecrew-model-overrides.js
+│   │   ├── caveman-activate.js
+│   │   ├── caveman-config.js
+│   │   ├── caveman-host-session-start.js
+│   │   ├── caveman-mode-tracker.js
+│   │   ├── caveman-parse.js
+│   │   ├── caveman-stats.js
+│   │   ├── caveman-statusline.ps1
+│   │   ├── caveman-statusline.sh
+│   │   ├── checksums.sha256
+│   │   ├── install.ps1
+│   │   ├── install.sh
+│   │   ├── package.json
+│   │   ├── uninstall.ps1
+│   │   └── uninstall.sh
+│   ├── mcp-servers
+│   │   └── caveman-shrink
+│   ├── plugins
+│   │   └── opencode
+│   ├── rules
+│   │   ├── caveman-activate.md
+│   │   └── caveman-openclaw-bootstrap.md
+│   └── tools
+│       └── caveman-init.js
+├── supabase
+│   ├── functions
+│   │   ├── blocks-telemetry
+│   │   └── cli-telemetry
+│   ├── migrations
+│   │   ├── 20260924224412_cli_telemetry.sql
+│   │   ├── 20260924231219_cli_telemetry_rate_counter.sql
+│   │   ├── 20260924232747_cli_telemetry_analytics.sql
+│   │   ├── 20260925012949_cli_telemetry_sessions_context.sql
+│   │   ├── 20260925013027_cli_telemetry_agent_usage_fix.sql
+│   │   ├── 20260925015520_cli_telemetry_integrity.sql
+│   │   ├── 20260925040000_cli_telemetry_abuse_retention.sql
+│   │   ├── 20261003230000_blocks_telemetry.sql
+│   │   ├── 20261003230100_blocks_telemetry_analytics.sql
+│   │   ├── 20261012230000_blocks_telemetry_scripts_bytes_limits.sql
+│   │   └── 20261013000000_blocks_funnel_hub_hooks.sql
+│   └── config.toml
+├── AGENTS.md
+├── CLAUDE.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── Dockerfile
+├── gemini-extension.json
+├── GEMINI.md
+├── go.mod
+├── go.sum
+├── INSTALL.md
+├── install.ps1
+├── install.sh
+├── LICENSE
+├── LICENSE-MIT
+├── LICENSING.md
+├── NOTICE
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── SECURITY.md
+├── TRADEMARKS.md
+└── tsconfig.base.json
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "caveman-installer",
+  "version": "5.1.0",
+  "description": "Caveman installer — detects your AI coding agents and installs caveman for each one.",
+  "license": "Apache-2.0",
+  "author": "Julius Brussee",
+  "homepage": "https://github.com/JuliusBrussee/caveman",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JuliusBrussee/caveman/issues"
+  },
+  "bin": {
+    "caveman-install": "./installer/install.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit --test-concurrency=2 tests/installer/*.test.mjs tests/hooks/*.test.mjs",
+    "test:windows": "node scripts/test-windows-compat.mjs"
+  },
+  "files": [
+    ".codex-plugin/",
+    ".cursor-plugin/",
+    "installer/",
+    ".codex/codex-sessionstart.js",
+    "hooks/",
+    "src/",
+    "agents/",
+    "skills/",
+    "plugins/",
+    "commands/",
+    "dist/caveman.skill",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "!**/__pycache__/**",
+    "!**/*.py[cod]"
+  ],
+  "packageManager": "pnpm@10.14.0",
+  "dependencies": {
+    "@caveman-ai/cli": "^5.0.0"
+  }
+}
+
+```
+
+
+### go.mod
+```
+module github.com/JuliusBrussee/caveman
+
+go 1.26.11
+
+require (
+	github.com/Microsoft/go-winio v0.6.2
+	github.com/chromedp/cdproto v0.0.0-20260714215040-dc233986426f
+	github.com/chromedp/chromedp v0.16.0
+	github.com/go-json-experiment/json v0.0.0-20260623181947-01eb4420fa68
+	github.com/jackc/pgx/v5 v5.11.0
+	github.com/klauspost/compress v1.20.3
+	github.com/smacker/go-tree-sitter v0.0.0-20240827094217-dd81d9e9be82
+	github.com/tiktoken-go/tokenizer v0.8.1
+	golang.org/x/net v0.62.0
+	golang.org/x/sys v0.49.0
+	gopkg.in/yaml.v3 v3.0.1
+	modernc.org/quickjs v0.27.0
+	modernc.org/sqlite v1.59.0
+)
+
+require (
+	github.com/chromedp/sysutil v1.1.0 // indirect
+	github.com/dlclark/regexp2/v2 v2.5.1 // indirect
+	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/gobwas/httphead v0.1.0 // indirect
+	github.com/gobwas/ws v1.5.0 // indirect
+	github.com/google/uuid v1.6.0 // indirect
+	github.com/jackc/pgpassfile v1.0.0 // indirect
+	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+	github.com/jackc/puddle/v2 v2.2.2 // indirect
+	github.com/kr/text v0.2.0 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/ncruces/go-strftime v1.1.0 // indirect
+	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
+	github.com/rogpeppe/go-internal v1.14.1 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+	modernc.org/libc v1.79.0 // indirect
+	modernc.org/libquickjs v0.14.0 // indirect
+	modernc.org/mathutil v1.7.1 // indirect
+	modernc.org/memory v1.12.1 // indirect
+)
+
+```
+
+
+KODE SUMBER:
+
+--- File: go.mod ---
+module github.com/JuliusBrussee/caveman
+
+go 1.26.11
+
+require (
+	github.com/Microsoft/go-winio v0.6.2
+	github.com/chromedp/cdproto v0.0.0-20260714215040-dc233986426f
+	github.com/chromedp/chromedp v0.16.0
+	github.com/go-json-experiment/json v0.0.0-20260623181947-01eb4420fa68
+	github.com/jackc/pgx/v5 v5.11.0
+	github.com/klauspost/compress v1.20.3
+	github.com/smacker/go-tree-sitter v0.0.0-20240827094217-dd81d9e9be82
+	github.com/tiktoken-go/tokenizer v0.8.1
+	golang.org/x/net v0.62.0
+	golang.org/x/sys v0.49.0
+	gopkg.in/yaml.v3 v3.0.1
+	modernc.org/quickjs v0.27.0
+	modernc.org/sqlite v1.59.0
+)
+
+require (
+	github.com/chromedp/sysutil v1.1.0 // indirect
+	github.com/dlclark/regexp2/v2 v2.5.1 // indirect
+	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/gobwas/httphead v0.1.0 // indirect
+	github.com/gobwas/ws v1.5.0 // indirect
+	github.com/google/uuid v1.6.0 // indirect
+	github.com/jackc/pgpassfile v1.0.0 // indirect
+	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+	github.com/jackc/puddle/v2 v2.2.2 // indirect
+	github.com/kr/text v0.2.0 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/ncruces/go-strftime v1.1.0 // indirect
+	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
+	github.com/rogpeppe/go-internal v1.14.1 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+	modernc.org/libc v1.79.0 // indirect
+	modernc.org/libquickjs v0.14.0 // indirect
+	modernc.org/mathutil v1.7.1 // indirect
+	modernc.org/memory v1.12.1 // indirect
+)
+
+
+
+--- File: package.json ---
+{
+  "name": "caveman-installer",
+  "version": "5.1.0",
+  "description": "Caveman installer — detects your AI coding agents and installs caveman for each one.",
+  "license": "Apache-2.0",
+  "author": "Julius Brussee",
+  "homepage": "https://github.com/JuliusBrussee/caveman",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JuliusBrussee/caveman/issues"
+  },
+  "bin": {
+    "caveman-install": "./installer/install.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit --test-concurrency=2 tests/installer/*.test.mjs tests/hooks/*.test.mjs",
+    "test:windows": "node scripts/test-windows-compat.mjs"
+  },
+  "files": [
+    ".codex-plugin/",
+    ".cursor-plugin/",
+    "installer/",
+    ".codex/codex-sessionstart.js",
+    "hooks/",
+    "src/",
+    "agents/",
+    "skills/",
+    "plugins/",
+    "commands/",
+    "dist/caveman.skill",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "!**/__pycache__/**",
+    "!**/*.py[cod]"
+  ],
+  "packageManager": "pnpm@10.14.0",
+  "dependencies": {
+    "@caveman-ai/cli": "^5.0.0"
+  }
+}
+
+
+
+--- File: mcp/package.json ---
+{
+  "name": "caveman-mcp",
+  "version": "2.0.0",
+  "description": "Caveman MCP server — compress/retrieve/stats compression tools over stdio. Local-only, inferred-only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "caveman-mcp": "bin/caveman-mcp.mjs"
+  },
+  "files": [
+    "bin/caveman-mcp.mjs",
+    "bin/binary-installer.generated.mjs",
+    "bin/release.generated.mjs",
+    "README.md",
+    "LICENSE.launcher",
+    "BINARY_LICENSE.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node ../packages/cli/scripts/gen-wedge-installer.mjs",
+    "test": "node --test --test-force-exit tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+
+
+
+--- File: browse/package.json ---
+{
+  "name": "caveman-browse",
+  "version": "2.0.0",
+  "description": "Caveman browser driver — compressed accessibility snapshots, uid actions, CCR recovery. Local-only, inferred-only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "caveman-browse": "bin/caveman-browse.mjs"
+  },
+  "files": [
+    "bin/caveman-browse.mjs",
+    "bin/binary-installer.generated.mjs",
+    "bin/release.generated.mjs",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "pretest": "node ../packages/cli/scripts/gen-wedge-installer.mjs && node scripts/copy-binary-installer.mjs",
+    "prepack": "node ../packages/cli/scripts/gen-wedge-installer.mjs && node scripts/copy-binary-installer.mjs",
+    "test": "node --test --test-force-exit bin/*.test.mjs tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+
+
+
+--- File: mem/js/package.json ---
+{
+  "name": "cavemem",
+  "version": "1.0.0",
+  "description": "Durable, compression-native agent memory — thin client over the cavemem binary.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.test.mjs"
+  }
+}
+
+
+
+--- File: shrink/package.json ---
+{
+  "name": "caveman-shrink",
+  "version": "2.0.0",
+  "description": "Compress MCP/OpenAI tool catalogs — drop annotation bloat, keep every selection token. Inferred-only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "caveman-shrink": "bin/caveman-shrink.mjs"
+  },
+  "files": [
+    "bin/caveman-shrink.mjs",
+    "bin/binary-installer.generated.mjs",
+    "bin/release.generated.mjs",
+    "README.md",
+    "LICENSE.launcher",
+    "BINARY_LICENSE.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node ../packages/cli/scripts/gen-wedge-installer.mjs",
+    "test": "node --test --test-force-exit tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+
+
+
+--- File: extension/package.json ---
+{
+  "name": "caveman-browser-extension",
+  "version": "1.3.0",
+  "private": true,
+  "scripts": {
+    "setup:browser": "playwright install chromium",
+    "test": "node --test --test-force-exit test/*.test.mjs",
+    "test:browser": "playwright test",
+    "test:firefox": "node scripts/firefox-e2e.mjs",
+    "test:all": "npm test && npm run test:browser",
+    "render:store-assets": "node scripts/render-store-assets.mjs",
+    "verify:stage": "node scripts/verify-extension-stage.mjs dist/stage",
+    "package": "npm run test:all && node scripts/build-extension-zip.mjs && node scripts/build-extension-zip.mjs firefox"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}
+
+
+
+--- File: src/hooks/package.json ---
+{
+  "type": "commonjs"
+}
+
+
+

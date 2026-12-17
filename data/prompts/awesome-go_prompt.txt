@@ -1,0 +1,3802 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: awesome-go
+- Ekosistem: Go
+
+STRUKTUR FOLDER:
+├── pkg
+│   ├── markdown
+│   │   ├── convert.go
+│   │   └── convert_test.go
+│   └── slug
+│       ├── generator.go
+│       └── generator_test.go
+├── tmpl
+│   ├── assets
+│   │   ├── favicon
+│   │   ├── fonts
+│   │   ├── sponsors
+│   │   ├── awesome-go.css
+│   │   └── normalize.css
+│   ├── category-index.tmpl.html
+│   ├── index.tmpl.html
+│   ├── project.tmpl.html
+│   ├── robots.txt
+│   └── sitemap.tmpl.xml
+├── AGENTS.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── COVERAGE.md
+├── go.mod
+├── go.sum
+├── LICENSE
+├── main.go
+├── main_test.go
+├── MAINTAINERS
+├── maturity_test.go
+├── netlify.toml
+├── SECURITY.md
+└── stale_repositories_test.go
+
+METADATA PAKET (jika ada):
+
+### go.mod
+```
+module github.com/avelino/awesome-go
+
+go 1.26.0
+
+toolchain go1.27.4
+
+require (
+	github.com/PuerkitoBio/goquery v1.13.0
+	github.com/avelino/slugify v0.0.0-20180501145920-855f152bd774
+	github.com/microcosm-cc/bluemonday v1.0.27
+	github.com/otiai10/copy v1.14.1
+	github.com/yuin/goldmark v1.8.7
+	golang.org/x/oauth2 v0.37.0
+)
+
+require (
+	github.com/andybalholm/cascadia v1.3.4 // indirect
+	github.com/aymerick/douceur v0.2.0 // indirect
+	github.com/gorilla/css v1.0.1 // indirect
+	github.com/otiai10/mint v1.6.3 // indirect
+	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+)
+
+```
+
+
+KODE SUMBER:
+
+--- File: go.mod ---
+module github.com/avelino/awesome-go
+
+go 1.26.0
+
+toolchain go1.27.4
+
+require (
+	github.com/PuerkitoBio/goquery v1.13.0
+	github.com/avelino/slugify v0.0.0-20180501145920-855f152bd774
+	github.com/microcosm-cc/bluemonday v1.0.27
+	github.com/otiai10/copy v1.14.1
+	github.com/yuin/goldmark v1.8.7
+	golang.org/x/oauth2 v0.37.0
+)
+
+require (
+	github.com/andybalholm/cascadia v1.3.4 // indirect
+	github.com/aymerick/douceur v0.2.0 // indirect
+	github.com/gorilla/css v1.0.1 // indirect
+	github.com/otiai10/mint v1.6.3 // indirect
+	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
+)
+
+
+
+--- File: main.go ---
+// Package main contains code for generate static site.
+package main
+
+import (
+	"bytes"
+	"embed"
+	"encoding/json"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"html/template"
+	"io"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	texttemplate "text/template"
+	"time"
+
+	"github.com/avelino/awesome-go/pkg/markdown"
+	cp "github.com/otiai10/copy"
+
+	"github.com/PuerkitoBio/goquery"
+	"github.com/avelino/awesome-go/pkg/slug"
+)
+
+// Link contains info about awesome url
+type Link struct {
+	Title       string
+	URL         string
+	Description string
+	ProjectSlug string // non-empty if project page exists → internal link
+}
+
+// Category describe link category
+type Category struct {
+	Title       string
+	Slug        string
+	Description string
+	Links       []Link
+}
+
+// RepoMeta holds metadata fetched from GitHub/GitLab API
+type RepoMeta struct {
+	Stars      int      `json:"stars"`
+	Forks      int      `json:"forks"`
+	License    string   `json:"license"`
+	Language   string   `json:"language"`
+	Topics     []string `json:"topics"`
+	LastPush   string   `json:"last_push"`
+	OpenIssues int      `json:"open_issues"`
+	Archived   bool     `json:"archived"`
+	FetchedAt  string   `json:"fetched_at"`
+}
+
+// Project represents an individual project page
+type Project struct {
+	Title         string
+	URL           string
+	Description   string
+	Slug          string
+	Host          string // "github" or "gitlab"
+	Owner         string
+	Repo          string
+	Meta          *RepoMeta
+	CategoryTitle string
+	CategorySlug  string
+	Related       []Link
+}
+
+// SitemapData holds data for sitemap generation
+type SitemapData struct {
+	Categories map[string]Category
+	Projects   []*Project
+}
+
+// Source files
+const readmePath = "README.md"
+
+// This files should be copied 'as is' to outDir directory
+var staticFiles = []string{
+	"tmpl/assets",
+	"tmpl/robots.txt",
+}
+
+// Templates
+//go:embed tmpl/*.tmpl.html tmpl/*.tmpl.xml
+var tplFs embed.FS
+
+// HTML pages are parsed with html/template so values taken from README.md are
+// escaped for the context (text, attribute, URL, script) they are written to.
+var tpl = template.Must(template.ParseFS(tplFs, "tmpl/*.tmpl.html"))
+
+// The sitemap is kept out of the html/template set: html/template reads the XML
+// declaration as a bogus HTML comment and would not emit it as is, which makes
+// the file invalid XML. The `xml` func escapes every interpolated value.
+var sitemapTpl = texttemplate.Must(
+	texttemplate.New("sitemap.tmpl.xml").Funcs(texttemplate.FuncMap{
+		"now": func() string { return time.Now().Format("2006-01-02") },
+		"xml": escapeXML,
+	}).ParseFS(tplFs, "tmpl/sitemap.tmpl.xml"),
+)
+
+// escapeXML escapes s for use as XML character data.
+func escapeXML(s string) (string, error) {
+	var buf strings.Builder
+	if err := xml.EscapeText(&buf, []byte(s)); err != nil {
+		return "", err
+	}
+
+	return buf.String(), nil
+}
+
+// Output files
+const outDir = "out/" // NOTE: trailing slash is required
+
+var outIndexFile = filepath.Join(outDir, "index.html")
+var outSitemapFile = filepath.Join(outDir, "sitemap.xml")
+
+func main() {
+	if err := buildStaticSite(); err != nil {
+		panic(err)
+	}
+}
+
+func buildStaticSite() error {
+	if err := dropCreateDir(outDir); err != nil {
+		return fmt.Errorf("drop-create out dir: %w", err)
+	}
+
+	if err := renderIndex(readmePath, outIndexFile); err != nil {
+		return fmt.Errorf("convert markdown to html: %w", err)
+	}
+
+	input, err := os.ReadFile(outIndexFile)
+	if err != nil {
+		return fmt.Errorf("read converted html: %w", err)
+	}
+
+	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(input))
+	if err != nil {
+		return fmt.Errorf("create goquery instance: %w", err)
+	}
+
+	categories, err := extractCategories(doc)
+	if err != nil {
+		return fmt.Errorf("extract categories: %w", err)
+	}
+
+	projects := buildProjects(categories)
+	if err := fetchProjectMeta(projects); err != nil {
+		return fmt.Errorf("fetch project metadata: %w", err)
+	}
+
+	if err := renderCategories(categories); err != nil {
+		return fmt.Errorf("render categories: %w", err)
+	}
+
+	if err := renderProjects(projects); err != nil {
+		return fmt.Errorf("render projects: %w", err)
+	}
+
+	if err := rewriteLinksInIndex(doc, categories); err != nil {
+		return fmt.Errorf("rewrite links in index: %w", err)
+	}
+
+	if err := renderSitemap(categories, projects); err != nil {
+		return fmt.Errorf("render sitemap: %w", err)
+	}
+
+	for _, srcFilename := range staticFiles {
+		dstFilename := filepath.Join(outDir, filepath.Base(srcFilename))
+		fmt.Printf("Copy static file: %s -> %s\n", srcFilename, dstFilename)
+		if err := cp.Copy(srcFilename, dstFilename); err != nil {
+			return fmt.Errorf("copy static file `%s` to `%s`: %w", srcFilename, dstFilename, err)
+		}
+	}
+
+	return nil
+}
+
+// dropCreateDir drop and create output directory
+func dropCreateDir(dir string) error {
+	if err := os.RemoveAll(dir); err != nil {
+		return fmt.Errorf("remove dir: %w", err)
+	}
+
+	if err := mkdirAll(dir); err != nil {
+		return fmt.Errorf("create dir: %w", err)
+	}
+
+	return nil
+}
+
+func mkdirAll(path string) error {
+	_, err := os.Stat(path)
+	// directory is exists
+	if err == nil {
+		return nil
+	}
+
+	// unexpected error
+	if !os.IsNotExist(err) {
+		return fmt.Errorf("unexpected result of dir stat: %w", err)
+	}
+
+	// directory is not exists
+	if err := os.MkdirAll(path, 0755); err != nil {
+		return fmt.Errorf("midirAll: %w", err)
+	}
+
+	return nil
+}
+
+func renderCategories(categories map[string]Category) error {
+	for _, category := range categories {
+		categoryDir := filepath.Join(outDir, category.Slug)
+		if err := mkdirAll(categoryDir); err != nil {
+			return fmt.Errorf("create category dir `%s`: %w", categoryDir, err)
+		}
+
+		// FIXME: embed templates
+		categoryIndexFilename := filepath.Join(categoryDir, "index.html")
+		fmt.Printf("Write category Index file: %s\n", categoryIndexFilename)
+
+		html, err := renderCategory(category)
+		if err != nil {
+			return fmt.Errorf("render category `%s`: %w", categoryDir, err)
+		}
+
+		if err := os.WriteFile(categoryIndexFilename, []byte(html), 0644); err != nil {
+			return fmt.Errorf("write category file `%s`: %w", categoryDir, err)
+		}
+	}
+
+	return nil
+}
+
+// renderCategory renders the category page and normalizes it through goquery.
+func renderCategory(category Category) (string, error) {
+	buf := bytes.NewBuffer(nil)
+	if err := tpl.Lookup("category-index.tmpl.html").Execute(buf, category); err != nil {
+		return "", err
+	}
+
+	// Sanitize HTML. This is not necessary, but allows to have content
+	// of all html files in same style.
+	doc, err := goquery.NewDocumentFromReader(buf)
+	if err != nil {
+		return "", fmt.Errorf("create goquery instance: %w", err)
+	}
+
+	html, err := doc.Html()
+	if err != nil {
+		return "", fmt.Errorf("render goquery html: %w", err)
+	}
+
+	return html, nil
+}
+
+func renderSitemap(categories map[string]Category, projects []*Project) error {
+	f, err := os.Create(outSitemapFile)
+	if err != nil {
+		return fmt.Errorf("create sitemap file `%s`: %w", outSitemapFile, err)
+	}
+
+	fmt.Printf("Render Sitemap to: %s\n", outSitemapFile)
+
+	renderErr := writeSitemap(f, categories, projects)
+	closeErr := f.Close()
+	if renderErr != nil {
+		return fmt.Errorf("render sitemap: %w", renderErr)
+	}
+	if closeErr != nil {
+		return fmt.Errorf("close sitemap file `%s`: %w", outSitemapFile, closeErr)
+	}
+
+	return nil
+}
+
+// writeSitemap renders the sitemap template to w.
+func writeSitemap(w io.Writer, categories map[string]Category, projects []*Project) error {
+	data := SitemapData{
+		Categories: categories,
+		Projects:   projects,
+	}
+
+	return sitemapTpl.Execute(w, data)
+}
+
+func extractCategories(doc *goquery.Document) (map[string]Category, error) {
+	categories := make(map[string]Category)
+	var rootErr error
+
+	contentsHeading := doc.Find("body #contents")
+	// Support both direct <ul> sibling and <ul> wrapped in <details>
+	contentsList := contentsHeading.NextFiltered("ul")
+	if contentsList.Length() == 0 {
+		contentsList = contentsHeading.NextFiltered("details").Find("ul").First()
+	}
+
+	contentsList.
+		Find("ul").
+		EachWithBreak(func(_ int, selUl *goquery.Selection) bool {
+			if rootErr != nil {
+				return false
+			}
+
+			selUl.
+				Find("li a").
+				EachWithBreak(func(_ int, s *goquery.Selection) bool {
+					selector, exists := s.Attr("href")
+					if !exists {
+						return true
+					}
+
+					category, err := extractCategory(doc, selector)
+					if err != nil {
+						// Skip entries without links (e.g. #contents, #awesome-go)
+						return true
+					}
+
+					categories[selector] = *category
+
+					return true
+				})
+
+			return true
+		})
+
+	if rootErr != nil {
+		return nil, fmt.Errorf("extract categories: %w", rootErr)
+	}
+
+	return categories, nil
+}
+
+func extractCategory(doc *goquery.Document, selector string) (*Category, error) {
+	var category Category
+	var err error
+
+	doc.Find(selector).EachWithBreak(func(_ int, selCatHeader *goquery.Selection) bool {
+		selDescr := selCatHeader.NextFiltered("p")
+		// FIXME: bug. this would select links from all neighboring
+		// sub-categories until the next category. To prevent this we should
+		// find only first ul
+		ul := selCatHeader.NextFilteredUntil("ul", "h2")
+
+		var links []Link
+		ul.Find("li").Each(func(_ int, selLi *goquery.Selection) {
+			selLink := selLi.Find("a")
+			url, _ := selLink.Attr("href")
+			link := Link{
+				Title: selLink.Text(),
+				// FIXME(kazhuravlev): Title contains only title but
+				// 	description contains Title + description
+				Description: selLi.Text(),
+				URL:         url,
+			}
+			links = append(links, link)
+		})
+
+		// FIXME: In this case we would have an empty category in main index.html with link to 404 page.
+		if len(links) == 0 {
+			err = errors.New("category does not contain links")
+			return false
+		}
+
+		category = Category{
+			Slug:        slug.Generate(selCatHeader.Text()),
+			Title:       selCatHeader.Text(),
+			Description: selDescr.Text(),
+			Links:       links,
+		}
+
+		return true
+	})
+
+	if err != nil {
+		return nil, fmt.Errorf("build a category: %w", err)
+	}
+
+	return &category, nil
+}
+
+func rewriteLinksInIndex(doc *goquery.Document, categories map[string]Category) error {
+	var iterErr error
+	doc.
+		Find("body #content ul li ul li a").
+		EachWithBreak(func(_ int, s *goquery.Selection) bool {
+			href, hrefExists := s.Attr("href")
+			if !hrefExists {
+				// FIXME: looks like is an error. Tag `a` in our case always
+				//   	  should have `href` attr.
+				return true
+			}
+
+			// do not replace links if no page has been created for it
+
+... [file ini memiliki total 809 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: go.sum ---
+github.com/PuerkitoBio/goquery v1.13.0 h1:mqHbjD7Jmnul4DTR24LKTjo1uUmHUh072kteGV+xpFM=
+github.com/PuerkitoBio/goquery v1.13.0/go.mod h1:Hip5mdBL8K2wEGKJdr27sRaNwIdDajmCwB/ExUPwW+g=
+github.com/andybalholm/cascadia v1.3.4 h1:vM2lgh0Vru9Vwyfm4cQqWP2HHMW0u0+2PAW7Q38Qufg=
+github.com/andybalholm/cascadia v1.3.4/go.mod h1:BLRmbRjpEtNKieZOCCvYj4RqN+KRA41GBe/5O+G93kM=
+github.com/avelino/slugify v0.0.0-20180501145920-855f152bd774 h1:HrMVYtly2IVqg9EBooHsakQ256ueojP7QuG32K71X/U=
+github.com/avelino/slugify v0.0.0-20180501145920-855f152bd774/go.mod h1:5wi5YYOpfuAKwL5XLFYopbgIl/v7NZxaJpa/4X6yFKE=
+github.com/aymerick/douceur v0.2.0 h1:Mv+mAeH1Q+n9Fr+oyamOlAkUNPWPlA8PPGR0QAaYuPk=
+github.com/aymerick/douceur v0.2.0/go.mod h1:wlT5vV2O3h55X9m7iVYN0TBM0NH/MmbLnd30/FjWUq4=
+github.com/gorilla/css v1.0.1 h1:ntNaBIghp6JmvWnxbZKANoLyuXTPZ4cAMlo6RyhlbO8=
+github.com/gorilla/css v1.0.1/go.mod h1:BvnYkspnSzMmwRK+b8/xgNPLiIuNZr6vbZBTPQ2A3b0=
+github.com/microcosm-cc/bluemonday v1.0.27 h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwXFM08ygZfk=
+github.com/microcosm-cc/bluemonday v1.0.27/go.mod h1:jFi9vgW+H7c3V0lb6nR74Ib/DIB5OBs92Dimizgw2cA=
+github.com/otiai10/copy v1.14.1 h1:5/7E6qsUMBaH5AnQ0sSLzzTg1oTECmcCmT6lvF45Na8=
+github.com/otiai10/copy v1.14.1/go.mod h1:oQwrEDDOci3IM8dJF0d8+jnbfPDllW6vUjNc3DoZm9I=
+github.com/otiai10/mint v1.6.3 h1:87qsV/aw1F5as1eH1zS/yqHY85ANKVMgkDrf9rcxbQs=
+github.com/otiai10/mint v1.6.3/go.mod h1:MJm72SBthJjz8qhefc4z1PYEieWmy8Bku7CjcAqyUSM=
+github.com/yuin/goldmark v1.8.7 h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=
+github.com/yuin/goldmark v1.8.7/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=
+golang.org/x/net v0.62.0 h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
+golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
+golang.org/x/oauth2 v0.37.0 h1:JUlcxA8oAtauLfiH8FX2/FkAWHAdi0QtGCGc+hofE98=
+golang.org/x/oauth2 v0.37.0/go.mod h1:IxwZNxUULJmpBFf9K/9NTMSIfZZuvuTy1gGxhigP/58=
+golang.org/x/sync v0.24.0 h1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=
+golang.org/x/sync v0.24.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
+golang.org/x/sys v0.49.0 h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=
+golang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
+golang.org/x/text v0.43.0 h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=
+golang.org/x/text v0.43.0/go.mod h1:hbSIYA/amXcRXTFSZqh8tWHEoqRvvbKPJ2uz/KU+a+s=
+
+
+
+--- File: LICENSE ---
+The MIT License (MIT)
+
+Copyright (c) 2014 Thiago Avelino
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+--- File: AGENTS.md ---
+# awesome-go · LLM Contribution Guide
+
+This document summarizes the project context and the conventions that language models must follow when helping on this repository.
+
+## Project Snapshot
+
+- Purpose: maintain the curated `README.md` list of Go resources and generate the static site via `go run .`.
+- Primary language: Go 1.26 (`go 1.26.0` in `go.mod`, toolchain `go1.27.4`). Supporting JavaScript exists only for the GitHub Action in `.github/scripts`.
+- Key entry points:
+  - `main.go`: reads `README.md`, builds category pages, and writes artifacts to `out/` using templates in `tmpl/`.
+  - `pkg/markdown` and `pkg/slug`: helper packages used by the generator.
+  - `.github/workflows/`: CI pipelines for PR quality validation, stale checks, site deployment, and Go tests.
+
+## When Modifying the Awesome List
+
+- Read and respect `CONTRIBUTING.md` (alphabetical order, one item per PR, descriptions end with a period, etc.).
+- Keep categories with at least three entries and verify surrounding entries still meet quality standards.
+- Avoid promotional copy; descriptions must stay concise and neutral.
+- Do not drop existing content unless removal is requested and justified.
+
+## Coding Guidelines
+
+- Go:
+  - Use standard formatting (`gofmt`) and idiomatic Go style.
+  - Favor small, testable functions; keep exported APIs documented with Go-style comments.
+  - Maintain ≥80% coverage for non-data packages and ≥90% for data packages when adding new testable code.
+- JavaScript (GitHub Action script):
+  - Keep Node 20 compatibility.
+  - Uphold strict mode and existing patterns (async helpers, early returns, descriptive errors).
+- Generated site output is not committed; do not add files under `out/`.
+
+## Testing & Validation
+
+- Preferred commands before submitting Go changes:
+  - `go test ./...`
+  - `go test -run ^TestStaleRepository$` (mirrors the scheduled workflow focus).
+- For list-only modifications, run linting/formatting on touched files if tools are configured locally.
+- The `PR Quality Checks` workflow will run `.github/scripts/check-quality.js`; ensure referenced links in PR bodies are reachable.
+
+## CI Overview
+
+- `tests.yaml`: runs `go test main_test.go main.go` on pushes/PRs. The job uses the `golang:1.27.4` container.
+- `pr-quality-check.yaml`: validates PR metadata (forge link, pkg.go.dev, coverage). `.github/scripts/detect-pr-type` reads the README.md diff and only runs the checks when the PR adds a new link; removal-only and formatting-only changes skip them. The detect and quality jobs use the `golang:1.27.4` container.
+- `run-check.yaml`: scheduled stale repository audit via `go test -run ^TestStaleRepository$`. The job uses the `golang:1.27.4` container.
+- `site-deploy.yaml`: builds and deploys the static site to Netlify on `main` pushes. The job uses the `golang:1.27.4` container.
+- Third-party actions are pinned to a full commit SHA. `.github/dependabot.yml` opens grouped weekly pull requests for `github-actions` and `gomod`.
+
+## Documentation & Housekeeping
+
+- Update this `AGENTS.md` whenever repository conventions change.
+- Keep documentation in English; follow American English spelling for code and comments.
+- Remove unused files/modules when confirmed obsolete.
+- Align rendered documentation (`README.md`, `COVERAGE.md`, etc.) with any behavior changes made to `main.go` or helper packages.
+
+
+
+--- File: COVERAGE.md ---
+# Code Coverage
+
+While we recommend using one of the free websites available for monitoring code coverage during your continuous integration process, below is an example of how you can incorporate code coverage during the continuous integration process provided by GitHub actions and generate a code coverage report without one of those services.
+
+This `yaml` file will run tests on multiple system configurations, but will produce a code coverage report on only one of those. It will then create a code coverage badge and add it to the README file.
+
+This file should be put in the `.github/workflows` directory of your repo:
+
+```yaml
+name: Go  # The name of the workflow that will appear on Github
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        go: [1.16, 1.17]
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Set up Go
+      uses: actions/setup-go@v2
+      with:
+        go-version: ${{ matrix.go }}
+
+    - name: Build
+      run: go install
+
+    - name: Test
+      run: |
+        go test -v -cover ./... -coverprofile coverage.out -coverpkg ./...
+        go tool cover -func coverage.out -o coverage.out  # Replaces coverage.out with the analysis of coverage.out
+
+    - name: Go Coverage Badge
+      uses: tj-actions/coverage-badge-go@v1
+      if: ${{ runner.os == 'Linux' && matrix.go == '1.17' }} # Runs this on only one of the ci builds.
+      with:
+        green: 80
+        filename: coverage.out
+
+    - uses: stefanzweifel/git-auto-commit-action@v4
+      id: auto-commit-action
+      with:
+        commit_message: Apply Code Coverage Badge
+        skip_fetch: true
+        skip_checkout: true
+        file_pattern: ./README.md
+
+    - name: Push Changes
+      if: steps.auto-commit-action.outputs.changes_detected == 'true'
+      uses: ad-m/github-push-action@master
+      with:
+        github_token: ${{ github.token }}
+        branch: ${{ github.ref }}
+
+```
+
+
+
+--- File: MAINTAINERS ---
+Avelino <avelinorun@gmail.com> (@avelino)
+Dmitri Shuralyov <dmitri@shuralyov.com> (@dmitshur)
+Bo-Yi Wu <appleboy.tw@gmail.com> (@appleboy)
+Cássio Botaro <cassiobotaro@gmail.com> (@cassiobotaro)
+Ceriath <ceriath@ceriath.net> (@ceriath)
+Andy Pan <i@andypan.me> (@panjf2000)
+Phani Rithvij <phanirithvij2000@gmail.com> (@phanirithvij)
+Yassine Benaid <yassinebenaide3@gmail.com> (@yassinebenaid)
+
+Emeritus / past maintainers, thank you:
+Duke <emersonalmeidax@gmail.com> (@dukex)
+Dobrosław Żybort <matrixik@gmail.com> (@matrixik)
+Dean Karn <Dean.Karn@gmail.com> (@joeybloggs)
+Kirill Danshin <kirill@danshin.pro> (@kirillDanshin)
+Felipe Oliveira <felipeweb.programador@gmail.com> (@felipeweb)
+Jessica Temporal <jessicatemporal@gmail.com> (@jtemporal)
+
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+## Scope
+
+This policy covers the awesome-go repository itself: the static site generator, the CI/CD workflows, and the rest of the tooling and configuration in this repo.
+
+awesome-go is a list of links to third-party projects. If you find a vulnerability in a listed library or tool, report it to that project's maintainers, not here. If a listed project is malicious or compromised (for example, the repository was taken over), please report it privately using the steps below so we can remove the link.
+
+## Supported Versions
+
+This is a community-maintained open source project provided as-is. There are no versioned releases. Only the current `main` branch and the site published from it are covered.
+
+## Reporting a Vulnerability
+
+Please do not open a public issue or pull request for security problems.
+
+Report it privately through GitHub instead:
+
+1. Go to the [Security tab](https://github.com/avelino/awesome-go/security) of this repository.
+2. Click "Report a vulnerability", or go straight to <https://github.com/avelino/awesome-go/security/advisories/new>.
+3. Fill in the form.
+
+Only the maintainers can see the report. Please include:
+
+- a description of the problem and where it is (file, workflow, or URL)
+- steps to reproduce, if you have them
+- the impact you expect
+- a suggested fix, if you have one
+
+We'll reply in the advisory as soon as we can. The maintainers do this in their free time, so please give us a reasonable window to fix the problem before you disclose it publicly.
+
+## Past Incidents
+
+Fixed security issues are published as [security advisories](https://github.com/avelino/awesome-go/security/advisories) once they're resolved.
+
+
+
+--- File: main_test.go ---
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"encoding/xml"
+	"errors"
+	"github.com/avelino/awesome-go/pkg/markdown"
+	"io"
+	"os"
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/PuerkitoBio/goquery"
+)
+
+var (
+	reContainsLink        = regexp.MustCompile(`\* \[.*\]\(.*\)`)
+	reOnlyLink            = regexp.MustCompile(`\* \[.*\]\([^()]*\)$`)
+	reLinkWithDescription = regexp.MustCompile(`\* \[.*\]\(.*\) - \S.*[\.\!]`)
+)
+
+func requireNoErr(t *testing.T, err error, msg string) {
+	// FIXME: replace to github.com/stretchr/testify
+	t.Helper()
+
+	if msg == "" {
+		msg = "unknown error"
+	}
+
+	if err != nil {
+		t.Fatalf("Received unexpected error [%s]: %+v", msg, err)
+	}
+}
+
+func goqueryFromReadme(t *testing.T) *goquery.Document {
+	t.Helper()
+
+	input, err := os.ReadFile(readmePath)
+	requireNoErr(t, err, "readme file should be exists")
+
+	html, err := markdown.ToHTML(input)
+	requireNoErr(t, err, "markdown should be rendered to html")
+
+	buf := strings.NewReader(string(html))
+	doc, err := goquery.NewDocumentFromReader(buf)
+	requireNoErr(t, err, "html must be valid for goquery")
+
+	return doc
+}
+
+func TestAlpha(t *testing.T) {
+	doc := goqueryFromReadme(t)
+	doc.Find("body > ul").Each(func(i int, s *goquery.Selection) {
+		if i != 0 {
+			// skip content menu
+			// TODO: the sub items (with 3 hash marks `###`) are staying in
+			// the main list, not respecting the hierarchy and making it
+			// impossible to test the alphabetical order
+			testList(t, s)
+		}
+	})
+}
+
+func TestDuplicatedLinks(t *testing.T) {
+	doc := goqueryFromReadme(t)
+	links := make(map[string]bool, 0)
+	doc.Find("body li > a:first-child").Each(func(_ int, s *goquery.Selection) {
+		t.Run(s.Text(), func(t *testing.T) {
+			href, ok := s.Attr("href")
+			if !ok {
+				t.Error("expected to have href")
+			}
+			if links[href] {
+				t.Fatalf("duplicated link '%s'", href)
+			}
+			links[href] = true
+		})
+	})
+}
+
+// Test if an entry has description, it must be separated from link with ` - `
+func TestSeparator(t *testing.T) {
+	var matched, containsLink, noDescription bool
+	input, err := os.ReadFile(readmePath)
+	requireNoErr(t, err, "readme should be exists")
+
+	lines := strings.Split(string(input), "\n")
+	for _, line := range lines {
+		line = strings.Trim(line, " ")
+		containsLink = reContainsLink.MatchString(line)
+		if containsLink {
+			noDescription = reOnlyLink.MatchString(line)
+			if noDescription {
+				continue
+			}
+			matched = reLinkWithDescription.MatchString(line)
+			if !matched {
+				t.Errorf("expected entry to be in form of `* [link] - description.`, got '%s'", line)
+			}
+		}
+	}
+}
+
+func TestRenderIndex(t *testing.T) {
+	requireNoErr(t, mkdirAll(outDir), "output dir should exists")
+
+	err := renderIndex(readmePath, outIndexFile)
+	requireNoErr(t, err, "html should be rendered")
+}
+
+func testList(t *testing.T, list *goquery.Selection) {
+	list.Find("ul").Each(func(_ int, items *goquery.Selection) {
+		testList(t, items)
+		items.RemoveFiltered("ul")
+	})
+	t.Run(list.Prev().Text(), func(t *testing.T) {
+		checkAlphabeticOrder(t, list)
+	})
+}
+
+func checkAlphabeticOrder(t *testing.T, s *goquery.Selection) {
+	items := s.Find("li > a:first-child").Map(func(_ int, li *goquery.Selection) string {
+		return strings.ToLower(li.Text())
+	})
+	sorted := make([]string, len(items))
+	copy(sorted, items)
+	sort.Strings(sorted)
+	for k, item := range items {
+		if item != sorted[k] {
+			t.Errorf("expected '%s' but actual is '%s'", sorted[k], item)
+		}
+	}
+	if t.Failed() {
+		t.Logf("expected order is:\n%s", strings.Join(sorted, "\n"))
+	}
+}
+
+const (
+	hostileTitle       = `Evil <script>alert(1)</script> "quoted" & co`
+	hostileDescription = `Evil <script>alert(2)</script> "quoted" & 'single' <b>bold</b> - does things.`
+	hostileURL         = `javascript:alert(document.cookie)`
+)
+
+func hostileCategory() Category {
+	return Category{
+		Title:       hostileTitle,
+		Slug:        "evil-category",
+		Description: hostileDescription,
+		Links: []Link{
+			{Title: hostileTitle, URL: hostileURL, Description: hostileDescription},
+			{Title: "ok", URL: "https://example.com/x", Description: "ok - fine.", ProjectSlug: "ok-x-github"},
+		},
+	}
+}
+
+func hostileProject() *Project {
+	return &Project{
+		Title:         hostileTitle,
+		URL:           hostileURL,
+		Description:   hostileDescription,
+		Slug:          "evil-project",
+		Host:          "github",
+		Owner:         "evil",
+		Repo:          "project",
+		CategoryTitle: hostileTitle,
+		CategorySlug:  "evil-category",
+		Related: []Link{
+			{Title: hostileTitle, URL: hostileURL, Description: hostileDescription},
+		},
+	}
+}
+
+func renderedProject(t *testing.T, p *Project) string {
+	t.Helper()
+
+	var buf bytes.Buffer
+	requireNoErr(t, renderProject(&buf, p), "project should be rendered")
+
+	return buf.String()
+}
+
+func renderedCategory(t *testing.T, c Category) string {
+	t.Helper()
+
+	html, err := renderCategory(c)
+	requireNoErr(t, err, "category should be rendered")
+
+	return html
+}
+
+func docFromString(t *testing.T, html string) *goquery.Document {
+	t.Helper()
+
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(html))
+	requireNoErr(t, err, "html must be valid for goquery")
+
+	return doc
+}
+
+// assertNoLiveMarkup fails if hostile README values became executable markup.
+func assertNoLiveMarkup(t *testing.T, html string) {
+	t.Helper()
+
+	doc := docFromString(t, html)
+
+	if strings.Contains(html, "<script>alert") {
+		t.Errorf("rendered page contains a raw injected <script> tag")
+	}
+
+	// Only the JSON-LD block, the gtag loader and the gtag inline snippet are expected.
+	if n := doc.Find("script").Length(); n != 3 {
+		t.Errorf("expected exactly 3 script elements, got %d", n)
+	}
+	doc.Find("script").Each(func(_ int, s *goquery.Selection) {
+		if typ, _ := s.Attr("type"); typ == "application/ld+json" {
+			// Inert data, but it must not be able to close the script element.
+			if strings.Contains(s.Text(), "<") {
+				t.Errorf("raw < inside JSON-LD block: %q", s.Text())
+			}
+			return
+		}
+		if strings.Contains(s.Text(), "alert(") {
+			t.Errorf("injected code reached a script element: %q", s.Text())
+		}
+	})
+
+	doc.Find("[href]").Each(func(_ int, s *goquery.Selection) {
+		href, _ := s.Attr("href")
+		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(href)), "javascript:") {
+			t.Errorf("live javascript: URL in href %q", href)
+		}
+	})
+
+	if doc.Find("b").Length() != 0 {
+		t.Errorf("injected <b> element was not escaped")
+	}
+}
+
+func TestProjectPageEscapesReadmeValues(t *testing.T) {
+	assertNoLiveMarkup(t, renderedProject(t, hostileProject()))
+}
+
+func TestCategoryPageEscapesReadmeValues(t *testing.T) {
+	assertNoLiveMarkup(t, renderedCategory(t, hostileCategory()))
+}
+
+func ldJSON(t *testing.T, html string) map[string]any {
+	t.Helper()
+
+	sel := docFromString(t, html).Find(`script[type="application/ld+json"]`)
+	if sel.Length() != 1 {
+		t.Fatalf("expected one JSON-LD block, got %d", sel.Length())
+	}
+
+	var data map[string]any
+	if err := json.Unmarshal([]byte(sel.Text()), &data); err != nil {
+		t.Fatalf("JSON-LD is not valid JSON: %v\n%s", err, sel.Text())
+	}
+
+	return data
+}
+
+func breadcrumbNames(t *testing.T, data map[string]any) []string {
+	t.Helper()
+
+	crumb, _ := data["breadcrumb"].(map[string]any)
+	items, _ := crumb["itemListElement"].([]any)
+
+	var names []string
+	for _, it := range items {
+		m, _ := it.(map[string]any)
+		name, _ := m["name"].(string)
+		names = append(names, name)
+	}
+
+	return names
+}
+
+func assertEqual(t *testing.T, what, got, want string) {
+	t.Helper()
+
+	if got != want {
+		t.Errorf("%s: got %q, want %q", what, got, want)
+	}
+}
+
+func TestProjectJSONLDRoundTrips(t *testing.T) {
+	p := hostileProject()
+	p.URL = `https://example.com/a?x=1&y="2"`
+	data := ldJSON(t, renderedProject(t, p))
+
+	assertEqual(t, "name", data["name"].(string), hostileTitle)
+	assertEqual(t, "description", data["description"].(string), hostileDescription)
+	assertEqual(t, "codeRepository", data["codeRepository"].(string), p.URL)
+
+	names := breadcrumbNames(t, data)
+	if len(names) != 3 {
+		t.Fatalf("expected 3 breadcrumb items, got %v", names)
+	}
+	assertEqual(t, "breadcrumb category", names[1], hostileTitle)
+	assertEqual(t, "breadcrumb project", names[2], hostileTitle)
+}
+
+func TestProjectJSONLDWithMetaIsValid(t *testing.T) {
+	p := hostileProject()
+	p.Meta = &RepoMeta{Stars: 42}
+	data := ldJSON(t, renderedProject(t, p))
+
+	rating, _ := data["aggregateRating"].(map[string]any)
+	if rating["ratingCount"] != float64(42) {
+		t.Errorf("ratingCount: got %v, want 42", rating["ratingCount"])
+	}
+}
+
+func TestCategoryJSONLDRoundTrips(t *testing.T) {
+	data := ldJSON(t, renderedCategory(t, hostileCategory()))
+
+	assertEqual(t, "name", data["name"].(string), hostileTitle+" - Awesome Go")
+	assertEqual(t, "description", data["description"].(string), hostileDescription)
+
+	names := breadcrumbNames(t, data)
+	if len(names) != 2 {
+		t.Fatalf("expected 2 breadcrumb items, got %v", names)
+	}
+	assertEqual(t, "breadcrumb category", names[1], hostileTitle)
+}
+
+func TestSitemapIsWellFormedXML(t *testing.T) {
+	categories := map[string]Category{
+		"c": {Title: "C", Slug: `cat&<evil>"'`},
+	}
+	projects := []*Project{
+		{Slug: `proj&<evil>"'`, CategorySlug: `cat&<evil>"'`},
+	}
+
+	var buf bytes.Buffer
+	requireNoErr(t, writeSitemap(&buf, categories, projects), "sitemap should be rendered")
+	out := buf.String()
+
+	const decl = `<?xml version="1.0" encoding="UTF-8"?>`
+	if !strings.HasPrefix(out, decl) {
+		t.Fatalf("sitemap must start with %s, got %.80q", decl, out)
+	}
+
+	if strings.Contains(out, "<evil>") {
+		t.Errorf("unescaped markup in sitemap:\n%s", out)
+	}
+
+	var locs []string
+	dec := xml.NewDecoder(strings.NewReader(out))
+	for {
+		tok, err := dec.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		requireNoErr(t, err, "sitemap should be well-formed XML")
+
+		if se, ok := tok.(xml.StartElement); ok && se.Name.Local == "loc" {
+			var loc string
+			requireNoErr(t, dec.DecodeElement(&loc, &se), "loc should decode")
+			locs = append(locs, loc)
+		}
+	}
+
+	want := []string{
+		"https://awesome-go.com/",
+		`https://awesome-go.com/cat&<evil>"'/`,
+		`https://awesome-go.com/cat&<evil>"'/proj&<evil>"'/`,
+	}
+	want[1] = `https://awesome-go.com/cat&<evil>"'/`
+	want[2] = `https://awesome-go.com/cat&<evil>"'/proj&<evil>"'/`
+	if strings.Join(locs, "\n") != strings.Join(want, "\n") {
+		t.Errorf("loc values after decoding:\n got %q\nwant %q", locs, want)
+	}
+}
+
+func TestParseRepoURLKeepsGitLabNamespace(t *testing.T) {
+	tests := []struct {
+		url                           string
+		wantHost, wantOwner, wantRepo string
+	}{
+		{"https://github.com/foo/bar", "github", "foo", "bar"},
+		{"https://gitlab.com/foo/bar", "gitlab", "foo", "bar"},
+		{"https://gitlab.com/group/sub/bar", "gitlab", "group/sub", "bar"},
+		{"https://gitlab.com/group/sub/bar/-/tree/main", "gitlab", "group/sub", "bar"},
+	}
+	for _, tt := range tests {
+		host, owner, repo, ok := parseRepoURL(tt.url)
+		if !ok {
+			t.Errorf("parseRepoURL(%q) not ok", tt.url)
+			continue
+		}
+		if host != tt.wantHost || owner != tt.wantOwner || repo != tt.wantRepo {
+			t.Errorf("parseRepoURL(%q) = (%q, %q, %q), want (%q, %q, %q)",
+				tt.url, host, owner, repo, tt.wantHost, tt.wantOwner, tt.wantRepo)
+		}
+	}
+
+... [file ini memiliki total 421 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: netlify.toml ---
+# Settings in the [build] context are global and are applied to
+# all contexts unless otherwise overridden by more specific contexts.
+[build]
+# Directory to change to before starting a build.
+# This is where we will look for package.json/.nvmrc/etc.
+# If not set, defaults to the root directory.
+base = "./"
+
+# Directory that contains the deploy-ready HTML files and
+# assets generated by the build. This is relative to the base
+# directory if one has been set, or the root directory if
+# a base has not been set. This sample publishes the directory
+# located at the absolute path "root/project/build-output"
+
+publish = "out/"
+
+# Default build command.
+command = "echo 'default context'"
+
+[[plugins]]
+# Installs the Lighthouse Build Plugin for all deploy contexts
+package = "@netlify/plugin-lighthouse"
+
+# Production context: all deploys from the Production branch
+# set in your site’s Branches settings in the UI will inherit
+# these settings. You can define environment variables
+# here but we recommend using the Netlify UI for sensitive
+# values to keep them out of your source repository.
+[context.production]
+publish = "out/"
+
+# Redirects and headers are GLOBAL for all builds – they do not
+# get scoped to contexts no matter where you define them in the file.
+# For context-specific rules, use _headers or _redirects files,
+# which are PER-DEPLOY.
+
+[[redirects]]
+from = "/awesome-cloud-native"
+to = "/"
+status = 302
+force = true
+
+[[redirects]]
+from = "/awesome-go-fork"
+to = "/"
+status = 302
+force = true
+
+
+
+--- File: CONTRIBUTING.md ---
+# Contribution Guidelines
+
+This resource was made by the Go community and wouldn't be possible without you!
+We appreciate and recognize [all contributors](https://github.com/avelino/awesome-go/graphs/contributors).
+
+> Please be aware that we want to accept your contribution, but we have **some rules to keep the minimum quality** of the packages listed here. All reviews are **not personal feedback**, even if you are a _developer reviewing your contribution_. **Sorry, if we can't meet your expectations; we do our best**.
+
+- **To add, remove, or change things on the list:** Submit a pull request
+
+## Table of Contents
+
+- [Quick checklist](#quick-checklist)
+- [Quality standards](#quality-standards)
+- [What is checked automatically](#what-is-checked-automatically)
+- [Preparing for review](#preparing-for-review)
+- [How to add an item to the list](#how-to-add-an-item-to-the-list)
+  - [Entry formatting rules](#entry-formatting-rules)
+  - [PR body example](#pr-body-example)
+- [Congrats, your project got accepted - what now](#congrats-your-project-got-accepted---what-now)
+- [Maintenance expectations for projects listed here](#maintenance-expectations-for-projects-listed-here)
+- [How to remove an item from the list](#how-to-remove-an-item-from-the-list)
+- [Maintainers](#maintainers)
+- [Reporting issues](#reporting-issues)
+- [How decisions are made](#how-decisions-are-made)
+- [How to become a contributor](#how-to-become-a-contributor)
+- [How to become an ~~"official maintainer"~~](#how-to-become-an-official-maintainer)
+
+## Quick checklist
+
+Before opening a pull request, ensure the following:
+
+- [ ] One PR adds, removes, or changes **only one item**.
+- [ ] The item is in the **correct category** and in **alphabetical order**.
+- [ ] The link text is the **exact project/package name**.
+- [ ] The description is **concise, non-promotional, and ends with a period**.
+- [ ] The repository has: at least **5 months of history**, an **open source license**, a `go.mod`, and at least one **SemVer release** (`vX.Y.Z`).
+- [ ] Documentation in English: **README** and **pkg.go.dev doc comments** for public APIs.
+- [ ] Tests meet the coverage guideline (**≥80%** for non-data packages, **≥90%** for data packages) when applicable.
+- [ ] Include links in the PR body to **pkg.go.dev** and a **coverage report**.
+- [ ] For ongoing development: issues and PRs are responded to within ~2 weeks; or, if the project is mature/stable, there are no bug reports older than 6 months.
+
+To set this list apart from and complement the excellent [Go wiki Projects page](https://go.dev/wiki/Projects),
+and other lists, awesome-go is a specially curated list of high-quality, actively maintained Go packages and resources.
+
+Please contribute links to packages/projects you have used or are familiar with. This will help ensure high-quality entries.
+
+> the maintainers do not work full-time on the project, meaning that we do not have a set periodicity for reviewing contributions - rest assured that we will do our best to review and eventually accept contributions
+
+## Quality standards
+
+To be on the list, project repositories should adhere to the following quality standards:
+
+- have at least 5 months of history since the first commit.
+- have an **open source license**, [see list of allowed licenses](https://opensource.org/licenses/alphabetical);
+- function as documented and expected;
+- be generally useful to the wider community of Go programmers;
+- be actively maintained with:
+  - regular, recent commits;
+  - or, for finished projects, issues and pull requests are responded to generally within 2 weeks;
+- be stable or progressing toward stable;
+- be thoroughly documented (README, pkg.go.dev doc comments, etc.) in the English language, so everyone is able to understand the project's intention and how it works. All public functions and types should have a Go-style documentation header;
+- if the library/program is testable, then coverage should be >= 80% for non-data-related packages and >=90% for data-related packages. (**Note**: the tests will be reviewed too. We will check your coverage manually if your package's coverage is just a benchmark result);
+- have at least one official version-numbered release that allows go.mod files to list the file by version number of the form vX.X.X.
+
+Categories must have at least 3 items.
+
+## What is checked automatically
+
+When you open a PR, the following checks run automatically via CI. Fixing these before submitting saves review time.
+
+### Blocking checks (PR cannot be merged if these fail)
+
+| Check | What it validates |
+|-------|-------------------|
+| **Repo accessible** | Repository URL responds and is not archived |
+| **go.mod present** | `go.mod` exists at the repository root |
+| **SemVer release** | At least one tag matching `vX.Y.Z` exists |
+| **pkg.go.dev reachable** | The provided pkg.go.dev link loads |
+| **PR body links present** | Forge link and pkg.go.dev are provided |
+| **Single item per PR** | Only one package added or removed per PR |
+| **Link consistency** | URL added to README matches the forge link in the PR body |
+| **Description format** | Entry ends with a period |
+| **Alphabetical order** | Entry is in the correct alphabetical position |
+| **No duplicate links** | URL is not already in the list |
+| **Entry format** | Matches `- [name](url) - Description.` pattern |
+| **Category minimum** | Category has at least 3 items |
+
+### Non-blocking checks (reported as warnings)
+
+| Check | What it validates |
+|-------|-------------------|
+| **Open source license** | GitHub detects a recognized OSS license |
+| **Repository maturity** | First commit is at least 5 months old |
+| **CI/CD configured** | GitHub Actions workflows are present |
+| **README present** | Repository has a README file |
+| **Coverage link** | A Codecov or Coveralls link is provided and reachable |
+| **Link text** | Link text matches the repository name |
+| **Non-promotional** | Description avoids superlative/marketing language |
+| **Extra files** | Only README.md is modified (for package additions) |
+
+### Still reviewed manually by maintainers
+
+- Package is in the **correct category** for its functionality
+- Package is **generally useful** to the Go community
+- Description is **accurate and clear**
+- Test coverage is **real** (not just benchmarks)
+- Documentation quality (README detail, pkg.go.dev comments)
+- Package **functions as documented**
+- For surrounding packages: still meet quality standards
+
+## Preparing for review
+
+Projects listed must have the following in their documentation. When submitting, you will be asked
+to provide them.
+
+- A link to the project's pkg.go.dev page
+- A link to a code coverage report
+
+One way to accomplish the above is to add badges to your project's README file.
+
+- Use <https://pkg.go.dev/badge/> to create the pkg.go.dev link.
+- Codecov, coveralls, and gocover all offer ways to create badges for code coverage reports. Another option is to generate a badge as part of a continuous integration process. See [Code Coverage](COVERAGE.md) for an example.
+
+Optional: running `go vet ./...` and [staticcheck](https://staticcheck.dev/) before submitting catches most of the issues reviewers would point out.
+
+## How to add an item to the list
+
+Open a pull request against the README.md document that adds the repository to the list.
+
+- The pull request should add one and only one item to the list.
+- The added item should be in alphabetical order within its category.
+- The link should be the name of the package or project.
+- Descriptions should be clear, concise, and non-promotional.
+- Descriptions should follow the link on the same line and end with a punctuation mark.
+- Remember to put a period `.` at the end of the project description.
+
+If you are creating a new category, move the projects that apply to the new category, ensuring
+that the resulting list has at least 3 projects in every category, and that the categories are alphabetized.
+
+Fill out the template in your PR with the links asked for. If you accidentally remove the PR template from the submission, you can find it [here](https://github.com/avelino/awesome-go/blob/main/.github/PULL_REQUEST_TEMPLATE.md).
+
+### Entry formatting rules
+
+Good:
+
+```md
+- [project-name](https://github.com/org/project) - Short, clear description.
+```
+
+Bad (not alphabetical):
+
+```md
+- [zeta](https://github.com/org/zeta) - ...
+- [alpha](https://github.com/org/alpha) - ...
+```
+
+Bad (promotional, missing period, or mismatched link text):
+
+```md
+- [Awesome Best Project Ever!!!](https://github.com/org/project) - The ultimate, world-class solution
+```
+
+### PR body example
+
+Provide these links in the PR body to speed up review:
+
+```md
+Forge link: https://github.com/org/project
+pkg.go.dev: https://pkg.go.dev/github.com/org/project
+Coverage: https://app.codecov.io/gh/org/project
+```
+
+## Congrats, your project got accepted - what now
+
+You are an outstanding project now! Feel encouraged to tell others about it by adding one of these badges:
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge.svg)](https://github.com/avelino/awesome-go)
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge-flat.svg)](https://github.com/avelino/awesome-go)
+
+```md
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge.svg)](https://github.com/avelino/awesome-go)
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge-flat.svg)](https://github.com/avelino/awesome-go)
+```
+
+## Maintenance expectations for projects listed here
+
+To prevent removal from awesome-go, your project must maintain the following quality standards.
+
+- Development should be ongoing and maintain code quality. Official releases should be at least once a year if the project is ongoing.
+- Or, if development has halted because the project is mature and stable, that can be demonstrated by having no bug reports in the Issues list that are older than 6 months.
+- All links to quality reports should be to the most recent official release or current ongoing development.
+
+Highly recommended but not required:
+
+- A continuous integration process to be part of the ongoing development process
+- That the project uses a pull-request process, and the owners do not commit directly to the repository
+- That the pull-request process requires the continuous-integration tests to pass before a pull request can be merged
+
+## How to remove an item from the list
+
+- Open a pull request that deletes the line of the project in question.
+- Delete the submission template and substitute a description of which criteria the project is not meeting. It should be a combination of the following.
+  - The project has not made an official release within the last year and has open issues.
+  - The project is not responding to bug reports issued within 6 months of submission.
+  - The project is not meeting quality standards as indicated by its code coverage report.
+  - The quality standard links have been removed from the documentation.
+  - The project is no longer open-sourced.
+  - The project is incompatible with any Go version issued within the last year (there is hopefully an open PR about this at the project).
+
+If the project is hosted on GitHub, include a link to the project's submitter and/or author so
+that they will be notified of the desire to remove the project and have an opportunity to respond.
+The link should be of the form @githubID.
+
+If the project is not hosted on GitHub, open an issue at the project in question's repository linking to the PR
+and stating the following:
+
+>This project is currently listed at awesome-go at <https://github.com/avelino/awesome-go>.
+However, it appears that the project is not maintaining the quality standards required to continue to be listed at the awesome-go project.
+This project is scheduled to be removed within 2 weeks of this posting. To continue to be listed at awesome-go, please respond at:
+  -- link to above PR --
+
+Then, comment on your PR at awesome-go with a link to the removal issue at the project.
+
+## Maintainers
+
+To make sure every PR is checked, we have [team maintainers](MAINTAINERS). Every PR MUST be reviewed by at least one maintainer before it can get merged.
+
+The maintainers will review your PR and notify you and tag it in case any
+information is still missing. They will wait 15 days for your interaction, after
+that the PR will be closed.
+
+## Reporting issues
+
+Please open an issue if you would like to discuss anything that could be improved or have suggestions for making the list a more valuable resource. We realize sometimes packages fall into abandonment or have breaking builds for extended periods of time, so if you see that, feel free to change its listing, or please let us know. We also realize that sometimes projects are just going through transitions or are more experimental in nature. These can still be cool, but we can indicate them as transitory or experimental.
+
+Removal changes will not be applied until they have been pending for a minimum of 1 week (7 days). This grace window benefits projects that may be going through a temporary transition, but are otherwise worthy of being on the list.
+
+Thanks, everyone!
+
+## How decisions are made
+
+The official group of maintainers has the final decision on what PRs are accepted. Discussions are made openly in issues. Decisions are made by consensus.
+
+## How to become a contributor
+
+awesome-go is an open source project (created and maintained by the community), we are always open to new people to help us review the contributions (pull requests), **you don't need permission** or _name on the maintainers list_ to review a contribution and mark it as **LGTM**.
+
+> Before you do anything, please read [this topic](https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md#quality-standards) very carefully.
+
+Now that you've read it, let's go!
+
+Go into the pull requests (PR) and look at the following aspects:
+
+- **shared links in the body of the PR:** they need to be valid and follow the quality specified above
+- **check that the link added to `README.md`** is the same as the link to the repository mentioned in the body of the PR.
+- **is it in the correct category?**
+
+If everything is OK, mark the PR as approved, [read this documentation](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request#starting-a-review) on how to do it.
+
+**Welcome to awesome-go!**
+
+## How to become an ~~"official maintainer"~~
+
+We don't give this name to people who are allowed to accept the PR.
+
+If you are a person who is constantly active in reviewing PR and contributing to the project, you will be invited by a maintainer.
+
+> **remember:** if you stop contributing with awesome-go for a long time, you will automatically be removed from the list of maintainers.
+
+
+
+--- File: tmpl/robots.txt ---
+User-Agent: *
+Allow: /
+
+Sitemap: https://awesome-go.com/sitemap.xml
+
+
+
+--- File: maturity_test.go ---
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/PuerkitoBio/goquery"
+)
+
+var (
+	githubApiAuthorizationToken = os.Getenv("GITHUB_API_TOKEN")
+	minimumMaturityDate         = time.Now().AddDate(0, -5, 0)
+)
+
+func TestMaturity(t *testing.T) {
+	doc := goqueryFromReadme(t)
+	doc.Find("body li > a:first-child").Each(func(_ int, s *goquery.Selection) {
+		t.Run(s.Text(), func(t *testing.T) {
+			href, ok := s.Attr("href")
+			if !ok {
+				t.Error("expected to have href")
+			}
+
+			matches := reGithubRepo.FindStringSubmatch(href)
+			if matches == nil {
+				return
+			}
+
+			if len(matches) != 3 {
+				t.Fatalf("failed to extract repo and user from: %s, got [%v]", href, strings.Join(matches, ", "))
+			}
+
+			if err := checkRepositoryMaturity(matches[1], matches[2]); err != nil {
+				t.Fatal(err)
+			}
+		})
+	})
+}
+
+func checkRepositoryMaturity(user, repo string) error {
+	until := minimumMaturityDate.Format(time.RFC3339)
+	url := fmt.Sprintf("https://api.github.com/repos/%s/%s/commits?per_page=1&until=%s", user, repo, until)
+	request, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return fmt.Errorf("failed to create request for `%s`, %v", url, err)
+	}
+
+	request.Header.Set("Accept", "application/vnd.github+json")
+	request.Header.Set("X-GitHub-Api-Version", "2022-11-28")
+	request.Header.Set("User-Agent", "avelino")
+	request.Header.Set("Authorization", "Bearer "+githubApiAuthorizationToken)
+
+	http.DefaultClient.Timeout = time.Minute
+	httpRes, err := http.DefaultClient.Do(request)
+	if err != nil {
+		return fmt.Errorf("failed to fetch commits for [%s/%s], %v", user, repo, err)
+	}
+	defer httpRes.Body.Close()
+
+	var commits []any
+	err = json.NewDecoder(httpRes.Body).Decode(&commits)
+	if err != nil {
+		return fmt.Errorf("failed to decode response for [%s/%s], %v", user, repo, err)
+	}
+
+	if len(commits) == 0 {
+		minimumDate := minimumMaturityDate.Format(time.DateOnly)
+		return fmt.Errorf("the project [%s/%s] doesn't have any commits before %s, this is a maturity violation", user, repo, minimumDate)
+	}
+
+	return nil
+}
+
+
+
+--- File: CODE_OF_CONDUCT.md ---
+# Code of Conduct
+
+## 1. Purpose
+
+A primary goal of Awesome Go is to be inclusive to the largest number of contributors, with the most varied and diverse backgrounds possible. As such, we are committed to providing a friendly, safe and welcoming environment for all, regardless of gender, sexual orientation, ability, ethnicity, socioeconomic status, and religion (or lack thereof).
+
+This code of conduct outlines our expectations for all those who participate in our community, as well as the consequences for unacceptable behavior.
+
+We invite all those who participate in Awesome Go to help us create safe and positive experiences for everyone.
+
+## 2. Open Source Citizenship
+
+A supplemental goal of this Code of Conduct is to increase open source citizenship by encouraging participants to recognize and strengthen the relationships between our actions and their effects on our community.
+
+Communities mirror the societies in which they exist, and positive action is essential to counteract the many forms of inequality and abuses of power that exist in society.
+
+If you see someone who is making an extra effort to ensure our community is welcoming, friendly, and encourages all participants to contribute to the fullest extent, we want to know.
+
+## 3. Expected Behavior
+
+The following behaviors are expected and requested of all community members:
+
+* Participate in an authentic and active way. In doing so, you contribute to the health and longevity of this community.
+* Exercise consideration and respect in your speech and actions.
+* Attempt collaboration before conflict.
+* Refrain from demeaning, discriminatory, or harassing behavior and speech.
+* Be mindful of your surroundings and of your fellow participants. Alert community leaders if you notice a dangerous situation, someone distressed, or violations of this Code of Conduct, even if they seem inconsequential.
+* Remember that community event venues may be shared with members of the public; please be respectful to all patrons of these locations.
+
+## 4. Unacceptable Behavior
+
+The following behaviors are considered harassment and are unacceptable within our community:
+
+* Violence, threats of violence or violent language directed against another person.
+* Sexist, racist, homophobic, transphobic, ableist or otherwise discriminatory jokes and language.
+* Posting or displaying sexually explicit or violent material.
+* Posting or threatening to post other people’s personally identifying information ("doxing").
+* Personal insults, particularly those related to gender, sexual orientation, race, religion, or disability.
+* Inappropriate photography or recording.
+* Inappropriate physical contact. You should have someone’s consent before touching them.
+* Unwelcome sexual attention. This includes, sexualized comments or jokes; inappropriate touching, groping, and unwelcomed sexual advances.
+* Deliberate intimidation, stalking or following (online or in person).
+* Advocating for, or encouraging, any of the above behavior.
+* Sustained disruption of community events, including talks and presentations.
+
+## 5. Consequences of Unacceptable Behavior
+
+Unacceptable behavior from any community member, including sponsors and those with decision-making authority, will not be tolerated.
+
+Anyone asked to stop unacceptable behavior is expected to comply immediately.
+
+If a community member engages in unacceptable behavior, the community organizers may take any action they deem appropriate, up to and including a temporary ban or permanent expulsion from the community unexpected (and without refund in the case of a paid event).
+
+## 6. Reporting Guidelines
+
+If you are subject to or witness unacceptable behavior, or have any other concerns, please notify a community organizer as soon as possible.
+
+[Reporting Guidelines](https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md#contribution-guidelines)
+
+Additionally, community organizers are available to help community members engage with local law enforcement or to otherwise help those experiencing unacceptable behavior feel safe. In the context of in-person events, organizers will also provide escorts as desired by the person experiencing distress.
+
+## 7. Addressing Grievances
+
+If you feel you have been falsely or unfairly accused of violating this Code of Conduct, you should notify Avelino with a concise description of your grievance. Your grievance will be handled in accordance with our existing governing policies.
+
+[Policy](https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md)
+
+## 8. Scope
+
+We expect all community participants (contributors, paid or otherwise; sponsors; and other guests) to abide by this Code of Conduct in all community venues–online and in-person–as well as in all one-on-one communications pertaining to community business.
+
+This code of conduct and its related procedures also applies to unacceptable behavior occurring outside the scope of community activities when such behavior has the potential to adversely affect the safety and well-being of community members.
+
+## 9. Contact info
+
+avelinorun AT gmail DOT com
+
+## 10. License and attribution
+
+This Code of Conduct is distributed under a [Creative Commons Attribution-ShareAlike license](http://creativecommons.org/licenses/by-sa/3.0/).
+
+Portions of text derived from the [Django Code of Conduct](https://www.djangoproject.com/conduct/) and the [Geek Feminism Anti-Harassment Policy](http://geekfeminism.wikia.com/wiki/Conference_anti-harassment/Policy).
+
+Retrieved on November 22, 2016
+
+
+
+--- File: tmpl/index.tmpl.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+
+    <title>Awesome Go - A curated list of awesome Go frameworks, libraries and software</title>
+    <meta name="description" content="A curated list of awesome Go frameworks, libraries and software. Community-driven, regularly updated.">
+    <meta name="keywords" content="golang, go, awesome, awesome-go, go framework, golang framework, go library, go packages">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Awesome Go - Curated list of Go frameworks, libraries and software">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://awesome-go.com/">
+    <meta property="og:image" content="https://awesome-go.com/assets/logo.png">
+    <meta property="og:description" content="A curated list of awesome Go frameworks, libraries and software. Community-driven, regularly updated.">
+    <meta property="og:site_name" content="Awesome Go">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Awesome Go - Curated Go frameworks, libraries and software">
+    <meta name="twitter:description" content="A curated list of awesome Go frameworks, libraries and software.">
+    <meta name="twitter:image" content="https://awesome-go.com/assets/logo.png">
+
+    <link rel="canonical" href="https://awesome-go.com/">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/assets/awesome-go.css">
+
+    <!-- Icons -->
+    <link rel="icon" href="/assets/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/manifest.json">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Awesome Go",
+        "url": "https://awesome-go.com/",
+        "description": "A curated list of awesome Go frameworks, libraries and software",
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Go",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesome-go.com/assets/logo.png"
+            }
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <header class="site-header" role="banner">
+        <div class="header-inner">
+            <a href="/" class="header-brand" aria-label="Awesome Go home">
+                <img src="/assets/logo.png" alt="" width="30" height="30">
+                Awesome Go
+            </a>
+            <nav class="header-nav" role="navigation" aria-label="Main navigation">
+                <a href="#contents">Categories</a>
+                <a href="https://github.com/avelino/awesome-go" rel="noopener" class="github-link">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div id="content">
+            {{.Body}}
+        </div>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://github.com/avelino/awesome-go" rel="noopener">GitHub</a>
+                <a href="https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+                <a href="https://awesome-go.com/sitemap.xml">Sitemap</a>
+            </div>
+            <p class="footer-credit">Maintained by the <a href="https://github.com/avelino/awesome-go/graphs/contributors" rel="noopener">awesome-go community</a></p>
+        </div>
+    </footer>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DXZMLYYVYM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-DXZMLYYVYM');
+    </script>
+</body>
+</html>
+
+
+
+--- File: pkg/slug/generator.go ---
+package slug
+
+import (
+	"strings"
+
+	"github.com/avelino/slugify"
+)
+
+// Generate slugs similar to GitHub's slugs on markdown parsing
+func Generate(text string) string {
+	// FIXME: this is should be like regexp.Replace(`[^-a-zA-Z\d]+`, ``)
+	s := strings.ReplaceAll(text, "/", "")
+	return slugify.Slugify(strings.TrimSpace(s))
+}
+
+
+
+--- File: tmpl/sitemap.tmpl.xml ---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+
+  <url>
+    <loc>https://awesome-go.com/</loc>
+    <lastmod>{{now}}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  {{range .Categories}}
+  <url>
+    <loc>https://awesome-go.com/{{xml .Slug}}/</loc>
+    <lastmod>{{now}}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  {{end}}
+  {{range .Projects}}
+  <url>
+    <loc>https://awesome-go.com/{{xml .CategorySlug}}/{{xml .Slug}}/</loc>
+    <lastmod>{{now}}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  {{end}}
+</urlset>
+
+
+
+--- File: tmpl/project.tmpl.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+
+    <title>{{.Title}} - {{.CategoryTitle}} - Awesome Go</title>
+    <meta name="description" content="{{.Description}} - Curated Go library in {{.CategoryTitle}}.">
+    <meta name="keywords" content="{{.Title}}, {{.CategoryTitle}}, golang, go, awesome-go">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{.Title}} - Awesome Go">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesome-go.com/{{.CategorySlug}}/{{.Slug}}/">
+    <meta property="og:image" content="https://awesome-go.com/assets/logo.png">
+    <meta property="og:description" content="{{.Description}}">
+    <meta property="og:site_name" content="Awesome Go">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{.Title}} - Awesome Go">
+    <meta name="twitter:description" content="{{.Description}}">
+
+    <link rel="canonical" href="https://awesome-go.com/{{.CategorySlug}}/{{.Slug}}/">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/assets/awesome-go.css">
+
+    <!-- Icons -->
+    <link rel="icon" href="/assets/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/manifest.json">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "{{.Title}}",
+        "description": "{{.Description}}",
+        "url": "https://awesome-go.com/{{.CategorySlug}}/{{.Slug}}/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Cross-platform",
+        "programmingLanguage": "Go",
+        "codeRepository": "{{.URL}}"{{if .Meta}},
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingCount": {{.Meta.Stars}}
+        }{{end}},
+        "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://awesome-go.com/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "{{.CategoryTitle}}",
+                    "item": "https://awesome-go.com/{{.CategorySlug}}/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "name": "{{.Title}}"
+                }
+            ]
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <header class="site-header" role="banner">
+        <div class="header-inner">
+            <a href="/" class="header-brand" aria-label="Awesome Go home">
+                <img src="/assets/logo.png" alt="" width="30" height="30">
+                Awesome Go
+            </a>
+            <nav class="header-nav" role="navigation" aria-label="Main navigation">
+                <a href="/#contents">Categories</a>
+                <a href="https://github.com/avelino/awesome-go" rel="noopener" class="github-link">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="project-hero">
+        <div class="project-hero-inner">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/">Home</a>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <a href="/{{.CategorySlug}}/">{{.CategoryTitle}}</a>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span aria-current="page">{{.Title}}</span>
+            </nav>
+
+            <div class="project-header">
+                <h1>{{.Title}}</h1>
+                <p>{{.Description}}</p>
+                <a href="{{.URL}}" rel="nofollow noopener" target="_blank" class="repo-link">
+                    View Repository
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div id="content">
+            {{if .Meta}}
+            <div class="project-meta">
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.Stars}}</span>
+                    <span class="meta-label">Stars</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.Forks}}</span>
+                    <span class="meta-label">Forks</span>
+                </div>
+                {{if .Meta.License}}
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.License}}</span>
+                    <span class="meta-label">License</span>
+                </div>
+                {{end}}
+                {{if .Meta.Language}}
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.Language}}</span>
+                    <span class="meta-label">Language</span>
+                </div>
+                {{end}}
+                {{if .Meta.LastPush}}
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.LastPush}}</span>
+                    <span class="meta-label">Last Update</span>
+                </div>
+                {{end}}
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.OpenIssues}}</span>
+                    <span class="meta-label">Open Issues</span>
+                </div>
+            </div>
+
+            {{if .Meta.Topics}}
+            <div class="project-topics">
+                {{range .Meta.Topics}}
+                <span class="topic-tag">{{.}}</span>
+                {{end}}
+            </div>
+            {{end}}
+            {{end}}
+
+            {{if .Related}}
+            <section class="related-projects">
+                <h2>Related in {{.CategoryTitle}}</h2>
+                <ul class="category-list">
+                    {{range .Related}}
+                    <li>
+                        {{if .ProjectSlug}}
+                        <a href="/{{$.CategorySlug}}/{{.ProjectSlug}}/">{{.Description}}</a>
+                        {{else}}
+                        <a href="{{.URL}}" rel="noopener nofollow">{{.Description}}</a>
+                        {{end}}
+                    </li>
+                    {{end}}
+                </ul>
+            </section>
+            {{end}}
+
+            <a href="/{{.CategorySlug}}/" class="back-link">&larr; All {{.CategoryTitle}}</a>
+        </div>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://github.com/avelino/awesome-go" rel="noopener">GitHub</a>
+                <a href="https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+                <a href="https://awesome-go.com/sitemap.xml">Sitemap</a>
+            </div>
+            <p class="footer-credit">Maintained by the <a href="https://github.com/avelino/awesome-go/graphs/contributors" rel="noopener">awesome-go community</a></p>
+        </div>
+    </footer>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DXZMLYYVYM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-DXZMLYYVYM');
+    </script>
+</body>
+</html>
+
+
+
+--- File: pkg/markdown/convert.go ---
+package markdown
+
+import (
+	"bytes"
+	"html/template"
+	"strconv"
+
+	"github.com/avelino/awesome-go/pkg/slug"
+	"github.com/microcosm-cc/bluemonday"
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/util"
+)
+
+// sanitizer is shared by ToHTML; bluemonday policies are safe for concurrent use.
+var sanitizer = newSanitizer()
+
+// ToHTML converts a markdown byte slice to sanitized HTML.
+//
+// README.md relies on inline HTML (the logo, the sponsors table, the collapsible
+// contents list), so the renderer runs with html.WithUnsafe and the raw output is
+// untrusted. It is passed through an allow-list sanitizer before being returned.
+//
+// This is the only place where unsanitized markup becomes template.HTML, so
+// html/template renders the result as is, without escaping it again.
+func ToHTML(markdown []byte) (template.HTML, error) {
+	md := goldmark.New(
+		goldmark.WithExtensions(extension.GFM),
+		goldmark.WithParserOptions(
+			parser.WithAutoHeadingID(), // generate heading IDs for content navigation
+		),
+		goldmark.WithRendererOptions(
+			html.WithXHTML(),
+			html.WithUnsafe(), // allow inline HTML
+		),
+	)
+
+	ctx := parser.NewContext(
+		parser.WithIDs(&IDGenerator{}), // register custom ID generator
+	)
+
+	var buf bytes.Buffer
+	if err := md.Convert(markdown, &buf, parser.WithContext(ctx)); err != nil {
+		return "", err
+	}
+
+	return template.HTML(sanitizer.SanitizeBytes(buf.Bytes())), nil
+}
+
+// newSanitizer builds the allow-list used on the rendered markdown.
+//
+// The starting point is bluemonday's user-generated-content policy, which keeps
+// the list's real markup (links, headings, lists, tables, images) and strips
+// scripts, event handlers and dangerous URL schemes. The additions below restore
+// the presentational attributes README.md already uses, so the homepage markup
+// does not change.
+func newSanitizer() *bluemonday.Policy {
+	p := bluemonday.UGCPolicy()
+	// UGCPolicy appends rel="nofollow" to every link; the list's own links keep
+	// their original form.
+	p.RequireNoFollowOnLinks(false)
+	p.AllowAttrs("align").Globally()
+	p.AllowAttrs("colspan", "rowspan").OnElements("td", "th")
+	p.AllowAttrs("cellpadding", "cellspacing", "border").OnElements("table")
+	return p
+}
+
+// IDGenerator for goldmark to provide IDs more similar to GitHub's IDs on markdown parsing
+type IDGenerator struct {
+	used map[string]bool
+}
+
+// Generate an ID. Like GitHub, a heading whose slug was already used gets a
+// numeric suffix: "tools", "tools-1", "tools-2".
+func (g *IDGenerator) Generate(value []byte, _ ast.NodeKind) []byte {
+	id := slug.Generate(string(value))
+	if id == "" {
+		return nil
+	}
+	if g.used == nil {
+		g.used = map[string]bool{}
+	}
+	unique := id
+	for i := 1; g.used[unique]; i++ {
+		unique = id + "-" + strconv.Itoa(i)
+	}
+	g.used[unique] = true
+	return []byte(unique)
+}
+
+// Put an ID to the list of already used IDs
+func (g *IDGenerator) Put(value []byte) {
+	if g.used == nil {
+		g.used = map[string]bool{}
+	}
+	g.used[util.BytesToReadOnlyString(value)] = true
+}
+
+
+
+--- File: tmpl/assets/normalize.css ---
+/*! normalize.css v3.0.1 | MIT License | git.io/normalize */
+
+/**
+ * 1. Set default font family to sans-serif.
+ * 2. Prevent iOS text size adjust after orientation change, without disabling
+ *    user zoom.
+ */
+
+html {
+  font-family: sans-serif; /* 1 */
+  -ms-text-size-adjust: 100%; /* 2 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+}
+
+/**
+ * Remove default margin.
+ */
+
+body {
+  margin: 0;
+}
+
+/* HTML5 display definitions
+   ========================================================================== */
+
+/**
+ * Correct `block` display not defined for any HTML5 element in IE 8/9.
+ * Correct `block` display not defined for `details` or `summary` in IE 10/11 and Firefox.
+ * Correct `block` display not defined for `main` in IE 11.
+ */
+
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+main,
+nav,
+section,
+summary {
+  display: block;
+}
+
+/**
+ * 1. Correct `inline-block` display not defined in IE 8/9.
+ * 2. Normalize vertical alignment of `progress` in Chrome, Firefox, and Opera.
+ */
+
+audio,
+canvas,
+progress,
+video {
+  display: inline-block; /* 1 */
+  vertical-align: baseline; /* 2 */
+}
+
+/**
+ * Prevent modern browsers from displaying `audio` without controls.
+ * Remove excess height in iOS 5 devices.
+ */
+
+audio:not([controls]) {
+  display: none;
+  height: 0;
+}
+
+/**
+ * Address `[hidden]` styling not present in IE 8/9/10.
+ * Hide the `template` element in IE 8/9/11, Safari, and Firefox < 22.
+ */
+
+[hidden],
+template {
+  display: none;
+}
+
+/* Links
+   ========================================================================== */
+
+/**
+ * Remove the gray background color from active links in IE 10.
+ */
+
+a {
+  background: transparent;
+}
+
+/**
+ * Improve readability when focused and also mouse hovered in all browsers.
+ */
+
+a:active,
+a:hover {
+  outline: 0;
+}
+
+/* Text-level semantics
+   ========================================================================== */
+
+/**
+ * Address styling not present in IE 8/9/10/11, Safari, and Chrome.
+ */
+
+abbr[title] {
+  border-bottom: 1px dotted;
+}
+
+/**
+ * Address style set to `bolder` in Firefox 4+, Safari, and Chrome.
+ */
+
+b,
+strong {
+  font-weight: bold;
+}
+
+/**
+ * Address styling not present in Safari and Chrome.
+ */
+
+dfn {
+  font-style: italic;
+}
+
+/**
+ * Address variable `h1` font-size and margin within `section` and `article`
+ * contexts in Firefox 4+, Safari, and Chrome.
+ */
+
+h1 {
+  font-size: 2em;
+  margin: 0.67em 0;
+}
+
+/**
+ * Address styling not present in IE 8/9.
+ */
+
+mark {
+  background: #ff0;
+  color: #000;
+}
+
+/**
+ * Address inconsistent and variable font size in all browsers.
+ */
+
+small {
+  font-size: 80%;
+}
+
+/**
+ * Prevent `sub` and `sup` affecting `line-height` in all browsers.
+ */
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sup {
+  top: -0.5em;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+/* Embedded content
+   ========================================================================== */
+
+/**
+ * Remove border when inside `a` element in IE 8/9/10.
+ */
+
+img {
+  border: 0;
+}
+
+/**
+ * Correct overflow not hidden in IE 9/10/11.
+ */
+
+svg:not(:root) {
+  overflow: hidden;
+}
+
+/* Grouping content
+   ========================================================================== */
+
+/**
+ * Address margin not present in IE 8/9 and Safari.
+ */
+
+figure {
+  margin: 1em 40px;
+}
+
+/**
+ * Address differences between Firefox and other browsers.
+ */
+
+hr {
+  -moz-box-sizing: content-box;
+  box-sizing: content-box;
+  height: 0;
+}
+
+/**
+ * Contain overflow in all browsers.
+ */
+
+pre {
+  overflow: auto;
+}
+
+/**
+ * Address odd `em`-unit font size rendering in all browsers.
+ */
+
+code,
+kbd,
+pre,
+samp {
+  font-family: monospace, monospace;
+  font-size: 1em;
+}
+
+/* Forms
+   ========================================================================== */
+
+/**
+ * Known limitation: by default, Chrome and Safari on OS X allow very limited
+ * styling of `select`, unless a `border` property is set.
+ */
+
+/**
+ * 1. Correct color not being inherited.
+ *    Known issue: affects color of disabled elements.
+ * 2. Correct font properties not being inherited.
+ * 3. Address margins set differently in Firefox 4+, Safari, and Chrome.
+ */
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  color: inherit; /* 1 */
+  font: inherit; /* 2 */
+  margin: 0; /* 3 */
+}
+
+/**
+ * Address `overflow` set to `hidden` in IE 8/9/10/11.
+ */
+
+button {
+  overflow: visible;
+}
+
+/**
+ * Address inconsistent `text-transform` inheritance for `button` and `select`.
+ * All other form control elements do not inherit `text-transform` values.
+ * Correct `button` style inheritance in Firefox, IE 8/9/10/11, and Opera.
+ * Correct `select` style inheritance in Firefox.
+ */
+
+button,
+select {
+  text-transform: none;
+}
+
+/**
+ * 1. Avoid the WebKit bug in Android 4.0.* where (2) destroys native `audio`
+ *    and `video` controls.
+ * 2. Correct inability to style clickable `input` types in iOS.
+ * 3. Improve usability and consistency of cursor style between image-type
+ *    `input` and others.
+ */
+
+button,
+html input[type="button"], /* 1 */
+input[type="reset"],
+input[type="submit"] {
+  -webkit-appearance: button; /* 2 */
+  cursor: pointer; /* 3 */
+}
+
+/**
+ * Re-set default cursor for disabled elements.
+ */
+
+button[disabled],
+html input[disabled] {
+  cursor: default;
+}
+
+/**
+ * Remove inner padding and border in Firefox 4+.
+ */
+
+button::-moz-focus-inner,
+input::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+
+/**
+ * Address Firefox 4+ setting `line-height` on `input` using `!important` in
+ * the UA stylesheet.
+ */
+
+input {
+  line-height: normal;
+}
+
+/**
+ * It's recommended that you don't attempt to style these elements.
+ * Firefox's implementation doesn't respect box-sizing, padding, or width.
+ *
+ * 1. Address box sizing set to `content-box` in IE 8/9/10.
+ * 2. Remove excess padding in IE 8/9/10.
+ */
+
+input[type="checkbox"],
+input[type="radio"] {
+  box-sizing: border-box; /* 1 */
+  padding: 0; /* 2 */
+}
+
+/**
+ * Fix the cursor style for Chrome's increment/decrement buttons. For certain
+ * `font-size` values of the `input`, it causes the cursor style of the
+ * decrement button to change from `default` to `text`.
+ */
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/**
+ * 1. Address `appearance` set to `searchfield` in Safari and Chrome.
+ * 2. Address `box-sizing` set to `border-box` in Safari and Chrome
+ *    (include `-moz` to future-proof).
+ */
+
+input[type="search"] {
+  -webkit-appearance: textfield; /* 1 */
+  -moz-box-sizing: content-box;
+  -webkit-box-sizing: content-box; /* 2 */
+  box-sizing: content-box;
+}
+
+/**
+ * Remove inner padding and search cancel button in Safari and Chrome on OS X.
+ * Safari (but not Chrome) clips the cancel button when the search input has
+ * padding (and `textfield` appearance).
+ */
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/**
+ * Define consistent border, margin, and padding.
+ */
+
+fieldset {
+  border: 1px solid #c0c0c0;
+  margin: 0 2px;
+  padding: 0.35em 0.625em 0.75em;
+}
+
+/**
+ * 1. Correct `color` not being inherited in IE 8/9/10/11.
+ * 2. Remove padding so people aren't caught out if they zero out fieldsets.
+ */
+
+legend {
+  border: 0; /* 1 */
+  padding: 0; /* 2 */
+}
+
+/**
+ * Remove default vertical scrollbar in IE 8/9/10/11.
+ */
+
+textarea {
+  overflow: auto;
+}
+
+
+... [file ini memiliki total 425 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: pkg/slug/generator_test.go ---
+package slug
+
+import "testing"
+
+func TestGenerate(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		expected string
+	}{
+		{
+			name:     "with spaces",
+			input:    "some string with spaces",
+			expected: "some-string-with-spaces",
+		},
+		{
+			name:     "with out any non-literal chars",
+			input:    "inputstring",
+			expected: "inputstring",
+		},
+		{
+			name:     "with whitespace prefix and suffix",
+			input:    "   inputstring   ",
+			expected: "inputstring",
+		},
+		{
+			name:     "a mix of special characters",
+			input:    "   an input string (with.special/chars,such_as:§\\?$/§&!)   ",
+			expected: "an-input-string-with-specialchars-such-as",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := Generate(tt.input); got != tt.expected {
+				t.Errorf("Generate() = %v, want %v", got, tt.expected)
+			}
+		})
+	}
+}
+
+
+
+--- File: stale_repositories_test.go ---
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+	"text/template"
+	"time"
+
+	"github.com/PuerkitoBio/goquery"
+	"golang.org/x/oauth2"
+)
+
+const issueTemplateContent = `
+{{range .}}
+- [ ] {{.}}
+{{end}}
+`
+
+var issueTemplate = template.Must(template.New("issue").Parse(issueTemplateContent))
+
+var reGithubRepo = regexp.MustCompile(`^https://github\.com/([-a-zA-Z0-9_.]+)/([-a-zA-Z0-9_.]+)/?$`)
+var githubGETREPO = "https://api.github.com/repos/%s/%s"
+var githubGETCOMMITS = "https://api.github.com/repos/%s/%s/commits"
+var githubPOSTISSUES = "https://api.github.com/repos/avelino/awesome-go/issues"
+var awesomeGoGETISSUES = "https://api.github.com/repos/avelino/awesome-go/issues"
+
+var numberOfYears = 1
+var timeNow = time.Now()
+var issueTitle = fmt.Sprintf("Investigate repositories with more than 1 year without update - %s", timeNow.Format(time.DateOnly))
+
+const deadLinkMessage = " this repository might no longer exist! (status code 404/410 returned)"
+const movedPermanently = " status code 301 received"
+const status302 = " status code 302 received"
+const archived = " repository has been archived"
+const noRecentCommits = " repository has not received any commits in over 1 year"
+
+var LIMIT = 10
+var ctr = 0
+
+type tokenSource struct {
+	AccessToken string
+}
+
+type issue struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+func (t *tokenSource) Token() (*oauth2.Token, error) {
+	return &oauth2.Token{
+		AccessToken: t.AccessToken,
+	}, nil
+}
+
+func getRepositoriesFromBody(body string) []string {
+	links := strings.Split(body, "- ")
+	for i, link := range links {
+		link = strings.ReplaceAll(link, "\r", "")
+		link = strings.ReplaceAll(link, "[ ]", "")
+		link = strings.ReplaceAll(link, "[x]", "")
+		link = strings.ReplaceAll(link, " ", "")
+		link = strings.ReplaceAll(link, "\n", "")
+		link = strings.ReplaceAll(link, deadLinkMessage, "")
+		link = strings.ReplaceAll(link, movedPermanently, "")
+		link = strings.ReplaceAll(link, status302, "")
+		link = strings.ReplaceAll(link, archived, "")
+		link = strings.ReplaceAll(link, noRecentCommits, "")
+		links[i] = link
+	}
+	return links
+}
+
+func generateIssueBody(t *testing.T, repositories []string) (string, error) {
+	t.Helper()
+	buf := bytes.NewBuffer(nil)
+	err := issueTemplate.Execute(buf, repositories)
+	requireNoErr(t, err, "Failed to generate template")
+	return buf.String(), nil
+}
+
+func createIssue(t *testing.T, staleRepos []string, client *http.Client) {
+	t.Helper()
+	if len(staleRepos) == 0 {
+		t.Log("NO STALE REPOSITORIES")
+		return
+	}
+	body, err := generateIssueBody(t, staleRepos)
+	requireNoErr(t, err, "failed to generate issue body")
+
+	newIssue := &issue{
+		Title: issueTitle,
+		Body:  body,
+	}
+	buf := bytes.NewBuffer(nil)
+	requireNoErr(t, json.NewEncoder(buf).Encode(newIssue), "failed to encode json req")
+
+	req, err := http.NewRequest(http.MethodPost, githubPOSTISSUES, buf)
+	requireNoErr(t, err, "failed to create request")
+
+	resp, roundTripErr := client.Do(req)
+	requireNoErr(t, roundTripErr, "failed to send request")
+	defer resp.Body.Close()
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		respBody, _ := io.ReadAll(resp.Body)
+		t.Fatalf("create issue failed: status %d, body: %s", resp.StatusCode, string(respBody))
+	}
+}
+
+func getAllFlaggedRepositories(t *testing.T, client *http.Client) map[string]bool {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodGet, awesomeGoGETISSUES, nil)
+	requireNoErr(t, err, "failed to create request")
+
+	res, err := client.Do(req)
+	requireNoErr(t, err, "failed to send request")
+	defer res.Body.Close()
+
+	if res.StatusCode == http.StatusForbidden || res.StatusCode == http.StatusUnauthorized {
+		t.Fatalf("getAllFlaggedRepositories: rate limit or auth failure (status %d)", res.StatusCode)
+	}
+
+	var issues []issue
+	requireNoErr(t, json.NewDecoder(res.Body).Decode(&issues), "failed to unmarshal response")
+
+	addressedRepositories := make(map[string]bool)
+	for _, issue := range issues {
+		if issue.Title != issueTitle {
+			continue
+		}
+		repos := getRepositoriesFromBody(issue.Body)
+		for _, repo := range repos {
+			addressedRepositories[repo] = true
+		}
+	}
+	return addressedRepositories
+}
+
+func checkRepoAvailability(t *testing.T, toRun bool, href string, client *http.Client) (warnings []string, aborted bool) {
+	t.Helper()
+	if !toRun {
+		return nil, false
+	}
+
+	matches := reGithubRepo.FindStringSubmatch(href)
+	if len(matches) < 3 {
+		t.Logf("Invalid github repo url format: %s", href)
+		return nil, false
+	}
+	owner, repo := matches[1], matches[2]
+	apiCall := fmt.Sprintf(githubGETREPO, owner, repo)
+
+	req, err := http.NewRequest(http.MethodGet, apiCall, nil)
+	if err != nil {
+		t.Logf("Failed to create request for repository %s\n", href)
+		return nil, false
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Logf("Failed at repository %s\n", href)
+		return nil, false
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
+		t.Logf("GitHub API rate limit exceeded or unauthorized (Status: %d). Signal abort.", resp.StatusCode)
+		return nil, true
+	}
+
+	var repoResp struct {
+		Archived bool `json:"archived"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&repoResp); err != nil {
+		return nil, false
+	}
+
+	if resp.StatusCode == http.StatusMovedPermanently {
+		warnings = append(warnings, href+movedPermanently)
+		t.Logf("%s returned %d", href, resp.StatusCode)
+	} else if resp.StatusCode == http.StatusFound {
+		warnings = append(warnings, href+status302)
+		t.Logf("%s returned %d", href, resp.StatusCode)
+	} else if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
+		warnings = append(warnings, href+deadLinkMessage)
+		t.Logf("%s might not exist! (Status: %d)", href, resp.StatusCode)
+	}
+
+	if repoResp.Archived && len(warnings) == 0 {
+		warnings = append(warnings, href+archived)
+		t.Logf("%s is archived!", href)
+	}
+
+	return warnings, false
+}
+
+func checkRepoCommitActivity(t *testing.T, toRun bool, href string, client *http.Client) (warnings []string, aborted bool) {
+	t.Helper()
+	if !toRun {
+		return nil, false
+	}
+
+	matches := reGithubRepo.FindStringSubmatch(href)
+	if len(matches) < 3 {
+		return nil, false
+	}
+	owner, repo := matches[1], matches[2]
+	apiCall := fmt.Sprintf(githubGETCOMMITS, owner, repo)
+
+	req, err := http.NewRequest(http.MethodGet, apiCall, nil)
+	if err != nil {
+		t.Logf("Failed to create request for repository %s\n", href)
+		return nil, false
+	}
+
+	since := timeNow.Add(-1 * time.Duration(numberOfYears) * 365 * 24 * time.Hour)
+	sinceQuery := since.Format(time.RFC3339)
+
+	q := req.URL.Query()
+	q.Add("since", sinceQuery)
+	req.URL.RawQuery = q.Encode()
+
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Logf("Failed at repository %s\n", href)
+		return nil, false
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
+		t.Logf("GitHub API rate limit exceeded or unauthorized (Status: %d). Signal abort.", resp.StatusCode)
+		return nil, true
+	}
+
+	var respObj []map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&respObj); err != nil {
+		return nil, false
+	}
+
+	if len(respObj) == 0 {
+		t.Logf("%s has not had a commit in a while", href)
+		warnings = append(warnings, href+noRecentCommits)
+	}
+
+	return warnings, false
+}
+
+func TestStaleRepository(t *testing.T) {
+	doc := goqueryFromReadme(t)
+
+	oauth := os.Getenv("OAUTH_TOKEN")
+	client := &http.Client{
+		Transport: &http.Transport{},
+	}
+
+	if oauth == "" {
+		t.Log("No oauth token found. Using unauthenticated client ...")
+	} else {
+		tokenSource := &tokenSource{
+			AccessToken: oauth,
+		}
+		client = oauth2.NewClient(context.Background(), tokenSource)
+	}
+
+	addressedRepositories := getAllFlaggedRepositories(t, client)
+
+	var staleRepos []string
+	doc.
+		Find("body li > a:first-child").
+		EachWithBreak(func(_ int, s *goquery.Selection) bool {
+			href, ok := s.Attr("href")
+			if !ok {
+				t.Log("expected to have href")
+				return true
+			}
+
+			if strings.HasPrefix(href, "#") {
+				return true
+			}
+
+			u, parseErr := url.Parse(href)
+			if parseErr == nil {
+				u.RawQuery = ""
+				u.Fragment = ""
+				href = u.String()
+			}
+
+			if ctr >= LIMIT && LIMIT != -1 {
+				t.Log("Max number of issues created")
+				return false
+			}
+
+			if _, issueExists := addressedRepositories[href]; issueExists {
+				t.Logf("issue already exists for %s\n", href)
+				return true
+			}
+
+			if !reGithubRepo.MatchString(href) {
+				t.Logf("%s non-github repo not currently handled", href)
+				return true
+			}
+
+			var aborted bool
+			var availWarnings []string
+			availWarnings, aborted = checkRepoAvailability(t, true, href, client)
+			if aborted {
+				t.Logf("Scan aborted due to API limits. Proceeding to create issue with %d records.", len(staleRepos))
+				return false
+			}
+			staleRepos = append(staleRepos, availWarnings...)
+
+			isRepoAdded := len(availWarnings) > 0
+			var commitWarnings []string
+			commitWarnings, aborted = checkRepoCommitActivity(t, !isRepoAdded, href, client)
+			if aborted {
+				t.Logf("Scan aborted due to API limits. Proceeding to create issue with %d records.", len(staleRepos))
+				return false
+			}
+			staleRepos = append(staleRepos, commitWarnings...)
+
+			if len(availWarnings)+len(commitWarnings) > 0 {
+				ctr++
+			}
+
+			return true
+		})
+
+	createIssue(t, staleRepos, client)
+}
+
+
+
+--- File: tmpl/assets/awesome-go.css ---
+/* ==========================================================================
+   Awesome Go — Design System v2
+   ========================================================================== */
+
+/* --- 1. Variables -------------------------------------------------------- */
+
+:root {
+  /* Colors — Light (default) */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f8f9fa;
+  --color-surface: #f1f3f5;
+  --color-surface-hover: #e9ecef;
+  --color-border: #dee2e6;
+  --color-border-subtle: #e9ecef;
+  --color-text: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-accent: #00ADD8;
+  --color-accent-hover: #0891b2;
+  --color-accent-soft: rgba(0, 173, 216, 0.08);
+  --color-accent-glow: rgba(0, 173, 216, 0.15);
+  --color-header-bg: rgba(255, 255, 255, 0.85);
+  --color-header-border: rgba(0, 0, 0, 0.06);
+  --color-code-bg: #f1f3f5;
+  --color-code-text: #1e293b;
+  --color-link-visited: #0e7490;
+  --color-hero-gradient-1: rgba(0, 173, 216, 0.06);
+  --color-hero-gradient-2: rgba(99, 102, 241, 0.04);
+  --color-hero-gradient-3: transparent;
+  --color-card-shadow: rgba(0, 0, 0, 0.04);
+  --color-card-shadow-hover: rgba(0, 0, 0, 0.08);
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono",
+    Menlo, Consolas, monospace;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+
+  /* Layout */
+  --max-width: 900px;
+  --header-height: 60px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0a0a0b;
+    --color-bg-subtle: #111114;
+    --color-surface: #18181b;
+    --color-surface-hover: #1f1f23;
+    --color-border: #27272a;
+    --color-border-subtle: #1e1e21;
+    --color-text: #f4f4f5;
+    --color-text-secondary: #a1a1aa;
+    --color-text-muted: #71717a;
+    --color-accent: #22d3ee;
+    --color-accent-hover: #67e8f9;
+    --color-accent-soft: rgba(34, 211, 238, 0.08);
+    --color-accent-glow: rgba(34, 211, 238, 0.12);
+    --color-header-bg: rgba(10, 10, 11, 0.85);
+    --color-header-border: rgba(255, 255, 255, 0.06);
+    --color-code-bg: #1e1e21;
+    --color-code-text: #d4d4d8;
+    --color-link-visited: #67e8f9;
+    --color-hero-gradient-1: rgba(34, 211, 238, 0.06);
+    --color-hero-gradient-2: rgba(99, 102, 241, 0.04);
+    --color-hero-gradient-3: transparent;
+    --color-card-shadow: rgba(0, 0, 0, 0.2);
+    --color-card-shadow-hover: rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* --- 2. Reset ------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* --- 3. Base ------------------------------------------------------------- */
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-padding-top: calc(var(--header-height) + var(--space-xl));
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-height: 100vh;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+/* --- 4. Typography ------------------------------------------------------- */
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 2.25rem;
+  margin-top: var(--space-3xl);
+  margin-bottom: var(--space-lg);
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin-top: var(--space-3xl);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 2px solid var(--color-border-subtle);
+  position: relative;
+}
+
+h2::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 48px;
+  height: 2px;
+  background: var(--color-accent);
+  border-radius: 1px;
+}
+
+h3 {
+  font-size: 1.2rem;
+  margin-top: var(--space-2xl);
+  margin-bottom: var(--space-sm);
+}
+
+h4 { font-size: 1.05rem; margin-top: var(--space-xl); margin-bottom: var(--space-sm); }
+h5 { font-size: 1rem; font-weight: 600; margin-top: var(--space-lg); margin-bottom: var(--space-sm); }
+h6 { font-size: 0.875rem; font-weight: 600; color: var(--color-text-secondary); margin-top: var(--space-lg); margin-bottom: var(--space-sm); }
+
+p {
+  margin-bottom: var(--space-md);
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+}
+
+blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding: var(--space-md) var(--space-lg);
+  margin: var(--space-xl) 0;
+  background-color: var(--color-accent-soft);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--color-code-bg);
+  color: var(--color-code-text);
+  padding: 0.2em 0.45em;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-subtle);
+}
+
+pre {
+  background-color: var(--color-code-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  padding: var(--space-lg);
+  overflow-x: auto;
+  margin: var(--space-xl) 0;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  font-size: 0.875rem;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: var(--space-3xl) 0;
+}
+
+/* --- 5. Links ------------------------------------------------------------ */
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-fast), opacity var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+a:visited {
+  color: var(--color-link-visited);
+}
+
+/* --- 6. Lists ------------------------------------------------------------ */
+
+ul, ol {
+  padding-left: var(--space-xl);
+  margin-bottom: var(--space-md);
+}
+
+li {
+  margin-bottom: var(--space-xs);
+  line-height: 1.75;
+}
+
+li > ul,
+li > ol {
+  margin-top: var(--space-xs);
+  margin-bottom: 0;
+}
+
+/* Style the "back to top" links */
+#content > p > strong > a[href="#contents"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  transition: all var(--transition-fast);
+  text-decoration: none;
+}
+
+#content > p > strong > a[href="#contents"]:hover {
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+/* --- 7. Tables (sponsor table) ------------------------------------------- */
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: var(--space-xl) 0;
+  font-size: 0.9375rem;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+th, td {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+}
+
+th {
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+td {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* --- 8. Images ----------------------------------------------------------- */
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* --- 9. Details / Summary (TOC) ------------------------------------------ */
+
+details {
+  margin: var(--space-xl) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  background-color: var(--color-bg-subtle);
+  overflow: hidden;
+  transition: border-color var(--transition-base);
+}
+
+details:hover {
+  border-color: var(--color-accent);
+}
+
+details[open] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent-glow);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-xl);
+  transition: background-color var(--transition-fast);
+  user-select: none;
+}
+
+summary:hover {
+  background-color: var(--color-surface);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7280'%3E%3Cpath d='M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  transition: transform var(--transition-base);
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+details[open] > summary {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+details > ul,
+details > ul > li > ul {
+  padding: var(--space-md) var(--space-xl) var(--space-md) var(--space-3xl);
+}
+
+details > ul > li > ul > li > ul {
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-lg);
+}
+
+details li a {
+  display: inline-block;
+  padding: 2px 0;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+details li a:hover {
+  transform: translateX(2px);
+}
+
+/* --- 10. Site Header ----------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+
+... [file ini memiliki total 1039 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: pkg/markdown/convert_test.go ---
+package markdown
+
+import (
+	"html/template"
+	"strings"
+	"testing"
+)
+
+func TestToHTML(t *testing.T) {
+	input := []byte(
+		`## some headline
+followed by some paragraph with [a link](https://example.local)
+and some list:
+- first
+- second
+  - nested on second level
+	- nested on third level
+	- ~~strikethrough~~
+  - yet another second level item, **but** with a [a link](https://example.local)
+- end
+
+### h3 headline/header
+
+<a href="https://example.local">embedded HTML is allowed</a>
+  `,
+	)
+	expected := []byte(
+		`<h2 id="some-headline">some headline</h2>
+<p>followed by some paragraph with <a href="https://example.local">a link</a>
+and some list:</p>
+<ul>
+<li>first</li>
+<li>second
+<ul>
+<li>nested on second level
+<ul>
+<li>nested on third level</li>
+<li><del>strikethrough</del></li>
+</ul>
+</li>
+<li>yet another second level item, <strong>but</strong> with a <a href="https://example.local">a link</a></li>
+</ul>
+</li>
+<li>end</li>
+</ul>
+<h3 id="h3-headlineheader">h3 headline/header</h3>
+<p><a href="https://example.local">embedded HTML is allowed</a></p>`,
+	)
+
+	got, err := ToHTML(input)
+	if err != nil {
+		t.Errorf("ToHTML() error = %v", err)
+		return
+	}
+	if strings.TrimSpace(string(got)) != strings.TrimSpace(string(expected)) {
+		t.Errorf("ToHTML() got = %v, want %v", string(got), string(expected))
+	}
+}
+
+// TestToHTMLSanitizesInlineHTML guards the allow-list: inline HTML in the source
+// is rendered, but scripts, event handlers and executable URL schemes are stripped.
+func TestToHTMLSanitizesInlineHTML(t *testing.T) {
+	input := []byte(`## headline
+
+<script>alert("xss")</script>
+
+<img src="https://example.local/x.png" onerror="alert(1)">
+
+<a href="javascript:alert(1)">executable</a>
+
+<a href="https://example.local/">safe</a>
+`)
+
+	got, err := ToHTML(input)
+	if err != nil {
+		t.Fatalf("ToHTML() error = %v", err)
+	}
+
+	for _, dangerous := range []string{"<script", "onerror", "javascript:"} {
+		if strings.Contains(string(got), dangerous) {
+			t.Errorf("ToHTML() kept %q in the output:\n%s", dangerous, got)
+		}
+	}
+
+	for _, want := range []string{
+		`<img src="https://example.local/x.png"`,
+		`<a href="https://example.local/">safe</a>`,
+	} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("ToHTML() dropped %q from the output:\n%s", want, got)
+		}
+	}
+}
+
+// TestToHTMLIsTrustedByHTMLTemplate checks that the sanitized output is already
+// template.HTML, so html/template emits it verbatim instead of escaping it again.
+func TestToHTMLIsTrustedByHTMLTemplate(t *testing.T) {
+	got, err := ToHTML([]byte("[safe](https://example.local/) <script>alert(1)</script>"))
+	if err != nil {
+		t.Fatalf("ToHTML() error = %v", err)
+	}
+
+	var out strings.Builder
+	tpl := template.Must(template.New("body").Parse("{{.Body}}"))
+	if err := tpl.Execute(&out, map[string]any{"Body": got}); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+
+	if out.String() != string(got) {
+		t.Errorf("template re-escaped the body:\n got %s\nwant %s", out.String(), got)
+	}
+	if !strings.Contains(out.String(), `<a href="https://example.local/">safe</a>`) {
+		t.Errorf("link was not rendered as markup: %s", out.String())
+	}
+	if strings.Contains(out.String(), "<script") {
+		t.Errorf("sanitizer let a script through: %s", out.String())
+	}
+}
+
+func TestToHTMLDuplicateHeadingIDs(t *testing.T) {
+	got, err := ToHTML([]byte("## Tools\n\n## Tools\n\n## Tools\n"))
+	if err != nil {
+		t.Fatalf("ToHTML() error = %v", err)
+	}
+	for _, id := range []string{`id="tools"`, `id="tools-1"`, `id="tools-2"`} {
+		if !strings.Contains(string(got), id) {
+			t.Errorf("ToHTML() = %v, want it to contain %s", string(got), id)
+		}
+	}
+}
+
+func TestIDGeneratorPutOnZeroValue(t *testing.T) {
+	g := &IDGenerator{}
+	g.Put([]byte("tools"))
+	if got := string(g.Generate([]byte("Tools"), 0)); got != "tools-1" {
+		t.Errorf("Generate() after Put = %q, want %q", got, "tools-1")
+	}
+}
+
+
+
+--- File: tmpl/category-index.tmpl.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+
+    <title>{{.Title}} - Awesome Go</title>
+    <meta name="description" content="{{.Description}} - Curated list of awesome Go {{.Title}} libraries and tools.">
+    <meta name="keywords" content="{{.Title}}, golang, go, awesome-go, go libraries">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{.Title}} - Awesome Go">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesome-go.com/{{.Slug}}/">
+    <meta property="og:image" content="https://awesome-go.com/assets/logo.png">
+    <meta property="og:description" content="{{.Description}} - Awesome Go">
+    <meta property="og:site_name" content="Awesome Go">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{.Title}} - Awesome Go">
+    <meta name="twitter:description" content="{{.Description}}">
+
+    <link rel="canonical" href="https://awesome-go.com/{{.Slug}}/">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/assets/awesome-go.css">
+
+    <!-- Icons -->
+    <link rel="icon" href="/assets/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/manifest.json">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "{{.Title}} - Awesome Go",
+        "description": "{{.Description}}",
+        "url": "https://awesome-go.com/{{.Slug}}/",
+        "isPartOf": {
+            "@type": "WebSite",
+            "name": "Awesome Go",
+            "url": "https://awesome-go.com/"
+        },
+        "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://awesome-go.com/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "{{.Title}}"
+                }
+            ]
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <header class="site-header" role="banner">
+        <div class="header-inner">
+            <a href="/" class="header-brand" aria-label="Awesome Go home">
+                <img src="/assets/logo.png" alt="" width="30" height="30">
+                Awesome Go
+            </a>
+            <nav class="header-nav" role="navigation" aria-label="Main navigation">
+                <a href="/#contents">Categories</a>
+                <a href="https://github.com/avelino/awesome-go" rel="noopener" class="github-link">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="category-hero">
+        <div class="category-hero-inner">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/">Home</a>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span aria-current="page">{{.Title}}</span>
+            </nav>
+
+            <div class="category-header">
+                <h1>{{.Title}}</h1>
+                <p>{{.Description}}</p>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div id="content">
+            <ul class="category-list">
+                {{range .Links}}
+                <li>
+                    {{if .ProjectSlug}}
+                    <a href="/{{$.Slug}}/{{.ProjectSlug}}/">{{.Description}}</a>
+                    {{else}}
+                    <a href="{{.URL}}?utm_campaign=awesomego&amp;utm_medium=referral&amp;utm_source=awesomego" rel="noopener nofollow">{{.Description}}</a>
+                    {{end}}
+                </li>
+                {{end}}
+            </ul>
+
+            <a href="/" class="back-link">&larr; All categories</a>
+        </div>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://github.com/avelino/awesome-go" rel="noopener">GitHub</a>
+                <a href="https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+                <a href="https://awesome-go.com/sitemap.xml">Sitemap</a>
+            </div>
+            <p class="footer-credit">Maintained by the <a href="https://github.com/avelino/awesome-go/graphs/contributors" rel="noopener">awesome-go community</a></p>
+        </div>
+    </footer>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DXZMLYYVYM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-DXZMLYYVYM');
+    </script>
+</body>
+</html>
+
+
+
+--- File: tmpl/assets/fonts/firasans.css ---
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans ExtraLight'),
+		local('FiraSans-ExtraLight'),
+		url('/assets/fonts/firasansextralight.woff2') format('woff2'),
+		url('/assets/fonts/firasansextralight.woff') format('woff'),
+		url('/assets/fonts/firasansextralight.ttf') format('truetype');
+    font-weight: 100;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans ExtraLight Italic'),
+		local('FiraSans-ExtraLightItalic'),
+		url('/assets/fonts/firasansextralightitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansextralightitalic.woff') format('woff'),
+		url('/assets/fonts/firasansextralightitalic.ttf') format('truetype');
+    font-weight: 100;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Light'),
+		local('FiraSans-Light'),
+		url('/assets/fonts/firasanslight.woff2') format('woff2'),
+		url('/assets/fonts/firasanslight.woff') format('woff'),
+		url('/assets/fonts/firasanslight.ttf') format('truetype');
+    font-weight: 200;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Light Italic'),
+		local('FiraSans-LightItalic'),
+		url('/assets/fonts/firasanslightitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasanslightitalic.woff') format('woff'),
+		url('/assets/fonts/firasanslightitalic.ttf') format('truetype');
+    font-weight: 200;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Book'),
+		local('FiraSans-Book'),
+		url('/assets/fonts/firasansbook.woff2') format('woff2'),
+		url('/assets/fonts/firasansbook.woff') format('woff'),
+		url('/assets/fonts/firasansbook.ttf') format('truetype');
+    font-weight: 300;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Book Italic'),
+		local('FiraSans-BookItalic'),
+		url('/assets/fonts/firasansbookitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansbookitalic.woff') format('woff'),
+		url('/assets/fonts/firasansbookitalic.ttf') format('truetype');
+    font-weight: 300;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans'),
+		local('FiraSans-Regular'),
+		url('/assets/fonts/firasans.woff2') format('woff2'),
+		url('/assets/fonts/firasans.woff') format('woff'),
+		url('/assets/fonts/firasans.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Italic'),
+		local('FiraSans-Italic'),
+		url('/assets/fonts/firasansitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansitalic.woff') format('woff'),
+		url('/assets/fonts/firasansitalic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Medium'),
+		local('FiraSans-Medium'),
+		url('/assets/fonts/firasansmedium.woff2') format('woff2'),
+		url('/assets/fonts/firasansmedium.woff') format('woff'),
+		url('/assets/fonts/firasansmedium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Medium Italic'),
+		local('FiraSans-MediumItalic'),
+		url('/assets/fonts/firasansmediumitalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansmediumitalic.woff') format('woff'),
+		url('/assets/fonts/firasansmediumitalic.ttf') format('truetype');
+    font-weight: 500;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans SemiBold'),
+		local('FiraSans-SemiBold'),
+		url('/assets/fonts/firasanssemibold.woff2') format('woff2'),
+		url('/assets/fonts/firasanssemibold.woff') format('woff'),
+		url('/assets/fonts/firasanssemibold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans SemiBold Italic'),
+		local('FiraSans-SemiBoldItalic'),
+		url('/assets/fonts/firasanssemibolditalic.woff2') format('woff2'),
+		url('/assets/fonts/firasanssemibolditalic.woff') format('woff'),
+		url('/assets/fonts/firasanssemibolditalic.ttf') format('truetype');
+    font-weight: 600;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Bold'),
+		local('FiraSans-Bold'),
+		url('/assets/fonts/firasansbold.woff2') format('woff2'),
+		url('/assets/fonts/firasansbold.woff') format('woff'),
+		url('/assets/fonts/firasansbold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Fira Sans';
+    src: local('Fira Sans Bold Italic'),
+		local('FiraSans-BoldItalic'),
+		url('/assets/fonts/firasansbolditalic.woff2') format('woff2'),
+		url('/assets/fonts/firasansbolditalic.woff') format('woff'),
+		url('/assets/fonts/firasansbolditalic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+}
+
+
+
+--- File: tmpl/assets/favicon/manifest.json ---
+{
+  "name": "Awesome Go",
+  "short_name": "Awesome-Go",
+  "icons": [
+    {
+      "src": "./android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "display": "standalone"
+}
+
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

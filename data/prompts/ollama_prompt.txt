@@ -1,0 +1,6033 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: ollama
+- Ekosistem: Go
+
+STRUKTUR FOLDER:
+├── anthropic
+│   ├── anthropic.go
+│   ├── anthropic_test.go
+│   ├── deferred_tools_test.go
+│   ├── thinking_test.go
+│   └── trace.go
+├── api
+│   ├── client.go
+│   ├── client_test.go
+│   ├── metrics_test.go
+│   ├── types.go
+│   ├── types_test.go
+│   └── types_typescript_test.go
+├── app
+│   ├── assets
+│   │   ├── assets.go
+│   │   └── setup.bmp
+│   ├── auth
+│   │   └── connect.go
+│   ├── cmd
+│   │   ├── app
+│   │   └── squirrel
+│   ├── darwin
+│   │   └── Ollama.app
+│   ├── dialog
+│   │   ├── cocoa
+│   │   ├── dlgs.go
+│   │   ├── dlgs_darwin.go
+│   │   ├── dlgs_windows.go
+│   │   ├── LICENSE
+│   │   └── util.go
+│   ├── format
+│   │   ├── field.go
+│   │   └── field_test.go
+│   ├── logrotate
+│   │   ├── logrotate.go
+│   │   └── logrotate_test.go
+│   ├── server
+│   │   ├── server.go
+│   │   ├── server_test.go
+│   │   ├── server_unix.go
+│   │   └── server_windows.go
+│   ├── store
+│   │   ├── testdata
+│   │   ├── cloud_config.go
+│   │   ├── cloud_config_test.go
+│   │   ├── database.go
+│   │   ├── database_test.go
+│   │   ├── image.go
+│   │   ├── migration_test.go
+│   │   ├── schema.sql
+│   │   ├── schema_test.go
+│   │   ├── store.go
+│   │   ├── store_test.go
+│   │   └── test_home_test.go
+│   ├── tools
+│   │   ├── browser.go
+│   │   ├── browser_crawl.go
+│   │   ├── browser_test.go
+│   │   ├── browser_websearch.go
+│   │   ├── cloud_policy.go
+│   │   ├── cloud_policy_test.go
+│   │   ├── tools.go
+│   │   ├── url_policy.go
+│   │   ├── url_policy_test.go
+│   │   ├── web_fetch.go
+│   │   └── web_search.go
+│   ├── types
+│   │   └── not
+│   ├── ui
+│   │   ├── app
+│   │   ├── responses
+│   │   ├── app.go
+│   │   ├── extract.go
+│   │   ├── ui.go
+│   │   └── ui_test.go
+│   ├── updater
+│   │   ├── updater.go
+│   │   ├── updater_darwin.go
+│   │   ├── updater_darwin.h
+│   │   ├── updater_darwin.m
+│   │   ├── updater_darwin_test.go
+│   │   ├── updater_live_test.go
+│   │   ├── updater_test.go
+│   │   ├── updater_windows.go
+│   │   └── updater_windows_test.go
+│   ├── version
+│   │   └── version.go
+│   ├── webview
+│   │   ├── glue.c
+│   │   ├── webview.cc
+│   │   ├── webview.go
+│   │   ├── webview.h
+│   │   └── WebView2.h
+│   ├── wintray
+│   │   ├── eventloop.go
+│   │   ├── eventloop_test.go
+│   │   ├── menus.go
+│   │   ├── messages.go
+│   │   ├── notifyicon.go
+│   │   ├── tray.go
+│   │   ├── w32api.go
+│   │   └── winclass.go
+│   ├── ollama.iss
+│   └── ollama.rc
+├── auth
+│   └── auth.go
+├── cmake
+│   ├── mlx
+│   │   ├── CMakeLists.txt
+│   │   └── CMakePresets.json
+│   ├── apply-git-patches.cmake
+│   ├── generate_go_license.cmake
+│   ├── local.cmake
+│   ├── vendor-mlx-c-headers.cmake
+│   └── windows-arm64-llvm-mingw.cmake
+├── cmd
+│   ├── bench
+│   │   ├── prompts
+│   │   ├── bench.go
+│   │   ├── bench_test.go
+│   │   ├── decision.go
+│   │   └── decision_test.go
+│   ├── config
+│   │   ├── config.go
+│   │   ├── config_cloud_test.go
+│   │   └── config_test.go
+│   ├── internal
+│   │   └── fileutil
+│   ├── launch
+│   │   ├── account.go
+│   │   ├── claude.go
+│   │   ├── claude_context_test.go
+│   │   ├── claude_desktop.go
+│   │   ├── claude_desktop_test.go
+│   │   ├── claude_test.go
+│   │   ├── cline.go
+│   │   ├── cline_test.go
+│   │   ├── codex.go
+│   │   ├── codex_app.go
+│   │   ├── codex_app_profile.go
+│   │   ├── codex_app_restore_test.go
+│   │   ├── codex_app_test.go
+│   │   ├── codex_test.go
+│   │   ├── command_test.go
+│   │   ├── context_window.go
+│   │   ├── context_window_test.go
+│   │   ├── copilot.go
+│   │   ├── copilot_test.go
+│   │   ├── deepseek_harness.go
+│   │   ├── deepseek_harness_test.go
+│   │   ├── deprecated_models.go
+│   │   ├── deprecated_models_test.go
+│   │   ├── droid.go
+│   │   ├── droid_test.go
+│   │   ├── hermes.go
+│   │   ├── hermes_test.go
+│   │   ├── integrations_test.go
+│   │   ├── kimi.go
+│   │   ├── kimi_code_test.go
+│   │   ├── kimi_test.go
+│   │   ├── launch.go
+│   │   ├── launch_test.go
+│   │   ├── model_inventory.go
+│   │   ├── model_inventory_test.go
+│   │   ├── models.go
+│   │   ├── models_test.go
+│   │   ├── muse.go
+│   │   ├── muse_test.go
+│   │   ├── omp.go
+│   │   ├── omp_test.go
+│   │   ├── openclaw.go
+│   │   ├── openclaw_test.go
+│   │   ├── opencode.go
+│   │   ├── opencode_context_test.go
+│   │   ├── opencode_test.go
+│   │   ├── pi.go
+│   │   ├── pi_catalog_test.go
+│   │   ├── pi_launch_selection_test.go
+│   │   ├── pi_test.go
+│   │   ├── poolside.go
+│   │   ├── poolside_test.go
+│   │   ├── qwen.go
+│   │   ├── qwen_test.go
+│   │   ├── registry.go
+│   │   ├── registry_test_helpers_test.go
+│   │   ├── runner_exec_only_test.go
+│   │   ├── selector_hooks.go
+│   │   ├── selector_test.go
+│   │   ├── spinner.go
+│   │   ├── test_config_helpers_test.go
+│   │   ├── vscode.go
+│   │   └── vscode_test.go
+│   ├── tui
+│   │   ├── confirm.go
+│   │   ├── confirm_test.go
+│   │   ├── selector.go
+│   │   ├── selector_test.go
+│   │   ├── signin.go
+│   │   ├── signin_test.go
+│   │   ├── spinner.go
+│   │   ├── tui.go
+│   │   ├── tui_test.go
+│   │   ├── welcome.go
+│   │   └── welcome_test.go
+│   ├── cloud_suggest.go
+│   ├── cloud_suggest_test.go
+│   ├── cmd.go
+│   ├── cmd_launcher_test.go
+│   ├── cmd_test.go
+│   ├── create_safetensors.go
+│   ├── create_safetensors_remote.go
+│   ├── create_safetensors_remote_test.go
+│   ├── create_safetensors_test.go
+│   ├── decide.go
+│   ├── decide_test.go
+│   ├── editor_unix.go
+│   ├── editor_windows.go
+│   ├── interactive.go
+│   ├── interactive_test.go
+│   ├── speech.go
+│   ├── speech_test.go
+│   ├── start.go
+│   ├── start_darwin.go
+│   ├── start_default.go
+│   ├── start_windows.go
+│   ├── warn_thinking_test.go
+│   ├── welcome.go
+│   └── welcome_test.go
+├── compatmigrate
+│   ├── bakllava.go
+│   ├── deepseek_ocr.go
+│   ├── disk_unix.go
+│   ├── disk_windows.go
+│   ├── embeddinggemma.go
+│   ├── gemma3.go
+│   ├── gemma3n.go
+│   ├── gemma4.go
+│   ├── glm47_flash.go
+│   ├── glm_ocr.go
+│   ├── gptoss.go
+│   ├── laguna.go
+│   ├── lfm25_thinking.go
+│   ├── llama3.go
+│   ├── llama4.go
+│   ├── manifest.go
+│   ├── migrate.go
+│   ├── migrate_test.go
+│   ├── mistral_pixtral.go
+│   ├── nemotron3.go
+│   ├── nemotron_h_moe.go
+│   ├── olmo3.go
+│   ├── qwen25vl.go
+│   ├── qwen35.go
+│   ├── qwen3next.go
+│   ├── qwen3vl.go
+│   ├── snowflake_arctic_embed2.go
+│   ├── source_model.go
+│   ├── source_tensor.go
+│   ├── tensor_layout.go
+│   ├── tensor_layout_test.go
+│   ├── tensor_ops.go
+│   ├── tensor_row.go
+│   └── writer.go
+├── create
+│   ├── autotrust_decision_test.go
+│   ├── blockfp8.go
+│   ├── blockfp8_test.go
+│   ├── classify.go
+│   ├── classify_test.go
+│   ├── clef.go
+│   ├── clef_test.go
+│   ├── cohere2moe.go
+│   ├── create.go
+│   ├── create_test.go
+│   ├── d3.go
+│   ├── d3_test.go
+│   ├── draft.go
+│   ├── draft_test.go
+│   ├── filetype.go
+│   ├── filetype_test.go
+│   ├── gemma4.go
+│   ├── gemma4_test.go
+│   ├── gemma4embedding.go
+│   ├── gemma4embedding_test.go
+│   ├── glimmer.go
+│   ├── glimmer_test.go
+│   ├── inkling2.go
+│   ├── inkling_test.go
+│   ├── inventory.go
+│   ├── inventory_test.go
+│   ├── kev.go
+│   ├── kev_test.go
+│   ├── laguna.go
+│   ├── laguna_test.go
+│   ├── laya.go
+│   ├── laya_test.go
+│   ├── lfm3.go
+│   ├── lfm3_test.go
+│   ├── lfm3speech.go
+│   ├── lfm3speech_test.go
+│   ├── manifest.go
+│   ├── manifest_test.go
+│   ├── metadata.go
+│   ├── metadata_test.go
+│   ├── mlxthread.go
+│   ├── molmo3.go
+│   ├── molmo3_test.go
+│   ├── molmo3_writer_test.go
+│   ├── nemotron_h.go
+│   ├── nemotron_h_test.go
+│   ├── phonon.go
+│   ├── phonon_test.go
+│   ├── pipeline.go
+│   ├── pipeline_test.go
+│   ├── plan.go
+│   ├── plan_test.go
+│   ├── pplx.go
+│   ├── pplx_test.go
+│   ├── prequant.go
+│   ├── prequant_test.go
+│   ├── quantize.go
+│   ├── quantpolicy.go
+│   ├── qwen35.go
+│   ├── qwen35_decision.go
+│   ├── qwen35_decision_test.go
+│   ├── qwen4_exp.go
+│   ├── qwen4_exp_test.go
+│   ├── transform.go
+│   ├── verify.go
+│   ├── verify_test.go
+│   ├── writer.go
+│   └── writer_test.go
+├── decision
+│   ├── autotrust_decision_test.go
+│   ├── clef.go
+│   ├── clef_test.go
+│   ├── d1.go
+│   ├── d1_test.go
+│   ├── d3.go
+│   ├── kev.go
+│   ├── kev_test.go
+│   ├── pplx.go
+│   ├── pplx_test.go
+│   ├── prompts.go
+│   ├── prompts_test.go
+│   ├── strands.go
+│   ├── strands_test.go
+│   ├── systemone.go
+│   ├── systemone_test.go
+│   └── types.go
+├── discover
+│   ├── amd.go
+│   ├── amd_test.go
+│   ├── cpu_linux.go
+│   ├── cpu_windows.go
+│   ├── cuda_compat.go
+│   ├── cuda_compat_test.go
+│   ├── gpu.go
+│   ├── gpu_darwin.go
+│   ├── gpu_darwin_test.go
+│   ├── gpu_info_darwin.h
+│   ├── gpu_info_darwin.m
+│   ├── host_memory.go
+│   ├── llama_server.go
+│   ├── llama_server_test.go
+│   ├── memory_darwin.go
+│   ├── memory_darwin_test.go
+│   ├── memory_headroom.go
+│   ├── memory_headroom_test.go
+│   ├── native_probe.go
+│   ├── native_probe_linux.go
+│   ├── native_probe_linux_nocgo.go
+│   ├── native_probe_platform.go
+│   ├── native_probe_stub.go
+│   ├── native_probe_test.go
+│   ├── native_probe_windows.go
+│   ├── runner.go
+│   ├── runner_test.go
+│   ├── types.go
+│   ├── vulkan.go
+│   ├── vulkan_refine_stub.go
+│   └── vulkan_refine_windows.go
+├── envconfig
+│   ├── config.go
+│   ├── config_test.go
+│   ├── parallel_test.go
+│   └── test_home_test.go
+├── format
+│   ├── bytes.go
+│   ├── bytes_test.go
+│   ├── format.go
+│   ├── format_test.go
+│   ├── time.go
+│   └── time_test.go
+├── fs
+│   ├── gguf
+│   │   ├── file_type.go
+│   │   ├── gguf.go
+│   │   ├── gguf_internal_test.go
+│   │   ├── gguf_test.go
+│   │   ├── keyvalue.go
+│   │   ├── keyvalue_test.go
+│   │   ├── lazy.go
+│   │   ├── metadata.go
+│   │   ├── metadata_test.go
+│   │   ├── model.go
+│   │   ├── model_test.go
+│   │   ├── reader.go
+│   │   └── tensor.go
+│   ├── safetensors
+│   │   ├── extractor.go
+│   │   └── extractor_test.go
+│   └── util
+│       └── bufioutil
+├── harmony
+│   ├── harmonyparser.go
+│   └── harmonyparser_test.go
+├── integration
+│   ├── testdata
+│   │   ├── embed.json
+│   │   └── shakespeare.txt
+│   ├── api_test.go
+│   ├── audio_test.go
+│   ├── audio_test_data_test.go
+│   ├── basic_test.go
+│   ├── chat_cases_test.go
+│   ├── compatibility_model_matrix_test.go
+│   ├── compatibility_models_test.go
+│   ├── concurrency_test.go
+│   ├── concurrent_endpoints_test.go
+│   ├── context_test.go
+│   ├── create_test.go
+│   ├── embed_cases_test.go
+│   ├── embed_test.go
+│   ├── generate_jinja_test.go
+│   ├── llm_image_test.go
+│   ├── max_queue_test.go
+│   ├── migration_test.go
+│   ├── mlx_batching_test.go
+│   ├── mlx_paging_test.go
+│   ├── quantization_test.go
+│   ├── reg_create_test.go
+│   ├── reg_fast_test.go
+│   ├── reg_groups_test.go
+│   ├── reg_library_test.go
+│   ├── reg_release_test.go
+│   ├── reg_required_test.go
+│   ├── reg_test.go
+│   ├── structured_output_test.go
+│   ├── systemone_test.go
+│   ├── thinking_test.go
+│   ├── tools_routes_test.go
+│   ├── tools_stress_test.go
+│   ├── tools_test.go
+│   ├── utils_test.go
+│   ├── vision_ocr_test.go
+│   ├── vision_test.go
+│   └── vision_test_data_test.go
+├── internal
+│   ├── cloud
+│   │   ├── policy.go
+│   │   ├── policy_test.go
+│   │   └── test_home_test.go
+│   ├── decisiontest
+│   │   ├── corpus.go
+│   │   ├── corpus_test.go
+│   │   ├── response.go
+│   │   ├── response_test.go
+│   │   └── tally.go
+│   ├── modelref
+│   │   ├── modelref.go
+│   │   └── modelref_test.go
+│   ├── onboarding
+│   │   ├── app_state.go
+│   │   └── state.go
+│   ├── orderedmap
+│   │   ├── orderedmap.go
+│   │   └── orderedmap_test.go
+│   ├── proxy
+│   │   ├── claude_desktop.go
+│   │   ├── claude_desktop_access.go
+│   │   ├── claude_desktop_access_test.go
+│   │   ├── claude_desktop_models.go
+│   │   ├── claude_desktop_models_test.go
+│   │   ├── claude_desktop_test.go
+│   │   ├── codex_desktop.go
+│   │   ├── codex_desktop_agents_test.go
+│   │   ├── codex_desktop_autoreview.go
+│   │   ├── codex_desktop_errors_test.go
+│   │   ├── codex_desktop_normalize.go
+│   │   └── codex_desktop_test.go
+│   └── testutil
+│       └── gguf
+├── llama
+│   ├── compat
+│   │   ├── 001-llama-cpp-hooks.patch
+│   │   ├── compat.cmake
+│   │   ├── llama-ollama-compat-util.cpp
+│   │   ├── llama-ollama-compat-util.h
+│   │   ├── llama-ollama-compat.cpp
+│   │   └── llama-ollama-compat.h
+│   └── server
+│       ├── CMakeLists.txt
+│       └── CMakePresets.json
+├── llm
+│   ├── exit_status.go
+│   ├── exit_status_other.go
+│   ├── exit_status_windows.go
+│   ├── gbnf.go
+│   ├── gbnf_test.go
+│   ├── llama_binary.go
+│   ├── llama_binary_test.go
+│   ├── llama_server.go
+│   ├── llama_server_speech.go
+│   ├── llama_server_speech_test.go
+│   ├── llama_server_systemone.go
+│   ├── llama_server_test.go
+│   ├── llm_darwin.go
+│   ├── llm_linux.go
+│   ├── llm_windows.go
+│   ├── media.go
+│   ├── metal_retry.go
+│   ├── model_split.go
+│   ├── model_split_test.go
+│   ├── rocm_default.go
+│   ├── rocm_windows.go
+│   ├── runner_job_other.go
+│   ├── runner_job_windows.go
+│   ├── runner_job_windows_test.go
+│   ├── score.go
+│   ├── server.go
+│   ├── server_wait_test.go
+│   ├── speech.go
+│   ├── status.go
+│   ├── status_test.go
+│   └── vulkan_windows.go
+├── logutil
+│   ├── logutil.go
+│   └── logutil_test.go
+├── manifest
+│   ├── downgrade_test.go
+│   ├── layer.go
+│   ├── manifest.go
+│   ├── manifest_test.go
+│   └── paths.go
+├── middleware
+│   ├── anthropic.go
+│   ├── anthropic_test.go
+│   ├── metrics.go
+│   ├── openai.go
+│   ├── openai_encoding_format_test.go
+│   ├── openai_test.go
+│   ├── responses_errors_test.go
+│   ├── responses_input_content_test.go
+│   ├── responses_tool_search_test.go
+│   ├── responses_web_search_test.go
+│   ├── test_home_test.go
+│   ├── thinking.go
+│   ├── thinking_test.go
+│   ├── web_search.go
+│   └── web_search_test.go
+├── ml
+│   ├── device.go
+│   ├── device_test.go
+│   ├── path.go
+│   └── path_test.go
+├── mlx
+│   ├── compat
+│   │   └── mlx-c
+│   ├── generator
+│   │   ├── generated.c.gotmpl
+│   │   ├── generated.h.gotmpl
+│   │   └── main.go
+│   ├── include
+│   │   └── mlx
+│   ├── mlxtest
+│   │   └── mlxtest.go
+│   ├── mlxthread
+│   │   ├── mlxthreadtest
+│   │   ├── thread.go
+│   │   ├── thread_affinity_test.go
+│   │   ├── thread_test.go
+│   │   ├── threadid_darwin_test.go
+│   │   └── threadid_linux_test.go
+│   ├── quant
+│   │   ├── quant.go
+│   │   └── quant_test.go
+│   ├── act.go
+│   ├── act_test.go
+│   ├── array.go
+│   ├── array_test.go
+│   ├── CMakeLists.txt
+│   ├── compile.go
+│   ├── compile_test.go
+│   ├── cuda.go
+│   ├── cuda_test.go
+│   ├── depthwise_conv.go
+│   ├── depthwise_conv_test.go
+│   ├── dtype.go
+│   ├── dynamic.c
+│   ├── dynamic.go
+│   ├── dynamic.h
+│   ├── dynamic_darwin.go
+│   ├── dynamic_other.go
+│   ├── fast.go
+│   ├── fast_gated_delta_test.go
+│   ├── gated_delta.go
+│   ├── gated_delta_test.go
+│   ├── generated.c
+│   ├── generated.h
+│   ├── gpu_kernel.go
+│   ├── gpu_kernel_export.go
+│   ├── gpu_kernel_export_test.go
+│   ├── indexed_attention.go
+│   ├── indexed_attention_mma.go
+│   ├── indexed_attention_mma_test.go
+│   ├── indexed_attention_test.go
+│   ├── io.go
+│   ├── io_test.go
+│   ├── kernel_device.go
+│   ├── kernel_device_test.go
+│   ├── kernel_test.go
+│   ├── mamba2_scan.go
+│   ├── mamba_kernels_test.go
+│   ├── memory.go
+│   ├── memory_test.go
+│   ├── mlx.go
+│   ├── mxfp8_activation.go
+│   ├── nn.go
+│   ├── nvfp4_activation.go
+│   ├── nvfp4_activation_test.go
+│   ├── ops.go
+│   ├── ops_extra.go
+│   ├── ops_extra_test.go
+│   ├── path.go
+│   ├── path_linux_test.go
+│   ├── path_test.go
+│   ├── random.go
+│   ├── scope.go
+│   ├── scope_test.go
+│   ├── slice.go
+│   ├── stream.go
+│   ├── stream_rms_norm.go
+│   ├── stream_rms_norm_test.go
+│   ├── tensor_file.go
+│   ├── tensor_file_test.go
+│   ├── tensor_file_unix.go
+│   ├── tensor_file_windows.go
+│   ├── thread_test.go
+│   ├── topk.go
+│   ├── topk_test.go
+│   ├── weighted_sum.go
+│   └── weighted_sum_test.go
+├── mlxrunner
+│   ├── batch
+│   │   └── batch.go
+│   ├── cache
+│   │   ├── batch.go
+│   │   ├── batch_test.go
+│   │   ├── cache.go
+│   │   ├── cache_test.go
+│   │   ├── hidden.go
+│   │   ├── hidden_test.go
+│   │   ├── kvcache.go
+│   │   ├── lazy_test.go
+│   │   ├── memory.go
+│   │   ├── memory_test.go
+│   │   ├── ordered_test.go
+│   │   ├── recurrent.go
+│   │   ├── recurrent_test.go
+│   │   ├── retention_test.go
+│   │   ├── rotating.go
+│   │   ├── rotating_attention_test.go
+│   │   ├── rotating_multiturn_test.go
+│   │   ├── snapshot_capture_test.go
+│   │   ├── snapshot_data.go
+│   │   └── snapshot_data_test.go
+│   ├── model
+│   │   ├── architectures
+│   │   ├── audio
+│   │   ├── autotrustdecision
+│   │   ├── clef
+│   │   ├── cohere2_moe
+│   │   ├── d1
+│   │   ├── d3
+│   │   ├── decisionqwen
+│   │   ├── dflash
+│   │   ├── flint
+│   │   ├── gemma4
+│   │   ├── gemma4embedding
+│   │   ├── glimmer
+│   │   ├── glm4_moe_lite
+│   │   ├── inkling2
+│   │   ├── kev
+│   │   ├── laguna
+│   │   ├── laya
+│   │   ├── lfm3
+│   │   ├── llama
+│   │   ├── molmo3
+│   │   ├── nemotron_h
+│   │   ├── phonon
+│   │   ├── pplxdecider
+│   │   ├── qwen3
+│   │   ├── qwen3_5
+│   │   ├── qwen3_5_moe
+│   │   ├── qwen4_exp
+│   │   ├── ripple
+│   │   ├── strands
+│   │   ├── embedding.go
+│   │   ├── embedding_test.go
+│   │   ├── globalscale.go
+│   │   ├── globalscale_test.go
+│   │   ├── grounding.go
+│   │   ├── linear.go
+│   │   ├── media.go
+│   │   ├── model.go
+│   │   ├── quant.go
+│   │   ├── root.go
+│   │   ├── root_test.go
+│   │   ├── score.go
+│   │   ├── speech.go
+│   │   ├── tensors.go
+│   │   └── tensors_test.go
+│   ├── nn
+│   │   ├── conv.go
+│   │   ├── embedding.go
+│   │   ├── embedding_test.go
+│   │   ├── linear.go
+│   │   ├── linear_test.go
+│   │   ├── multilinear.go
+│   │   ├── norm.go
+│   │   ├── norm_test.go
+│   │   ├── recurrent.go
+│   │   ├── recurrent_test.go
+│   │   ├── rope.go
+│   │   ├── rope_test.go
+│   │   ├── sdpa.go
+│   │   └── sdpa_test.go
+│   ├── testdata
+│   │   ├── qwen35_yarn.json
+│   │   └── yarn.json
+│   ├── tokenizer
+│   │   ├── testdata
+│   │   ├── tokenizer.go
+│   │   ├── tokenizer_added.go
+│   │   ├── tokenizer_benchmark_test.go
+│   │   ├── tokenizer_bpe.go
+│   │   ├── tokenizer_bpe_spans_test.go
+│   │   ├── tokenizer_config_test.go
+│   │   ├── tokenizer_correctness_test.go
+│   │   ├── tokenizer_decode.go
+│   │   ├── tokenizer_encode.go
+│   │   ├── tokenizer_ggml_parity_test.go
+│   │   ├── tokenizer_load.go
+│   │   ├── tokenizer_load_test.go
+│   │   ├── tokenizer_normalization_test.go
+│   │   ├── tokenizer_pretokenizer.go
+│   │   ├── tokenizer_pretokenizer_test.go
+│   │   ├── tokenizer_reference_benchmark_test.go
+│   │   ├── tokenizer_reference_model_test.go
+│   │   └── tokenizer_reference_test.go
+│   ├── xgrammar
+│   │   ├── native
+│   │   ├── dynamic.c
+│   │   ├── dynamic.h
+│   │   ├── xgrammar.go
+│   │   └── xgrammar_test.go
+│   ├── cache_decisions_test.go
+│   ├── cache_disk_store.go
+│   ├── cache_disk_store_test.go
+│   ├── cache_disk_unix.go
+│   ├── cache_disk_windows.go
+│   ├── cache_identity.go
+│   ├── cache_identity_test.go
+│   ├── cache_policy.go
+│   ├── cache_policy_test.go
+│   ├── cache_trie.go
+│   ├── cache_trie_test.go
+│   ├── checkpoint.go
+│   ├── checkpoint_scheduler.go
+│   ├── checkpoint_scheduler_test.go
+│   ├── checkpoint_test.go
+│   ├── client.go
+│   ├── client_grounding_test.go
+│   ├── client_score.go
+│   ├── client_score_test.go
+│   ├── client_speech.go
+│   ├── client_speech_test.go
+│   ├── client_test.go
+│   ├── dflash.go
+│   ├── dflash_test.go
+│   ├── draft_cut.go
+│   ├── draft_cut_test.go
+│   ├── embed.go
+│   ├── embed_test.go
+│   ├── evaluation.go
+│   ├── evaluation_test.go
+│   ├── grammar.go
+│   ├── grammar_mask_test.go
+│   ├── grammar_test.go
+│   ├── grounding.go
+│   ├── grounding_dispatch_test.go
+│   ├── grounding_image_test.go
+│   ├── grounding_interface_test.go
+│   ├── grounding_test.go
+│   ├── media.go
+│   ├── media_test.go
+│   ├── mtp.go
+│   ├── mtp_test.go
+│   ├── parallel.go
+│   ├── parallel_test.go
+│   ├── pipeline.go
+│   ├── pipeline_panic_test.go
+│   ├── pipeline_test.go
+│   ├── prefill_test.go
+│   ├── prefix_cache.go
+│   ├── prefix_cache_scenario_test.go
+│   ├── prefix_cache_shared_test.go
+│   ├── prefix_cache_test.go
+│   ├── process_other.go
+│   ├── process_windows.go
+│   ├── request_test.go
+│   ├── retention.go
+│   ├── retention_scheduling_test.go
+│   ├── retention_test.go
+│   ├── ripple_test.go
+│   ├── runner.go
+│   ├── runner_test.go
+│   ├── scheduler.go
+│   ├── scheduler_test.go
+│   ├── score.go
+│   ├── score_hidden_test.go
+│   ├── score_test.go
+│   ├── server.go
+│   ├── shortlist.go
+│   ├── speculate.go
+│   ├── speculate_batch_test.go
+│   ├── speculate_depth.go
+│   ├── speculate_depth_test.go
+│   ├── speculate_probe_test.go
+│   ├── speculate_stats.go
+│   ├── speech.go
+│   ├── speech_scheduler_test.go
+│   ├── status_memory.go
+│   ├── status_memory_test.go
+│   ├── utf8_buffer.go
+│   ├── utf8_buffer_test.go
+│   ├── verify.go
+│   └── verify_test.go
+├── model
+│   ├── molmo3
+│   │   ├── document.go
+│   │   ├── document_test.go
+│   │   ├── image.go
+│   │   └── image_test.go
+│   ├── parsers
+│   │   ├── cogito.go
+│   │   ├── cogito_test.go
+│   │   ├── cohere.go
+│   │   ├── cohere_test.go
+│   │   ├── deepseek3.go
+│   │   ├── deepseek3_test.go
+│   │   ├── flint.go
+│   │   ├── flint_test.go
+│   │   ├── functiongemma.go
+│   │   ├── functiongemma_test.go
+│   │   ├── gemma4.go
+│   │   ├── gemma4_test.go
+│   │   ├── glimmer.go
+│   │   ├── glimmer_test.go
+│   │   ├── glm46.go
+│   │   ├── glm46_test.go
+│   │   ├── glm47.go
+│   │   ├── glm47_test.go
+│   │   ├── glmocr.go
+│   │   ├── inkling2.go
+│   │   ├── inkling2_test.go
+│   │   ├── laguna.go
+│   │   ├── laguna_test.go
+│   │   ├── lfm2.go
+│   │   ├── lfm2_test.go
+│   │   ├── lfm3.go
+│   │   ├── lfm3_test.go
+│   │   ├── lfm3_thinkoff_test.go
+│   │   ├── lfm3audio.go
+│   │   ├── lfm3audio_test.go
+│   │   ├── mimo_test.go
+│   │   ├── ministral.go
+│   │   ├── ministral_test.go
+│   │   ├── nemotron3nano.go
+│   │   ├── nemotron3nano_test.go
+│   │   ├── olmo3.go
+│   │   ├── olmo3_test.go
+│   │   ├── olmo3_think.go
+│   │   ├── olmo3_think_test.go
+│   │   ├── parsers.go
+│   │   ├── parsers_test.go
+│   │   ├── qwen3.go
+│   │   ├── qwen35.go
+│   │   ├── qwen35_test.go
+│   │   ├── qwen38_test.go
+│   │   ├── qwen3_test.go
+│   │   ├── qwen3coder.go
+│   │   ├── qwen3coder_test.go
+│   │   ├── qwen3vl.go
+│   │   ├── qwen3vl_nonthinking_test.go
+│   │   ├── qwen3vl_thinking_test.go
+│   │   ├── qwen4_test.go
+│   │   ├── ripple.go
+│   │   ├── ripple_test.go
+│   │   └── testhelpers_test.go
+│   └── renderers
+│       ├── testdata
+│       ├── audio.go
+│       ├── audio_test.go
+│       ├── cogito.go
+│       ├── cogito_test.go
+│       ├── cohere.go
+│       ├── cohere_test.go
+│       ├── d3_reference_test.go
+│       ├── deepseek3.go
+│       ├── deepseek3_test.go
+│       ├── flint.go
+│       ├── flint_json.go
+│       ├── flint_reference_test.go
+│       ├── flint_test.go
+│       ├── functiongemma.go
+│       ├── functiongemma_test.go
+│       ├── gemma4.go
+│       ├── gemma4_audio.go
+│       ├── gemma4_reference_test.go
+│       ├── glimmer.go
+│       ├── glimmer_reference_test.go
+│       ├── glimmer_test.go
+│       ├── glm46.go
+│       ├── glm46_test.go
+│       ├── glm47.go
+│       ├── glm47_test.go
+│       ├── glmocr.go
+│       ├── glmocr_test.go
+│       ├── image_tags.go
+│       ├── image_tags_test.go
+│       ├── inkling2.go
+│       ├── inkling2_reference_test.go
+│       ├── inkling2_test.go
+│       ├── json.go
+│       ├── json_test.go
+│       ├── laguna.go
+│       ├── laguna_test.go
+│       ├── lfm2.go
+│       ├── lfm2_test.go
+│       ├── lfm3.go
+│       ├── lfm3_audio.go
+│       ├── lfm3_reference_test.go
+│       ├── lfm3_speech.go
+│       ├── lfm3_speech_test.go
+│       ├── lfm3_test.go
+│       ├── mimo.go
+│       ├── mimo_reference_test.go
+│       ├── molmo3.go
+│       ├── molmo3_fragments_test.go
+│       ├── molmo3_reference_test.go
+│       ├── molmo3_test.go
+│       ├── nemotron35_reference_test.go
+│       ├── nemotron35_super_test.go
+│       ├── nemotron3nano.go
+│       ├── nemotron3nano_reference_test.go
+│       ├── nemotron3nano_test.go
+│       ├── nemotron_cases_test.go
+│       ├── nemotron_extra_reference_test.go
+│       ├── olmo3.go
+│       ├── olmo3_test.go
+│       ├── olmo3_think.go
+│       ├── olmo3_think_test.go
+│       ├── ornith.go
+│       ├── ornith_test.go
+│       ├── qwen35.go
+│       ├── qwen35_test.go
+│       ├── qwen38_test.go
+│       ├── qwen3coder.go
+│       ├── qwen3coder_test.go
+│       ├── qwen3vl.go
+│       ├── qwen3vl_nonthinking_test.go
+│       ├── qwen3vl_thinking_test.go
+│       ├── qwen4.go
+│       ├── qwen4_reference_test.go
+│       ├── renderer.go
+│       ├── renderer_test.go
+│       ├── ripple.go
+│       ├── ripple_test.go
+│       ├── speech.go
+│       ├── testhelpers_test.go
+│       ├── thinking.go
+│       └── thinking_test.go
+├── openai
+│   ├── openai.go
+│   ├── openai_encoding_format_test.go
+│   ├── openai_test.go
+│   ├── responses.go
+│   ├── responses_compact.go
+│   ├── responses_compact_foreign_test.go
+│   ├── responses_compact_names_test.go
+│   ├── responses_compact_test.go
+│   ├── responses_custom_tool_test.go
+│   ├── responses_errors.go
+│   ├── responses_input_content_test.go
+│   ├── responses_test.go
+│   └── thinking_test.go
+├── parser
+│   ├── expandpath_test.go
+│   ├── parser.go
+│   └── parser_test.go
+├── progress
+│   ├── bar.go
+│   ├── progress.go
+│   ├── progress_test.go
+│   └── spinner.go
+├── readline
+│   ├── buffer.go
+│   ├── errors.go
+│   ├── history.go
+│   ├── readline.go
+│   ├── readline_unix.go
+│   ├── readline_windows.go
+│   ├── term.go
+│   ├── term_bsd.go
+│   ├── term_linux.go
+│   ├── term_windows.go
+│   └── types.go
+├── scripts
+│   ├── support
+│   │   ├── eula-resources-template.xml
+│   │   └── template.applescript
+│   ├── build_darwin.sh
+│   ├── build_docker.sh
+│   ├── build_linux.sh
+│   ├── build_windows.ps1
+│   ├── buildkitd.toml.example
+│   ├── create-dmg.sh
+│   ├── env.sh
+│   ├── install.ps1
+│   ├── install.sh
+│   ├── push_docker.sh
+│   └── tag_latest.sh
+├── server
+│   ├── anthropic_thinking_test.go
+│   ├── auth.go
+│   ├── auth_test.go
+│   ├── capabilities_test.go
+│   ├── cloud_proxy.go
+│   ├── cloud_proxy_anthropic_test.go
+│   ├── cloud_proxy_test.go
+│   ├── codex_proxy.go
+│   ├── codex_proxy_test.go
+│   ├── create.go
+│   ├── create_fuzz_test.go
+│   ├── create_split_gguf.go
+│   ├── create_test.go
+│   ├── download.go
+│   ├── download_test.go
+│   ├── fixblobs.go
+│   ├── fixblobs_test.go
+│   ├── gemma4_test.go
+│   ├── gguf_metadata.go
+│   ├── gguf_metadata_test.go
+│   ├── glimmer_images_test.go
+│   ├── images.go
+│   ├── images_test.go
+│   ├── inference_request_log.go
+│   ├── logprob.go
+│   ├── model.go
+│   ├── model_caches.go
+│   ├── model_list.go
+│   ├── model_list_test.go
+│   ├── model_recommendations.go
+│   ├── model_recommendations_test.go
+│   ├── model_resolver.go
+│   ├── model_resolver_test.go
+│   ├── model_show_cache.go
+│   ├── model_show_cache_test.go
+│   ├── model_thinking.go
+│   ├── model_thinking_test.go
+│   ├── prompt.go
+│   ├── prompt_test.go
+│   ├── renderer_resolution.go
+│   ├── responses_compact.go
+│   ├── responses_compact_test.go
+│   ├── responses_compact_truncation_test.go
+│   ├── responses_thinking_test.go
+│   ├── routes.go
+│   ├── routes_cloud_test.go
+│   ├── routes_create_test.go
+│   ├── routes_debug_test.go
+│   ├── routes_delete_test.go
+│   ├── routes_generate_renderer_test.go
+│   ├── routes_generate_test.go
+│   ├── routes_grounding_test.go
+│   ├── routes_harmony_streaming_test.go
+│   ├── routes_list_test.go
+│   ├── routes_molmo3_test.go
+│   ├── routes_options_test.go
+│   ├── routes_parse_error_test.go
+│   ├── routes_remote_test.go
+│   ├── routes_reporting_test.go
+│   ├── routes_request_log_test.go
+│   ├── routes_test.go
+│   ├── routes_web_experimental_test.go
+│   ├── sched.go
+│   ├── sched_parallel_test.go
+│   ├── sched_test.go
+│   ├── serving_context_test.go
+│   ├── show_manifest.go
+│   ├── show_safetensors.go
+│   ├── show_safetensors_test.go
+│   ├── sparse_common.go
+│   ├── sparse_windows.go
+│   ├── speech.go
+│   ├── speech_gguf_test.go
+│   ├── speech_test.go
+│   ├── systemone_test.go
+│   ├── test_home_test.go
+│   ├── transcription.go
+│   ├── transcription_test.go
+│   └── upload.go
+├── template
+│   ├── testdata
+│   │   ├── alfred.gotmpl
+│   │   ├── alpaca.gotmpl
+│   │   ├── chatml.gotmpl
+│   │   ├── chatqa.gotmpl
+│   │   ├── codellama-70b-instruct.gotmpl
+│   │   ├── command-r.gotmpl
+│   │   ├── falcon-instruct.gotmpl
+│   │   ├── gemma-instruct.gotmpl
+│   │   ├── gemma3-instruct.gotmpl
+│   │   ├── granite-instruct.gotmpl
+│   │   ├── llama2-chat.gotmpl
+│   │   ├── llama3-instruct.gotmpl
+│   │   ├── magicoder.gotmpl
+│   │   ├── mistral-instruct.gotmpl
+│   │   ├── openchat.gotmpl
+│   │   ├── phi-3.gotmpl
+│   │   ├── solar-instruct.gotmpl
+│   │   ├── starcoder2-instruct.gotmpl
+│   │   ├── vicuna.gotmpl
+│   │   ├── zephyr.gotmpl
+│   │   └── templates.jsonl
+│   ├── alfred.gotmpl
+│   ├── alfred.json
+│   ├── alpaca.gotmpl
+│   ├── alpaca.json
+│   ├── chatml.gotmpl
+│   ├── chatml.json
+│   ├── chatqa.gotmpl
+│   ├── chatqa.json
+│   ├── codellama-70b-instruct.gotmpl
+│   ├── codellama-70b-instruct.json
+│   ├── command-r.gotmpl
+│   ├── command-r.json
+│   ├── falcon-instruct.gotmpl
+│   ├── falcon-instruct.json
+│   ├── gemma-instruct.gotmpl
+│   ├── gemma-instruct.json
+│   ├── gemma3-instruct.gotmpl
+│   ├── gemma3-instruct.json
+│   ├── granite-instruct.gotmpl
+│   ├── granite-instruct.json
+│   ├── index.json
+│   ├── llama2-chat.gotmpl
+│   ├── llama2-chat.json
+│   ├── llama3-instruct.gotmpl
+│   ├── llama3-instruct.json
+│   ├── magicoder.gotmpl
+│   ├── magicoder.json
+│   ├── mistral-instruct.gotmpl
+│   ├── mistral-instruct.json
+│   ├── openchat.gotmpl
+│   ├── openchat.json
+│   ├── phi-3.gotmpl
+│   ├── phi-3.json
+│   ├── solar-instruct.gotmpl
+│   ├── solar-instruct.json
+│   ├── starcoder2-instruct.gotmpl
+│   ├── starcoder2-instruct.json
+│   ├── template.go
+│   ├── template_test.go
+│   ├── vicuna.gotmpl
+│   ├── vicuna.json
+│   ├── zephyr.gotmpl
+│   └── zephyr.json
+├── thinking
+│   ├── parser.go
+│   ├── parser_test.go
+│   ├── template.go
+│   └── template_test.go
+├── tools
+│   ├── template.go
+│   ├── template_test.go
+│   ├── tools.go
+│   └── tools_test.go
+├── transfer
+│   ├── download.go
+│   ├── redirect.go
+│   ├── redirect_test.go
+│   ├── sparse_other.go
+│   ├── sparse_windows.go
+│   ├── transfer.go
+│   ├── transfer_test.go
+│   └── upload.go
+├── types
+│   ├── errtypes
+│   │   └── errtypes.go
+│   ├── model
+│   │   ├── testdata
+│   │   ├── capability.go
+│   │   ├── config.go
+│   │   ├── generation.go
+│   │   ├── generation_test.go
+│   │   ├── name.go
+│   │   ├── name_test.go
+│   │   ├── structured.go
+│   │   ├── thinking.go
+│   │   └── thinking_test.go
+│   └── syncmap
+│       └── syncmap.go
+├── version
+│   └── version.go
+├── AGENTS.md
+├── CLAUDE.md
+├── CMakeLists.txt
+├── CMakePresets.json
+├── CONTRIBUTING.md
+├── Dockerfile
+├── go.mod
+├── go.sum
+├── LICENSE
+├── LLAMA_CPP_VERSION
+├── main.go
+├── MLX_C_VERSION
+├── MLX_VERSION
+└── SECURITY.md
+
+METADATA PAKET (jika ada):
+
+### go.mod
+```
+module github.com/ollama/ollama
+
+go 1.26.11
+
+require (
+	github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf
+	github.com/containerd/console v1.0.3
+	github.com/gin-gonic/gin v1.12.0
+	github.com/google/go-cmp v0.7.0
+	github.com/google/uuid v1.6.0
+	github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e
+	github.com/mattn/go-sqlite3 v1.14.52
+	github.com/olekukonko/tablewriter v0.0.5
+	github.com/spf13/cobra v1.7.0
+	github.com/stretchr/testify v1.12.1
+	github.com/x448/float16 v0.8.4
+	golang.org/x/sync v0.25.0
+	golang.org/x/sys v0.50.0
+)
+
+require (
+	github.com/agnivade/levenshtein v1.1.1
+	github.com/charmbracelet/bubbletea v1.3.10
+	github.com/charmbracelet/lipgloss v1.1.0
+	github.com/charmbracelet/x/ansi v0.10.1
+	github.com/d4l3k/go-bfloat16 v0.0.0-20211005043715-690c3bdd05f1
+	github.com/emirpasic/gods/v2 v2.0.0-alpha
+	github.com/klauspost/compress v1.20.3
+	github.com/mattn/go-runewidth v0.0.16
+	github.com/pelletier/go-toml/v2 v2.4.3
+	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
+	github.com/tkrajina/typescriptify-golang-structs v0.2.0
+	github.com/tree-sitter/go-tree-sitter v0.25.0
+	github.com/tree-sitter/tree-sitter-cpp v0.23.4
+	github.com/wk8/go-ordered-map/v2 v2.1.8
+	golang.org/x/image v0.47.0
+	golang.org/x/mod v0.42.0
+)
+
+require (
+	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
+	github.com/bahlo/generic-list-go v0.2.0 // indirect
+	github.com/buger/jsonparser v1.1.2 // indirect
+	github.com/bytedance/gopkg v0.1.4 // indirect
+	github.com/bytedance/sonic/loader v0.5.3 // indirect
+	github.com/charmbracelet/colorprofile v0.2.3-0.20250311203215-f60798e515dc // indirect
+	github.com/charmbracelet/x/cellbuf v0.0.13-0.20250311204145-2c3ea96c31dd // indirect
+	github.com/charmbracelet/x/term v0.2.1 // indirect
+	github.com/cloudwego/base64x v0.1.7 // indirect
+	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
+	github.com/goccy/go-yaml v1.19.2 // indirect
+	github.com/lucasb-eyer/go-colorful v1.2.0 // indirect
+	github.com/mailru/easyjson v0.7.7 // indirect
+	github.com/mattn/go-localereader v0.0.2-0.20220822084737-6bae6c923850 // indirect
+	github.com/mattn/go-pointer v0.0.1 // indirect
+	github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 // indirect
+	github.com/muesli/cancelreader v0.2.2 // indirect
+	github.com/muesli/termenv v0.16.0 // indirect
+	github.com/quic-go/qpack v0.6.0 // indirect
+	github.com/quic-go/quic-go v0.64.1 // indirect
+	github.com/rivo/uniseg v0.4.7 // indirect
+	github.com/tkrajina/go-reflector v0.5.5 // indirect
+	github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e // indirect
+	go.mongodb.org/mongo-driver/v2 v2.9.2 // indirect
+	go.yaml.in/yaml/v3 v3.0.5 // indirect
+)
+
+require (
+	github.com/bytedance/sonic v1.15.4 // indirect
+	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
+	github.com/gin-contrib/cors v1.7.9
+	github.com/gin-contrib/sse v1.1.2 // indirect
+	github.com/go-playground/locales v0.14.2 // indirect
+	github.com/go-playground/universal-translator v0.18.2 // indirect
+	github.com/go-playground/validator/v10 v10.30.5 // indirect
+	github.com/goccy/go-json v0.11.2 // indirect
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/json-iterator/go v1.1.12 // indirect
+	github.com/klauspost/cpuid/v2 v2.4.1 // indirect
+	github.com/leodido/go-urn v1.5.0 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
+	github.com/modern-go/reflect2 v1.0.2 // indirect
+	github.com/spf13/pflag v1.0.5 // indirect
+	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
+	github.com/ugorji/go/codec v1.3.2 // indirect
+	golang.org/x/arch v0.32.0 // indirect
+	golang.org/x/crypto v0.59.0
+	golang.org/x/exp v0.0.0-20250218142911-aa4b98e5adaa // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/term v0.48.0
+	golang.org/x/text v0.44.0
+	google.golang.org/protobuf v1.36.12 // indirect
+	gopkg.in/yaml.v3 v3.0.1
+)
+
+```
+
+
+KODE SUMBER:
+
+--- File: go.mod ---
+module github.com/ollama/ollama
+
+go 1.26.11
+
+require (
+	github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf
+	github.com/containerd/console v1.0.3
+	github.com/gin-gonic/gin v1.12.0
+	github.com/google/go-cmp v0.7.0
+	github.com/google/uuid v1.6.0
+	github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e
+	github.com/mattn/go-sqlite3 v1.14.52
+	github.com/olekukonko/tablewriter v0.0.5
+	github.com/spf13/cobra v1.7.0
+	github.com/stretchr/testify v1.12.1
+	github.com/x448/float16 v0.8.4
+	golang.org/x/sync v0.25.0
+	golang.org/x/sys v0.50.0
+)
+
+require (
+	github.com/agnivade/levenshtein v1.1.1
+	github.com/charmbracelet/bubbletea v1.3.10
+	github.com/charmbracelet/lipgloss v1.1.0
+	github.com/charmbracelet/x/ansi v0.10.1
+	github.com/d4l3k/go-bfloat16 v0.0.0-20211005043715-690c3bdd05f1
+	github.com/emirpasic/gods/v2 v2.0.0-alpha
+	github.com/klauspost/compress v1.20.3
+	github.com/mattn/go-runewidth v0.0.16
+	github.com/pelletier/go-toml/v2 v2.4.3
+	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
+	github.com/tkrajina/typescriptify-golang-structs v0.2.0
+	github.com/tree-sitter/go-tree-sitter v0.25.0
+	github.com/tree-sitter/tree-sitter-cpp v0.23.4
+	github.com/wk8/go-ordered-map/v2 v2.1.8
+	golang.org/x/image v0.47.0
+	golang.org/x/mod v0.42.0
+)
+
+require (
+	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
+	github.com/bahlo/generic-list-go v0.2.0 // indirect
+	github.com/buger/jsonparser v1.1.2 // indirect
+	github.com/bytedance/gopkg v0.1.4 // indirect
+	github.com/bytedance/sonic/loader v0.5.3 // indirect
+	github.com/charmbracelet/colorprofile v0.2.3-0.20250311203215-f60798e515dc // indirect
+	github.com/charmbracelet/x/cellbuf v0.0.13-0.20250311204145-2c3ea96c31dd // indirect
+	github.com/charmbracelet/x/term v0.2.1 // indirect
+	github.com/cloudwego/base64x v0.1.7 // indirect
+	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
+	github.com/goccy/go-yaml v1.19.2 // indirect
+	github.com/lucasb-eyer/go-colorful v1.2.0 // indirect
+	github.com/mailru/easyjson v0.7.7 // indirect
+	github.com/mattn/go-localereader v0.0.2-0.20220822084737-6bae6c923850 // indirect
+	github.com/mattn/go-pointer v0.0.1 // indirect
+	github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 // indirect
+	github.com/muesli/cancelreader v0.2.2 // indirect
+	github.com/muesli/termenv v0.16.0 // indirect
+	github.com/quic-go/qpack v0.6.0 // indirect
+	github.com/quic-go/quic-go v0.64.1 // indirect
+	github.com/rivo/uniseg v0.4.7 // indirect
+	github.com/tkrajina/go-reflector v0.5.5 // indirect
+	github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e // indirect
+	go.mongodb.org/mongo-driver/v2 v2.9.2 // indirect
+	go.yaml.in/yaml/v3 v3.0.5 // indirect
+)
+
+require (
+	github.com/bytedance/sonic v1.15.4 // indirect
+	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
+	github.com/gin-contrib/cors v1.7.9
+	github.com/gin-contrib/sse v1.1.2 // indirect
+	github.com/go-playground/locales v0.14.2 // indirect
+	github.com/go-playground/universal-translator v0.18.2 // indirect
+	github.com/go-playground/validator/v10 v10.30.5 // indirect
+	github.com/goccy/go-json v0.11.2 // indirect
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/json-iterator/go v1.1.12 // indirect
+	github.com/klauspost/cpuid/v2 v2.4.1 // indirect
+	github.com/leodido/go-urn v1.5.0 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
+	github.com/modern-go/reflect2 v1.0.2 // indirect
+	github.com/spf13/pflag v1.0.5 // indirect
+	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
+	github.com/ugorji/go/codec v1.3.2 // indirect
+	golang.org/x/arch v0.32.0 // indirect
+	golang.org/x/crypto v0.59.0
+	golang.org/x/exp v0.0.0-20250218142911-aa4b98e5adaa // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/term v0.48.0
+	golang.org/x/text v0.44.0
+	google.golang.org/protobuf v1.36.12 // indirect
+	gopkg.in/yaml.v3 v3.0.1
+)
+
+
+
+--- File: main.go ---
+package main
+
+import (
+	"context"
+
+	"github.com/spf13/cobra"
+
+	"github.com/ollama/ollama/cmd"
+)
+
+func main() {
+	cobra.CheckErr(cmd.NewCLI().ExecuteContext(context.Background()))
+}
+
+
+
+--- File: mlx/generator/main.go ---
+package main
+
+import (
+	"embed"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"text/template"
+
+	tree_sitter "github.com/tree-sitter/go-tree-sitter"
+	tree_sitter_cpp "github.com/tree-sitter/tree-sitter-cpp/bindings/go"
+)
+
+//go:embed *.gotmpl
+var fsys embed.FS
+
+// optionalSymbols lists symbols that may not be present in all builds
+// (e.g., float16/bfloat16 are unavailable in CUDA builds of MLX).
+var optionalSymbols = map[string]bool{
+	"mlx_array_item_float16":  true,
+	"mlx_array_item_bfloat16": true,
+	"mlx_array_data_float16":  true,
+	"mlx_array_data_bfloat16": true,
+}
+
+type Function struct {
+	Type,
+	Name,
+	Parameters,
+	Args string
+	Optional bool
+}
+
+func ParseFunction(node *tree_sitter.Node, tc *tree_sitter.TreeCursor, source []byte) Function {
+	var fn Function
+	fn.Name = node.ChildByFieldName("declarator").Utf8Text(source)
+	if params := node.ChildByFieldName("parameters"); params != nil {
+		fn.Parameters = params.Utf8Text(source)
+		fn.Args = ParseParameters(params, tc, source)
+	}
+
+	var types []string
+	for node.Parent() != nil && node.Parent().Kind() != "declaration" {
+		if node.Parent().Kind() == "pointer_declarator" {
+			types = append(types, "*")
+		}
+		node = node.Parent()
+	}
+
+	for sibling := node.PrevSibling(); sibling != nil; sibling = sibling.PrevSibling() {
+		types = append(types, sibling.Utf8Text(source))
+	}
+
+	slices.Reverse(types)
+	fn.Type = strings.Join(types, " ")
+	return fn
+}
+
+func ParseParameters(node *tree_sitter.Node, tc *tree_sitter.TreeCursor, source []byte) string {
+	var s []string
+	for _, child := range node.Children(tc) {
+		if child.IsNamed() {
+			child := child.ChildByFieldName("declarator")
+			for child != nil && child.Kind() != "identifier" {
+				if child.Kind() == "parenthesized_declarator" {
+					child = child.Child(1)
+				} else {
+					child = child.ChildByFieldName("declarator")
+				}
+			}
+
+			if child != nil {
+				s = append(s, child.Utf8Text(source))
+			}
+		}
+	}
+	return strings.Join(s, ", ")
+}
+
+func main() {
+	var output string
+	flag.StringVar(&output, "output", ".", "Output directory for generated files")
+	flag.Parse()
+
+	parser := tree_sitter.NewParser()
+	defer parser.Close()
+
+	language := tree_sitter.NewLanguage(tree_sitter_cpp.Language())
+	parser.SetLanguage(language)
+
+	query, _ := tree_sitter.NewQuery(language, `(function_declarator declarator: (identifier)) @func`)
+	defer query.Close()
+
+	qc := tree_sitter.NewQueryCursor()
+	defer qc.Close()
+
+	var files []string
+	for _, arg := range flag.Args() {
+		matches, err := filepath.Glob(arg)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error expanding glob %s: %v\n", arg, err)
+			continue
+		}
+		files = append(files, matches...)
+	}
+
+	var funs []Function
+	for _, arg := range files {
+		bts, err := os.ReadFile(arg)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error reading file %s: %v\n", arg, err)
+			continue
+		}
+
+		tree := parser.Parse(bts, nil)
+		defer tree.Close()
+
+		tc := tree.Walk()
+		defer tc.Close()
+
+		matches := qc.Matches(query, tree.RootNode(), bts)
+		for match := matches.Next(); match != nil; match = matches.Next() {
+			for _, capture := range match.Captures {
+				fn := ParseFunction(&capture.Node, tc, bts)
+				fn.Optional = optionalSymbols[fn.Name]
+				funs = append(funs, fn)
+			}
+		}
+	}
+
+	tmpl, err := template.New("").ParseFS(fsys, "*.gotmpl")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error parsing template: %v\n", err)
+		return
+	}
+
+	for _, tmpl := range tmpl.Templates() {
+		name := filepath.Join(output, strings.TrimSuffix(tmpl.Name(), ".gotmpl"))
+
+		fmt.Println("Generating", name)
+		f, err := os.Create(name)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error creating file %s: %v\n", name, err)
+			continue
+		}
+		defer f.Close()
+
+		if err := tmpl.Execute(f, map[string]any{
+			"Functions": funs,
+		}); err != nil {
+			fmt.Fprintf(os.Stderr, "Error executing template %s: %v\n", tmpl.Name(), err)
+		}
+	}
+}
+
+
+
+--- File: app/ui/app/package.json ---
+{
+  "name": "app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "prettier": "prettier --write .",
+    "prettier:check": "prettier --check .",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "test": "vitest",
+    "test:browser": "vitest run --mode browser",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage"
+  },
+  "dependencies": {
+    "@headlessui/react": "^2.2.4",
+    "@heroicons/react": "^2.2.0",
+    "@tanstack/react-query": "^5.80.7",
+    "@tanstack/react-router": "^1.120.20",
+    "@tanstack/react-router-devtools": "^1.120.20",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.17.0",
+    "katex": "^0.16.22",
+    "micromark-extension-llm-math": "^3.1.0",
+    "ollama": "^0.6.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "rehype-katex": "^7.0.1",
+    "rehype-prism-plus": "^2.0.1",
+    "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-math": "^6.0.0",
+    "streamdown": "^1.4.0",
+    "unist-builder": "^4.0.0",
+    "unist-util-parents": "^3.0.0"
+  },
+  "devDependencies": {
+    "@chromatic-com/storybook": "^4.0.1",
+    "@eslint/js": "^9.25.0",
+    "@storybook/addon-a11y": "^9.0.14",
+    "@storybook/addon-docs": "^9.0.14",
+    "@storybook/addon-onboarding": "^9.0.14",
+    "@storybook/addon-vitest": "^9.0.14",
+    "@storybook/react-vite": "^9.0.14",
+    "@tailwindcss/typography": "^0.5.16",
+    "@tailwindcss/vite": "^4.1.11",
+    "@tanstack/router-plugin": "^1.120.20",
+    "@types/node": "^24.7.2",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/react-test-renderer": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/browser": "^3.2.4",
+    "@vitest/coverage-v8": "^3.2.4",
+    "@vitest/ui": "^3.2.4",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.25.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "eslint-plugin-storybook": "^9.0.14",
+    "globals": "^16.0.0",
+    "playwright": "^1.53.2",
+    "postcss-preset-env": "^10.2.4",
+    "react-markdown": "^10.1.0",
+    "react-test-renderer": "19.1.0",
+    "remark": "^15.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-stringify": "^11.0.0",
+    "storybook": "^9.0.14",
+    "tailwindcss": "^4.1.9",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.30.1",
+    "vite": "^6.3.5",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "mdast-util-gfm-autolink-literal": "2.0.0"
+  }
+}
+
+
+
+--- File: go.sum ---
+github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf h1:FPsprx82rdrX2jiKyS17BH6IrTmUBYqZa/CXT4uvb+I=
+github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf/go.mod h1:peYoMncQljjNS6tZwI9WVyQB3qZS6u79/N3mBOcnd3I=
+github.com/agnivade/levenshtein v1.1.1 h1:QY8M92nrzkmr798gCo3kmMyqXFzdQVpxLlGPRBij0P8=
+github.com/agnivade/levenshtein v1.1.1/go.mod h1:veldBMzWxcCG2ZvUTKD2kJNRdCk5hVbJomOvKkmgYbo=
+github.com/arbovm/levenshtein v0.0.0-20160628152529-48b4e1c0c4d0 h1:jfIu9sQUG6Ig+0+Ap1h4unLjW6YQJpKZVmUzxsD4E/Q=
+github.com/arbovm/levenshtein v0.0.0-20160628152529-48b4e1c0c4d0/go.mod h1:t2tdKJDJF9BV14lnkjHmOQgcvEKgtqs5a1N3LNdJhGE=
+github.com/aymanbagabas/go-osc52/v2 v2.0.1 h1:HwpRHbFMcZLEVr42D4p7XBqjyuxQH5SMiErDT4WkJ2k=
+github.com/aymanbagabas/go-osc52/v2 v2.0.1/go.mod h1:uYgXzlJ7ZpABp8OJ+exZzJJhRNQ2ASbcXHWsFqH8hp8=
+github.com/bahlo/generic-list-go v0.2.0 h1:5sz/EEAK+ls5wF+NeqDpk5+iNdMDXrh3z3nPnH1Wvgk=
+github.com/bahlo/generic-list-go v0.2.0/go.mod h1:2KvAjgMlE5NNynlg/5iLrrCCZ2+5xWbdbCW3pNTGyYg=
+github.com/buger/jsonparser v1.1.2 h1:frqHqw7otoVbk5M8LlE/L7HTnIq2v9RX6EJ48i9AxJk=
+github.com/buger/jsonparser v1.1.2/go.mod h1:6RYKKt7H4d4+iWqouImQ9R2FZql3VbhNgx27UK13J/0=
+github.com/bytedance/gopkg v0.1.4 h1:oZnQwnX82KAIWb7033bEwtxvTqXcYMxDBaQxo5JJHWM=
+github.com/bytedance/gopkg v0.1.4/go.mod h1:v1zWfPm21Fb+OsyXN2VAHdL6TBb2L88anLQgdyje6R4=
+github.com/bytedance/sonic v1.15.4 h1:FgtV/4aBHpla9AxuMpuuzVUpa/Cf3izufkxNmnEzdI8=
+github.com/bytedance/sonic v1.15.4/go.mod h1:8e51yTPdY8M6t+vvGL1c2Y1xL9i+frEeIAQAEl75NUc=
+github.com/bytedance/sonic/loader v0.5.3 h1:ziVGAbXQtLoaot/M6YQxntGkekxz6B/DyuJVwnTbMAA=
+github.com/bytedance/sonic/loader v0.5.3/go.mod h1:AR4NYCk5DdzZizZ5djGqQ92eEhCCcdf5x77udYiSJRo=
+github.com/charmbracelet/bubbletea v1.3.10 h1:otUDHWMMzQSB0Pkc87rm691KZ3SWa4KUlvF9nRvCICw=
+github.com/charmbracelet/bubbletea v1.3.10/go.mod h1:ORQfo0fk8U+po9VaNvnV95UPWA1BitP1E0N6xJPlHr4=
+github.com/charmbracelet/colorprofile v0.2.3-0.20250311203215-f60798e515dc h1:4pZI35227imm7yK2bGPcfpFEmuY1gc2YSTShr4iJBfs=
+github.com/charmbracelet/colorprofile v0.2.3-0.20250311203215-f60798e515dc/go.mod h1:X4/0JoqgTIPSFcRA/P6INZzIuyqdFY5rm8tb41s9okk=
+github.com/charmbracelet/lipgloss v1.1.0 h1:vYXsiLHVkK7fp74RkV7b2kq9+zDLoEU4MZoFqR/noCY=
+github.com/charmbracelet/lipgloss v1.1.0/go.mod h1:/6Q8FR2o+kj8rz4Dq0zQc3vYf7X+B0binUUBwA0aL30=
+github.com/charmbracelet/x/ansi v0.10.1 h1:rL3Koar5XvX0pHGfovN03f5cxLbCF2YvLeyz7D2jVDQ=
+github.com/charmbracelet/x/ansi v0.10.1/go.mod h1:3RQDQ6lDnROptfpWuUVIUG64bD2g2BgntdxH0Ya5TeE=
+github.com/charmbracelet/x/cellbuf v0.0.13-0.20250311204145-2c3ea96c31dd h1:vy0GVL4jeHEwG5YOXDmi86oYw2yuYUGqz6a8sLwg0X8=
+github.com/charmbracelet/x/cellbuf v0.0.13-0.20250311204145-2c3ea96c31dd/go.mod h1:xe0nKWGd3eJgtqZRaN9RjMtK7xUYchjzPr7q6kcvCCs=
+github.com/charmbracelet/x/term v0.2.1 h1:AQeHeLZ1OqSXhrAWpYUtZyX1T3zVxfpZuEQMIQaGIAQ=
+github.com/charmbracelet/x/term v0.2.1/go.mod h1:oQ4enTYFV7QN4m0i9mzHrViD7TQKvNEEkHUMCmsxdUg=
+github.com/cloudwego/base64x v0.1.7 h1:NppS+Fgzg5ovhn4NkUXaDT3x9jldgH5ToMCqzBSi2zI=
+github.com/cloudwego/base64x v0.1.7/go.mod h1:Cu1PV9zfrSf7ET2tIbWbbEy7jO7HHJ13q4X2SQ8aWYg=
+github.com/containerd/console v1.0.3 h1:lIr7SlA5PxZyMV30bDW0MGbiOPXwc63yRuCP0ARubLw=
+github.com/containerd/console v1.0.3/go.mod h1:7LqA/THxQ86k76b8c/EMSiaJ3h1eZkMkXar0TQ1gf3U=
+github.com/cpuguy83/go-md2man/v2 v2.0.2/go.mod h1:tgQtvFlXSQOSOSIRvRPT7W67SCa46tRHOmNcaadrF8o=
+github.com/d4l3k/go-bfloat16 v0.0.0-20211005043715-690c3bdd05f1 h1:cBzrdJPAFBsgCrDPnZxlp1dF2+k4r1kVpD7+1S1PVjY=
+github.com/d4l3k/go-bfloat16 v0.0.0-20211005043715-690c3bdd05f1/go.mod h1:uw2gLcxEuYUlAd/EXyjc/v55nd3+47YAgWbSXVxPrNI=
+github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
+github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
+github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
+github.com/dgryski/trifles v0.0.0-20200323201526-dd97f9abfb48 h1:fRzb/w+pyskVMQ+UbP35JkH8yB7MYb4q/qhBarqZE6g=
+github.com/dgryski/trifles v0.0.0-20200323201526-dd97f9abfb48/go.mod h1:if7Fbed8SFyPtHLHbg49SI7NAdJiC5WIA09pe59rfAA=
+github.com/emirpasic/gods/v2 v2.0.0-alpha h1:dwFlh8pBg1VMOXWGipNMRt8v96dKAIvBehtCt6OtunU=
+github.com/emirpasic/gods/v2 v2.0.0-alpha/go.mod h1:W0y4M2dtBB9U5z3YlghmpuUhiaZT2h6yoeE+C1sCp6A=
+github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f h1:Y/CXytFA4m6baUTXGLOoWe4PQhGxaX0KpnayAqC48p4=
+github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f/go.mod h1:vw97MGsxSvLiUE2X8qFplwetxpGLQrlU1Q9AUEIzCaM=
+github.com/gabriel-vasile/mimetype v1.4.16 h1:5izNFuvA37st1dDRAcA7TtmngBmRgiIPDmTtiEvjx1E=
+github.com/gabriel-vasile/mimetype v1.4.16/go.mod h1:3oFFwxX8kTklZwzIl2aQEDZT0lKY8xH92ST88bAwba4=
+github.com/gin-contrib/cors v1.7.9 h1:69rz5YU6PW7XlQ4VPXacl77ldFiUvR0E0bmEqmbq86w=
+github.com/gin-contrib/cors v1.7.9/go.mod h1:KTqiTA5HzlWPgVz7p4tolzAuptzGO7DEJn/CbklG0nU=
+github.com/gin-contrib/sse v1.1.2 h1:MU2fgl1RrdYTMcgJLtz2kJF+vPg3xrqaaKfUUU18tCo=
+github.com/gin-contrib/sse v1.1.2/go.mod h1:QXzuVkA0YO7o/gun03UI1Q+FTI8ZV/n5t03kIQAI89s=
+github.com/gin-gonic/gin v1.12.0 h1:b3YAbrZtnf8N//yjKeU2+MQsh2mY5htkZidOM7O0wG8=
+github.com/gin-gonic/gin v1.12.0/go.mod h1:VxccKfsSllpKshkBWgVgRniFFAzFb9csfngsqANjnLc=
+github.com/go-playground/assert/v2 v2.2.0 h1:JvknZsQTYeFEAhQwI4qEt9cyV5ONwRHC+lYKSsYSR8s=
+github.com/go-playground/assert/v2 v2.2.0/go.mod h1:VDjEfimB/XKnb+ZQfWdccd7VUvScMdVu0Titje2rxJ4=
+github.com/go-playground/locales v0.14.2 h1:d8UmcrM6Nip0hfGZKLGpAvZH37XB4TS0xzK9B56YNCY=
+github.com/go-playground/locales v0.14.2/go.mod h1:hxrqLVvrK65+Rwrd5Fc6F2O76J/NuW9t0sjnWqG1slY=
+github.com/go-playground/universal-translator v0.18.2 h1:LCsMLC9RzmbUMNUPVYD15dmcjwYAJhmX8mPZRW4rAVU=
+github.com/go-playground/universal-translator v0.18.2/go.mod h1:67VZIMp5lQpDWlnStOct22q1bkdJGJqHghbOtmkawxk=
+github.com/go-playground/validator/v10 v10.30.5 h1:YyCXvVShZbs2Sm3Mb53eNOlhRXctSOzW5QJAouCTZL4=
+github.com/go-playground/validator/v10 v10.30.5/go.mod h1:wEqiaov48pXX1kjhc3Da8y0M0Dtg/BK7gurFBLgwFrQ=
+github.com/goccy/go-json v0.11.2 h1:jdZv93Tt4ioR8yW1CoNsvSxrcZlCXAUU1aZXN7gpXUA=
+github.com/goccy/go-json v0.11.2/go.mod h1:3NdmfEkZlB7YI5UFw/qdFKq8XN1aiWR0YyRPWZNQltY=
+github.com/goccy/go-yaml v1.19.2 h1:PmFC1S6h8ljIz6gMRBopkjP1TVT7xuwrButHID66PoM=
+github.com/goccy/go-yaml v1.19.2/go.mod h1:XBurs7gK8ATbW4ZPGKgcbrY1Br56PdM69F7LkFRi1kA=
+github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
+github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
+github.com/google/gofuzz v1.0.0/go.mod h1:dBl0BpW6vV/+mYPU4Po3pmUjxk6FQPldtuIdl/M65Eg=
+github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
+github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
+github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
+github.com/josharian/intern v1.0.0/go.mod h1:5DoeVV0s6jJacbCEi61lwdGj/aVlrQvzHFFd8Hwg//Y=
+github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnrnM=
+github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHmT4TnhNGBo=
+github.com/klauspost/compress v1.20.3 h1:zWNoFqq/lSuYQRim3dUXlXeA0IqwuZGicdG5ZTfY5j4=
+github.com/klauspost/compress v1.20.3/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
+github.com/klauspost/cpuid/v2 v2.4.1 h1:I9KxadAkvo+QjtcEE2f2tyfEvmIla/T0m+14PrZNl0U=
+github.com/klauspost/cpuid/v2 v2.4.1/go.mod h1:19jmZ9mjzoF//ddRSUsv0zfBTJWh3QJh9FNxZTMrGxU=
+github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e h1:U2Z+V2xqvjJg0azbxHnhOmz2DrpYq0WKpItMPKR6FhY=
+github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e/go.mod h1:1fEHWurg7pvf5SG6XNE5Q8UZmOwex51Mkx3SLhrW5B4=
+github.com/leodido/go-urn v1.5.0 h1:pLqT2kq1zpHW/1D18QMjMpdtX7cekxqtJJjg5ANyWw0=
+github.com/leodido/go-urn v1.5.0/go.mod h1:9BORnCDhdPBJNDEX+w1bJisa8yOKYi116VeO96s4ifE=
+github.com/lucasb-eyer/go-colorful v1.2.0 h1:1nnpGOrhyZZuNyfu1QjKiUICQ74+3FNCN69Aj6K7nkY=
+github.com/lucasb-eyer/go-colorful v1.2.0/go.mod h1:R4dSotOR9KMtayYi1e77YzuveK+i7ruzyGqttikkLy0=
+github.com/mailru/easyjson v0.7.7 h1:UGYAvKxe3sBsEDzO8ZeWOSlIQfWFlxbzLZe7hwFURr0=
+github.com/mailru/easyjson v0.7.7/go.mod h1:xzfreul335JAWq5oZzymOObrkdz5UnU4kGfJJLY9Nlc=
+github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
+github.com/mattn/go-isatty v0.0.24/go.mod h1:nMCL3Zebbrt45jsMDgnfIwz6ydEQApk5oEI3HqDio6A=
+github.com/mattn/go-localereader v0.0.2-0.20220822084737-6bae6c923850 h1:3wTbcd6IAtyC45hpBhisgmnAl/+twARH7FyVSh5NbcY=
+github.com/mattn/go-localereader v0.0.2-0.20220822084737-6bae6c923850/go.mod h1:8fBrzywKY7BI3czFoHkuzRoWE9C+EiG4R1k4Cjx5p88=
+github.com/mattn/go-pointer v0.0.1 h1:n+XhsuGeVO6MEAp7xyEukFINEa+Quek5psIR/ylA6o0=
+github.com/mattn/go-pointer v0.0.1/go.mod h1:2zXcozF6qYGgmsG+SeTZz3oAbFLdD3OWqnUbNvJZAlc=
+github.com/mattn/go-runewidth v0.0.9/go.mod h1:H031xJmbD/WCDINGzjvQ9THkh0rPKHF+m2gUSrubnMI=
+github.com/mattn/go-runewidth v0.0.16 h1:E5ScNMtiwvlvB5paMFdw9p4kSQzbXFikJ5SQO6TULQc=
+github.com/mattn/go-runewidth v0.0.16/go.mod h1:Jdepj2loyihRzMpdS35Xk/zdY8IAYHsh153qUoGf23w=
+github.com/mattn/go-sqlite3 v1.14.52 h1:wVbm2Qnf4OXkqhBTSPuCRZDRnxfbVrrmiCEroVdog8U=
+github.com/mattn/go-sqlite3 v1.14.52/go.mod h1:6JTjA44L93a0QCyJef5YvlPoKXntQPjzWv5gtm9sB6w=
+github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
+github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 h1:ZK8zHtRHOkbHy6Mmr5D264iyp3TiX5OmNcI5cIARiQI=
+github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6/go.mod h1:CJlz5H+gyd6CUWT45Oy4q24RdLyn7Md9Vj2/ldJBSIo=
+github.com/muesli/cancelreader v0.2.2 h1:3I4Kt4BQjOR54NavqnDogx/MIoWBFa0StPA8ELUXHmA=
+github.com/muesli/cancelreader v0.2.2/go.mod h1:3XuTXfFS2VjM+HTLZY9Ak0l6eUKfijIfMUZ4EgX0QYo=
+github.com/muesli/termenv v0.16.0 h1:S5AlUN9dENB57rsbnkPyfdGuWIlkmzJjbFf0Tf5FWUc=
+github.com/muesli/termenv v0.16.0/go.mod h1:ZRfOIKPFDYQoDFF4Olj7/QJbW60Ol/kL1pU3VfY/Cnk=
+github.com/olekukonko/tablewriter v0.0.5 h1:P2Ga83D34wi1o9J6Wh1mRuqd4mF/x/lgBS7N7AbDhec=
+github.com/olekukonko/tablewriter v0.0.5/go.mod h1:hPp6KlRPjbx+hW8ykQs1w3UBbZlj6HuIJcUGPhkA7kY=
+github.com/pelletier/go-toml/v2 v2.4.3 h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=
+github.com/pelletier/go-toml/v2 v2.4.3/go.mod h1:2gIqNv+qfxSVS7cM2xJQKtLSTLUE9V8t9Stt+h56mCY=
+github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c h1:+mdjkGKdHQG3305AYmdv1U2eRNDiU2ErMBj1gwrq8eQ=
+github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c/go.mod h1:7rwL4CYBLnjLxUqIJNnCWiEdr3bn6IUYi15bNlnbCCU=
+github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
+github.com/quic-go/go-ossfuzz-seeds v0.1.0 h1:APacT+iIaNF6fd8AGEiN3bT/Jtkd2jz4v4TzM7MFjy0=
+github.com/quic-go/go-ossfuzz-seeds v0.1.0/go.mod h1:3IOHRbJIc+L6YKMwfDtJAM9Vj9k0YY4muhuyUYk5tbk=
+github.com/quic-go/qpack v0.6.0 h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=
+github.com/quic-go/qpack v0.6.0/go.mod h1:lUpLKChi8njB4ty2bFLX2x4gzDqXwUpaO1DP9qMDZII=
+github.com/quic-go/quic-go v0.64.1 h1:BCNTP+6x6++OPKrGST2FR3f1tycx8O3QOA3QQv09g70=
+github.com/quic-go/quic-go v0.64.1/go.mod h1:RAro2j2yN9a9EiPACLHT9IB2NXCvGQmmo/alT0yYI0w=
+github.com/rivo/uniseg v0.2.0/go.mod h1:J6wj4VEh+S6ZtnVlnTBMWIodfgj8LQOQFoIToxlJtxc=
+github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
+github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
+github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=
+github.com/spf13/cobra v1.7.0 h1:hyqWnYt1ZQShIddO5kBpj3vu05/++x6tJ6dg8EC572I=
+github.com/spf13/cobra v1.7.0/go.mod h1:uLxZILRyS/50WlhOIKD7W6V5bgeIt+4sICxh6uRMrb0=
+github.com/spf13/pflag v1.0.5 h1:iy+VFUOCP1a+8yFto/drg2CJ5u0yRoB7fZw3DKv/JXA=
+github.com/spf13/pflag v1.0.5/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg=
+github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
+github.com/stretchr/objx v0.4.0/go.mod h1:YvHI0jy2hoMjB+UWwv71VJQ9isScKT/TqJzVSSt89Yw=
+github.com/stretchr/objx v0.5.0/go.mod h1:Yh+to48EsGEfYuaHDzXPcE3xhTkx73EhmCGUpEOglKo=
+github.com/stretchr/objx v0.5.2/go.mod h1:FRsXN1f5AsAjCGJKqEizvkpNtU+EGNCLh3NxZ/8L+MA=
+github.com/stretchr/testify v1.3.0/go.mod h1:M5WIy9Dh21IEIfnGCwXGc5bZfKNJtfHm1UVUgZn+9EI=
+github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
+github.com/stretchr/testify v1.7.1/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
+github.com/stretchr/testify v1.8.0/go.mod h1:yNjHg4UonilssWZ8iaSj1OCr/vHnekPRkoO+kdMU+MU=
+github.com/stretchr/testify v1.8.4/go.mod h1:sz/lmYIOXD/1dqDmKjjqLyZ2RngseejIcXlSw2iwfAo=
+github.com/stretchr/testify v1.10.0/go.mod h1:r2ic/lqez/lEtzL7wO/rwa5dbSLXVDPFyf8C91i36aY=
+github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
+github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
+github.com/tkrajina/go-reflector v0.5.5 h1:gwoQFNye30Kk7NrExj8zm3zFtrGPqOkzFMLuQZg1DtQ=
+github.com/tkrajina/go-reflector v0.5.5/go.mod h1:ECbqLgccecY5kPmPmXg1MrHW585yMcDkVl6IvJe64T4=
+github.com/tkrajina/typescriptify-golang-structs v0.2.0 h1:ZedWk82egydDspGTryAatbX0/1NZDQbdiZLoCbOk4f8=
+github.com/tkrajina/typescriptify-golang-structs v0.2.0/go.mod h1:sjU00nti/PMEOZb07KljFlR+lJ+RotsC0GBQMv9EKls=
+github.com/tree-sitter/go-tree-sitter v0.25.0 h1:sx6kcg8raRFCvc9BnXglke6axya12krCJF5xJ2sftRU=
+github.com/tree-sitter/go-tree-sitter v0.25.0/go.mod h1:r77ig7BikoZhHrrsjAnv8RqGti5rtSyvDHPzgTPsUuU=
+github.com/tree-sitter/tree-sitter-c v0.23.4 h1:nBPH3FV07DzAD7p0GfNvXM+Y7pNIoPenQWBpvM++t4c=
+github.com/tree-sitter/tree-sitter-c v0.23.4/go.mod h1:MkI5dOiIpeN94LNjeCp8ljXN/953JCwAby4bClMr6bw=
+github.com/tree-sitter/tree-sitter-cpp v0.23.4 h1:LaWZsiqQKvR65yHgKmnaqA+uz6tlDJTJFCyFIeZU/8w=
+github.com/tree-sitter/tree-sitter-cpp v0.23.4/go.mod h1:doqNW64BriC7WBCQ1klf0KmJpdEvfxyXtoEybnBo6v8=
+github.com/tree-sitter/tree-sitter-embedded-template v0.23.2 h1:nFkkH6Sbe56EXLmZBqHHcamTpmz3TId97I16EnGy4rg=
+github.com/tree-sitter/tree-sitter-embedded-template v0.23.2/go.mod h1:HNPOhN0qF3hWluYLdxWs5WbzP/iE4aaRVPMsdxuzIaQ=
+github.com/tree-sitter/tree-sitter-go v0.23.4 h1:yt5KMGnTHS+86pJmLIAZMWxukr8W7Ae1STPvQUuNROA=
+github.com/tree-sitter/tree-sitter-go v0.23.4/go.mod h1:Jrx8QqYN0v7npv1fJRH1AznddllYiCMUChtVjxPK040=
+github.com/tree-sitter/tree-sitter-html v0.23.2 h1:1UYDV+Yd05GGRhVnTcbP58GkKLSHHZwVaN+lBZV11Lc=
+github.com/tree-sitter/tree-sitter-html v0.23.2/go.mod h1:gpUv/dG3Xl/eebqgeYeFMt+JLOY9cgFinb/Nw08a9og=
+github.com/tree-sitter/tree-sitter-java v0.23.5 h1:J9YeMGMwXYlKSP3K4Us8CitC6hjtMjqpeOf2GGo6tig=
+github.com/tree-sitter/tree-sitter-java v0.23.5/go.mod h1:NRKlI8+EznxA7t1Yt3xtraPk1Wzqh3GAIC46wxvc320=
+github.com/tree-sitter/tree-sitter-javascript v0.23.1 h1:1fWupaRC0ArlHJ/QJzsfQ3Ibyopw7ZfQK4xXc40Zveo=
+github.com/tree-sitter/tree-sitter-javascript v0.23.1/go.mod h1:lmGD1EJdCA+v0S1u2fFgepMg/opzSg/4pgFym2FPGAs=
+github.com/tree-sitter/tree-sitter-json v0.24.8 h1:tV5rMkihgtiOe14a9LHfDY5kzTl5GNUYe6carZBn0fQ=
+github.com/tree-sitter/tree-sitter-json v0.24.8/go.mod h1:F351KK0KGvCaYbZ5zxwx/gWWvZhIDl0eMtn+1r+gQbo=
+github.com/tree-sitter/tree-sitter-php v0.23.11 h1:iHewsLNDmznh8kgGyfWfujsZxIz1YGbSd2ZTEM0ZiP8=
+github.com/tree-sitter/tree-sitter-php v0.23.11/go.mod h1:T/kbfi+UcCywQfUNAJnGTN/fMSUjnwPXA8k4yoIks74=
+github.com/tree-sitter/tree-sitter-python v0.23.6 h1:qHnWFR5WhtMQpxBZRwiaU5Hk/29vGju6CVtmvu5Haas=
+github.com/tree-sitter/tree-sitter-python v0.23.6/go.mod h1:cpdthSy/Yoa28aJFBscFHlGiU+cnSiSh1kuDVtI8YeM=
+github.com/tree-sitter/tree-sitter-ruby v0.23.1 h1:T/NKHUA+iVbHM440hFx+lzVOzS4dV6z8Qw8ai+72bYo=
+github.com/tree-sitter/tree-sitter-ruby v0.23.1/go.mod h1:kUS4kCCQloFcdX6sdpr8p6r2rogbM6ZjTox5ZOQy8cA=
+github.com/tree-sitter/tree-sitter-rust v0.23.2 h1:6AtoooCW5GqNrRpfnvl0iUhxTAZEovEmLKDbyHlfw90=
+github.com/tree-sitter/tree-sitter-rust v0.23.2/go.mod h1:hfeGWic9BAfgTrc7Xf6FaOAguCFJRo3RBbs7QJ6D7MI=
+github.com/twitchyliquid64/golang-asm v0.15.1 h1:SU5vSMR7hnwNxj24w34ZyCi/FmDZTkS4MhqMhdFk5YI=
+github.com/twitchyliquid64/golang-asm v0.15.1/go.mod h1:a1lVb/DtPvCB8fslRZhAngC2+aY1QWCk3Cedj/Gdt08=
+github.com/ugorji/go/codec v1.3.2 h1:zkEASHHyEClGeURfgNT9PJZVfAbs9oEX9QXggwWNJbc=
+github.com/ugorji/go/codec v1.3.2/go.mod h1:pRBVtBSKl77K30Bv8R2P+cLSGaTtex6fsA2Wjqmfxj4=
+github.com/wk8/go-ordered-map/v2 v2.1.8 h1:5h/BUHu93oj4gIdvHHHGsScSTMijfx5PeYkE/fJgbpc=
+github.com/wk8/go-ordered-map/v2 v2.1.8/go.mod h1:5nJHM5DyteebpVlHnWMV0rPz6Zp7+xBAnxjb1X5vnTw=
+github.com/x448/float16 v0.8.4 h1:qLwI1I70+NjRFUR3zs1JPUCgaCXSh3SW62uAKT1mSBM=
+github.com/x448/float16 v0.8.4/go.mod h1:14CWIYCyZA/cWjXOioeEpHeN/83MdbZDRQHoFcYsOfg=
+github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e h1:JVG44RsyaB9T2KIHavMF/ppJZNG9ZpyihvCd0w101no=
+github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e/go.mod h1:RbqR21r5mrJuqunuUZ/Dhy/avygyECGrLceyNeo4LiM=
+go.mongodb.org/mongo-driver/v2 v2.9.2 h1:OCAdjI37pC/SVxucz/9CM8zD4jCdegtsY5QcKzYFCgE=
+go.mongodb.org/mongo-driver/v2 v2.9.2/go.mod h1:SHKN0IWkKmEVGHLjXnni6s4wPKX4v86FTgOeJJFuXcA=
+go.uber.org/mock v0.6.0 h1:hyF9dfmbgIX5EfOdasqLsWD6xqpNZlXblLB/Dbnwv3Y=
+go.uber.org/mock v0.6.0/go.mod h1:KiVJ4BqZJaMj4svdfmHM0AUx4NJYO8ZNpPnZn1Z+BBU=
+go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
+go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
+golang.org/x/arch v0.32.0 h1:NjGf8/xGf5JgAJ4dw4NtME5R1L7xatagqAg95T3LgII=
+golang.org/x/arch v0.32.0/go.mod h1:KcJSod3cqT2dKcjBxqTyGfbumNikqU9p5tHJinPJnuY=
+golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
+golang.org/x/crypto v0.59.0/go.mod h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U=
+golang.org/x/exp v0.0.0-20250218142911-aa4b98e5adaa h1:t2QcU6V556bFjYgu4L6C+6VrCPyJZ+eyRsABUPs1mz4=
+golang.org/x/exp v0.0.0-20250218142911-aa4b98e5adaa/go.mod h1:BHOTPb3L19zxehTsLoJXVaTktb06DFgmdW6Wb9s8jqk=
+golang.org/x/image v0.47.0 h1:za/8gVz++PPZqmZJBNSISICN5Rrj5zixP/8K++fgmqo=
+golang.org/x/image v0.47.0/go.mod h1:IkN5o4A7vq55vXN8FWjjnhg9Rs2GOtffqsSi9mWAKYE=
+golang.org/x/mod v0.42.0 h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=
+golang.org/x/mod v0.42.0/go.mod h1:u5fzIrRInkL8MaO1cbRkUHT64v303YIT5KEqpNr7jRs=
+golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
+golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=
+golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=
+golang.org/x/sync v0.25.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
+golang.org/x/sys v0.0.0-20210124154548-22da62e12c0c/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=
+golang.org/x/sys v0.0.0-20210809222454-d867a43fc93e/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=
+golang.org/x/sys v0.1.0/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=
+golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
+golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
+golang.org/x/term v0.48.0 h1:G6UU1eiSB8nl3DzeUGt7Mg+2SctI8tPS6Z5/mBt6cOk=
+golang.org/x/term v0.48.0/go.mod h1:BRDLHCZr2SUjIeBHHpRyQeC9xzSAVbzY2rvKgafnHf4=
+golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=
+golang.org/x/text v0.44.0/go.mod h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY=
+google.golang.org/protobuf v1.36.12 h1:pJOKDDOyeXErUroCihFAd5LQuwXBSpVnKGrj5o/fwxc=
+google.golang.org/protobuf v1.36.12/go.mod h1:HTf+CrKn2C3g5S8VImy6tdcUvCska2kB7j23XfzDpco=
+gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405 h1:yhCVgyC4o1eVCa2tZl7eS0r+SDo693bJlVdllGtEeKM=
+gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
+gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
+gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
+
+
+
+--- File: LICENSE ---
+MIT License
+
+Copyright (c) Ollama
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+--- File: AGENTS.md ---
+# AGENTS.md
+
+## Building
+
+For a full build from the repository root:
+
+```sh
+cmake -B build .
+cmake --build build --parallel 8
+./ollama serve
+```
+
+For quick Go-only iteration against an existing native payload:
+
+```sh
+go build .
+go run . serve
+```
+
+See `docs/development.md` for prerequisites, platform notes, GPU backends, and
+the full development workflow.
+
+
+
+--- File: CLAUDE.md ---
+# CLAUDE.md
+
+See `AGENTS.md` for the shared agent instructions for this repository.
+
+
+
+--- File: mlx/io.go ---
+package mlx
+
+// #include "generated.h"
+import "C"
+
+import (
+	"fmt"
+	"iter"
+	"runtime"
+	"sort"
+	"unsafe"
+)
+
+// SafetensorsFile represents a loaded safetensors file.
+type SafetensorsFile struct {
+	arrays   C.mlx_map_string_to_array
+	metadata C.mlx_map_string_to_string
+}
+
+func loadSafetensorsStream() C.mlx_stream {
+	if runtime.GOOS == "darwin" {
+		return C.mlx_default_cpu_stream_new()
+	}
+	return C.mlx_default_gpu_stream_new()
+}
+
+// LoadSafetensorsNative loads a safetensors file using MLX's native loader.
+func LoadSafetensorsNative(path string) (*SafetensorsFile, error) {
+	var arrays C.mlx_map_string_to_array
+	var metadata C.mlx_map_string_to_string
+
+	cPath := C.CString(path)
+	defer C.free(unsafe.Pointer(cPath))
+
+	stream := loadSafetensorsStream()
+	if err := mlxError(stream); err != nil {
+		return nil, err
+	}
+	defer freeStream(stream)
+
+	if err := mlxError(C.mlx_load_safetensors(&arrays, &metadata, cPath, stream)); err != nil {
+		return nil, fmt.Errorf("failed to load safetensors %s: %w", path, err)
+	}
+
+	return &SafetensorsFile{arrays: arrays, metadata: metadata}, nil
+}
+
+// Get retrieves a tensor by name.
+func (s *SafetensorsFile) Get(name string) *Array {
+	cName := C.CString(name)
+	defer C.free(unsafe.Pointer(cName))
+
+	value := mlxCheck(C.mlx_array_new())
+	rc := C.mlx_map_string_to_array_get(&value, s.arrays, cName)
+	if err := lastError(); err != nil {
+		panic(err)
+	}
+	if rc != 0 {
+		return nil
+	}
+	if value.ctx == nil {
+		return nil
+	}
+
+	arr := New(name)
+	arr.ctx = value
+	return arr
+}
+
+// GetMetadata retrieves a metadata value by key.
+func (s *SafetensorsFile) GetMetadata(key string) string {
+	cKey := C.CString(key)
+	defer C.free(unsafe.Pointer(cKey))
+
+	var cValue *C.char
+	rc := C.mlx_map_string_to_string_get(&cValue, s.metadata, cKey)
+	if err := lastError(); err != nil {
+		panic(err)
+	}
+	if rc != 0 {
+		return ""
+	}
+	return C.GoString(cValue)
+}
+
+// Free releases the loaded safetensors maps.
+func (s *SafetensorsFile) Free() {
+	if s == nil {
+		return
+	}
+	freeArrayMap(s.arrays)
+	freeStringMap(s.metadata)
+}
+
+func Load(path string) iter.Seq2[string, *Array] {
+	return func(yield func(string, *Array) bool) {
+		sf, err := LoadSafetensorsNative(path)
+		if err != nil {
+			return
+		}
+		defer sf.Free()
+
+		it := mlxCheck(C.mlx_map_string_to_array_iterator_new(sf.arrays))
+		defer freeArrayMapIterator(it)
+
+		for {
+			var key *C.char
+			value := mlxCheck(C.mlx_array_new())
+			rc := C.mlx_map_string_to_array_iterator_next(&key, &value, it)
+			if err := lastError(); err != nil {
+				panic(err)
+			}
+			if rc != 0 {
+				break
+			}
+
+			name := C.GoString(key)
+			arr := New(name)
+			arr.ctx = value
+			if !yield(name, arr) {
+				break
+			}
+		}
+	}
+}
+
+// SaveSafetensors saves arrays to a safetensors file without metadata.
+func SaveSafetensors(path string, arrays map[string]*Array) error {
+	return SaveSafetensorsWithMetadata(path, arrays, nil)
+}
+
+// SaveSafetensorsWithMetadata saves arrays to a safetensors file with metadata.
+func SaveSafetensorsWithMetadata(path string, arrays map[string]*Array, metadata map[string]string) error {
+	cPath := C.CString(path)
+	defer C.free(unsafe.Pointer(cPath))
+
+	cArrays := C.mlx_map_string_to_array_new()
+	if err := mlxError(cArrays); err != nil {
+		return err
+	}
+	defer freeArrayMap(cArrays)
+
+	arrayNames := make([]string, 0, len(arrays))
+	for name, arr := range arrays {
+		if arr == nil {
+			continue
+		}
+		arrayNames = append(arrayNames, name)
+	}
+	sort.Strings(arrayNames)
+
+	for _, name := range arrayNames {
+		arr := arrays[name]
+		cName := C.CString(name)
+		err := mlxError(C.mlx_map_string_to_array_insert(cArrays, cName, arr.ctx))
+		C.free(unsafe.Pointer(cName))
+		if err != nil {
+			return err
+		}
+	}
+
+	cMetadata := C.mlx_map_string_to_string_new()
+	if err := mlxError(cMetadata); err != nil {
+		return err
+	}
+	defer freeStringMap(cMetadata)
+
+	metadataKeys := make([]string, 0, len(metadata))
+	for key := range metadata {
+		metadataKeys = append(metadataKeys, key)
+	}
+	sort.Strings(metadataKeys)
+
+	for _, key := range metadataKeys {
+		value := metadata[key]
+		cKey := C.CString(key)
+		cValue := C.CString(value)
+		err := mlxError(C.mlx_map_string_to_string_insert(cMetadata, cKey, cValue))
+		C.free(unsafe.Pointer(cKey))
+		C.free(unsafe.Pointer(cValue))
+		if err != nil {
+			return err
+		}
+	}
+
+	if err := mlxError(C.mlx_save_safetensors(cPath, cArrays, cMetadata)); err != nil {
+		return fmt.Errorf("failed to save safetensors %s: %w", path, err)
+	}
+
+	return nil
+}
+
+
+
+--- File: mlx/nn.go ---
+package mlx
+
+type Linear struct {
+	Weight *Array `weight:"weight"`
+	Bias   *Array `weight:"bias"`
+}
+
+// Forward computes the linear transformation: x @ Weight.T + Bias
+func (m *Linear) Forward(x *Array) *Array {
+	w := m.Weight.Transpose(1, 0)
+	if m.Bias != nil {
+		return m.Bias.Addmm(x, w, 1.0, 1.0)
+	}
+
+	return x.Matmul(w)
+}
+
+func (m *Linear) Gather(x, lhs, rhs *Array, sorted bool) *Array {
+	w := m.Weight.Transpose(0, 2, 1)
+	// TODO: bias
+	return x.GatherMM(w, lhs, rhs, sorted)
+}
+
+type Embedding struct {
+	Weight *Array `weight:"weight"`
+}
+
+func (e *Embedding) Forward(indices *Array) *Array {
+	return e.Weight.TakeAxis(indices, 0)
+}
+
+func (e *Embedding) AsLinear() Linear {
+	return Linear{
+		Weight: e.Weight,
+	}
+}
+
+
+
+--- File: Dockerfile ---
+# vim: filetype=dockerfile
+
+ARG FLAVOR=${TARGETARCH}
+
+ARG ROCMVERSION=7.2.1
+ARG JETPACK6VERSION=r36.4.0
+ARG CMAKEVERSION=3.31.2
+ARG NINJAVERSION=1.12.1
+ARG VULKANVERSION=1.4.321.1
+
+# Default empty stages for local MLX source overrides.
+# Override with: docker build --build-context local-mlx=../mlx --build-context local-mlx-c=../mlx-c
+FROM scratch AS local-mlx
+FROM scratch AS local-mlx-c
+
+FROM --platform=linux/amd64 rocm/dev-almalinux-8:${ROCMVERSION}-complete AS base-amd64
+RUN dnf install -y yum-utils ccache gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ gcc-toolset-13-binutils \
+    && yum-config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/cuda-rhel8.repo
+ENV PATH=/opt/rh/gcc-toolset-13/root/usr/bin:$PATH
+
+FROM --platform=linux/arm64 almalinux:8 AS base-arm64
+# install epel-release for ccache
+RUN yum install -y yum-utils epel-release \
+    && dnf install -y clang ccache git \
+    && yum-config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/cuda-rhel8.repo
+ENV CC=clang CXX=clang++
+
+FROM base-${TARGETARCH} AS base
+ARG CMAKEVERSION
+ARG NINJAVERSION
+RUN curl --retry 3 -fsSL https://github.com/Kitware/CMake/releases/download/v${CMAKEVERSION}/cmake-${CMAKEVERSION}-linux-$(uname -m).tar.gz -o /tmp/cmake.tar.gz \
+    && tar xzf /tmp/cmake.tar.gz -C /usr/local --strip-components 1 \
+    && rm /tmp/cmake.tar.gz
+RUN dnf install -y unzip \
+    && curl --retry 3 -fsSL -o /tmp/ninja.zip https://github.com/ninja-build/ninja/releases/download/v${NINJAVERSION}/ninja-linux$([ "$(uname -m)" = "aarch64" ] && echo "-aarch64").zip \
+    && unzip /tmp/ninja.zip -d /usr/local/bin \
+    && rm /tmp/ninja.zip
+ENV CMAKE_GENERATOR=Ninja
+ENV LDFLAGS=-s
+
+#
+# GPU toolchain stages — provide compilers for llama-server GPU builds
+#
+
+FROM base AS cpu-deps
+RUN dnf install -y gcc-toolset-13-gcc gcc-toolset-13-gcc-c++
+ENV PATH=/opt/rh/gcc-toolset-13/root/usr/bin:$PATH
+
+FROM base AS cuda-12-deps
+ARG CUDA12VERSION=12.8
+RUN dnf install -y cuda-toolkit-${CUDA12VERSION//./-}
+ENV PATH=/usr/local/cuda-12/bin:$PATH
+
+FROM base AS cuda-13-deps
+ARG CUDA13VERSION=13.0
+RUN dnf install -y cuda-toolkit-${CUDA13VERSION//./-}
+ENV PATH=/usr/local/cuda-13/bin:$PATH
+
+FROM base AS rocm-7-deps
+ENV PATH=/opt/rocm/llvm/bin:/opt/rocm/hcc/bin:/opt/rocm/hip/bin:/opt/rocm/bin:$PATH
+
+FROM base AS vulkan-deps
+ARG VULKANVERSION
+RUN ln -s /usr/bin/python3 /usr/bin/python \
+    && curl --retry 3 -fsSL https://sdk.lunarg.com/sdk/download/${VULKANVERSION}/linux/vulkansdk-linux-x86_64-${VULKANVERSION}.tar.xz -o /tmp/vulkansdk.tar.xz \
+    && tar xvf /tmp/vulkansdk.tar.xz -C /tmp \
+    && /tmp/${VULKANVERSION}/vulkansdk -j 8 vulkan-headers \
+    && /tmp/${VULKANVERSION}/vulkansdk -j 8 spirv-headers \
+    && /tmp/${VULKANVERSION}/vulkansdk -j 8 shaderc \
+    && cp -r /tmp/${VULKANVERSION}/x86_64/include/* /usr/local/include/ \
+    && cp -r /tmp/${VULKANVERSION}/x86_64/lib/* /usr/local/lib \
+    && cp -r /tmp/${VULKANVERSION}/x86_64/share/* /usr/local/share/ \
+    && cp -r /tmp/${VULKANVERSION}/x86_64/bin/* /usr/local/bin/ \
+    && rm -rf /tmp/${VULKANVERSION} /tmp/vulkansdk.tar.xz
+ENV VULKAN_SDK=/usr/local
+
+#
+# llama-server stages — rebuild when LLAMA_CPP_VERSION, llama/server/, llama/compat/, or cmake/ changes.
+#
+# CPU stage: llama-server + ggml-base + ggml-cpu variants → lib/ollama/
+# GPU stages: GPU backend .so only → lib/ollama/<variant>/
+#
+
+FROM cpu-deps AS llama-server-cpu
+COPY LLAMA_CPP_VERSION .
+COPY llama/server llama/server
+COPY llama/compat llama/compat
+COPY cmake cmake
+RUN --mount=type=cache,target=/root/.ccache \
+    cmake -S llama/server --preset cpu \
+        && cmake --build build/llama-server-cpu -- -l $(nproc) \
+        && cmake --install build/llama-server-cpu --component llama-server --strip \
+        && for lib in \
+            /usr/lib64/libgomp.so* \
+            /usr/lib64/libomp.so* \
+            /opt/rh/gcc-toolset-13/root/usr/lib64/libgomp.so* \
+            /opt/rh/gcc-toolset-13/root/usr/lib64/libomp.so*; do \
+                [ -e "$lib" ] && cp -a "$lib" dist/lib/ollama/ || true; \
+            done
+
+FROM scratch AS publish-llama-server-cpu
+COPY --from=llama-server-cpu dist/lib/ollama /lib/ollama/
+
+FROM cuda-12-deps AS llama-server-cuda_v12
+COPY LLAMA_CPP_VERSION .
+COPY llama/server llama/server
+COPY llama/compat llama/compat
+COPY cmake cmake
+RUN --mount=type=cache,target=/root/.ccache \
+    cmake -S llama/server --preset llama_cuda_v12_linux \
+        && cmake --build build/llama-server-cuda_v12 -- -l $(nproc) \
+        && cmake --install build/llama-server-cuda_v12 --component llama-server --strip
+
+FROM scratch AS publish-llama-server-cuda_v12
+COPY --from=llama-server-cuda_v12 dist/lib/ollama /lib/ollama/
+
+FROM cuda-13-deps AS llama-server-cuda_v13
+COPY LLAMA_CPP_VERSION .
+COPY llama/server llama/server
+COPY llama/compat llama/compat
+COPY cmake cmake
+RUN --mount=type=cache,target=/root/.ccache \
+    cmake -S llama/server --preset llama_cuda_v13_linux \
+        && cmake --build build/llama-server-cuda_v13 -- -l $(nproc) \
+        && cmake --install build/llama-server-cuda_v13 --component llama-server --strip
+
+FROM scratch AS publish-llama-server-cuda_v13
+COPY --from=llama-server-cuda_v13 dist/lib/ollama /lib/ollama/
+
+FROM rocm-7-deps AS llama-server-rocm_v7_2
+ENV CC=clang CXX=clang++ CXXFLAGS=--gcc-toolchain=/opt/rh/gcc-toolset-13/root/usr
+COPY LLAMA_CPP_VERSION .
+COPY llama/server llama/server
+COPY llama/compat llama/compat
+COPY cmake cmake
+RUN --mount=type=cache,target=/root/.ccache \
+    cmake -S llama/server --preset rocm_v7_2_linux \
+        && cmake --build build/llama-server-rocm_v7_2 -- -l $(nproc) \
+        && cmake --install build/llama-server-rocm_v7_2 --component llama-server --strip
+RUN rm -f dist/lib/ollama/rocm_v7_2/rocblas/library/*gfx90[06]*
+
+FROM scratch AS publish-llama-server-rocm_v7_2
+COPY --from=llama-server-rocm_v7_2 dist/lib/ollama /lib/ollama/
+
+FROM vulkan-deps AS llama-server-vulkan
+COPY LLAMA_CPP_VERSION .
+COPY llama/server llama/server
+COPY llama/compat llama/compat
+COPY cmake cmake
+RUN --mount=type=cache,target=/root/.ccache \
+    cmake -S llama/server --preset vulkan \
+        && cmake --build build/llama-server-vulkan -- -l $(nproc) \
+        && cmake --install build/llama-server-vulkan --component llama-server --strip
+
+FROM scratch AS publish-llama-server-vulkan
+COPY --from=llama-server-vulkan dist/lib/ollama /lib/ollama/
+
+#
+# JetPack stages — self-contained with their own base images
+#
+
+FROM --platform=linux/arm64 nvcr.io/nvidia/l4t-jetpack:${JETPACK6VERSION} AS jetpack-6
+ARG CMAKEVERSION
+ARG NINJAVERSION
+RUN apt-get update && apt-get install -y curl ccache git unzip \
+    && curl --retry 3 -fsSL https://github.com/Kitware/CMake/releases/download/v${CMAKEVERSION}/cmake-${CMAKEVERSION}-linux-$(uname -m).tar.gz -o /tmp/cmake.tar.gz \
+    && tar xzf /tmp/cmake.tar.gz -C /usr/local --strip-components 1 \
+    && rm /tmp/cmake.tar.gz \
+    && curl --retry 3 -fsSL -o /tmp/ninja.zip https://github.com/ninja-build/ninja/releases/download/v${NINJAVERSION}/ninja-linux-aarch64.zip \
+    && unzip /tmp/ninja.zip -d /usr/local/bin \
+    && rm /tmp/ninja.zip
+ENV CMAKE_GENERATOR=Ninja
+COPY LLAMA_CPP_VERSION .
+COPY llama/server llama/server
+COPY llama/compat llama/compat
+COPY cmake cmake
+RUN --mount=type=cache,target=/root/.ccache \
+    cmake -S llama/server --preset llama_cuda_jetpack6 \
+        && cmake --build build/llama-server-cuda_jetpack6 -- -l $(nproc) \
+        && cmake --install build/llama-server-cuda_jetpack6 --component llama-server --strip
+
+FROM scratch AS publish-llama-server-cuda_jetpack6
+COPY --from=jetpack-6 dist/lib/ollama /lib/ollama/
+
+#
+# MLX stage
+#
+
+FROM base AS mlx
+ARG CUDA13VERSION=13.0
+ARG OLLAMA_MLX_BUILD_JOBS=
+ARG OLLAMA_MLX_NVCC_THREADS=2
+ARG MLX_CUDA_RAM_MB=
+RUN dnf install -y cuda-toolkit-${CUDA13VERSION//./-} \
+    && dnf install -y openblas-devel lapack-devel \
+    && dnf install -y libcudnn9-cuda-13 libcudnn9-devel-cuda-13 \
+    && dnf install -y libnccl libnccl-devel
+ENV PATH=/usr/local/cuda-13/bin:$PATH
+ENV BLAS_INCLUDE_DIRS=/usr/include/openblas
+ENV LAPACK_INCLUDE_DIRS=/usr/include/openblas
+ENV CGO_LDFLAGS="-L/usr/local/cuda-13/lib64 -L/usr/local/cuda-13/targets/x86_64-linux/lib/stubs"
+WORKDIR /go/src/github.com/ollama/ollama
+COPY CMakeLists.txt CMakePresets.json .
+COPY cmake cmake
+COPY mlx mlx
+COPY mlxrunner/xgrammar/native mlxrunner/xgrammar/native
+COPY go.mod go.sum .
+COPY MLX_VERSION MLX_C_VERSION .
+RUN curl --retry 3 -fsSL https://golang.org/dl/go$(awk '/^go/ { print $2 }' go.mod).linux-$(case $(uname -m) in x86_64) echo amd64 ;; aarch64) echo arm64 ;; esac).tar.gz -o /tmp/go.tar.gz \
+    && tar xzf /tmp/go.tar.gz -C /usr/local \
+    && rm /tmp/go.tar.gz
+ENV PATH=/usr/local/go/bin:$PATH
+RUN go mod download
+RUN --mount=type=cache,target=/root/.ccache \
+    --mount=type=bind,from=local-mlx,target=/tmp/local-mlx,rw \
+    --mount=type=bind,from=local-mlx-c,target=/tmp/local-mlx-c,rw \
+    if [ -f /tmp/local-mlx/CMakeLists.txt ]; then \
+        export OLLAMA_MLX_SOURCE=/tmp/local-mlx; \
+    fi \
+    && if [ -f /tmp/local-mlx-c/CMakeLists.txt ]; then \
+        export OLLAMA_MLX_C_SOURCE=/tmp/local-mlx-c; \
+    fi \
+    && cmake -S . -B build/mlx_cuda_v13 -DOLLAMA_MLX_BACKENDS=cuda_v13 -DBLAS_INCLUDE_DIRS=/usr/include/openblas -DLAPACK_INCLUDE_DIRS=/usr/include/openblas -DCMAKE_CUDA_FLAGS="-t ${OLLAMA_MLX_NVCC_THREADS}" ${MLX_CUDA_RAM_MB:+-DMLX_CUDA_RAM_MB=${MLX_CUDA_RAM_MB}} -DOLLAMA_PAYLOAD_INSTALL_PREFIX=/go/src/github.com/ollama/ollama/dist \
+        && cmake --build build/mlx_cuda_v13 --target ollama-mlx-cuda_v13 -- -l $(nproc) ${OLLAMA_MLX_BUILD_JOBS:+-j ${OLLAMA_MLX_BUILD_JOBS}}
+
+FROM scratch AS publish-mlx
+COPY --from=mlx /go/src/github.com/ollama/ollama/dist/lib/ollama /lib/ollama/
+
+#
+# Go build
+#
+
+FROM base AS build
+WORKDIR /go/src/github.com/ollama/ollama
+COPY go.mod go.sum .
+RUN curl --retry 3 -fsSL https://golang.org/dl/go$(awk '/^go/ { print $2 }' go.mod).linux-$(case $(uname -m) in x86_64) echo amd64 ;; aarch64) echo arm64 ;; esac).tar.gz -o /tmp/go.tar.gz \
+    && tar xzf /tmp/go.tar.gz -C /usr/local \
+    && rm /tmp/go.tar.gz
+ENV PATH=/usr/local/go/bin:$PATH
+RUN go mod download
+COPY . .
+ARG GOFLAGS="'-ldflags=-w -s'"
+ENV CGO_ENABLED=1
+ARG CGO_CFLAGS
+ARG CGO_CXXFLAGS
+ENV CGO_CFLAGS="${CGO_CFLAGS}"
+ENV CGO_CXXFLAGS="${CGO_CXXFLAGS}"
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    go build -trimpath -buildmode=pie -o /bin/ollama .
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    cmake -S . -B build/go-license \
+        -DOLLAMA_LLAMA_BACKENDS= \
+        -DOLLAMA_MLX_BACKENDS= \
+    && cmake --build build/go-license --target ollama-go-license
+
+FROM scratch AS publish-go
+COPY --from=build /bin/ollama /bin/ollama
+COPY --from=build /go/src/github.com/ollama/ollama/build/go-license/lib/ollama/GO_LICENSE /lib/ollama/GO_LICENSE
+
+#
+# Assembly stages — combine llama-server variants + GPU runtime libs
+#
+
+FROM --platform=linux/amd64 scratch AS amd64
+COPY --from=llama-server-cpu      dist/lib/ollama /lib/ollama/
+COPY --from=llama-server-cuda_v12 dist/lib/ollama /lib/ollama/
+COPY --from=llama-server-cuda_v13 dist/lib/ollama /lib/ollama/
+COPY --from=llama-server-vulkan   dist/lib/ollama /lib/ollama/
+COPY --from=mlx     /go/src/github.com/ollama/ollama/dist/lib/ollama /lib/ollama/
+
+FROM --platform=linux/arm64 scratch AS arm64
+COPY --from=llama-server-cpu dist/lib/ollama /lib/ollama/
+COPY --from=llama-server-cuda_v12 dist/lib/ollama /lib/ollama/
+COPY --from=llama-server-cuda_v13 dist/lib/ollama /lib/ollama/
+COPY --from=jetpack-6 dist/lib/ollama/ /lib/ollama/
+
+FROM scratch AS rocm
+COPY --from=llama-server-cpu  dist/lib/ollama /lib/ollama
+COPY --from=llama-server-rocm_v7_2 dist/lib/ollama /lib/ollama
+
+FROM --platform=linux/amd64 scratch AS amd64-archive
+COPY --from=amd64 /lib/ollama /lib/ollama/
+COPY --from=llama-server-rocm_v7_2 dist/lib/ollama /lib/ollama/
+
+FROM --platform=linux/arm64 scratch AS arm64-archive
+COPY --from=arm64 /lib/ollama /lib/ollama/
+
+FROM ${TARGETARCH}-archive AS archive
+COPY --from=build /bin/ollama /bin/ollama
+COPY --from=build /go/src/github.com/ollama/ollama/build/go-license/lib/ollama/GO_LICENSE /lib/ollama/GO_LICENSE
+
+FROM ${FLAVOR} AS image-archive
+COPY --from=build /bin/ollama /bin/ollama
+COPY --from=build /go/src/github.com/ollama/ollama/build/go-license/lib/ollama/GO_LICENSE /lib/ollama/GO_LICENSE
+
+FROM ubuntu:24.04
+ARG APT_MIRROR=http://archive.ubuntu.com/ubuntu
+ARG APT_PORTS_MIRROR=http://ports.ubuntu.com/ubuntu-ports
+RUN sed -i \
+        -e "s|http://archive.ubuntu.com/ubuntu|$APT_MIRROR|g" \
+        -e "s|http://ports.ubuntu.com/ubuntu-ports|$APT_PORTS_MIRROR|g" \
+        /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get update \
+    && apt-get install -y ca-certificates libvulkan1 libopenblas0 \
+    && sed -i \
+        -e "s|$APT_MIRROR|http://archive.ubuntu.com/ubuntu|g" \
+        -e "s|$APT_PORTS_MIRROR|http://ports.ubuntu.com/ubuntu-ports|g" \
+        /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=image-archive /bin /usr/bin
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+COPY --from=image-archive /lib/ollama /usr/lib/ollama
+ENV LD_LIBRARY_PATH=/usr/local/nvidia/lib:/usr/local/nvidia/lib64
+ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
+ENV NVIDIA_VISIBLE_DEVICES=all
+ENV OLLAMA_HOST=0.0.0.0:11434
+EXPOSE 11434
+ENTRYPOINT ["/bin/ollama"]
+CMD ["serve"]
+
+
+
+--- File: cmd/cmd.go ---
+package cmd
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/json"
+	"encoding/pem"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"log/slog"
+	"math"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"syscall"
+	"time"
+
+	"github.com/containerd/console"
+	"github.com/mattn/go-runewidth"
+	"github.com/olekukonko/tablewriter"
+	"github.com/pkg/browser"
+	"github.com/spf13/cobra"
+	"golang.org/x/crypto/ssh"
+	"golang.org/x/sync/errgroup"
+	"golang.org/x/term"
+
+	"github.com/ollama/ollama/api"
+	"github.com/ollama/ollama/cmd/config"
+	"github.com/ollama/ollama/cmd/launch"
+	"github.com/ollama/ollama/cmd/tui"
+	"github.com/ollama/ollama/create"
+	"github.com/ollama/ollama/discover"
+	"github.com/ollama/ollama/envconfig"
+	"github.com/ollama/ollama/format"
+	"github.com/ollama/ollama/internal/modelref"
+	"github.com/ollama/ollama/logutil"
+	"github.com/ollama/ollama/manifest"
+	"github.com/ollama/ollama/mlxrunner"
+	"github.com/ollama/ollama/parser"
+	"github.com/ollama/ollama/progress"
+	"github.com/ollama/ollama/readline"
+	"github.com/ollama/ollama/server"
+	"github.com/ollama/ollama/types/model"
+	"github.com/ollama/ollama/types/syncmap"
+	"github.com/ollama/ollama/version"
+)
+
+func init() {
+	// Override default selectors to use Bubbletea TUI instead of raw terminal I/O.
+	launch.DefaultSingleSelector = func(title string, items []launch.SelectionItem, current string) (string, error) {
+		return runTUISingleSelector(title, items, current, nil)
+	}
+
+	launch.DefaultSingleSelectorWithUpdates = func(title string, items []launch.SelectionItem, current string, updates <-chan []launch.SelectionItem) (string, error) {
+		return runTUISingleSelector(title, items, current, updates)
+	}
+
+	launch.DefaultMultiSelector = func(title string, items []launch.SelectionItem, preChecked []string) ([]string, error) {
+		return runTUIMultiSelector(title, items, preChecked, nil)
+	}
+
+	launch.DefaultMultiSelectorWithUpdates = func(title string, items []launch.SelectionItem, preChecked []string, updates <-chan []launch.SelectionItem) ([]string, error) {
+		return runTUIMultiSelector(title, items, preChecked, updates)
+	}
+
+	launch.DefaultSignIn = func(modelName, signInURL string) (string, error) {
+		userName, err := tui.RunSignIn(modelName, signInURL)
+		if errors.Is(err, tui.ErrCancelled) {
+			return "", launch.ErrCancelled
+		}
+		return userName, err
+	}
+
+	launch.DefaultConfirmPrompt = tui.RunConfirmWithOptions
+
+	launch.DefaultSpinner = tui.RunSpinner
+}
+
+func runTUISingleSelector(title string, items []launch.SelectionItem, current string, updates <-chan []launch.SelectionItem) (string, error) {
+	if !term.IsTerminal(int(os.Stdin.Fd())) || !term.IsTerminal(int(os.Stdout.Fd())) {
+		return "", fmt.Errorf("model selection requires an interactive terminal; use --model to run in headless mode")
+	}
+	tuiItems := tui.ReorderItems(tui.ConvertItems(items))
+	result, err := tui.SelectSingleWithUpdates(title, tuiItems, current, convertSelectionItemUpdates(updates))
+	if errors.Is(err, tui.ErrCancelled) {
+		return "", launch.ErrCancelled
+	}
+	return result, err
+}
+
+func runTUIMultiSelector(title string, items []launch.SelectionItem, preChecked []string, updates <-chan []launch.SelectionItem) ([]string, error) {
+	if !term.IsTerminal(int(os.Stdin.Fd())) || !term.IsTerminal(int(os.Stdout.Fd())) {
+		return nil, fmt.Errorf("model selection requires an interactive terminal; use --model to run in headless mode")
+	}
+	tuiItems := tui.ReorderItems(tui.ConvertItems(items))
+	result, err := tui.SelectMultipleWithUpdates(title, tuiItems, preChecked, convertSelectionItemUpdates(updates))
+	if errors.Is(err, tui.ErrCancelled) {
+		return nil, launch.ErrCancelled
+	}
+	return result, err
+}
+
+func convertSelectionItemUpdates(updates <-chan []launch.SelectionItem) <-chan []tui.SelectItem {
+	if updates == nil {
+		return nil
+	}
+	out := make(chan []tui.SelectItem, 1)
+	go func() {
+		defer close(out)
+		for items := range updates {
+			out <- tui.ReorderItems(tui.ConvertItems(items))
+		}
+	}()
+	return out
+}
+
+const ConnectInstructions = "If your browser did not open, navigate to:\n    %s\n\n"
+
+// ensureThinkingSupport emits a warning if the model does not advertise thinking support
+func ensureThinkingSupport(ctx context.Context, client *api.Client, name, runner string) {
+	if name == "" {
+		return
+	}
+	resp, err := client.Show(ctx, &api.ShowRequest{Model: name, Runner: runner})
+	if err != nil {
+		return
+	}
+	if slices.Contains(resp.Capabilities, model.CapabilityThinking) {
+		return
+	}
+	fmt.Fprintf(os.Stderr, "warning: model %q does not support thinking output\n", name)
+}
+
+func getModelfileName(cmd *cobra.Command) (string, error) {
+	filename, _ := cmd.Flags().GetString("file")
+
+	if filename == "" {
+		filename = "Modelfile"
+	}
+
+	absName, err := filepath.Abs(filename)
+	if err != nil {
+		return "", err
+	}
+
+	_, err = os.Stat(absName)
+	if err != nil {
+		return "", err
+	}
+
+	return absName, nil
+}
+
+// isLocalhost returns true if the configured Ollama host is a loopback or unspecified address.
+func isLocalhost() bool {
+	host := envconfig.Host()
+	h, _, _ := net.SplitHostPort(host.Host)
+	if h == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(h)
+	return ip != nil && (ip.IsLoopback() || ip.IsUnspecified())
+}
+
+func resolveCreateLocalModelDir(ref, filename string) string {
+	if ref == "" || filepath.IsAbs(ref) || filename == "" {
+		return ref
+	}
+
+	candidate := filepath.Join(filepath.Dir(filename), ref)
+	if create.IsSafetensorsModelDir(candidate) {
+		return candidate
+	}
+
+	return ref
+}
+
+func resolveCreateDraftDir(ref, filename string) (string, error) {
+	if ref == "" {
+		return "", nil
+	}
+	if filepath.IsAbs(ref) {
+		if create.IsSafetensorsModelDir(ref) {
+			return ref, nil
+		}
+		return "", fmt.Errorf("draft %s is not a supported safetensors model directory", ref)
+	}
+	if filename != "" {
+		candidate := filepath.Join(filepath.Dir(filename), ref)
+		if create.IsSafetensorsModelDir(candidate) {
+			return candidate, nil
+		}
+	}
+
+	return "", fmt.Errorf("DRAFT model references must be local safetensors directories for safetensors create: %s", ref)
+}
+
+func readCreateModelfile(cmd *cobra.Command) (*parser.Modelfile, string, error) {
+	var reader io.Reader
+	filename, err := getModelfileName(cmd)
+	if errors.Is(err, os.ErrNotExist) || filename == "" {
+		reader = strings.NewReader("FROM .\n")
+	} else if err != nil {
+		return nil, "", err
+	} else {
+		f, err := os.Open(filename)
+		if err != nil {
+			return nil, "", err
+		}
+		defer f.Close()
+		reader = f
+	}
+
+	modelfile, err := parser.ParseFile(reader)
+	if err != nil {
+		return nil, "", err
+	}
+	return modelfile, filename, nil
+}
+
+func safetensorsCreateOptions(modelfile *parser.Modelfile, filename, modelName string) (createOptions, bool, error) {
+	modelDir, mfConfig, err := configFromModelfile(modelfile)
+	if err != nil {
+		return createOptions{}, false, err
+	}
+
+	modelDir = resolveCreateLocalModelDir(modelDir, filename)
+	isSafetensors := create.IsSafetensorsModelDir(modelDir)
+	isBaseModelWithDraft := mfConfig.Draft != "" && !isSafetensors && create.IsSafetensorsLLMModel(modelDir)
+	if !isSafetensors && !isBaseModelWithDraft {
+		return createOptions{}, false, nil
+	}
+
+	if mfConfig.Draft != "" {
+		draftDir, err := resolveCreateDraftDir(mfConfig.Draft, filename)
+		if err != nil {
+			if isSafetensors {
+				return createOptions{}, false, err
+			}
+			// Existing safetensors models may still use a GGUF DRAFT layer;
+			// leave that combination on the standard create path.
+			return createOptions{}, false, nil
+		}
+		mfConfig.Draft = draftDir
+	}
+
+	var modelCount, draftCount int
+	for _, command := range modelfile.Commands {
+		switch command.Name {
+		case "model":
+			modelCount++
+		case "draft":
+			draftCount++
+		}
+	}
+	if modelCount != 1 {
+		return createOptions{}, false, errors.New("safetensors imports require exactly one FROM source")
+	}
+	if draftCount > 1 {
+		return createOptions{}, false, errors.New("safetensors imports support at most one DRAFT source")
+	}
+
+	return createOptions{
+		ModelName: modelName,
+		ModelDir:  modelDir,
+		Modelfile: mfConfig,
+	}, true, nil
+}
+
+var (
+	errAdaptersUnsupported = errors.New("LoRA adapters are no longer supported")
+	errForceLocalOnly      = errors.New("--force is only supported for local MLX safetensors imports")
+	errTypicalPDeprecated  = errors.New("typical_p is deprecated and cannot be set as a model parameter; pass it as a request option instead")
+)
+
+// createSafetensorsModel imports in-process when the server is local and
+// otherwise uploads the source files for the server to import.
+func createSafetensorsModel(cmd *cobra.Command, args []string, opts createOptions, p *progress.Progress) error {
+	if !envconfig.CreateRemote() && isLocalhost() {
+		return createModel(cmd.Context(), opts, p)
+	}
+	if opts.Force {
+		return errForceLocalOnly
+	}
+	if err := checkServerHeartbeat(cmd, args); err != nil {
+		return err
+	}
+	client, err := api.ClientFromEnvironment()
+	if err != nil {
+		return err
+	}
+	return createModelRemote(cmd.Context(), client, opts, p)
+}
+
+func CreateHandler(cmd *cobra.Command, args []string) error {
+	p := progress.NewProgress(os.Stderr)
+	defer p.Stop()
+
+	// Validate model name early to fail fast
+	modelName := args[0]
+	name := model.ParseName(modelName)
+	if !name.IsValid() {
+		return fmt.Errorf("invalid model name: %s", modelName)
+	}
+
+	list, _ := cmd.Flags().GetStringSlice("combine")
+	if len(list) > 0 {
+		if quantize, _ := cmd.Flags().GetString("quantize"); quantize != "" {
+			return errors.New("--combine cannot be used with --quantize")
+		}
+		if cmd.Flags().Changed("file") {
+			return errors.New("--combine cannot be used with --file")
+		}
+
+		client, err := api.ClientFromEnvironment()
+		if err != nil {
+			return err
+		}
+
+		req := &api.CreateRequest{
+			Model: modelName,
+			List:  list,
+		}
+
+		status := "creating manifest list"
+		spinner := progress.NewSpinner(status)
+		p.Add(status, spinner)
+
+		fn := func(resp api.ProgressResponse) error {
+			if status != resp.Status {
+				spinner.Stop()
+				status = resp.Status
+				spinner = progress.NewSpinner(status)
+				p.Add(status, spinner)
+			}
+			return nil
+		}
+
+		return client.Create(cmd.Context(), req, fn)
+	}
+
+	draftQuantize, _ := cmd.Flags().GetString("draft-quantize")
+	quantize, _ := cmd.Flags().GetString("quantize")
+	force, _ := cmd.Flags().GetBool("force")
+	modelfile, filename, err := readCreateModelfile(cmd)
+	if err != nil {
+		return err
+	}
+	if slices.ContainsFunc(modelfile.Commands, func(c parser.Command) bool { return c.Name == "adapter" }) {
+		return errAdaptersUnsupported
+	}
+	if slices.ContainsFunc(modelfile.Commands, func(c parser.Command) bool { return c.Name == "typical_p" }) {
+		return errTypicalPDeprecated
+	}
+
+	opts, isSafetensorsCreate, err := safetensorsCreateOptions(modelfile, filename, modelName)
+	if err != nil {
+		return err
+	}
+	if isSafetensorsCreate {
+		opts.Quantize = quantize
+		opts.DraftQuantize = draftQuantize
+		opts.Force = force
+		return createSafetensorsModel(cmd, args, opts, p)
+	}
+	if quantize != "" {
+		return errors.New("create-time quantization is only supported for safetensors imports; quantize GGUF models before importing")
+	}
+	if force {
+		return errForceLocalOnly
+	}
+
+	// Standard Modelfile + API path
+	status := "gathering model components"
+	spinner := progress.NewSpinner(status)
+	p.Add(status, spinner)
+
+	req, err := modelfile.CreateRequest(filepath.Dir(filename))
+	if err != nil {
+		return err
+	}
+	spinner.Stop()
+
+	req.Model = modelName
+	if draftQuantize != "" {
+		if len(req.DraftFiles) == 0 {
+
+... [file ini memiliki total 2954 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: ml/path.go ---
+package ml
+
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+)
+
+type libOllamaPathSearch struct {
+	executable string
+	workingDir string
+	goos       string
+	goarch     string
+}
+
+// LibOllamaPath is the root used to find bundled llama.cpp and MLX runtime
+// libraries. GPU-specific libraries live in backend subdirectories such as
+// cuda_v12, rocm_v7_2, vulkan, and mlx_cuda_v13.
+var LibOllamaPath = func() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	if eval, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = eval
+	}
+
+	cwd, err := os.Getwd()
+	if err != nil {
+		cwd = ""
+	}
+
+	return findLibOllamaPath(libOllamaPathSearch{
+		executable: exe,
+		workingDir: cwd,
+		goos:       runtime.GOOS,
+		goarch:     runtime.GOARCH,
+	})
+}()
+
+func findLibOllamaPath(search libOllamaPathSearch) string {
+	candidates := libOllamaPathCandidates(search)
+	for _, path := range candidates {
+		if libOllamaPathExists(path) {
+			return path
+		}
+	}
+
+	if search.executable != "" {
+		return filepath.Dir(search.executable)
+	}
+	return ""
+}
+
+func libOllamaPathCandidates(search libOllamaPathSearch) []string {
+	goos := search.goos
+	if goos == "" {
+		goos = runtime.GOOS
+	}
+	goarch := search.goarch
+	if goarch == "" {
+		goarch = runtime.GOARCH
+	}
+
+	seen := map[string]bool{}
+	var candidates []string
+	add := func(path string) {
+		if path == "" {
+			return
+		}
+		path = filepath.Clean(path)
+		if !seen[path] {
+			seen[path] = true
+			candidates = append(candidates, path)
+		}
+	}
+
+	if search.executable != "" {
+		exeDir := filepath.Dir(search.executable)
+		switch goos {
+		case "darwin":
+			// Local dist output and standard installs keep helpers under lib/ollama.
+			add(filepath.Join(exeDir, "lib", "ollama"))
+			add(filepath.Join(exeDir, "..", "lib", "ollama"))
+		case "linux":
+			add(filepath.Join(exeDir, "..", "lib", "ollama"))
+			add(filepath.Join(exeDir, "lib", "ollama"))
+		case "windows":
+			add(filepath.Join(exeDir, "lib", "ollama"))
+			add(filepath.Join(exeDir, "..", "lib", "ollama"))
+		default:
+			add(filepath.Join(exeDir, "lib", "ollama"))
+			add(filepath.Join(exeDir, "..", "lib", "ollama"))
+		}
+		addLocalLibOllamaPaths(add, exeDir, goos, goarch)
+		if goos == "darwin" {
+			// macOS release artifacts colocate native helpers with ollama.
+			add(exeDir)
+		}
+	}
+	addLocalLibOllamaPaths(add, search.workingDir, goos, goarch)
+
+	return candidates
+}
+
+func addLocalLibOllamaPaths(add func(string), base, goos, goarch string) {
+	if base == "" {
+		return
+	}
+	add(filepath.Join(base, "build", "lib", "ollama"))
+	add(filepath.Join(base, "dist", goos+"-"+goarch, "lib", "ollama"))
+	if goos+"_"+goarch != goos+"-"+goarch {
+		add(filepath.Join(base, "dist", goos+"_"+goarch, "lib", "ollama"))
+	}
+	if goos == "darwin" {
+		add(filepath.Join(base, "dist", "darwin"))
+	}
+}
+
+func libOllamaPathExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
+
+
+--- File: mlx/act.go ---
+package mlx
+
+import "math"
+
+var geluCoeff = float32(math.Sqrt(2 / math.Pi))
+
+// GELUApprox returns 0.5 * x * (1 + tanh(sqrt(2/pi) * (x + 0.044715 * x^3)))
+// as a fused kernel.
+var GELUApprox = Compile1(
+	"GELUApprox",
+	func(x *Array) *Array {
+		// Dtype-matched scalars avoid implicit upcasts on bf16 inputs.
+		dt := x.DType()
+		half := FromValue[float32](0.5).AsType(dt)
+		coeff := FromValue(geluCoeff).AsType(dt)
+		c := FromValue[float32](0.044715).AsType(dt)
+		one := FromValue[float32](1.0).AsType(dt)
+
+		// x^3 via x*x*x (avoids general Power which is slower).
+		x3 := x.Multiply(x).Multiply(x)
+		inner := x.Add(c.Multiply(x3))
+		tanh := coeff.Multiply(inner).Tanh()
+		return half.Multiply(x).Multiply(one.Add(tanh))
+	},
+	Shapeless(),
+)
+
+func gelu(x *Array) *Array {
+	dt := x.DType()
+	half := FromValue[float32](0.5).AsType(dt)
+	one := FromValue[float32](1).AsType(dt)
+	invSqrt2 := FromValue(float32(1 / math.Sqrt2)).AsType(dt)
+	return half.Multiply(x).Multiply(one.Add(erf(x.Multiply(invSqrt2))))
+}
+
+// GELU returns the exact erf formulation used by torch.nn.functional.gelu.
+var GELU = Compile1("GELU", gelu, Shapeless())
+
+// SiLU returns a * sigmoid(a) as a fused kernel.
+var SiLU = Compile1(
+	"SiLU",
+	func(a *Array) *Array {
+		return a.Multiply(a.Sigmoid())
+	},
+	Shapeless(),
+)
+
+// ReLUSquared returns relu(x)^2 as a fused kernel.
+var ReLUSquared = Compile1(
+	"ReLUSquared",
+	func(x *Array) *Array {
+		zero := FromValue[float32](0).AsType(x.DType())
+		x = Maximum(x, zero)
+		return x.Multiply(x)
+	},
+	Shapeless(),
+)
+
+// SoftplusF32 returns softplus(x) computed in float32 precision and cast back
+// to x's original dtype, as a fused kernel. Matches the laguna attention
+// output-gate formula: softplus(cast_f32(x)).cast(orig_dtype).
+var SoftplusF32 = Compile1(
+	"SoftplusF32",
+	func(x *Array) *Array {
+		dt := x.DType()
+		zero := FromValue[float32](0)
+		return Logaddexp(x.AsType(DTypeFloat32), zero).AsType(dt)
+	},
+	Shapeless(),
+)
+
+// SwiGLU returns silu(gate) * up as a fused kernel.
+var SwiGLU = Compile2(
+	"SwiGLU",
+	func(gate, up *Array) *Array {
+		return SiLU(gate).Multiply(up)
+	},
+	Shapeless(),
+)
+
+var swiGLUScaled = Compile(
+	"SwiGLUScaled",
+	func(in ...*Array) []*Array {
+		gate, gateFactor, up, upFactor := in[0], in[1], in[2], in[3]
+		// Preserve the standalone scale path's rounding before applying
+		// SwiGLU. Compile still keeps these casts in the fused kernel instead
+		// of materializing two scaled projection outputs.
+		gate = Mul(gate, gateFactor).AsType(gate.DType())
+		up = Mul(up, upFactor).AsType(up.DType())
+		return []*Array{SiLU(gate).Multiply(up)}
+	},
+	Shapeless(),
+)
+
+// GeGLU returns gelu_approx(gate) * up as a fused kernel. Matches mlx_lm's
+// geglu, used by Gemma-family MLP and MoE paths.
+var GeGLU = Compile2(
+	"GeGLU",
+	func(gate, up *Array) *Array {
+		return GELUApprox(gate).Multiply(up)
+	},
+	Shapeless(),
+)
+
+// SwiGLUScaled applies each non-nil quantization global scale, rounds the
+// projection back to its input dtype, then evaluates SwiGLU. A nil scale means
+// that projection is already complete.
+func SwiGLUScaled(gate, gateScale, up, upScale *Array) *Array {
+	if gateScale == nil && upScale == nil {
+		return SwiGLU(gate, up)
+	}
+	if gateScale == nil {
+		gateScale = identityGlobalScale()
+	}
+	if upScale == nil {
+		upScale = identityGlobalScale()
+	}
+	// Rank 0 or one-dimensional, so convert once here rather than per output
+	// element inside the compiled function.
+	return swiGLUScaled(gate, globalScaleFactor(gateScale), up, globalScaleFactor(upScale))[0]
+}
+
+// LogitSoftcap returns tanh(x / cap) * cap as a fused kernel. Matches
+// mlx_lm's logit_softcap. cap must have the same dtype as x.
+var LogitSoftcap = Compile2(
+	"LogitSoftcap",
+	func(x, cap *Array) *Array {
+		return x.Divide(cap).Tanh().Multiply(cap)
+	},
+	Shapeless(),
+)
+
+// sigmoidRouterFused traces the DeepSeek-V2 / GLM-MoE aux-loss-free router
+// head. Two outputs are returned so the pre-bias sigmoid (used to gather
+// per-expert scores after top-k) and the post-bias negation (used as the
+// argpartition key for top-k) share a single kernel.
+var sigmoidRouterFused = Compile(
+	"SigmoidRouter",
+	func(in ...*Array) []*Array {
+		gates, bias := in[0], in[1]
+		orig := gates.Sigmoid()
+		neg := orig.Add(bias).Negative()
+		return []*Array{orig, neg}
+	},
+	Shapeless(),
+)
+
+// SigmoidRouter returns (sigmoid(gates), -(sigmoid(gates)+bias)) as a fused
+// kernel — the DeepSeek-V2 / GLM-MoE aux-loss-free router head.
+func SigmoidRouter(gates, bias *Array) (origScores, negScores *Array) {
+	out := sigmoidRouterFused(gates, bias)
+	return out[0], out[1]
+}
+
+
+
+--- File: mlx/mlx.go ---
+// Package mlx wraps the MLX C API.
+//
+// MLX keeps stream and backend state in thread-locals, so all calls into this
+// package must come from a single goroutine locked to its OS thread (see
+// mlx/mlxthread).
+package mlx
+
+//go:generate go run generator/main.go -output=. ./include/mlx/c/*.h
+
+// #cgo CXXFLAGS: -std=c++17
+// #cgo CPPFLAGS: -I${SRCDIR}/include
+// #cgo LDFLAGS: -lstdc++
+// #cgo darwin LDFLAGS: -framework Foundation -framework Metal -framework Accelerate
+// #include "generated.h"
+// #include <string.h>
+//
+// static char _mlx_last_error[1024];
+//
+// static void _mlx_capture_error(const char* msg, void* data) {
+//     (void)data;
+//     strncpy(_mlx_last_error, msg, sizeof(_mlx_last_error) - 1);
+// }
+//
+// static void mlx_install_capture_handler(void) {
+//     if (mlx_set_error_handler_) {
+//         mlx_set_error_handler_(_mlx_capture_error, NULL, NULL);
+//     }
+// }
+//
+// static char* mlx_last_error(void) {
+//     return _mlx_last_error;
+// }
+import "C"
+
+import (
+	"errors"
+	"fmt"
+)
+
+func init() {
+	// Replace the default exit(-1) error handler with one that captures
+	// the error message so we can surface it in Go.
+	C.mlx_install_capture_handler()
+}
+
+var errBuf = C.mlx_last_error()
+
+// lastError consumes the captured MLX error, or returns nil when none is
+// pending.
+func lastError() error {
+	if *errBuf == 0 {
+		return nil
+	}
+	err := fmt.Errorf("mlx: %s", C.GoString(errBuf))
+	*errBuf = 0
+	return err
+}
+
+// mlxError returns the MLX error captured by the call that produced v. mlx-c
+// signals failure with a non-zero int status; a message next to a zero
+// status came from an earlier unchecked call.
+func mlxError[T comparable](v T) error {
+	var zero T
+	var failed, signaled bool
+	switch any(zero).(type) {
+	case C.int:
+		failed, signaled = v != zero, true
+	default:
+		// Only an int status signals failure. Handles, pointers, sizes, and
+		// dtypes are all valid at zero: a null handle is what the out-param
+		// constructors return, and an empty array has no data.
+	}
+	if *errBuf != 0 {
+		err := lastError()
+		if signaled && !failed {
+			return fmt.Errorf("mlx: unchecked error from an earlier call: %w", err)
+		}
+		return err
+	}
+	if failed {
+		return errors.New("mlx: call failed without an error message")
+	}
+	return nil
+}
+
+// mlxCheck panics on a failed call and otherwise passes its result through.
+// Most array operations cannot recover from a failed graph construction or
+// evaluation.
+func mlxCheck[T comparable](v T) T {
+	if err := mlxError(v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// Deferred frees go through these helpers: defer evaluates a call's
+// arguments immediately, so defer mlxCheck(C.mlx_..._free(v)) would
+// free v on the spot and defer only the check.
+func freeArray(a C.mlx_array)                { mlxCheck(C.mlx_array_free(a)) }
+func freeString(s C.mlx_string)              { mlxCheck(C.mlx_string_free(s)) }
+func freeVectorArray(v C.mlx_vector_array)   { mlxCheck(C.mlx_vector_array_free(v)) }
+func freeVectorString(v C.mlx_vector_string) { mlxCheck(C.mlx_vector_string_free(v)) }
+func freeClosure(c C.mlx_closure)            { mlxCheck(C.mlx_closure_free(c)) }
+func freeStream(s C.mlx_stream)              { mlxCheck(C.mlx_stream_free(s)) }
+func freeDevice(d C.mlx_device)              { mlxCheck(C.mlx_device_free(d)) }
+func freeDeviceInfo(i C.mlx_device_info)     { mlxCheck(C.mlx_device_info_free(i)) }
+
+func freeArrayMap(m C.mlx_map_string_to_array) {
+	mlxCheck(C.mlx_map_string_to_array_free(m))
+}
+
+func freeStringMap(m C.mlx_map_string_to_string) {
+	mlxCheck(C.mlx_map_string_to_string_free(m))
+}
+
+func freeArrayMapIterator(it C.mlx_map_string_to_array_iterator) {
+	mlxCheck(C.mlx_map_string_to_array_iterator_free(it))
+}
+
+// Version returns the MLX core library version string.
+func Version() string {
+	str := mlxCheck(C.mlx_string_new())
+	mlxCheck(C.mlx_version(&str))
+	defer freeString(str)
+	return C.GoString(mlxCheck(C.mlx_string_data(str)))
+}
+
+func doEval(outputs []*Array, async bool) {
+	if len(outputs) == 0 {
+		return
+	}
+
+	vector := mlxCheck(C.mlx_vector_array_new())
+	defer freeVectorArray(vector)
+
+	for _, output := range outputs {
+		if output != nil {
+			mlxCheck(C.mlx_vector_array_append_value(vector, output.ctx))
+		}
+	}
+
+	if async {
+		mlxCheck(C.mlx_async_eval(vector))
+	} else {
+		mlxCheck(C.mlx_eval(vector))
+	}
+}
+
+func AsyncEval(outputs ...*Array) {
+	doEval(outputs, true)
+}
+
+func Eval(outputs ...*Array) {
+	doEval(outputs, false)
+}
+
+// MetalIsAvailable returns true if a Metal GPU is available.
+func MetalIsAvailable() bool {
+	var available C._Bool
+	mlxCheck(C.mlx_metal_is_available(&available))
+	return bool(available)
+}
+
+// CUDAIsAvailable returns true if a CUDA GPU is available.
+func CUDAIsAvailable() bool {
+	var available C._Bool
+	mlxCheck(C.mlx_cuda_is_available(&available))
+	return bool(available)
+}
+
+
+
+--- File: mlx/ops.go ---
+package mlx
+
+// #include "generated.h"
+import "C"
+
+import (
+	"unsafe"
+)
+
+func (t *Array) Abs() *Array {
+	out := New("ABS")
+	mlxCheck(C.mlx_abs(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Add(other *Array) *Array {
+	out := New("ADD")
+	mlxCheck(C.mlx_add(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Addmm(a, b *Array, alpha, beta float32) *Array {
+	out := New("ADDMM")
+	mlxCheck(C.mlx_addmm(&out.ctx, t.ctx, a.ctx, b.ctx, C.float(alpha), C.float(beta), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Argmax(axis int, keepDims bool) *Array {
+	out := New("ARGMAX")
+	mlxCheck(C.mlx_argmax_axis(&out.ctx, t.ctx, C.int(axis), C.bool(keepDims), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) ArgpartitionAxis(kth int, axis int) *Array {
+	out := New("ARGPARTITION")
+	mlxCheck(C.mlx_argpartition_axis(&out.ctx, t.ctx, C.int(kth), C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) ArgsortAxis(axis int) *Array {
+	out := New("ARGSORT_AXIS")
+	mlxCheck(C.mlx_argsort_axis(&out.ctx, t.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) AsType(dtype DType) *Array {
+	out := New("AS_TYPE")
+	mlxCheck(C.mlx_astype(&out.ctx, t.ctx, C.mlx_dtype(dtype), DefaultStream().ctx))
+	return out
+}
+
+// View reinterprets the array's storage as dtype without converting the values.
+func (t *Array) View(dtype DType) *Array {
+	out := New("VIEW")
+	mlxCheck(C.mlx_view(&out.ctx, t.ctx, C.mlx_dtype(dtype), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) BitwiseXor(other *Array) *Array {
+	out := New("BITWISE_XOR")
+	mlxCheck(C.mlx_bitwise_xor(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) AsStrided(shape []int, strides []int, offset int) *Array {
+	cShape := make([]C.int, len(shape))
+	for i, s := range shape {
+		cShape[i] = C.int(s)
+	}
+
+	cStrides := make([]C.int64_t, len(strides))
+	for i, s := range strides {
+		cStrides[i] = C.int64_t(s)
+	}
+
+	out := New("AS_STRIDED")
+	mlxCheck(C.mlx_as_strided(
+		&out.ctx, t.ctx,
+		unsafe.SliceData(cShape), C.size_t(len(shape)),
+		unsafe.SliceData(cStrides), C.size_t(len(strides)),
+		C.size_t(offset),
+		DefaultStream().ctx,
+	))
+	return out
+}
+
+func (t *Array) BitwiseAnd(other *Array) *Array {
+	out := New("BITWISE_AND")
+	mlxCheck(C.mlx_bitwise_and(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Concatenate(axis int, others ...*Array) *Array {
+	if len(others) == 0 {
+		return t.Clone()
+	}
+
+	vector := mlxCheck(C.mlx_vector_array_new())
+	defer freeVectorArray(vector)
+
+	s := append([]*Array{t}, others...)
+	for _, other := range s {
+		mlxCheck(C.mlx_vector_array_append_value(vector, other.ctx))
+	}
+
+	out := New("CONCATENATE")
+	mlxCheck(C.mlx_concatenate_axis(&out.ctx, vector, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Cumsum(axis int, reverse, inclusive bool) *Array {
+	out := New("CUMSUM")
+	optDtype := C.mlx_optional_dtype{has_value: false}
+	mlxCheck(C.mlx_cumsum_axis(&out.ctx, t.ctx, C.int(axis), C.bool(reverse), C.bool(inclusive), optDtype, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Divide(other *Array) *Array {
+	out := New("DIVIDE")
+	mlxCheck(C.mlx_divide(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) ExpandDims(axis int) *Array {
+	out := New("EXPAND_DIMS")
+	mlxCheck(C.mlx_expand_dims(&out.ctx, t.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Flatten(startAxis, endAxis int) *Array {
+	out := New("FLATTEN")
+	mlxCheck(C.mlx_flatten(&out.ctx, t.ctx, C.int(startAxis), C.int(endAxis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) FloorDivide(other *Array) *Array {
+	out := New("FLOOR_DIVIDE")
+	mlxCheck(C.mlx_floor_divide(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) GatherMM(other, lhs, rhs *Array, sorted bool) *Array {
+	if lhs == nil {
+		lhs = New("")
+	}
+	if rhs == nil {
+		rhs = New("")
+	}
+	out := New("GATHER_MM")
+	mlxCheck(C.mlx_gather_mm(&out.ctx, t.ctx, other.ctx, lhs.ctx, rhs.ctx, C.bool(sorted), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) LogsumexpAxis(axis int, keepDims bool) *Array {
+	out := New("LOGSUMEXP_AXIS")
+	mlxCheck(C.mlx_logsumexp_axis(&out.ctx, t.ctx, C.int(axis), C.bool(keepDims), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Equal(other *Array) *Array {
+	out := New("EQUAL")
+	mlxCheck(C.mlx_equal(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Greater(other *Array) *Array {
+	out := New("GREATER")
+	mlxCheck(C.mlx_greater(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Less(other *Array) *Array {
+	out := New("LESS")
+	mlxCheck(C.mlx_less(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) LessEqual(other *Array) *Array {
+	out := New("LESS_EQUAL")
+	mlxCheck(C.mlx_less_equal(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) MaxAxis(axis int, keepDims bool) *Array {
+	out := New("MAX_AXIS")
+	mlxCheck(C.mlx_max_axis(&out.ctx, t.ctx, C.int(axis), C.bool(keepDims), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Matmul(other *Array) *Array {
+	out := New("MATMUL")
+	mlxCheck(C.mlx_matmul(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Multiply(other *Array) *Array {
+	out := New("MULTIPLY")
+	mlxCheck(C.mlx_multiply(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Negative() *Array {
+	out := New("NEGATIVE")
+	mlxCheck(C.mlx_negative(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Power(exponent *Array) *Array {
+	out := New("POWER")
+	mlxCheck(C.mlx_power(&out.ctx, t.ctx, exponent.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) PutAlongAxis(indices, values *Array, axis int) *Array {
+	out := New("PUT_ALONG_AXIS")
+	mlxCheck(C.mlx_put_along_axis(&out.ctx, t.ctx, indices.ctx, values.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) ScatterAddAxis(indices, values *Array, axis int) *Array {
+	out := New("SCATTER_ADD_AXIS")
+	mlxCheck(C.mlx_scatter_add_axis(&out.ctx, t.ctx, indices.ctx, values.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Reshape(axes ...int) *Array {
+	cAxes := make([]C.int, len(axes))
+	for i := range axes {
+		cAxes[i] = C.int(axes[i])
+	}
+
+	out := New("RESHAPE")
+	mlxCheck(C.mlx_reshape(&out.ctx, t.ctx, unsafe.SliceData(cAxes), C.size_t(len(cAxes)), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) RightShift(other *Array) *Array {
+	out := New("RIGHT_SHIFT")
+	mlxCheck(C.mlx_right_shift(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Remainder(other *Array) *Array {
+	out := New("REMAINDER")
+	mlxCheck(C.mlx_remainder(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Sigmoid() *Array {
+	out := New("SIGMOID")
+	mlxCheck(C.mlx_sigmoid(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Sign() *Array {
+	out := New("SIGN")
+	mlxCheck(C.mlx_sign(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Sqrt() *Array {
+	out := New("SQRT")
+	mlxCheck(C.mlx_sqrt(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Squeeze(axis int) *Array {
+	out := New("SQUEEZE")
+	mlxCheck(C.mlx_squeeze_axis(&out.ctx, t.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) StackAxis(axis int, others ...*Array) *Array {
+	vectorData := make([]C.mlx_array, len(others)+1)
+	vectorData[0] = t.ctx
+	for i := range others {
+		vectorData[i+1] = others[i].ctx
+	}
+
+	vector := mlxCheck(C.mlx_vector_array_new_data(unsafe.SliceData(vectorData), C.size_t(len(vectorData))))
+	defer freeVectorArray(vector)
+
+	out := New("STACK_AXIS")
+	mlxCheck(C.mlx_stack_axis(&out.ctx, vector, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Subtract(other *Array) *Array {
+	out := New("SUBTRACT")
+	mlxCheck(C.mlx_subtract(&out.ctx, t.ctx, other.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) SumAxis(axis int, keepDims bool) *Array {
+	out := New("SUM_AXIS")
+	mlxCheck(C.mlx_sum_axis(&out.ctx, t.ctx, C.int(axis), C.bool(keepDims), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) TakeAxis(indices *Array, axis int) *Array {
+	out := New("TAKE_AXIS")
+	mlxCheck(C.mlx_take_axis(&out.ctx, t.ctx, indices.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) TakeAlongAxis(indices *Array, axis int) *Array {
+	out := New("TAKE_ALONG_AXIS")
+	mlxCheck(C.mlx_take_along_axis(&out.ctx, t.ctx, indices.ctx, C.int(axis), DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Tanh() *Array {
+	out := New("TANH")
+	mlxCheck(C.mlx_tanh(&out.ctx, t.ctx, DefaultStream().ctx))
+	return out
+}
+
+func (t *Array) Transpose(axes ...int) *Array {
+	cAxes := make([]C.int, len(axes))
+	for i, axis := range axes {
+		cAxes[i] = C.int(axis)
+	}
+
+	out := New("TRANSPOSE")
+	mlxCheck(C.mlx_transpose_axes(&out.ctx, t.ctx, unsafe.SliceData(cAxes), C.size_t(len(cAxes)), DefaultStream().ctx))
+	return out
+}
+
+func Zeros(dtype DType, shape ...int) *Array {
+	cAxes := make([]C.int, len(shape))
+	for i := range shape {
+		cAxes[i] = C.int(shape[i])
+	}
+
+	t := New("ZEROS")
+	mlxCheck(C.mlx_zeros(&t.ctx, unsafe.SliceData(cAxes), C.size_t(len(cAxes)), C.mlx_dtype(dtype), DefaultStream().ctx))
+	return t
+}
+
+
+
+--- File: MLX_VERSION ---
+6a4891e5bc7e26dbe992a552eeffc9f0e397e5e3
+
+
+
+--- File: SECURITY.md ---
+# Security
+
+The Ollama maintainer team takes security seriously and will actively work to resolve security issues.
+
+## Reporting a vulnerability
+
+If you discover a security vulnerability, please do not open a public issue. Instead, please create a vulnerability report on [Github advisories](https://github.com/ollama/ollama/security/advisories/new). We ask that you give us sufficient time to investigate and address the vulnerability before disclosing it publicly.
+
+Please include the following details in your report:
+- A description of the vulnerability
+- Steps to reproduce the issue
+- Your assessment of the potential impact
+- Any possible mitigations
+
+## Security best practices
+
+While the maintainer team does its best to secure Ollama, users are encouraged to implement their own security best practices, such as:
+
+- Regularly updating to the latest version of Ollama
+- Securing access to hosted instances of Ollama
+- Monitoring systems for unusual activity
+
+## Contact
+
+For any other questions or concerns related to security, please contact us at hello@ollama.com
+
+
+
+--- File: llm/gbnf.go ---
+package llm
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"unicode"
+)
+
+// thinkingGrammar returns a grammar that leaves the text before any of the
+// closings unconstrained, then constrains what follows the first complete
+// closing to the root of the format grammar. The response may end before any
+// closing. A closing that is a prefix of another ends the thinking as soon
+// as it is complete.
+func thinkingGrammar(closings []string, format string) string {
+	// The rules added here take a prefix no rule of the format grammar starts
+	// with.
+	prefix := "ollama-"
+	for grammarHasRulePrefix(format, prefix) {
+		prefix += "ollama-"
+	}
+	thinking, formatted := prefix+"thinking-", prefix+"format"
+
+	a := newClosingAutomaton(closings)
+	var b strings.Builder
+	fmt.Fprintf(&b, "root ::= %s0\n", thinking)
+	for state := range a.states {
+		fmt.Fprintf(&b, "%s%d ::=", thinking, state)
+		var matching, terminal []rune
+		next := map[int][]rune{}
+		for _, r := range a.alphabet {
+			to, done := a.next(state, r)
+			if done {
+				terminal = append(terminal, r)
+			} else if to != 0 {
+				next[to] = append(next[to], r)
+			}
+			if done || to != 0 {
+				matching = append(matching, r)
+			}
+		}
+		// Any other character restarts the search from the empty prefix.
+		fmt.Fprintf(&b, " | %s %s0", gbnfCharClass(matching, true), thinking)
+		for to := range a.states {
+			if rs := next[to]; len(rs) > 0 {
+				fmt.Fprintf(&b, " | %s %s%d", gbnfCharClass(rs, false), thinking, to)
+			}
+		}
+		if len(terminal) > 0 {
+			fmt.Fprintf(&b, " | %s %s", gbnfCharClass(terminal, false), formatted)
+		}
+		b.WriteByte('\n')
+	}
+	b.WriteString(renameGrammarRule(format, "root", formatted))
+	return b.String()
+}
+
+// closingAutomaton is the Aho-Corasick automaton over the closings: each
+// state is a proper prefix of a closing, state 0 the empty one.
+type closingAutomaton struct {
+	closings []string
+	states   []string
+	index    map[string]int
+	alphabet []rune
+}
+
+func newClosingAutomaton(closings []string) *closingAutomaton {
+	a := &closingAutomaton{closings: closings, index: map[string]int{}}
+	add := func(prefix string) {
+		if _, ok := a.index[prefix]; !ok {
+			a.index[prefix] = len(a.states)
+			a.states = append(a.states, prefix)
+		}
+	}
+	add("")
+	for _, closing := range closings {
+		for i := range closing {
+			add(closing[:i])
+		}
+		for _, r := range closing {
+			if !slices.Contains(a.alphabet, r) {
+				a.alphabet = append(a.alphabet, r)
+			}
+		}
+	}
+	slices.Sort(a.alphabet)
+	return a
+}
+
+// next returns the state after reading r in state, or done when the text
+// read so far ends with a closing.
+func (a *closingAutomaton) next(state int, r rune) (to int, done bool) {
+	s := a.states[state] + string(r)
+	for _, closing := range a.closings {
+		if strings.HasSuffix(s, closing) {
+			return 0, true
+		}
+	}
+	for i := range s {
+		if to, ok := a.index[s[i:]]; ok {
+			return to, false
+		}
+	}
+	return 0, false
+}
+
+func gbnfCharClass(rs []rune, negate bool) string {
+	var b strings.Builder
+	b.WriteByte('[')
+	if negate {
+		b.WriteByte('^')
+	}
+	for _, r := range rs {
+		switch {
+		case r > unicode.MaxASCII || !unicode.IsPrint(r) || strings.ContainsRune(`]\^-`, r):
+			fmt.Fprintf(&b, `\U%08X`, r)
+		default:
+			b.WriteRune(r)
+		}
+	}
+	b.WriteByte(']')
+	return b.String()
+}
+
+func renameGrammarRule(grammar, from, to string) string {
+	var b strings.Builder
+	scanGrammar(grammar, func(text string, name bool) {
+		if name && text == from {
+			text = to
+		}
+		b.WriteString(text)
+	})
+	return b.String()
+}
+
+func grammarHasRulePrefix(grammar, prefix string) bool {
+	found := false
+	scanGrammar(grammar, func(text string, name bool) {
+		found = found || name && strings.HasPrefix(text, prefix)
+	})
+	return found
+}
+
+// scanGrammar splits a grammar into rule names and everything else. Comments,
+// quoted strings and character classes are passed whole, so a word inside
+// them is never taken for a name.
+func scanGrammar(grammar string, fn func(text string, name bool)) {
+	isName := func(c byte) bool {
+		return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_'
+	}
+	for i := 0; i < len(grammar); {
+		start := i
+		switch c := grammar[i]; {
+		case c == '#':
+			for i < len(grammar) && grammar[i] != '\n' {
+				i++
+			}
+		case c == '"' || c == '[':
+			end := byte('"')
+			if c == '[' {
+				end = ']'
+			}
+			for i++; i < len(grammar) && grammar[i] != end; i++ {
+				if grammar[i] == '\\' {
+					i++
+				}
+			}
+			i = min(i+1, len(grammar))
+		case isName(c):
+			for i < len(grammar) && isName(grammar[i]) {
+				i++
+			}
+			fn(grammar[start:i], true)
+			continue
+		default:
+			i++
+		}
+		fn(grammar[start:i], false)
+	}
+}
+
+
+
+--- File: mlx/cuda.go ---
+package mlx
+
+// #include "generated.h"
+// #include <stdlib.h>
+import "C"
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"unsafe"
+)
+
+type cudaCompilationTarget struct {
+	virtual    bool
+	capability int
+	qualifier  byte
+}
+
+// cudaFamilyCompatibility follows NVIDIA's family-specific compiler target
+// compatibility table.
+var cudaFamilyCompatibility = map[int][]int{
+	100: {100, 103, 107},
+	103: {103, 107},
+	107: {107},
+	110: {110},
+	120: {120, 121},
+	121: {121},
+}
+
+func parseCUDADeviceArchitecture(architecture string) (int, error) {
+	value, ok := strings.CutPrefix(architecture, "sm_")
+	if !ok {
+		return 0, fmt.Errorf("invalid CUDA device architecture %q", architecture)
+	}
+
+	capability, err := strconv.Atoi(value)
+	if err != nil || capability < 10 {
+		return 0, fmt.Errorf("invalid CUDA device architecture %q", architecture)
+	}
+	return capability, nil
+}
+
+func parseCUDACompilationTarget(value string) (cudaCompilationTarget, error) {
+	target := cudaCompilationTarget{}
+	architecture, ok := strings.CutPrefix(value, "sm_")
+	if !ok {
+		architecture, ok = strings.CutPrefix(value, "compute_")
+		target.virtual = ok
+	}
+	if !ok {
+		return target, fmt.Errorf("invalid CUDA compilation target %q", value)
+	}
+
+	if strings.HasSuffix(architecture, "a") || strings.HasSuffix(architecture, "f") {
+		target.qualifier = architecture[len(architecture)-1]
+		architecture = architecture[:len(architecture)-1]
+	}
+
+	capability, err := strconv.Atoi(architecture)
+	if err != nil || capability < 10 {
+		return target, fmt.Errorf("invalid CUDA compilation target %q", value)
+	}
+	target.capability = capability
+	return target, nil
+}
+
+func (target cudaCompilationTarget) supports(capability int) (bool, error) {
+	switch target.qualifier {
+	case 'a':
+		return target.capability == capability, nil
+	case 'f':
+		if target.capability == capability {
+			return true, nil
+		}
+		family, ok := cudaFamilyCompatibility[target.capability]
+		if !ok {
+			return false, fmt.Errorf("unknown CUDA family-specific target %d", target.capability)
+		}
+		return slices.Contains(family, capability), nil
+	}
+
+	if target.virtual {
+		return capability >= target.capability, nil
+	}
+	return capability/10 == target.capability/10 && capability >= target.capability, nil
+}
+
+func cudaArchitectureSupported(architecture string, compilationTargets []string) (bool, error) {
+	capability, err := parseCUDADeviceArchitecture(architecture)
+	if err != nil {
+		return false, err
+	}
+
+	targets := make([]cudaCompilationTarget, 0, len(compilationTargets))
+	for _, value := range compilationTargets {
+		target, err := parseCUDACompilationTarget(value)
+		if err != nil {
+			return false, err
+		}
+		targets = append(targets, target)
+	}
+
+	var familyErr error
+	for _, target := range targets {
+		supported, err := target.supports(capability)
+		if err != nil {
+			familyErr = err
+			continue
+		}
+		if supported {
+			return true, nil
+		}
+	}
+	return false, familyErr
+}
+
+func cudaCompilationTargets() ([]string, error) {
+	targets := mlxCheck(C.mlx_vector_string_new())
+	defer freeVectorString(targets)
+	if err := mlxError(C.mlx_cuda_get_arch_list(&targets)); err != nil {
+		return nil, err
+	}
+
+	result := make([]string, int(mlxCheck(C.mlx_vector_string_size(targets))))
+	for i := range result {
+		var value *C.char
+		if err := mlxError(C.mlx_vector_string_get(&value, targets, C.size_t(i))); err != nil {
+			return nil, err
+		}
+		result[i] = C.GoString(value)
+	}
+	return result, nil
+}
+
+func deviceInfoString(info C.mlx_device_info, key string) (string, error) {
+	cKey := C.CString(key)
+	defer C.free(unsafe.Pointer(cKey))
+
+	var exists C.bool
+	if err := mlxError(C.mlx_device_info_has_key(&exists, info, cKey)); err != nil {
+		return "", err
+	}
+	if !bool(exists) {
+		return "", fmt.Errorf("MLX device info does not contain %q", key)
+	}
+
+	var value *C.char
+	if err := mlxError(C.mlx_device_info_get_string(&value, info, cKey)); err != nil {
+		return "", err
+	}
+	return C.GoString(value), nil
+}
+
+// CheckCUDADeviceSupport verifies that this MLX build contains code compatible
+// with the first CUDA device.
+func CheckCUDADeviceSupport() error {
+	device := mlxCheck(C.mlx_device_new_type(C.MLX_GPU, 0))
+	defer freeDevice(device)
+
+	info := mlxCheck(C.mlx_device_info_new())
+	defer freeDeviceInfo(info)
+	if err := mlxError(C.mlx_device_info_get(&info, device)); err != nil {
+		return fmt.Errorf("get CUDA device info: %w", err)
+	}
+
+	architecture, err := deviceInfoString(info, "architecture")
+	if err != nil {
+		return err
+	}
+	targets, err := cudaCompilationTargets()
+	if err != nil {
+		return fmt.Errorf("get MLX CUDA compilation targets: %w", err)
+	}
+	if len(targets) == 0 {
+		return fmt.Errorf("MLX CUDA build reported no compilation targets")
+	}
+
+	supported, err := cudaArchitectureSupported(architecture, targets)
+	if err != nil {
+		return err
+	}
+	if !supported {
+		return fmt.Errorf(
+			"CUDA device %s is not supported by this MLX build (compilation targets: %s)",
+			architecture,
+			strings.Join(targets, ", "),
+		)
+	}
+	return nil
+}
+
+
+
+--- File: mlx/fast.go ---
+package mlx
+
+// #include "generated.h"
+import "C"
+
+import (
+	"unsafe"
+)
+
+// FastSDPANoWindow disables sliding-window restriction for SDPA - each
+// query attends to the full key context.
+const FastSDPANoWindow = -1
+
+func FastScaledDotProductAttention(q, k, v *Array, scale float32, windowSize int, mode string, mask *Array) *Array {
+	return FastScaledDotProductAttentionWithSinks(q, k, v, scale, windowSize, mode, mask, nil)
+}
+
+// FastScaledDotProductAttentionWithSinks adds one learned softmax denominator
+// term per query head. A sink has no corresponding value vector.
+//
+// windowSize restricts each query to the most recent windowSize keys
+// (sliding window attention); pass FastSDPANoWindow for full context.
+func FastScaledDotProductAttentionWithSinks(q, k, v *Array, scale float32, windowSize int, mode string, mask, sinks *Array) *Array {
+	cMode := C.CString(mode)
+	defer C.free(unsafe.Pointer(cMode))
+
+	var maskCtx C.mlx_array
+	if mask != nil {
+		maskCtx = mask.ctx
+	} else {
+		empty := New("")
+		maskCtx = empty.ctx
+	}
+	var sinksCtx C.mlx_array
+	if sinks != nil {
+		sinksCtx = sinks.ctx
+	} else {
+		empty := New("")
+		sinksCtx = empty.ctx
+	}
+
+	out := New("FAST_SDPA")
+	mlxCheck(C.mlx_fast_scaled_dot_product_attention(&out.ctx, q.ctx, k.ctx, v.ctx, C.float(scale), C.int(windowSize), cMode, maskCtx, sinksCtx, C.bool(false), DefaultStream().ctx))
+	return out
+}
+
+type LayerNorm struct {
+	Weight *Array `weight:"weight"`
+	Bias   *Array `weight:"bias"`
+}
+
+// fastGatedDeltaUpdate applies MLX's gated-delta recurrence and returns its
+// per-token outputs and final float32 state. state and mask may be nil.
+func fastGatedDeltaUpdate(q, k, v, gates, beta, state, mask *Array) (y, nextState *Array) {
+	outVec := mlxCheck(C.mlx_vector_array_new())
+	defer freeVectorArray(outVec)
+
+	var stateCtx, maskCtx C.mlx_array
+	if state != nil {
+		stateCtx = state.ctx
+	}
+	if mask != nil {
+		maskCtx = mask.ctx
+	}
+
+	mlxCheck(C.mlx_fast_gated_delta_update(
+		&outVec,
+		q.ctx,
+		k.ctx,
+		v.ctx,
+		gates.ctx,
+		beta.ctx,
+		stateCtx,
+		maskCtx,
+		DefaultStream().ctx))
+
+	y = New("FAST_GATED_DELTA_Y")
+	nextState = New("FAST_GATED_DELTA_STATE")
+	mlxCheck(C.mlx_vector_array_get(&y.ctx, outVec, C.size_t(0)))
+	mlxCheck(C.mlx_vector_array_get(&nextState.ctx, outVec, C.size_t(1)))
+	return y, nextState
+}
+
+func (r *LayerNorm) Forward(x *Array, eps float32) *Array {
+	out := New("FAST_LAYERNORM")
+	mlxCheck(C.mlx_fast_layer_norm(&out.ctx, x.ctx, r.Weight.ctx, r.Bias.ctx, C.float(eps), DefaultStream().ctx))
+	return out
+}
+
+type RMSNorm struct {
+	Weight *Array `weight:"weight"`
+}
+
+func (r *RMSNorm) Forward(x *Array, eps float32) *Array {
+	out := New("FAST_RMSNORM")
+	mlxCheck(C.mlx_fast_rms_norm(&out.ctx, x.ctx, r.Weight.ctx, C.float(eps), DefaultStream().ctx))
+	return out
+}
+
+
+
+--- File: mlx/path.go ---
+package mlx
+
+import (
+	"debug/elf"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+// LibraryPathsForLoadedLibrary returns the runtime library search paths needed
+// for the selected MLX dynamic library.
+func LibraryPathsForLoadedLibrary(libraryPath string) []string {
+	return libraryPathsForLibrary(libraryPath)
+}
+
+// CUDAToolkitDirForLoadedLibrary returns the selected MLX CUDA variant
+// directory when it carries bundled CUDA headers for MLX JIT compilation.
+func CUDAToolkitDirForLoadedLibrary(libraryPath string) (string, bool) {
+	return cudaToolkitDirForLibrary(libraryPath)
+}
+
+func libraryPathsForLibrary(libraryPath string) []string {
+	var paths []string
+	seen := map[string]bool{}
+	add := func(path string) {
+		if path == "" {
+			return
+		}
+		path = filepath.Clean(path)
+		if !seen[path] {
+			seen[path] = true
+			paths = append(paths, path)
+		}
+	}
+
+	dir := filepath.Dir(libraryPath)
+	add(dir)
+	if strings.HasPrefix(filepath.Base(dir), "mlx_") {
+		if depDir, ok := dependencyDir(dir); ok {
+			add(depDir)
+		}
+	}
+
+	return paths
+}
+
+// dependencyDir maps an MLX CUDA variant directory to its shared dependency
+// directory. Variants like mlx_cuda_v12 automatically use cuda_v12 when
+// present; non-CUDA variants do not have a sibling dependency payload.
+func dependencyDir(mlxDir string) (string, bool) {
+	name := filepath.Base(mlxDir)
+	cudaName, ok := strings.CutPrefix(name, "mlx_cuda_")
+	if !ok || cudaName == "" {
+		return "", false
+	}
+	depName := "cuda_" + cudaName
+
+	depDir := filepath.Join(filepath.Dir(mlxDir), depName)
+	if !dirExists(depDir) {
+		return "", false
+	}
+	return depDir, true
+}
+
+// sharedDependencies lists, dependencies first, the libraries in depDir that
+// lib needs, directly or through the libraries beside it.
+func sharedDependencies(lib, depDir string) []string {
+	mlxDir := filepath.Dir(lib)
+	var order []string
+	seen := map[string]bool{}
+	var visit func(path string)
+	visit = func(path string) {
+		for _, name := range neededLibraries(path) {
+			// A soname has no directory part; anything else is not ours to load.
+			if seen[name] || strings.ContainsRune(name, '/') {
+				continue
+			}
+			seen[name] = true
+			if local := filepath.Join(mlxDir, name); fileExists(local) {
+				visit(local)
+			} else if dep := filepath.Join(depDir, name); fileExists(dep) {
+				visit(dep)
+				order = append(order, dep)
+			}
+		}
+	}
+	visit(lib)
+	return order
+}
+
+// neededLibraries returns an ELF file's DT_NEEDED sonames, or nil if path is
+// not an ELF file.
+func neededLibraries(path string) []string {
+	f, err := elf.Open(path)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	libs, _ := f.ImportedLibraries()
+	return libs
+}
+
+func cudaToolkitDirForLibrary(libraryPath string) (string, bool) {
+	return cudaToolkitDirForMLXDir(filepath.Dir(libraryPath))
+}
+
+func cudaToolkitDirForMLXDir(mlxDir string) (string, bool) {
+	if !strings.HasPrefix(filepath.Base(mlxDir), "mlx_cuda_") {
+		return "", false
+	}
+	if !dirExists(filepath.Join(mlxDir, "include")) {
+		return "", false
+	}
+	return filepath.Clean(mlxDir), true
+}
+
+func dirExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
+func fileExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular()
+}
+
+
+
+--- File: mlx/topk.go ---
+package mlx
+
+// topKChunk fits in one block of MLX's GPU sort; longer rows take a
+// multi-pass merge sort.
+const topKChunk = 2048
+
+// TopKIndices returns the int32 indices of the k largest values along the last
+// axis, in argpartition's order. Argpartition sorts the whole row, so long rows
+// are sorted in chunks and only each chunk's top k is sorted again.
+func TopKIndices(a *Array, k int) *Array {
+	dims := a.Dims()
+	n := dims[len(dims)-1]
+	if k >= topKChunk || n <= topKChunk {
+		return topKSorted(a, k)
+	}
+
+	rows := a.Size() / n
+	x := a.Reshape(rows, n)
+	chunks := n / topKChunk
+	split := chunks * topKChunk
+
+	local := topKSorted(x.Slice(Slice(), Slice(0, split)).Reshape(rows, chunks, topKChunk), k)
+	offsets := Arange(0, float64(split), topKChunk, DTypeInt32).Reshape(1, chunks, 1)
+	candidates := local.Add(offsets).Reshape(rows, chunks*k)
+	if split < n {
+		tail := Arange(float64(split), float64(n), 1, DTypeInt32).Reshape(1, n-split)
+		candidates = Concatenate([]*Array{candidates, BroadcastTo(tail, int32(rows), int32(n-split))}, -1)
+	}
+
+	best := topKSorted(x.TakeAlongAxis(candidates, -1), k)
+	return candidates.TakeAlongAxis(best, -1).Reshape(append(dims[:len(dims)-1:len(dims)-1], k)...)
+}
+
+// topKSorted is TopKIndices in a single sort.
+func topKSorted(a *Array, k int) *Array {
+	slices := make([]slice, a.NumDims())
+	for i := range slices {
+		slices[i] = Slice()
+	}
+	slices[len(slices)-1] = Slice(0, k)
+	return a.Negative().ArgpartitionAxis(k-1, -1).Slice(slices...).AsType(DTypeInt32)
+}
+
+
+
+--- File: api/types.go ---
+package api
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"iter"
+	"log/slog"
+	"maps"
+	"math"
+	"os"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/ollama/ollama/envconfig"
+	"github.com/ollama/ollama/internal/orderedmap"
+	"github.com/ollama/ollama/types/model"
+)
+
+// StatusError is an error with an HTTP status code and message.
+type StatusError struct {
+	StatusCode   int
+	Status       string
+	ErrorMessage string `json:"error"`
+}
+
+func (e StatusError) Error() string {
+	switch {
+	case e.Status != "" && e.ErrorMessage != "":
+		return fmt.Sprintf("%s: %s", e.Status, e.ErrorMessage)
+	case e.Status != "":
+		return e.Status
+	case e.ErrorMessage != "":
+		return e.ErrorMessage
+	default:
+		// this should not happen
+		return "something went wrong, please see the ollama server logs for details"
+	}
+}
+
+type AuthorizationError struct {
+	StatusCode int
+	Status     string
+	SigninURL  string `json:"signin_url"`
+}
+
+func (e AuthorizationError) Error() string {
+	if e.Status != "" {
+		return e.Status
+	}
+	return "something went wrong, please see the ollama server logs for details"
+}
+
+// ImageData represents the raw binary data of an image file.
+type ImageData []byte
+
+// GenerateRequest describes a request sent by [Client.Generate]. While you
+// have to specify the Model and Prompt fields, all the other fields have
+// reasonable defaults for basic uses.
+type GenerateRequest struct {
+	// Model is the model name; it should be a name familiar to Ollama from
+	// the library at https://ollama.com/library
+	Model string `json:"model"`
+
+	// Runner selects a runner variant from a manifest list.
+	Runner string `json:"runner,omitempty"`
+
+	// Prompt is the textual prompt to send to the model.
+	Prompt string `json:"prompt"`
+
+	// Suffix is the text that comes after the inserted text.
+	Suffix string `json:"suffix"`
+
+	// System overrides the model's default system message/prompt.
+	System string `json:"system"`
+
+	// Template overrides the model's default prompt template.
+	Template string `json:"template"`
+
+	// Context is the context parameter returned from a previous call to
+	// [Client.Generate]. It can be used to keep a short conversational memory.
+	Context []int `json:"context,omitempty"`
+
+	// Stream specifies whether the response is streaming; it is true by default.
+	Stream *bool `json:"stream,omitempty"`
+
+	// Raw set to true means that no formatting will be applied to the prompt.
+	Raw bool `json:"raw,omitempty"`
+
+	// Format specifies the format to return a response in.
+	Format json.RawMessage `json:"format,omitempty"`
+
+	// KeepAlive controls how long the model will stay loaded in memory following
+	// this request.
+	KeepAlive *Duration `json:"keep_alive,omitempty"`
+
+	// Images is an optional list of raw image bytes accompanying this
+	// request, for multimodal models.
+	Images []ImageData `json:"images,omitempty"`
+
+	// Options lists model-specific options. For example, temperature can be
+	// set through this field, if the model supports it.
+	Options map[string]any `json:"options"`
+
+	// Think controls whether thinking/reasoning models will think before
+	// responding. Can be a boolean (true/false) or a model-defined thinking level.
+	// Needs to be a pointer so we can distinguish between false (request that
+	// thinking _not_ be used) and unset (use the old behavior
+	// before this option was introduced)
+	Think *ThinkValue `json:"think,omitempty"`
+
+	// Truncate is a boolean that, when set to true, truncates the chat history messages
+	// if the rendered prompt exceeds the context length limit.
+	Truncate *bool `json:"truncate,omitempty"`
+
+	// Shift is a boolean that, when set to true, shifts the chat history
+	// when hitting the context length limit instead of erroring.
+	Shift *bool `json:"shift,omitempty"`
+
+	// DebugRenderOnly is a debug option that, when set to true, returns the rendered
+	// template instead of calling the model.
+	DebugRenderOnly bool `json:"_debug_render_only,omitempty"`
+
+	// Logprobs specifies whether to return log probabilities of the output tokens.
+	Logprobs bool `json:"logprobs,omitempty"`
+
+	// TopLogprobs is the number of most likely tokens to return at each token position,
+	// each with an associated log probability. Only applies when Logprobs is true.
+	// Valid values are 0-20. Default is 0 (only return the selected token's logprob).
+	TopLogprobs int `json:"top_logprobs,omitempty"`
+}
+
+// ChatRequest describes a request sent by [Client.Chat].
+type ChatRequest struct {
+	// Model is the model name, as in [GenerateRequest].
+	Model string `json:"model"`
+
+	// Runner selects a runner variant from a manifest list.
+	Runner string `json:"runner,omitempty"`
+
+	// Messages is the messages of the chat - can be used to keep a chat memory.
+	Messages []Message `json:"messages"`
+
+	// Stream enables streaming of returned responses; true by default.
+	Stream *bool `json:"stream,omitempty"`
+
+	// Format is the format to return the response in (e.g. "json").
+	Format json.RawMessage `json:"format,omitempty"`
+
+	// KeepAlive controls how long the model will stay loaded into memory
+	// following the request.
+	KeepAlive *Duration `json:"keep_alive,omitempty"`
+
+	// Tools is an optional list of tools the model has access to.
+	Tools `json:"tools,omitempty"`
+
+	// Options lists model-specific options.
+	Options map[string]any `json:"options"`
+
+	// Think controls whether thinking/reasoning models will think before
+	// responding. Can be a boolean (true/false) or a model-defined thinking level.
+	Think *ThinkValue `json:"think,omitempty"`
+
+	// Truncate is a boolean that, when set to true, truncates the chat history messages
+	// if the rendered prompt exceeds the context length limit.
+	Truncate *bool `json:"truncate,omitempty"`
+
+	// Shift is a boolean that, when set to true, shifts the chat history
+	// when hitting the context length limit instead of erroring.
+	Shift *bool `json:"shift,omitempty"`
+
+	// DebugRenderOnly is a debug option that, when set to true, returns the rendered
+	// template instead of calling the model.
+	DebugRenderOnly bool `json:"_debug_render_only,omitempty"`
+
+	// Logprobs specifies whether to return log probabilities of the output tokens.
+	Logprobs bool `json:"logprobs,omitempty"`
+
+	// TopLogprobs is the number of most likely tokens to return at each token position,
+	// each with an associated log probability. Only applies when Logprobs is true.
+	// Valid values are 0-20. Default is 0 (only return the selected token's logprob).
+	TopLogprobs int `json:"top_logprobs,omitempty"`
+}
+
+type Tools []Tool
+
+func (t Tools) String() string {
+	bts, _ := json.Marshal(t)
+	return string(bts)
+}
+
+func (t Tool) String() string {
+	bts, _ := json.Marshal(t)
+	return string(bts)
+}
+
+// Message is a single message in a chat sequence. The message contains the
+// role ("system", "user", or "assistant"), the content and an optional list
+// of images.
+type Message struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+	// Thinking contains the text that was inside thinking tags in the
+	// original model output when ChatRequest.Think is enabled.
+	Thinking   string      `json:"thinking,omitempty"`
+	Images     []ImageData `json:"images,omitempty"`
+	ToolCalls  []ToolCall  `json:"tool_calls,omitempty"`
+	ToolName   string      `json:"tool_name,omitempty"`
+	ToolCallID string      `json:"tool_call_id,omitempty"`
+}
+
+func (m *Message) UnmarshalJSON(b []byte) error {
+	type Alias Message
+	var a Alias
+	if err := json.Unmarshal(b, &a); err != nil {
+		return err
+	}
+
+	*m = Message(a)
+	m.Role = strings.ToLower(m.Role)
+	return nil
+}
+
+type ToolCall struct {
+	ID       string           `json:"id,omitempty"`
+	Function ToolCallFunction `json:"function"`
+}
+
+type ToolCallFunction struct {
+	Index     int                       `json:"index"`
+	Name      string                    `json:"name"`
+	Arguments ToolCallFunctionArguments `json:"arguments"`
+}
+
+// ToolCallFunctionArguments holds tool call arguments in insertion order.
+type ToolCallFunctionArguments struct {
+	om *orderedmap.Map[string, any]
+}
+
+// NewToolCallFunctionArguments creates a new empty ToolCallFunctionArguments.
+func NewToolCallFunctionArguments() ToolCallFunctionArguments {
+	return ToolCallFunctionArguments{om: orderedmap.New[string, any]()}
+}
+
+// Get retrieves a value by key.
+func (t *ToolCallFunctionArguments) Get(key string) (any, bool) {
+	if t == nil || t.om == nil {
+		return nil, false
+	}
+	return t.om.Get(key)
+}
+
+// Set sets a key-value pair, preserving insertion order.
+func (t *ToolCallFunctionArguments) Set(key string, value any) {
+	if t == nil {
+		return
+	}
+	if t.om == nil {
+		t.om = orderedmap.New[string, any]()
+	}
+	t.om.Set(key, value)
+}
+
+// Len returns the number of arguments.
+func (t *ToolCallFunctionArguments) Len() int {
+	if t == nil || t.om == nil {
+		return 0
+	}
+	return t.om.Len()
+}
+
+// All returns an iterator over all key-value pairs in insertion order.
+func (t *ToolCallFunctionArguments) All() iter.Seq2[string, any] {
+	if t == nil || t.om == nil {
+		return func(yield func(string, any) bool) {}
+	}
+	return t.om.All()
+}
+
+// ToMap returns a regular map (order not preserved).
+func (t *ToolCallFunctionArguments) ToMap() map[string]any {
+	if t == nil || t.om == nil {
+		return nil
+	}
+	return t.om.ToMap()
+}
+
+func (t *ToolCallFunctionArguments) String() string {
+	if t == nil || t.om == nil {
+		return "{}"
+	}
+	bts, _ := json.Marshal(t.om)
+	return string(bts)
+}
+
+func (t *ToolCallFunctionArguments) UnmarshalJSON(data []byte) error {
+	t.om = orderedmap.New[string, any]()
+	return json.Unmarshal(data, t.om)
+}
+
+func (t ToolCallFunctionArguments) MarshalJSON() ([]byte, error) {
+	if t.om == nil {
+		return []byte("{}"), nil
+	}
+	return json.Marshal(t.om)
+}
+
+type Tool struct {
+	Type     string       `json:"type"`
+	Items    any          `json:"items,omitempty"`
+	Function ToolFunction `json:"function"`
+}
+
+// PropertyType can be either a string or an array of strings
+type PropertyType []string
+
+// UnmarshalJSON implements the json.Unmarshaler interface
+func (pt *PropertyType) UnmarshalJSON(data []byte) error {
+	// Try to unmarshal as a string first
+	var s string
+	if err := json.Unmarshal(data, &s); err == nil {
+		*pt = []string{s}
+		return nil
+	}
+
+	// If that fails, try to unmarshal as an array of strings
+	var a []string
+	if err := json.Unmarshal(data, &a); err != nil {
+		return err
+	}
+	*pt = a
+	return nil
+}
+
+// MarshalJSON implements the json.Marshaler interface
+func (pt PropertyType) MarshalJSON() ([]byte, error) {
+	if len(pt) == 1 {
+		// If there's only one type, marshal as a string
+		return json.Marshal(pt[0])
+	}
+	// Otherwise marshal as an array
+	return json.Marshal([]string(pt))
+}
+
+// String returns a string representation of the PropertyType
+func (pt PropertyType) String() string {
+	if len(pt) == 0 {
+		return ""
+	}
+	if len(pt) == 1 {
+		return pt[0]
+	}
+	return fmt.Sprintf("%v", []string(pt))
+}
+
+// ToolPropertiesMap holds tool properties in insertion order.
+type ToolPropertiesMap struct {
+	om *orderedmap.Map[string, ToolProperty]
+}
+
+// NewToolPropertiesMap creates a new empty ToolPropertiesMap.
+func NewToolPropertiesMap() *ToolPropertiesMap {
+	return &ToolPropertiesMap{om: orderedmap.New[string, ToolProperty]()}
+}
+
+// Get retrieves a property by name.
+func (t *ToolPropertiesMap) Get(key string) (ToolProperty, bool) {
+	if t == nil || t.om == nil {
+		return ToolProperty{}, false
+	}
+	return t.om.Get(key)
+}
+
+// Set sets a property, preserving insertion order.
+func (t *ToolPropertiesMap) Set(key string, value ToolProperty) {
+	if t == nil {
+		return
+	}
+	if t.om == nil {
+		t.om = orderedmap.New[string, ToolProperty]()
+	}
+	t.om.Set(key, value)
+}
+
+// Len returns the number of properties.
+func (t *ToolPropertiesMap) Len() int {
+	if t == nil || t.om == nil {
+		return 0
+	}
+	return t.om.Len()
+}
+
+// All returns an iterator over all properties in insertion order.
+func (t *ToolPropertiesMap) All() iter.Seq2[string, ToolProperty] {
+	if t == nil || t.om == nil {
+
+... [file ini memiliki total 1509 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: app/ui/ui.go ---
+//go:build windows || darwin
+
+// package ui implements a chat interface for Ollama
+package ui
+
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"net/http/httputil"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/ollama/ollama/api"
+	"github.com/ollama/ollama/app/server"
+	"github.com/ollama/ollama/app/store"
+	"github.com/ollama/ollama/app/tools"
+	"github.com/ollama/ollama/app/types/not"
+	"github.com/ollama/ollama/app/ui/responses"
+	"github.com/ollama/ollama/app/updater"
+	"github.com/ollama/ollama/app/version"
+	ollamaAuth "github.com/ollama/ollama/auth"
+	"github.com/ollama/ollama/cmd/launch"
+	"github.com/ollama/ollama/envconfig"
+	"github.com/ollama/ollama/manifest"
+	"github.com/ollama/ollama/types/model"
+	_ "github.com/tkrajina/typescriptify-golang-structs/typescriptify"
+)
+
+//go:generate tscriptify -package=github.com/ollama/ollama/app/ui/responses -target=./app/codegen/gotypes.gen.ts responses/types.go
+//go:generate npm --prefix ./app run build
+
+var CORS = envconfig.Bool("OLLAMA_CORS")
+
+// OllamaDotCom returns the URL for ollama.com, allowing override via environment variable
+var OllamaDotCom = func() string {
+	if url := os.Getenv("OLLAMA_DOT_COM_URL"); url != "" {
+		return url
+	}
+	return "https://ollama.com"
+}()
+
+type statusRecorder struct {
+	http.ResponseWriter
+	code int
+}
+
+func (r *statusRecorder) Written() bool {
+	return r.code != 0
+}
+
+func (r *statusRecorder) WriteHeader(code int) {
+	r.code = code
+	r.ResponseWriter.WriteHeader(code)
+}
+
+func (r *statusRecorder) Status() int {
+	if r.code == 0 {
+		return http.StatusOK
+	}
+	return r.code
+}
+
+func (r *statusRecorder) Flush() {
+	if flusher, ok := r.ResponseWriter.(http.Flusher); ok {
+		flusher.Flush()
+	}
+}
+
+// Event is a string that represents the type of event being sent to the
+// client. It is used in the Server-Sent Events (SSE) protocol to identify
+// the type of data being sent.
+// The client (template) will use this type in the sse event listener to
+// determine how to handle the incoming data. It will also be used in the
+// sse-swap htmx event listener to determine how to handle the incoming data.
+type Event string
+
+const (
+	EventChat       Event = "chat"
+	EventComplete   Event = "complete"
+	EventLoading    Event = "loading"
+	EventToolResult Event = "tool_result" // Used for both tool calls and their results
+	EventThinking   Event = "thinking"
+	EventToolCall   Event = "tool_call"
+	EventDownload   Event = "download"
+)
+
+type Server struct {
+	Logger       *slog.Logger
+	Restart      func()
+	Token        string
+	Store        *store.Store
+	ToolRegistry *tools.Registry
+	Tools        bool   // if true, the server will use single-turn tools to fulfill the user's request
+	WebSearch    bool   // if true, the server will use single-turn browser tool to fulfill the user's request
+	Agent        bool   // if true, the server will use multi-turn tools to fulfill the user's request
+	WorkingDir   string // Working directory for all agent operations
+
+	// Dev is true if the server is running in development mode
+	Dev bool
+
+	// Updater for checking and downloading updates
+	Updater              *updater.Updater
+	UpdateAvailableFunc  func()
+	IntegrationInstalled func(string) bool
+	IntegrationModels    http.Handler
+	ListCloudModels      func(context.Context) (*api.ListResponse, error)
+}
+
+func (s *Server) log() *slog.Logger {
+	if s.Logger == nil {
+		return slog.Default()
+	}
+	return s.Logger
+}
+
+// ollamaProxy creates a reverse proxy handler to the Ollama server
+func (s *Server) ollamaProxy() http.Handler {
+	var (
+		proxy   http.Handler
+		proxyMu sync.Mutex
+	)
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		proxyMu.Lock()
+		p := proxy
+		proxyMu.Unlock()
+
+		if p == nil {
+			proxyMu.Lock()
+			if proxy == nil {
+				var err error
+				for i := range 2 {
+					if i > 0 {
+						s.log().Warn("ollama server not ready, retrying", "attempt", i+1)
+						time.Sleep(1 * time.Second)
+					}
+
+					err = WaitForServer(context.Background(), 10*time.Second)
+					if err == nil {
+						break
+					}
+				}
+
+				if err != nil {
+					proxyMu.Unlock()
+					s.log().Error("ollama server not ready after retries", "error", err)
+					http.Error(w, "Ollama server is not ready", http.StatusServiceUnavailable)
+					return
+				}
+
+				target := envconfig.ConnectableHost()
+				s.log().Info("configuring ollama proxy", "target", target.String())
+
+				newProxy := httputil.NewSingleHostReverseProxy(target)
+
+				originalDirector := newProxy.Director
+				newProxy.Director = func(req *http.Request) {
+					originalDirector(req)
+					req.Host = target.Host
+					s.log().Debug("proxying request", "method", req.Method, "path", req.URL.Path, "target", target.Host)
+				}
+
+				newProxy.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
+					s.log().Error("proxy error", "error", err, "path", r.URL.Path, "target", target.String())
+					http.Error(w, "proxy error: "+err.Error(), http.StatusBadGateway)
+				}
+
+				proxy = newProxy
+				p = newProxy
+			} else {
+				p = proxy
+			}
+			proxyMu.Unlock()
+		}
+
+		p.ServeHTTP(w, r)
+	})
+}
+
+type errHandlerFunc func(http.ResponseWriter, *http.Request) error
+
+func (s *Server) Handler() http.Handler {
+	handle := func(f errHandlerFunc) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Add CORS headers for dev work
+			if CORS() {
+				w.Header().Set("Access-Control-Allow-Origin", "*")
+				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+				w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, User-Agent, Accept, X-Requested-With")
+				w.Header().Set("Access-Control-Allow-Credentials", "true")
+
+				// Handle preflight requests
+				if r.Method == "OPTIONS" {
+					w.WriteHeader(http.StatusOK)
+					return
+				}
+			}
+
+			// Don't check for token in development mode
+			if !s.Dev {
+				cookie, err := r.Cookie("token")
+				if err != nil {
+					w.WriteHeader(http.StatusForbidden)
+					json.NewEncoder(w).Encode(map[string]string{"error": "Token is required"})
+					return
+				}
+
+				if cookie.Value != s.Token {
+					w.WriteHeader(http.StatusForbidden)
+					json.NewEncoder(w).Encode(map[string]string{"error": "Token is required"})
+					return
+				}
+			}
+
+			sw := &statusRecorder{ResponseWriter: w}
+
+			log := s.log()
+			level := slog.LevelInfo
+			start := time.Now()
+			requestID := fmt.Sprintf("%d", time.Now().UnixNano())
+
+			defer func() {
+				p := recover()
+				if p != nil {
+					log = log.With("panic", p, "request_id", requestID)
+					level = slog.LevelError
+
+					// Handle panic with user-friendly error
+					if !sw.Written() {
+						s.handleError(sw, fmt.Errorf("internal server error"))
+					}
+				}
+
+				log.Log(r.Context(), level, "site.serveHTTP",
+					"http.method", r.Method,
+					"http.path", r.URL.Path,
+					"http.pattern", r.Pattern,
+					"http.status", sw.Status(),
+					"http.d", time.Since(start),
+					"request_id", requestID,
+					"version", version.Version,
+				)
+
+				// let net/http.Server deal with panics
+				if p != nil {
+					panic(p)
+				}
+			}()
+
+			w.Header().Set("X-Frame-Options", "DENY")
+			w.Header().Set("X-Version", version.Version)
+			w.Header().Set("X-Request-ID", requestID)
+
+			ctx := r.Context()
+			if err := f(sw, r); err != nil {
+				if ctx.Err() != nil {
+					return
+				}
+				level = slog.LevelError
+				log = log.With("error", err)
+				s.handleError(sw, err)
+			}
+		})
+	}
+
+	mux := http.NewServeMux()
+
+	// CORS is handled in `handle`, but we have to match on OPTIONS to handle preflight requests
+	mux.Handle("OPTIONS /", handle(func(w http.ResponseWriter, r *http.Request) error {
+		return nil
+	}))
+
+	// API routes - handle first to take precedence
+	mux.Handle("GET /api/v1/chats", handle(s.listChats))
+	mux.Handle("GET /api/v1/chat/{id}", handle(s.getChat))
+	mux.Handle("POST /api/v1/chat/{id}", handle(s.chat))
+	mux.Handle("DELETE /api/v1/chat/{id}", handle(s.deleteChat))
+	mux.Handle("POST /api/v1/create-chat", handle(s.createChat))
+	mux.Handle("PUT /api/v1/chat/{id}/rename", handle(s.renameChat))
+
+	mux.Handle("GET /api/v1/inference-compute", handle(s.getInferenceCompute))
+	mux.Handle("POST /api/v1/model/upstream", handle(s.modelUpstream))
+	mux.Handle("GET /api/v1/settings", handle(s.getSettings))
+	mux.Handle("POST /api/v1/settings", handle(s.settings))
+	mux.Handle("GET /api/v1/cloud", handle(s.getCloudSetting))
+	mux.Handle("POST /api/v1/cloud", handle(s.cloudSetting))
+	mux.Handle("GET /api/v1/models/cloud", handle(s.getCloudModels))
+	mux.Handle("GET /api/v1/integrations", handle(s.getIntegrationStatuses))
+	if s.IntegrationModels != nil {
+		mux.Handle("GET /api/v1/integrations/{integration}/models", handle(func(w http.ResponseWriter, r *http.Request) error {
+			s.IntegrationModels.ServeHTTP(w, r)
+			return nil
+		}))
+	}
+
+	// Ollama proxy endpoints
+	ollamaProxy := s.ollamaProxy()
+	mux.Handle("GET /api/tags", ollamaProxy)
+	mux.Handle("POST /api/show", ollamaProxy)
+	mux.Handle("GET /api/version", ollamaProxy)
+	mux.Handle("GET /api/status", ollamaProxy)
+	mux.Handle("HEAD /api/version", ollamaProxy)
+	mux.Handle("POST /api/me", ollamaProxy)
+	mux.Handle("POST /api/signout", ollamaProxy)
+	mux.Handle("GET /api/experimental/model-recommendations", ollamaProxy)
+
+	// React app - catch all non-API routes and serve the React app
+	mux.Handle("GET /", s.appHandler())
+	mux.Handle("PUT /", s.appHandler())
+	mux.Handle("POST /", s.appHandler())
+	mux.Handle("PATCH /", s.appHandler())
+	mux.Handle("DELETE /", s.appHandler())
+
+	return mux
+}
+
+func (s *Server) getIntegrationStatuses(w http.ResponseWriter, _ *http.Request) error {
+	isInstalled := s.IntegrationInstalled
+	if isInstalled == nil {
+		isInstalled = launch.IsIntegrationInstalled
+	}
+
+	type integrationStatus struct {
+		ID          string `json:"id"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Installed   *bool  `json:"installed,omitempty"`
+		Action      string `json:"action"`
+		Command     string `json:"command,omitempty"`
+	}
+
+	infos := launch.ListIntegrationInfos()
+	statuses := make([]integrationStatus, 0, len(infos)+2)
+	claudeDesktopInstalled := isInstalled("claude-desktop")
+	statuses = append(statuses, integrationStatus{
+		ID:          "claude-desktop",
+		Name:        "Claude Code (Desktop)",
+		Description: "Use Ollama models in Claude Desktop",
+		Installed:   &claudeDesktopInstalled,
+		Action:      "connect",
+	})
+
+	byName := make(map[string]launch.IntegrationInfo, len(infos))
+	for _, info := range infos {
+		byName[info.Name] = info
+	}
+	seen := map[string]bool{"chatgpt": true}
+	launcherMenuOrder := []string{"claude", "codex", "openclaw", "opencode", "hermes", "hermes-desktop", "droid", "pi", "cline"}
+	orderedInfos := make([]launch.IntegrationInfo, 0, len(infos))
+	for _, name := range launcherMenuOrder {
+		if info, ok := byName[name]; ok {
+			orderedInfos = append(orderedInfos, info)
+			seen[name] = true
+		}
+	}
+	for _, info := range infos {
+		if !seen[info.Name] {
+			orderedInfos = append(orderedInfos, info)
+		}
+	}
+
+	for _, info := range orderedInfos {
+		installed := isInstalled(info.Name)
+		statuses = append(statuses, integrationStatus{
+			ID:          info.Name,
+			Name:        info.DisplayName,
+			Description: info.Description,
+			Installed:   &installed,
+			Action:      "copy",
+			Command:     "ollama launch " + info.Name,
+		})
+	}
+
+	statuses = append(statuses, integrationStatus{
+		ID:          "terminal",
+		Name:        "Terminal",
+		Description: "Run local models from your terminal",
+		Action:      "copy",
+		Command:     "ollama",
+	})
+
+	return json.NewEncoder(w).Encode(statuses)
+}
+
+// handleError renders appropriate error responses based on request type
+func (s *Server) handleError(w http.ResponseWriter, e error) {
+	// Preserve CORS headers for API requests
+	if CORS() {
+
+... [file ini memiliki total 1958 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: auth/auth.go ---
+package auth
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"golang.org/x/crypto/ssh"
+)
+
+const defaultPrivateKey = "id_ed25519"
+
+func GetPublicKey() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+
+	keyPath := filepath.Join(home, ".ollama", defaultPrivateKey)
+	privateKeyFile, err := os.ReadFile(keyPath)
+	if err != nil {
+		slog.Info(fmt.Sprintf("Failed to load private key: %v", err))
+		return "", err
+	}
+
+	privateKey, err := ssh.ParsePrivateKey(privateKeyFile)
+	if err != nil {
+		return "", err
+	}
+
+	publicKey := ssh.MarshalAuthorizedKey(privateKey.PublicKey())
+
+	return strings.TrimSpace(string(publicKey)), nil
+}
+
+func NewNonce(r io.Reader, length int) (string, error) {
+	nonce := make([]byte, length)
+	if _, err := io.ReadFull(r, nonce); err != nil {
+		return "", err
+	}
+
+	return base64.RawURLEncoding.EncodeToString(nonce), nil
+}
+
+func Sign(ctx context.Context, bts []byte) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+
+	keyPath := filepath.Join(home, ".ollama", defaultPrivateKey)
+	privateKeyFile, err := os.ReadFile(keyPath)
+	if err != nil {
+		slog.Info(fmt.Sprintf("Failed to load private key: %v", err))
+		return "", err
+	}
+
+	privateKey, err := ssh.ParsePrivateKey(privateKeyFile)
+	if err != nil {
+		return "", err
+	}
+
+	// get the pubkey, but remove the type
+	publicKey := ssh.MarshalAuthorizedKey(privateKey.PublicKey())
+	parts := bytes.Split(publicKey, []byte(" "))
+	if len(parts) < 2 {
+		return "", errors.New("malformed public key")
+	}
+
+	signedData, err := privateKey.Sign(rand.Reader, bts)
+	if err != nil {
+		return "", err
+	}
+
+	// signature is <pubkey>:<signature>
+	return fmt.Sprintf("%s:%s", bytes.TrimSpace(parts[1]), base64.StdEncoding.EncodeToString(signedData.Blob)), nil
+}
+
+
+
+--- File: cmd/start.go ---
+//go:build darwin || windows
+
+package cmd
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/ollama/ollama/api"
+)
+
+func waitForServer(ctx context.Context, client *api.Client) error {
+	// wait for the server to start
+	timeout := time.After(5 * time.Second)
+	tick := time.Tick(500 * time.Millisecond)
+	for {
+		select {
+		case <-timeout:
+			return errors.New("timed out waiting for server to start")
+		case <-tick:
+			if err := client.Heartbeat(ctx); err == nil {
+				return nil // server has started
+			}
+		}
+	}
+}
+
+
+
+--- File: create/d3.go ---
+package create
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+
+	"github.com/ollama/ollama/fs/safetensors"
+)
+
+const d3FormatID = "d3-code-readout-v1"
+
+func qwenDecisionFormat(dir string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "decision_config.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	var cfg struct {
+		FormatID string `json:"format_id"`
+	}
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		return "", fmt.Errorf("parse decision_config.json: %w", err)
+	}
+	if cfg.FormatID != "" && cfg.FormatID != d3FormatID {
+		return "", fmt.Errorf("unsupported Qwen decision format %q", cfg.FormatID)
+	}
+	return cfg.FormatID, nil
+}
+
+func prepareD3Inventory(inv Inventory) (Inventory, error) {
+	var backbone struct {
+		TextConfig struct {
+			HiddenSize int32 `json:"hidden_size"`
+		} `json:"text_config"`
+	}
+	if err := json.Unmarshal(inv.RawConfig, &backbone); err != nil {
+		return Inventory{}, fmt.Errorf("parse d3 backbone config: %w", err)
+	}
+	data, err := os.ReadFile(filepath.Join(inv.Dir, "decision_config.json"))
+	if err != nil {
+		return Inventory{}, fmt.Errorf("read d3 decision config: %w", err)
+	}
+	var decision struct {
+		FormatVersion int      `json:"format_version"`
+		FormatID      string   `json:"format_id"`
+		Prompt        string   `json:"prompt"`
+		Codes         []string `json:"codes"`
+		TokenIDs      []int32  `json:"token_ids"`
+		AttentionMode string   `json:"attention_mode"`
+		Pooling       string   `json:"pooling"`
+		ReadoutDType  string   `json:"readout_dtype"`
+	}
+	if err := json.Unmarshal(data, &decision); err != nil {
+		return Inventory{}, fmt.Errorf("parse d3 decision config: %w", err)
+	}
+	if backbone.TextConfig.HiddenSize <= 0 || decision.FormatVersion != 1 || decision.FormatID != d3FormatID || decision.Prompt != "d3" || len(decision.Codes) != 255 || len(decision.TokenIDs) != 255 || decision.AttentionMode != "noncausal_full_attention" || decision.Pooling != "last" || decision.ReadoutDType != "float32" {
+		return Inventory{}, fmt.Errorf("unsupported d3 decision config (format %q, attention %q)", decision.FormatID, decision.AttentionMode)
+	}
+	reader, err := safetensors.OpenForExtraction(filepath.Join(inv.Dir, "readout.safetensors"))
+	if err != nil {
+		return Inventory{}, fmt.Errorf("open d3 readout: %w", err)
+	}
+	defer reader.Close()
+	if names := reader.ListTensors(); !slices.Equal(names, []string{"weight"}) {
+		return Inventory{}, fmt.Errorf("d3 readout must contain only weight")
+	}
+	weight, err := reader.GetTensor("weight")
+	if err != nil || weight.Dtype != "F32" || !slices.Equal(weight.Shape, []int32{255, backbone.TextConfig.HiddenSize}) {
+		return Inventory{}, fmt.Errorf("d3 requires an FP32 readout of shape [255,%d]", backbone.TextConfig.HiddenSize)
+	}
+	if inv.Has("weight") {
+		return Inventory{}, fmt.Errorf("d3 readout weight collides with a backbone tensor")
+	}
+	inv.Tensors["weight"] = SourceTensor{Name: "weight", Dtype: weight.Dtype, Shape: weight.Shape, File: "readout.safetensors"}
+	return inv, nil
+}
+
+
+
+--- File: llm/media.go ---
+package llm
+
+import (
+	"bytes"
+	"net/http"
+	"strings"
+)
+
+func NewMediaData(id int, data []byte) MediaData {
+	return MediaData{
+		Data: data,
+		ID:   id,
+		Kind: DetectMediaKind(data),
+	}
+}
+
+func DetectMediaKind(data []byte) MediaKind {
+	if _, ok := AudioFormat(data); ok {
+		return MediaKindAudio
+	}
+	if strings.HasPrefix(http.DetectContentType(data), "image/") {
+		return MediaKindImage
+	}
+	return MediaKindUnknown
+}
+
+func AudioFormat(data []byte) (string, bool) {
+	if len(data) >= 12 && bytes.Equal(data[:4], []byte("RIFF")) && bytes.Equal(data[8:12], []byte("WAVE")) {
+		return "wav", true
+	}
+	if len(data) >= 3 && bytes.Equal(data[:3], []byte("ID3")) {
+		return "mp3", true
+	}
+	if len(data) >= 2 && data[0] == 0xff && data[1]&0xe0 == 0xe0 {
+		return "mp3", true
+	}
+	return "", false
+}
+
+
+
+--- File: llm/score.go ---
+package llm
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/ollama/ollama/api"
+)
+
+// Scorer is an optional runner capability for bounded decision scoring.
+// Inputs are already encoded; no chat template or generation options apply.
+type Scorer interface {
+	Score(context.Context, ScoreRequest) (ScoreResponse, error)
+}
+
+// ScoreRequest carries prompt rows or model-native decision head inputs.
+type ScoreRequest struct {
+	// System is the Modelfile instruction for scorers that assemble a native prompt.
+	// Generic candidate rows already include it in their rendered prompts.
+	System        string            `json:"system,omitempty"`
+	PointerRows   []ScorePointerRow `json:"pointer_rows,omitempty"`
+	State         string            `json:"state,omitempty"`
+	Rows          []ScoreRow        `json:"rows,omitempty"`
+	Segments      []string          `json:"segments,omitempty"`
+	Fields        []ScoreField      `json:"fields,omitempty"`
+	MaxTokens     int               `json:"max_tokens"`
+	Images        []api.ImageData   `json:"images,omitempty"`
+	ImagePosition int               `json:"image_position,omitempty"` // Segment boundary at which images are inserted.
+	// Native carries a whole System One request to a model that renders and
+	// answers it itself; Images are its media in order.
+	Native *NativeDecision `json:"native,omitempty"`
+}
+
+// NativeDecision is a System One request as its caller wrote it.
+type NativeDecision struct {
+	State     json.RawMessage  `json:"state,omitempty"`
+	Questions []NativeQuestion `json:"questions"`
+}
+
+// NativeQuestion keeps one question's JSON in request order.
+type NativeQuestion struct {
+	Name     string          `json:"name"`
+	Question json.RawMessage `json:"question"`
+}
+
+type ScoreRow struct {
+	Prompt     string         `json:"prompt"`
+	Candidates []string       `json:"candidates"`
+	Question   *ScoreQuestion `json:"question,omitempty"`
+}
+
+// ScoreQuestion preserves a field's schema for model-native decision heads.
+type ScoreQuestion struct {
+	Type         string   `json:"type"`
+	Instructions string   `json:"instructions"`
+	Options      []string `json:"options"`
+}
+
+type ScoreResponse struct {
+	// Logits may be log probabilities: a shared offset within a row does not
+	// affect the softmax over its candidates.
+	Logits       [][]float32 `json:"logits"`
+	InputTokens  int         `json:"input_tokens"`            // Sum of complete prompt lengths, including shared tokens.
+	OutputTokens int         `json:"output_tokens,omitempty"` // Tokens generated internally to obtain candidate scores.
+	CachedTokens *int        `json:"cached_tokens,omitempty"` // Subset of InputTokens restored instead of evaluated; nil when unavailable.
+	// Answers are complete System One answers, one per NativeDecision question.
+	Answers []json.RawMessage `json:"answers,omitempty"`
+}
+
+// ScoreField identifies a question and its allowed options for a decision head.
+// Spans index ScoreRequest.Segments; the runner maps them to token offsets.
+// Type is 0 for noul, 1 for choice, and 2 for score.
+type ScoreField struct {
+	Type     int      `json:"type"`
+	Question [2]int   `json:"question"`
+	Options  [][2]int `json:"options"`
+}
+
+// ScorePointerRow is an independent state/question pair for a pointer head.
+// Options are byte spans in Prompt; Type is 0 for noul, 1 for choice, 2 for score.
+type ScorePointerRow struct {
+	Prefix  string   `json:"prefix"`
+	Prompt  string   `json:"prompt"`
+	Type    int      `json:"type"`
+	Options [][2]int `json:"options"`
+}
+
+
+
+--- File: ml/device.go ---
+package ml
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"os"
+	"runtime"
+	"strconv"
+	"strings"
+
+	"github.com/ollama/ollama/format"
+)
+
+// Minimal unique device identification
+type DeviceID struct {
+	// ID is an identifier for the device for matching with system
+	// management libraries.  The ID is only unique for other devices
+	// using the same Library.
+	// This ID represents a "post filtered" view of the enumerated devices
+	// if the ID is numeric
+	ID string `json:"id"`
+
+	// Library identifies which library is used for the device (e.g. CUDA, ROCm, etc.)
+	Library string `json:"backend,omitempty"`
+}
+
+type DeviceInfo struct {
+	DeviceID
+
+	// Name is the name of the device as labeled by the backend. It
+	// may not be persistent across instances of the runner.
+	Name string `json:"name"`
+
+	// Description is the longer user-friendly identification of the device
+	Description string `json:"description"`
+
+	// FilterID is populated with the unfiltered device ID if a numeric ID is used
+	// so the device can be included.
+	FilterID string `json:"filter_id,omitempty"`
+
+	// Integrated is set true for integrated GPUs, false for Discrete GPUs
+	Integrated bool `json:"integration,omitempty"`
+
+	// PCIID is the bus, device and domain ID of the device for deduplication
+	// when discovered by multiple backends
+	PCIID string `json:"pci_id,omitempty"`
+
+	// TotalMemory is the total amount of memory the device can use for loading models
+	TotalMemory uint64 `json:"total_memory"`
+
+	// FreeMemory is the amount of memory currently available on the device for loading models
+	FreeMemory uint64 `json:"free_memory,omitempty"`
+
+	// ComputeMajor is the major version of capabilities of the device
+	// if unsupported by the backend, -1 will be returned
+	ComputeMajor int
+
+	// ComputeMinor is the minor version of capabilities of the device
+	// if unsupported by the backend, -1 will be returned
+	ComputeMinor int
+
+	// Driver Information
+	DriverMajor int `json:"driver_major,omitempty"`
+	DriverMinor int `json:"driver_minor,omitempty"`
+
+	// NVIDIADriverMajor is the NVIDIA kernel driver branch. CUDA driver APIs
+	// expose a separate CUDA compatibility version, so keep this distinct.
+	NVIDIADriverMajor int `json:"-"`
+
+	// GFXTarget is the AMD GPU gfx target string (e.g. "gfx1100") for ROCm
+	// device validation. Empty on non-AMD devices.
+	GFXTarget string `json:"gfx_target,omitempty"`
+
+	// Where backends were loaded from
+	LibraryPath []string
+
+	// RunnerEnvOverrides stores exceptional per-device runner environment
+	// overrides discovered during bootstrap. This is internal server state and
+	// is not serialized.
+	RunnerEnvOverrides map[string]string `json:"-"`
+}
+
+type SystemInfo struct {
+	// TotalMemory is the total amount of system memory
+	TotalMemory uint64 `json:"total_memory,omitempty"`
+
+	// FreeMemory is the amount of memory currently available on the system for loading models
+	FreeMemory uint64 `json:"free_memory,omitempty"`
+
+	// FreeSwap is the amount of system swap space reported as available
+	FreeSwap uint64 `json:"free_swap,omitempty"`
+}
+
+func (d DeviceInfo) Compute() string {
+	// AMD gfx is encoded into the major minor in hex form
+	if strings.EqualFold(d.Library, "ROCm") {
+		return fmt.Sprintf("gfx%x%02x", d.ComputeMajor, d.ComputeMinor)
+	}
+	return strconv.Itoa(d.ComputeMajor) + "." + strconv.Itoa(d.ComputeMinor)
+}
+
+func (d DeviceInfo) Driver() string {
+	return strconv.Itoa(d.DriverMajor) + "." + strconv.Itoa(d.DriverMinor)
+}
+
+// MinimumMemory reports the amount of memory that should be set aside
+// on the device for overhead (e.g. VRAM consumed by context structures independent
+// of model allocations)
+func (d DeviceInfo) MinimumMemory() uint64 {
+	if d.Library == "Metal" {
+		return 512 * format.MebiByte
+	}
+	return 457 * format.MebiByte
+}
+
+// Sort by Free Space.
+// iGPUs are reported first, thus Reverse() yields the largest discrete GPU first
+type ByFreeMemory []DeviceInfo
+
+func (a ByFreeMemory) Len() int      { return len(a) }
+func (a ByFreeMemory) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
+func (a ByFreeMemory) Less(i, j int) bool {
+	if a[i].Integrated && !a[j].Integrated {
+		return true
+	} else if !a[i].Integrated && a[j].Integrated {
+		return false
+	}
+	return a[i].FreeMemory < a[j].FreeMemory
+}
+
+func ByLibrary(l []DeviceInfo) [][]DeviceInfo {
+	resp := [][]DeviceInfo{}
+	libs := []string{}
+	for _, info := range l {
+		found := false
+		requested := info.Library
+		for i, lib := range libs {
+			if lib == requested {
+				resp[i] = append(resp[i], info)
+				found = true
+				break
+			}
+		}
+		if !found {
+			libs = append(libs, requested)
+			resp = append(resp, []DeviceInfo{info})
+		}
+	}
+	return resp
+}
+
+func LibraryPaths(l []DeviceInfo) []string {
+	gpuLibs := []string{LibOllamaPath}
+	for _, gpu := range l {
+		for _, dir := range gpu.LibraryPath {
+			needed := true
+			for _, existing := range gpuLibs {
+				if dir == existing {
+					needed = false
+					break
+				}
+			}
+			if needed {
+				gpuLibs = append(gpuLibs, dir)
+			}
+		}
+	}
+	return gpuLibs
+}
+
+type DeviceComparison int
+
+const (
+	UniqueDevice      DeviceComparison = iota
+	SameBackendDevice                  // The device is the same, and the library/backend is the same
+	DuplicateDevice                    // The same physical device but different library/backend (overlapping device)
+)
+
+func (a DeviceInfo) Compare(b DeviceInfo) DeviceComparison {
+	if a.PCIID != "" && b.PCIID != "" {
+		if !strings.EqualFold(a.PCIID, b.PCIID) {
+			return UniqueDevice
+		}
+		if a.Library == b.Library {
+			return SameBackendDevice
+		}
+		return DuplicateDevice
+	}
+	if likelyVulkanDuplicate(a, b) {
+		return DuplicateDevice
+	}
+	if a.PCIID != b.PCIID {
+		return UniqueDevice
+	}
+	// If PCIID is empty, we have to use ID + library for uniqueness
+	if a.PCIID == "" && a.DeviceID != b.DeviceID {
+		return UniqueDevice
+	}
+	if a.Library == b.Library {
+		return SameBackendDevice
+	}
+	return DuplicateDevice
+}
+
+func likelyVulkanDuplicate(a, b DeviceInfo) bool {
+	if a.Library == b.Library {
+		return false
+	}
+	vulkan, other := a, b
+	if b.Library == "Vulkan" {
+		vulkan, other = b, a
+	}
+	if vulkan.Library != "Vulkan" {
+		return false
+	}
+	if other.Library != "CUDA" && other.Library != "ROCm" {
+		return false
+	}
+	if normalizeDeviceDescription(vulkan.Description) == "" {
+		return false
+	}
+	if !SimilarDeviceDescription(vulkan.Description, other.Description) {
+		return false
+	}
+	return SimilarDeviceMemory(vulkan.TotalMemory, other.TotalMemory)
+}
+
+// SimilarDeviceDescription reports whether two backend device descriptions are
+// close enough to identify the same physical GPU across different libraries.
+func SimilarDeviceDescription(a, b string) bool {
+	normalizedA := normalizeDeviceDescription(a)
+	return normalizedA != "" && normalizedA == normalizeDeviceDescription(b)
+}
+
+func normalizeDeviceDescription(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	var b strings.Builder
+	depth := 0
+	for _, r := range s {
+		switch {
+		case r == '(':
+			depth++
+			continue
+		case r == ')':
+			if depth > 0 {
+				depth--
+				continue
+			}
+		case depth > 0:
+			continue
+		case r >= 'a' && r <= 'z' || r >= '0' && r <= '9':
+			b.WriteRune(r)
+		default:
+			b.WriteByte(' ')
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
+}
+
+func SimilarDeviceMemory(a, b uint64) bool {
+	if a == 0 || b == 0 {
+		return false
+	}
+	maxMemory := max(a, b)
+	tolerance := maxMemory / 20
+	if tolerance < 512*1024*1024 {
+		tolerance = 512 * 1024 * 1024
+	}
+	return maxMemory-min(a, b) <= tolerance
+}
+
+// FlashAttentionSupported reports whether flash attention can be used across
+// all selected devices.
+func FlashAttentionSupported(l []DeviceInfo) bool {
+	for _, gpu := range l {
+		supportsFA := gpu.Library == "cpu" ||
+			gpu.Name == "Metal" || gpu.Library == "Metal" ||
+			cudaFlashAttentionSupported(gpu) ||
+			gpu.Library == "ROCm" ||
+			gpu.Library == "Vulkan"
+
+		if !supportsFA {
+			return false
+		}
+	}
+	return true
+}
+
+func cudaFlashAttentionSupported(gpu DeviceInfo) bool {
+	if gpu.Library != "CUDA" ||
+		gpu.ComputeMajor < 6 ||
+		(gpu.ComputeMajor == 7 && gpu.ComputeMinor == 2) {
+		return false
+	}
+
+	if gpu.DriverMajor == 0 {
+		slog.Warn("CUDA driver version unavailable; allowing flash attention based on compute capability",
+			"device", gpu.Description, "compute", gpu.Compute())
+		return true
+	}
+
+	return gpu.DriverMajor >= 7
+}
+
+type FlashAttentionType int32
+
+const (
+	// Aligned with llama_flash_attn_type
+	FlashAttentionAuto     FlashAttentionType = -1
+	FlashAttentionDisabled FlashAttentionType = 0
+	FlashAttentionEnabled  FlashAttentionType = 1
+)
+
+func (f FlashAttentionType) LogValue() slog.Value {
+	return slog.AnyValue(f.String())
+}
+
+func (f FlashAttentionType) String() string {
+	switch f {
+	case FlashAttentionAuto:
+		return "Auto"
+	case FlashAttentionDisabled:
+		return "Disabled"
+	case FlashAttentionEnabled:
+		return "Enabled"
+	default:
+		return "unknown"
+	}
+}
+
+// Given the list of GPUs this instantiation is targeted for,
+// figure out the device environment variables and any recorded
+// per-device runner environment overrides.
+func GetDevicesEnv(l []DeviceInfo) map[string]string {
+	if len(l) == 0 {
+		return nil
+	}
+	// CUDA-only groups need filtering so devices removed during discovery do
+	// not reappear in the child process.
+	mustFilter := len(l) == 1 || allDevicesUseLibrary(l, "CUDA")
+	env := map[string]string{}
+	for _, d := range l {
+		d.updateVisibleDevicesEnv(env, mustFilter)
+		for k, v := range d.RunnerEnvOverrides {
+			if existing, ok := env[k]; ok && existing != v {
+				slog.Warn("conflicting device environment override", "key", k, "existing", existing, "new", v, "library", d.Library, "id", d.ID)
+			}
+			env[k] = v
+		}
+	}
+
+	return env
+}
+
+func allDevicesUseLibrary(l []DeviceInfo, library string) bool {
+	for _, d := range l {
+		if d.Library != library {
+			return false
+		}
+	}
+	return true
+}
+
+// NeedsInitValidation returns true if the device in question has the potential
+// to crash at inference time and requires deeper validation before we include
+// it in the supported devices list.
+func (d DeviceInfo) NeedsInitValidation() bool {
+	// ROCm: rocblas will crash on unsupported devices.
+	// CUDA: verify CC is supported by the version of the library
+	return d.Library == "ROCm" || d.Library == "CUDA"
+}
+
+// Set the init validation environment variable
+func (d DeviceInfo) AddInitValidation(env map[string]string) {
+	env["GGML_CUDA_INIT"] = "1" // force deep initialization to trigger crash on unsupported GPUs
+}
+
+// PreferredLibrary returns true if this library is preferred over the other input
+// library
+// Used to filter out Vulkan in favor of CUDA or ROCm
+func (d DeviceInfo) PreferredLibrary(other DeviceInfo) bool {
+	// TODO in the future if we find Vulkan is better than ROCm on some devices
+	// that implementation can live here.
+
+	if d.Library == "CUDA" || d.Library == "ROCm" {
+		return true
+	}
+	return false
+}
+
+func (d DeviceInfo) updateVisibleDevicesEnv(env map[string]string, mustFilter bool) {
+	var envVar string
+	var rocmOrdinalEnv string
+	switch d.Library {
+	case "ROCm":
+		// ROCm must be filtered as it can crash the runner on unsupported devices
+		envVar = "ROCR_VISIBLE_DEVICES"
+		if runtime.GOOS != "linux" {
+			envVar = rocmNonLinuxVisibleDevicesEnv()
+
+... [file ini memiliki total 515 baris, hanya menampilkan 400 baris pertama] ...
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

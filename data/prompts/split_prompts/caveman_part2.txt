@@ -1,0 +1,929 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: mem/cmd/cavemem/main.go ---
+// Command cavemem is the cavemem server + CLI for durable agent memory.
+//
+//	cavemem [mcp]              run the MCP server over stdio (default)
+//	cavemem remember <text>|--stdin store a memory; print {id,...} JSON
+//	cavemem recall <query> [limit] [token_budget] recall memories; 0 budget means unlimited
+//	cavemem supersede <id> <text>|--stdin replace a current memory, preserving history
+//	cavemem history <id>      print oldest-to-newest memory versions
+//	cavemem forget <id>       delete a memory; print {forgotten:bool} JSON
+//	cavemem recover <handle>  write the byte-exact original for a recall hit to stdout
+//	cavemem version [--json]  print the version; --json adds capabilities
+//
+// The MCP server exposes cavemem_remember / cavemem_recall / cavemem_supersede /
+// cavemem_history / cavemem_forget. The CLI subcommands are the surface the thin
+// TS/Python wrappers shell out to.
+// Everything reported is `inferred`. Logs go to stderr only.
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"strconv"
+
+	"github.com/JuliusBrussee/caveman/mcp"
+	"github.com/JuliusBrussee/caveman/mem"
+)
+
+const usage = "cavemem [mcp] | remember <text>|--stdin | recall <query> [limit] [token_budget] | supersede <id> <text>|--stdin | history <id> | forget <id> | recover <handle> | version [--json]"
+
+// EX_DATAERR: wrappers can branch on size refusal without parsing stderr.
+const memoryTooLargeExitCode = 65
+
+// version is the build version (go build -ldflags "-X main.version=...").
+var version = "dev"
+
+// runVersion prints the version, or with --json {version, schema, capabilities}: the
+// shape every caveman binary answers so the CLI can probe what a build supports.
+// The capabilities are its subcommands.
+func runVersion(args []string, stdout io.Writer) {
+	if len(args) > 0 && args[0] == "--json" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{
+			"version":      version,
+			"schema":       "caveman.mem.version.v1",
+			// supersede-stdin is listed separately from "supersede" on purpose:
+			// a build without it treats supersede's second argument as the
+			// replacement TEXT, so a caller that sends "--stdin" to one stores
+			// the literal flag and expires the real memory. Callers must see
+			// this before sending a replacement over stdin.
+			"capabilities": []string{"mcp", "remember", "recall", "supersede", "supersede-stdin", "history", "forget", "recover"},
+		})
+		return
+	}
+	fmt.Fprintln(stdout, version)
+}
+
+func main() {
+	args := os.Args[1:]
+	// No subcommand or an explicit "mcp" runs the server over stdio.
+	if len(args) == 0 || args[0] == "mcp" {
+		runMCP()
+		return
+	}
+	// help and unknown subcommands must not create the data directory; only
+	// store-backed verbs open the store.
+	var store *mem.Store
+	if storeCommand(args[0]) {
+		store = open()
+		defer store.Close()
+	}
+	if code := handleArgs(store, args, os.Stdin, os.Stdout, os.Stderr); code != 0 {
+		os.Exit(code)
+	}
+}
+
+func storeCommand(cmd string) bool {
+	switch cmd {
+	case "remember", "recall", "supersede", "history", "forget", "recover":
+		return true
+	}
+	return false
+}
+
+// handleArgs dispatches a CLI subcommand against store, writing JSON (or raw
+// recovered bytes) to stdout and diagnostics to stderr, and returns the process
+// exit code (0 on success). It never calls os.Exit, so it is table-testable.
+// The "mcp" server path is handled in main before a store is opened.
+func handleArgs(store *mem.Store, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	switch args[0] {
+	case "remember":
+		return cmdRemember(store, args[1:], stdin, stdout, stderr)
+	case "recall":
+		return cmdRecall(store, args[1:], stdout, stderr)
+	case "supersede":
+		return cmdSupersede(store, args[1:], stdin, stdout, stderr)
+	case "history":
+		return cmdHistory(store, args[1:], stdout, stderr)
+	case "forget":
+		return cmdForget(store, args[1:], stdout, stderr)
+	case "recover":
+		return cmdRecover(store, args[1:], stdout, stderr)
+	case "version":
+		runVersion(args[1:], stdout)
+		return 0
+	case "help", "--help", "-h":
+		fmt.Fprintln(stderr, usage)
+		return 0
+	default:
+		fmt.Fprintf(stderr, "unknown cavemem subcommand: %s\n", args[0])
+		return 2
+	}
+}
+
+func open() *mem.Store {
+	store, err := mem.Open(mem.Options{})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "cavemem: %v\n", err)
+		os.Exit(1)
+	}
+	return store
+}
+
+func runMCP() {
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	store := open()
+	defer store.Close()
+	srv := mcp.NewServer("cavemem", memTools(store), logger)
+	if err := srv.Serve(os.Stdin, os.Stdout); err != nil {
+		logger.Error("serve", "err", err)
+		os.Exit(1)
+	}
+}
+
+// memTools maps the store onto cavemem MCP tools, reusing the mcp
+// framing. Every result is labeled inferred.
+func memTools(store *mem.Store) []mcp.Tool {
+	return []mcp.Tool{
+		{
+			Name:        "cavemem_remember",
+			Description: "Store a durable memory for recall in a later session. Returns the memory id. Idempotent: remembering identical text twice stores it once.",
+			InputSchema: mcp.ObjectSchema(map[string]any{"text": mcp.StringProp("The memory to store.")}, "text"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					Text string `json:"text"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil {
+					return mcp.ToolError("cave_invalid_arguments", "remember: invalid arguments")
+				}
+				m, err := store.Remember(a.Text)
+				if err != nil {
+					if errors.Is(err, mem.ErrMemoryTooLarge) {
+						return mcp.ToolError("cave_memory_too_large", err.Error())
+					}
+					return mcp.ToolError("cave_remember_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{"id": m.ID, "created_at": m.CreatedAt, "basis": "inferred"})
+			},
+		},
+		{
+			Name:        "cavemem_recall",
+			Description: "Recall stored memories relevant to a query, ranked by BM25 behind a conservative threshold (an off-topic query recalls nothing). Hits are packed within a token budget; each is compressed for injection with its inferred token cost and a recovery_handle for the full original (an oversized hit returns a head plus its handle).",
+			InputSchema: mcp.ObjectSchema(map[string]any{
+				"query": mcp.StringProp("What to recall."),
+				"limit": map[string]any{"type": "integer", "description": "Max hits (default 5)."},
+				"token_budget": map[string]any{
+					"type":        "integer",
+					"minimum":     0,
+					"default":     mem.DefaultTokenBudget,
+					"description": "Aggregate inferred-token cap (default 2000; explicit 0 disables the cap).",
+				},
+			}, "query"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					Query       string `json:"query"`
+					Limit       int    `json:"limit"`
+					TokenBudget *int   `json:"token_budget"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil || a.Query == "" {
+					return mcp.ToolError("cave_invalid_arguments", "recall: missing query")
+				}
+				tokenBudget, err := externalTokenBudget(a.TokenBudget)
+				if err != nil {
+					return mcp.ToolError("cave_invalid_arguments", err.Error())
+				}
+				hits, err := store.Recall(a.Query, mem.RecallOptions{Limit: a.Limit, TokenBudget: tokenBudget})
+				if err != nil {
+					return mcp.ToolError("cave_recall_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{"hits": hits, "basis": "inferred"})
+			},
+		},
+		{
+			Name:        "cavemem_supersede",
+			Description: "Replace one current memory with a corrected version. Normal recall stops returning the old fact; history remains available.",
+			InputSchema: mcp.ObjectSchema(map[string]any{
+				"id":   mcp.StringProp("Current memory id to replace."),
+				"text": mcp.StringProp("Corrected memory text."),
+			}, "id", "text"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					ID   string `json:"id"`
+					Text string `json:"text"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil || a.ID == "" || a.Text == "" {
+					return mcp.ToolError("cave_invalid_arguments", "supersede: missing id or text")
+				}
+				memory, err := store.Supersede(a.ID, a.Text)
+				if err != nil {
+					return mcp.ToolError("cave_supersede_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{
+					"id":         memory.ID,
+					"supersedes": memory.Supersedes,
+					"created_at": memory.CreatedAt,
+					"basis":      "inferred",
+				})
+			},
+		},
+		{
+			Name:        "cavemem_history",
+			Description: "Return oldest-to-newest versions for a memory supersession chain.",
+			InputSchema: mcp.ObjectSchema(map[string]any{"id": mcp.StringProp("Any memory id in the chain.")}, "id"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					ID string `json:"id"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil || a.ID == "" {
+					return mcp.ToolError("cave_invalid_arguments", "history: missing id")
+				}
+				history, err := store.History(a.ID)
+				if err != nil {
+					return mcp.ToolError("cave_history_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{"history": history, "basis": "inferred"})
+			},
+		},
+		{
+			Name:        "cavemem_forget",
+			Description: "Delete a stored memory by id.",
+			InputSchema: mcp.ObjectSchema(map[string]any{"id": mcp.StringProp("The memory id to forget.")}, "id"),
+			Handler: func(raw json.RawMessage) mcp.ToolResult {
+				var a struct {
+					ID string `json:"id"`
+				}
+				if err := json.Unmarshal(raw, &a); err != nil || a.ID == "" {
+					return mcp.ToolError("cave_invalid_arguments", "forget: missing id")
+				}
+				ok, err := store.Forget(a.ID)
+				if err != nil {
+					return mcp.ToolError("cave_forget_failed", err.Error())
+				}
+				return mcp.ToolText(map[string]any{"forgotten": ok})
+			},
+		},
+	}
+}
+
+func cmdRemember(store *mem.Store, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) < 1 {
+		fmt.Fprintln(stderr, "usage: cavemem remember <text>|--stdin")
+		return 1
+	}
+	text := args[0]
+	if text == "--stdin" {
+		if len(args) != 1 {
+			fmt.Fprintln(stderr, "usage: cavemem remember <text>|--stdin")
+			return 1
+		}
+		data, err := io.ReadAll(io.LimitReader(stdin, mem.MaxMemoryBytes+1))
+		if err != nil {
+			fmt.Fprintf(stderr, "remember: read stdin: %v\n", err)
+			return 1
+		}
+		text = string(data)
+	}
+	m, err := store.Remember(text)
+	if err != nil {
+		fmt.Fprintf(stderr, "remember: %v\n", err)
+		if errors.Is(err, mem.ErrMemoryTooLarge) {
+			return memoryTooLargeExitCode
+		}
+		return 1
+	}
+	writeJSON(stdout, map[string]any{"id": m.ID, "created_at": m.CreatedAt, "basis": "inferred"})
+	return 0
+}
+
+func cmdRecall(store *mem.Store, args []string, stdout, stderr io.Writer) int {
+	if len(args) < 1 || len(args) > 3 {
+		fmt.Fprintln(stderr, "usage: cavemem recall <query> [limit] [token_budget]")
+		return 1
+	}
+	limit := 0
+	if len(args) > 1 {
+		var err error
+		limit, err = strconv.Atoi(args[1])
+		if err != nil || limit < 0 {
+			fmt.Fprintln(stderr, "recall: limit must be a non-negative integer")
+			return 1
+		}
+	}
+	tokenBudget := 0
+	if len(args) > 2 {
+		value, err := strconv.Atoi(args[2])
+		if err != nil || value < 0 {
+			fmt.Fprintln(stderr, "recall: token_budget must be a non-negative integer")
+			return 1
+		}
+		tokenBudget, err = externalTokenBudget(&value)
+		if err != nil {
+			fmt.Fprintf(stderr, "recall: %v\n", err)
+			return 1
+		}
+	}
+	hits, err := store.Recall(args[0], mem.RecallOptions{Limit: limit, TokenBudget: tokenBudget})
+	if err != nil {
+		fmt.Fprintf(stderr, "recall: %v\n", err)
+		return 1
+	}
+	writeJSON(stdout, map[string]any{"hits": hits, "basis": "inferred"})
+	return 0
+}
+
+// externalTokenBudget distinguishes an omitted public option (safe default)
+// from its explicit zero sentinel (unlimited). Negative public values fail
+// closed instead of accidentally selecting an internal sentinel.
+func externalTokenBudget(value *int) (int, error) {
+	if value == nil {
+		return 0, nil
+	}
+	if *value < 0 {
+		return 0, fmt.Errorf("token_budget must be a non-negative integer")
+	}
+	if *value == 0 {
+		return mem.UnlimitedTokenBudget, nil
+	}
+	return *value, nil
+}
+
+func cmdSupersede(store *mem.Store, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) < 2 {
+		fmt.Fprintln(stderr, "usage: cavemem supersede <id> <text>|--stdin")
+		return 1
+	}
+	text := args[1]
+	if text == "--stdin" {
+		if len(args) != 2 {
+			fmt.Fprintln(stderr, "usage: cavemem supersede <id> <text>|--stdin")
+			return 1
+		}
+		data, err := io.ReadAll(io.LimitReader(stdin, mem.MaxMemoryBytes+1))
+		if err != nil {
+			fmt.Fprintf(stderr, "supersede: read stdin: %v\n", err)
+			return 1
+		}
+		text = string(data)
+	}
+	memory, err := store.Supersede(args[0], text)
+	if err != nil {
+		fmt.Fprintf(stderr, "supersede: %v\n", err)
+		if errors.Is(err, mem.ErrMemoryTooLarge) {
+			return memoryTooLargeExitCode
+		}
+		return 1
+	}
+	writeJSON(stdout, map[string]any{
+		"id":         memory.ID,
+		"supersedes": memory.Supersedes,
+		"created_at": memory.CreatedAt,
+		"basis":      "inferred",
+	})
+	return 0
+}
+
+func cmdHistory(store *mem.Store, args []string, stdout, stderr io.Writer) int {
+	if len(args) < 1 {
+		fmt.Fprintln(stderr, "usage: cavemem history <id>")
+		return 1
+	}
+	history, err := store.History(args[0])
+	if err != nil {
+		fmt.Fprintf(stderr, "history: %v\n", err)
+		return 1
+	}
+	writeJSON(stdout, map[string]any{"history": history, "basis": "inferred"})
+	return 0
+}
+
+func cmdForget(store *mem.Store, args []string, stdout, stderr io.Writer) int {
+	if len(args) < 1 {
+		fmt.Fprintln(stderr, "usage: cavemem forget <id>")
+		return 1
+	}
+	ok, err := store.Forget(args[0])
+	if err != nil {
+		fmt.Fprintf(stderr, "forget: %v\n", err)
+		return 1
+	}
+
+... [file ini memiliki total 430 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: deploy/docker-compose.yml ---
+services:
+  caveman-proxy:
+    image: ghcr.io/juliusbrussee/caveman-proxy:bin-v2.1.0@sha256:da293df3c6929c7b31eba580f7af74da0448e83a55a973cca86e81041877d0bb
+    # Alternative to pulling: build from a clone with `docker compose build`.
+    build: ..
+    ports:
+      - "8787:8787"
+    # Put configuration in deploy/.env, e.g.
+    #   CAVEMAN_AUTH_TOKEN=<generate with: openssl rand -hex 32>
+    #     This file's only inbound credential, so required for the image's
+    #     default 0.0.0.0 listen. Clients send it as x-cave-api-key or
+    #     Authorization: Bearer.
+    #   CAVEMAN_MODE=record          # record (default) | compress | pixel
+    #   CAVEMAN_MIDDLEWARE_MODE=compress  # framework middleware; default follows CAVEMAN_MODE
+    #   ANTHROPIC_API_KEY=sk-ant-...  # or OPENAI_API_KEY / GEMINI_API_KEY / AWS_*
+    # With the postgres profile (`docker compose --profile postgres up -d`) add:
+    #   CAVEMAN_POSTGRES_PASSWORD=<generate with: openssl rand -hex 24>
+    #   CAVEMAN_MIDDLEWARE_DATABASE_URL=postgres://caveman:<that password>@postgres:5432/caveman?sslmode=disable
+    #     The middleware store then lives in Postgres instead of SQLite under
+    #     /data. sslmode=disable is for this compose network only; any other
+    #     database needs sslmode=verify-full.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # No inline default on purpose: an example token in a committed file is a
+      # real token on someone's VPC. Compose refuses to start when it is unset.
+      CAVEMAN_AUTH_TOKEN: ${CAVEMAN_AUTH_TOKEN:?required - put it in deploy/.env, generate with "openssl rand -hex 32"}
+    volumes:
+      # SQLite spend store, CCR store, proxy.log and run state live here.
+      # A named volume inherits the image's uid 65532 ownership; a bind mount
+      # does not — chown the host directory to 65532 first if you use one.
+      - caveman-data:/data
+    depends_on:
+      # Only with the postgres profile; otherwise the proxy starts alone.
+      postgres:
+        condition: service_healthy
+        required: false
+    restart: unless-stopped
+    # No healthcheck: the image is distroless, so there is no shell or curl to
+    # run one inside the container. Probe GET http://localhost:8787/health/ready
+    # from the host, or let a real orchestrator do it (see kubernetes.yaml).
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    environment:
+      POSTGRES_USER: caveman
+      POSTGRES_DB: caveman
+      # Empty when unset, and the image then refuses to initialize: no default
+      # password ships in this file.
+      POSTGRES_PASSWORD: ${CAVEMAN_POSTGRES_PASSWORD:-}
+    volumes:
+      - caveman-postgres:/var/lib/postgresql/data
+    # Not published: only the proxy on this compose network reaches it.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "caveman", "-d", "caveman"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  caveman-data:
+  caveman-postgres:
+
+
+
+--- File: packages/cli/package.json ---
+{
+  "name": "@caveman-ai/cli",
+  "version": "5.1.0",
+  "description": "Caveman CLI — wrap coding agents with recoverable local context compression and truthful metering (`caveman claude`), then drive Caveman Cloud from terminal. Compression and metering run in companion Go binaries: run `caveman setup` to see install state. Local savings stay inferred until verified.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuliusBrussee/caveman.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://getcaveman.dev",
+  "bugs": {
+    "url": "https://github.com/JuliusBrussee/caveman/issues"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "caveman": "dist/index.js",
+    "cave": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "node scripts/gen-binaries.mjs && node scripts/gen-wedge-installer.mjs && node scripts/gen-device-auth.mjs && node scripts/compile-registries.mjs && tsc && node scripts/bundle-delegate.mjs && node scripts/bundle-tui.mjs && node scripts/bundle-pi-extension.mjs && node scripts/shebang.mjs",
+    "prepack": "npm run build",
+    "lint": "tsc --noEmit",
+    "test": "node scripts/gen-binaries.mjs && node scripts/gen-wedge-installer.mjs && node scripts/gen-device-auth.mjs && node scripts/compile-registries.mjs && tsc && node scripts/bundle-delegate.mjs && node scripts/bundle-tui.mjs && node scripts/bundle-pi-extension.mjs && node scripts/shebang.mjs && node --import ./tests/fixtures/sanitize-host-env.mjs --test --test-force-exit --test-concurrency=4 tests/*.runtime.mjs",
+    "bench:native": "node scripts/benchmark-native-hooks.mjs",
+    "test:fast": "node scripts/gen-binaries.mjs && node scripts/gen-wedge-installer.mjs && node scripts/gen-device-auth.mjs && node scripts/compile-registries.mjs && tsc && node scripts/bundle-delegate.mjs && node scripts/bundle-tui.mjs && node scripts/bundle-pi-extension.mjs && node --import ./tests/fixtures/sanitize-host-env.mjs --test --test-force-exit --test-concurrency=4 --test-reporter=dot tests/agent-native.runtime.mjs tests/agent-traffic.runtime.mjs tests/billing.runtime.mjs tests/capability-config.runtime.mjs tests/config-home.runtime.mjs tests/harness-adapter-contract.runtime.mjs tests/login-device-flow.runtime.mjs tests/login.runtime.mjs tests/mcp-surface.runtime.mjs tests/modules-apply.runtime.mjs tests/modules-index.runtime.mjs tests/modules-status.runtime.mjs tests/onboard-agent-door.runtime.mjs tests/onboard-interactive.runtime.mjs tests/onboard-setup.runtime.mjs tests/porcelain.runtime.mjs tests/practice-registry.runtime.mjs tests/routing.runtime.mjs tests/skills.runtime.mjs tests/status.runtime.mjs tests/subscription-recovery.runtime.mjs tests/wrap-gate.runtime.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@clack/prompts": "1.8.1",
+    "@types/node": "24.19.2",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
+
+
+
+--- File: packages/cli/src/index.ts ---
+#!/usr/bin/env node
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import {
+  accessSync,
+  appendFileSync,
+  closeSync,
+  cpSync,
+  existsSync,
+  fchmodSync,
+  fsyncSync,
+  chmodSync,
+  constants,
+  copyFileSync,
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  unlinkSync,
+  utimesSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
+import { chmod, mkdir, open, readFile, rename, writeFile } from "node:fs/promises";
+import { homedir, hostname, tmpdir, userInfo } from "node:os";
+import { basename, delimiter, dirname, extname, isAbsolute, join, normalize, parse, relative, resolve, sep } from "node:path";
+import { connect as netConnect, createServer as netCreateServer, isIP, type AddressInfo } from "node:net";
+import { request as httpRequest } from "node:http";
+import {
+  applyKiloCodemodeOverlay,
+  applyOpenCodeCodemodeOverlay,
+  buildHermesEphemeralCodemodeHome,
+  detectOpenCodeConfigSchema,
+  discoverCodemodeServers,
+  discoverKiloOwnServerNames,
+  discoverOpenCodeOwnServerNames,
+  NATIVE_CODEMODE_AGENTS,
+  patchEphemeralOpenClawCodemode,
+  patchEphemeralQwenCodemode,
+  stripExternalCodexMcpTables,
+  syncBackHermesEphemeralHome,
+  writeEphemeralCodemodeConfig,
+  writeGeminiCodemodeSettingsOverlay,
+  type CodemodeServerConfig,
+} from "./codemode.js";
+import { request as httpsRequest } from "node:https";
+import { createHash, createHmac, createPublicKey, randomBytes, randomUUID, verify as edVerify, type KeyObject } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual, parseEnv } from "node:util";
+import { PROFILES, type AgentProfile } from "./agents.generated.js";
+import { autopilotStatusText, claimLearnNudge, confirmLearnNudge, maybeSpawnAutopilot, runAutopilot } from "./learn-autopilot.js";
+import {
+  claudeConfigDir,
+  claudeGlobalConfigPath,
+  codexHomeDir,
+  geminiConfigDir,
+  hermesConfigPath,
+  hermesHome,
+  kiloConfigLocation,
+  kiloConfigPath,
+  openClawConfigPath,
+  openClawStateDir,
+  opencodeConfigDir,
+  opencodeConfigPath,
+  opencodeNativePluginPath,
+  qwenResolveHomeRoot,
+  readTopLevelYamlScalar,
+} from "./harnesses/index.js";
+export { claudeConfigDir, claudeGlobalConfigPath, codexHomeDir, geminiConfigDir, hermesHome };
+import {
+  BINARY_RELEASE,
+  BINARY_RELEASE_BASE_DEFAULT,
+  BINARY_SIGNING_PUBKEY,
+} from "./binaries.generated.js";
+import { installProxyAwareFetch, resolveProxyUrl } from "./proxy-fetch.js";
+import { RECIPES, type IntegrationRecipe } from "./recipes.generated.js";
+import { PRACTICE_REGISTRY } from "./practices.generated.js";
+import { RESERVED_VERBS } from "./reserved-verbs.generated.js";
+import { VERIFIED_SAVINGS_METHODS } from "./verified-methods.mirror.js";
+import { cloudConfigPath, legacyCloudDir, mirrorToLegacy } from "./modules/config-home.js";
+import { DeviceAuthError, runCavemanDeviceFlow, type DeviceGrant } from "./device-auth.generated.js";
+import { onboard, onboardInteractive, ONBOARD_USAGE, parseOnboardArgs, setupDeclined, setupRan, type OnboardAgent, type OnboardDeps, type OnboardFound, type OnboardOptions, type OnboardResult, type SignInUi } from "./modules/onboard.js";
+// RFC 8628 §3.5 slow_down pacing lives in the shared device flow.
+export { nextDevicePollIntervalMs } from "./device-auth.generated.js";
+import {
+  AGENT_SKILLS,
+  AGENT_SKILL_METADATA,
+  AGENT_SKILL_SUITES,
+} from "./agent-skills.generated.js";
+import { NATIVE_CORE, NATIVE_PACK, NATIVE_SKILL_INSTRUCTIONS } from "./native-pack.generated.js";
+import {
+  serveAgentMcp,
+  type AgentMcpClient,
+  type JSONObject,
+  type JSONValue,
+} from "./agent-mcp.js";
+import { portableInvocation } from "./portable-command.js";
+import { ensureModuleBinaries, NoModuleIndexError, readLock } from "./modules/index-file.js";
+import { hardenedGitArgs, hardenedGitEnv } from "./git-safe.js";
+import { nativePipePath } from "./native-pipe.js";
+import { leaveHomeAclAlone, systemTool } from "./home-acl.js";
+import { learnTrendLines, learnTrendTable, type LearnTrends } from "./learn-trends.js";
+import { publishedForwardHeadersOf, publishedUpstreamsOf, trimTrailingSlashes, unforwardedProviderHeaders, verifiedProviderRoute, type PublishedUpstreams } from "./provider-routing.js";
+import { openClawRequestCompatibilityIssue, preserveOpenClawProviderCompat } from "./openclaw-provider-compat.js";
+import { parseStatsOptions, renderStatsSummary, STATS_HELP, STATS_USAGE, type StatsCLIReport } from "./stats-cli.js";
+import { claimRuntimePort, currentSelection, moduleHost, moduleStates, moduleSwitchCommand, setModuleHost } from "./modules/apply.js";
+import { billingCommand, cloudMe, printSignInLines, signInLines, routingStatus, type CloudMe } from "./modules/cloud.js";
+import { modulesDoctor } from "./modules/doctor.js";
+import { AUTO_DESCRIPTION, AUTO_MODEL, AUTO_NAME, findModule, MODULES } from "./modules/registry.js";
+import { nextStep, renderModuleGrid } from "./modules/status.js";
+import { endRuntimes, stopRuntime } from "./modules/stop.js";
+import { foundKeys, providersAdd, providersCloud, providersLocal, providersLogin, providersRemove } from "./modules/provider-logins.js";
+
+type TokenStore = "keychain" | "file";
+type TelemetryConfig = { enabled: boolean; anonymousId?: string; decidedAt: string; promptVersion: number };
+// The high-water mark of proxy token totals already reported, so each event
+// carries a delta instead of replaying lifetime history on every command.
+type TelemetryTokenWatermark = { tokensIn: number; tokensSaved: number; at: string };
+type StoredCredentials = {
+  access_token: string;
+  refresh_token?: string;
+  gateway_api_key?: string;
+  gateway_key_id?: string;
+  project_id?: string;
+};
+type Config = {
+  baseURL: string;
+  token: string;
+  refreshToken?: string;
+  gatewayApiKey?: string;
+  gatewayKeyId?: string;
+  projectId?: string;
+  organizationId?: string;
+  tokenStore?: TokenStore;
+  gatewayUrl?: string;
+  // Agent traffic goes to gatewayUrl only when true: chosen with `login
+  // --gateway-url` or CAVE_GATEWAY_URL at login, never by signing in alone.
+  // v4 logins write it either way; absent means a pre-v4 login.
+  managedGateway?: boolean;
+  logoutPendingLocalCleanup?: boolean;
+  telemetry?: TelemetryConfig;
+  telemetryTokens?: TelemetryTokenWatermark;
+};
+type WrapMode = "local" | "managed";
+export type OverlayBuilderContext = { mode: WrapMode; gatewayUrl: string; env: NodeJS.ProcessEnv; upstreams?: PublishedUpstreams | undefined };
+export const overlayBuilders: Record<string, (agent: AgentProfile, baseConfig: unknown, ctx: OverlayBuilderContext) => unknown> = {};
+const wrapTempDirs = new Set<string>();
+const hermesEphemeralSyncPairs = new Map<string, string>();
+
+// The standalone proxy listens here; `caveman start` launches it and
+// `caveman wrap` points agents at it.
+const PROXY_ADDR = "127.0.0.1:8787";
+const PROXY_URL = `http://${PROXY_ADDR}`;
+// Restores Claude Code's tool search after we take over ANTHROPIC_BASE_URL.
+// "true" matches Claude Code's own default when the variable is unset. "auto"
+// would gate it on a tool-catalog size threshold, which hosts that connect MCP
+// servers after the first request (Agent SDK apps) cross mid-session: early
+// turns inline every schema and the flip to deferred busts the prompt cache.
+const TOOL_SEARCH_DEFAULT = "true";
+// Earlier releases wrote "auto"; disable still withdraws it as ours.
+const LEGACY_TOOL_SEARCH_DEFAULTS = ["auto"];
+
+// The agent traffic target (wrap, `enable <agent>`, module wiring), resolved per
+// invocation. Signing in never moves agent traffic through a Caveman hop: the
+// managed gateway is the target only when chosen explicitly. Precedence:
+// CAVE_GATEWAY_URL env > a gateway chosen with `login --gateway-url` (or
+// CAVE_GATEWAY_URL at login) > the local proxy. `caveman start` always owns the
+// standalone local listener.
+function gatewayURL(): string {
+  return process.env.CAVE_GATEWAY_URL ?? (gatewayUrlFromConfigFile() || PROXY_URL);
+}
+
+// gatewayUrlFromConfigFile reads the explicitly chosen managed gateway straight
+// from the config (a cheap sync read on the hot wrap path). Login also stores the
+// Cloud's gateway for Cloud calls (/v1/route); that alone is not a choice.
+// Without a managed gateway it is the local runtime on the port setup moved it
+// to (`localPort`), when another program held the default one.
+function gatewayUrlFromConfigFile(): string {
+  try {
+    const parsed = JSON.parse(readFileSync(configPath(), "utf8")) as { gatewayUrl?: unknown; managedGateway?: unknown; localPort?: unknown };
+    if (parsed.managedGateway === true && typeof parsed.gatewayUrl === "string") return parsed.gatewayUrl;
+    return validLocalPort(parsed.localPort) ? `http://127.0.0.1:${parsed.localPort}` : "";
+  } catch {
+    return "";
+  }
+}
+
+function validLocalPort(port: unknown): port is number {
+  return typeof port === "number" && Number.isInteger(port) && port >= 1024 && port <= 65535;
+}
+
+// When the local runtime's port is held by a program that is not Caveman,
+// before any agent is wired: that port and the next free one. Wiring an agent
+// to a port someone else answers on would send every request to them. Once an
+// agent is wired the address stays (doctor names a conflict), and an explicit
+// CAVE_GATEWAY_URL is the user's own choice. An agent still wired to an earlier
+// login's managed gateway is getting a new address, so it pins nothing.
+async function runtimePortTaken(): Promise<{ held: string; free: number } | undefined> {
+  if (process.env.CAVE_GATEWAY_URL || process.env.CAVEMAN_LISTEN) return undefined;
+  const gw = gatewayURL();
+  if (wrapMode(gw) !== "local" || moduleHost().nativeAgents().some((agent) => agent.wired && !agentStaleRoute(agent.id))) return undefined;
+  const { host, port } = gatewayHostPort(gw);
+  if ((await portListening(host, port)) ? !(await portHeldByOther(host, port)) : await portBindable(host, port)) return undefined;
+  const free = await nextFreePort(port);
+  return free ? { held: `${host}:${port}`, free } : undefined;
+}
+
+// Whether the program answering on a port is not a Caveman runtime: ours only
+// when the listener vouches for caveman-proxy's run-state record for the port,
+// its /health/live naming the record's instance token. A live pid in the record
+// proves nothing: a crash, kill -9 or power loss leaves the record behind, and
+// the OS reuses its pid. A runtime binds before it writes that record and a
+// loaded machine answers slowly, so this is polled for briefly; asking the
+// listener directly keeps a status probe that times out from calling our own
+// runtime foreign. Without caveman-proxy nothing here can be ours; a runtime
+// too old to keep that record cannot be told apart, so it counts as ours.
+// Proving a listener foreign waits out the whole poll, and status and doctor
+// ask more than once, so the first verdict per port holds for the process.
+const portVerdicts = new Map<string, Promise<boolean>>();
+async function portHeldByOther(host: string, port: number, version = probeProxyVersion()): Promise<boolean> {
+  if (!version) return true;
+  if (!version.capabilities.includes("run_state")) return false;
+  const key = `${host}:${port}`;
+  if (!portVerdicts.has(key)) portVerdicts.set(key, (async () => {
+    for (const deadline = Date.now() + 3000; ; await sleep(100)) {
+      const token = readRawProxyRunState(port).instance_token;
+      if (token && await liveInstanceToken(host, port) === token) return false;
+      if (Date.now() >= deadline) return true;
+    }
+  })());
+  return portVerdicts.get(key)!;
+}
+
+// The instance token a runtime's /health/live publishes (to loopback callers
+// only). A wildcard bind is reached through loopback, as caveman-proxy's own
+// check does.
+function liveInstanceToken(host: string, port: number): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const dial = host === "0.0.0.0" ? "127.0.0.1" : host === "::" ? "::1" : host;
+    const req = httpRequest({ host: dial, port, path: "/health/live", timeout: 750 }, (res) => {
+      res.resume();
+      const token = res.headers["x-caveman-instance"];
+      resolve(res.statusCode === 200 && typeof token === "string" ? token : undefined);
+    });
+    req.on("timeout", () => req.destroy());
+    req.on("error", () => resolve(undefined));
+    req.end();
+  });
+}
+
+// What answers where wired agents send their requests: "running" (a Caveman
+// runtime: its run state validates against its own listener), "down"
+// (nothing: a reboot, `caveman stop`) or "other". Undefined for a managed
+// gateway, or without caveman-proxy to tell (binary-missing says so). Wiring
+// cannot see any of this: an agent wired to a runtime that is down fails every
+// request, and Codex retries forever.
+async function agentRuntimeState(): Promise<"running" | "down" | "other" | undefined> {
+  const gw = gatewayURL();
+  const version = probeProxyVersion();
+  if (wrapMode(gw) !== "local" || !version) return undefined;
+  const { host, port } = gatewayHostPort(gw);
+  if (version.capabilities.includes("run_state") && readProxyRuntimeState(port, version).owner !== "unknown") return "running";
+  if (!(await portListening(host, port))) return "down";
+  return await portHeldByOther(host, port, version) ? "other" : "running";
+}
+
+// What status and doctor say about it, with the fix. `doctor <agent> --fix`
+// starts the runtime in the background the way the agent's own hooks do;
+// aider's wiring starts none.
+function agentRuntimeLine(state: "down" | "other", agents: string[]): string {
+  const { host, port } = gatewayHostPort();
+  const agent = agents.find((id) => id !== "aider");
+  const fix = agent ? `caveman doctor ${agent} --fix` : "caveman start";
+  return state === "down"
+    ? `the local runtime is not running · start it: ${fix}`
+    : `another program holds ${host}:${port}, where your agents send their requests · stop it, then ${fix}`;
+}
+
+// Whether the runtime could bind the port. Nothing answers on a port inside a
+// Windows excluded range (Hyper-V, WSL, Docker), yet binding it fails.
+function portBindable(host: string, port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const server = netCreateServer();
+    server.once("error", () => resolve(false));
+    server.listen({ host, port, exclusive: true }, () => server.close(() => resolve(true)));
+  });
+}
+
+// The first port after `port` that nothing answers on and the runtime can bind.
+async function nextFreePort(port: number): Promise<number | undefined> {
+  for (let candidate = port + 1; candidate <= Math.min(port + 50, 65535); candidate++) {
+    if (!(await portListening("127.0.0.1", candidate)) && await portBindable("127.0.0.1", candidate)) return candidate;
+  }
+  return undefined;
+}
+
+// Origins of the base URLs native wiring wrote for an agent, from its journal.
+function journaledRouteOrigins(agent: string): string[] {
+  const routes = (readNativeJournal(agent)?.operations ?? [])
+    .flatMap((operation) => [operation.owned?.route, ...Object.values(objectValue(operation.owned?.routes))]);
+  return [...new Set(routes.flatMap((route) => {
+    try { return typeof route === "string" ? [new URL(route).origin] : []; } catch { return []; }
+  }))];
+}
+
+// The base URL an agent's wiring points at when it is not the current traffic
+// target (an earlier login's managed gateway). It stays until the person
+// re-runs setup, on/off or enable, which re-wire it.
+function agentStaleRoute(agent: string): string | undefined {
+  const target = new URL(gatewayURL()).origin;
+  return journaledRouteOrigins(agent).find((origin) => origin !== target);
+}
+
+// Where agent traffic goes, for status and doctor; `fix` only when an earlier
+// login left agents on the managed gateway without an explicit choice.
+// `next` is the command status puts on its next line.
+function agentTraffic(): { target: WrapMode; line: string; fix?: string; next?: string } {
+  const gw = gatewayURL();
+  if (wrapMode(gw) === "managed") return { target: "managed", line: `agent traffic: managed gateway (${gw})` };
+  const agents: NativeAgent[] = ["claude", "codex", "hermes", "gemini", "opencode", "pi", "aider"];
+  const earlier = agents.find((agent) => journaledRouteOrigins(agent).some((origin) => wrapMode(origin) === "managed"));
+  if (earlier) {
+    const was = journaledRouteOrigins(earlier).find((origin) => wrapMode(origin) === "managed");
+    return { target: "local", line: `agent traffic: managed gateway (${was}, from an earlier login)`, fix: "caveman setup to use the local runtime", next: "caveman setup" };
+  }
+  // A pre-v4 login stored its gateway with no choice recorded either way; v4
+  // logins record managedGateway true or false.
+  const raw = globalCapabilityDocument();
+  if (raw.managedGateway === undefined && typeof raw.gatewayUrl === "string" && raw.gatewayUrl && wrapMode(raw.gatewayUrl) === "managed") {
+    return { target: "local", line: "agent traffic: local runtime", fix: `to keep using ${raw.gatewayUrl}: caveman login --gateway-url ${raw.gatewayUrl}` };
+  }
+  return { target: "local", line: "agent traffic: local runtime" };
+}
+
+// Known agents `caveman wrap` can launch by short id come from the agent-profile
+// registry (agents/profiles/*.json, compiled to agents.generated.ts). The
+// data drives detection, the interactive picker, the install hint, and — crucially
+// — HOW each agent is pointed at the gateway (env vs inline-config injection). So
+// adding an agent is a new profile file, not a code change. Any other command
+// still runs verbatim with the generic provider base-URL injection.
+const AGENTS: AgentProfile[] = PROFILES;
+
+// binOf prefers the first installed published binary and falls back to the
+// primary name for install hints. Some packages intentionally publish aliases.
+function binOf(a: AgentProfile): string {
+  for (const name of a.binary_names) {
+    if (which(name)) return name;
+  }
+  return a.binary_names[0] ?? a.id;
+}
+
+// findAgent resolves a wrap target to a profile by id first, then by any of its
+// binary_names — so `caveman wrap opencode` and a renamed binary both match.
+function findAgent(requested: string): AgentProfile | undefined {
+  return AGENTS.find((a) => a.id === requested || a.binary_names.includes(requested));
+}
+
+type CommandGroup = "tools" | "cloud";
+type CommandHandler = (argv: string[]) => unknown | Promise<unknown>;
+type ResolvedInvocation = {
+  verb: string;
+  argv: string[];
+  group?: CommandGroup;
+  handler: CommandHandler;
+  agent?: AgentProfile;
+};
+
+type DiscoveryGroup = {
+  heading: string;
+  verbs: { verb: string; description: string; advanced?: boolean; hidden?: boolean }[];
+};
+
+const TOOL_DISCOVERY: DiscoveryGroup[] = [
+  { heading: "think", verbs: [
+    { verb: "compress", description: "compress stdin; use `compress catalog` for tool schemas" },
+    { verb: "shrink", description: "run a command and keep output recoverable" },
+    { verb: "shrink-hook", description: "internal command-output hook", hidden: true },
+    { verb: "toon", description: "convert JSON to or from compact TOON" },
+    { verb: "convert", description: "pack installed agent skills into pixels" },
+  ] },
+  { heading: "remember", verbs: [
+    { verb: "mem", description: "remember, recall, or forget durable context" },
+    { verb: "retrieve", description: "recover byte-exact compressed content" },
+  ] },
+  { heading: "execute", verbs: [
+    { verb: "mcp", description: "add or remove agent recovery tools" },
+    { verb: "hooks", description: "install or remove agent hooks" },
+    { verb: "browse", description: "browse through compressed browser tools" },
+    { verb: "skills", description: "install agent skills, optionally as pixels" },
+    { verb: "practices", description: "render a practice as SKILL.md", hidden: true },
+    { verb: "sdk", description: "print copy-ready SDK recipes" },
+  ] },
+  { heading: "inspect", verbs: [
+
+... [file ini memiliki total 24173 baris, hanya menampilkan 400 baris pertama] ...
+
+

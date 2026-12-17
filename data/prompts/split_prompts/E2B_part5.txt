@@ -1,0 +1,464 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: packages/python-sdk/e2b/sandbox_sync/main.py ---
+import datetime
+import json
+import logging
+import shlex
+import uuid
+from typing import Dict, List, Optional, Self, Union, Unpack, overload
+
+import httpx
+from packaging.version import Version
+from e2b.api.client.types import Unset
+from e2b.api.client_sync import get_envd_api
+from e2b.connection_config import ApiParams, ConnectionConfig
+from e2b.envd.api import ENVD_API_HEALTH_ROUTE, handle_envd_api_exception
+from e2b.envd.versions import ENVD_DEBUG_FALLBACK
+from e2b.exceptions import (
+    SandboxException,
+    TemplateException,
+    format_request_timeout_error,
+)
+from e2b.sandbox.commands.command_handle import CommandExitException
+from e2b.sandbox.main import SandboxOpts
+from e2b.sandbox.sandbox_api import (
+    McpServer,
+    SandboxIamOpts,
+    SandboxLifecycle,
+    SandboxMetrics,
+    SandboxNetworkOpts,
+    SandboxNetworkUpdate,
+    SandboxOnResume,
+    SandboxOnResumeOptions,
+    SnapshotInfo,
+    SnapshotMode,
+)
+from e2b.sandbox.utils import class_method_variant
+from e2b.sandbox_sync.commands.command import Commands
+from e2b.sandbox_sync.commands.pty import Pty
+from e2b.sandbox_sync.filesystem.filesystem import Filesystem
+from e2b.sandbox_sync.git import Git
+from e2b.sandbox_sync.sandbox_api import SandboxApi, SandboxInfo
+from e2b.sandbox_sync.paginator import SnapshotPaginator
+from e2b.api.client.models import SandboxVolumeMount as SandboxVolumeMountAPI
+from e2b.volume.volume_sync import Volume
+
+logger = logging.getLogger(__name__)
+
+SandboxVolumeMount = Dict[str, Union[Volume, str]]
+
+
+class Sandbox(SandboxApi):
+    """
+    E2B cloud sandbox is a secure and isolated cloud environment.
+
+    The sandbox allows you to:
+    - Access Linux OS
+    - Create, list, and delete files and directories
+    - Run commands
+    - Run isolated code
+    - Access the internet
+
+    Check docs [here](https://e2b.dev/docs).
+
+    Use the `Sandbox.create()` to create a new sandbox.
+
+    Example:
+    ```python
+    from e2b import Sandbox
+
+    sandbox = Sandbox.create()
+    ```
+    """
+
+    @property
+    def files(self) -> Filesystem:
+        """
+        Module for interacting with the sandbox filesystem.
+        """
+        return self._filesystem
+
+    @property
+    def commands(self) -> Commands:
+        """
+        Module for running commands in the sandbox.
+        """
+        return self._commands
+
+    @property
+    def pty(self) -> Pty:
+        """
+        Module for interacting with the sandbox pseudo-terminal.
+        """
+        return self._pty
+
+    @property
+    def git(self) -> Git:
+        """
+        Module for running git operations in the sandbox.
+
+        :deprecated: Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+        """
+        return self._git
+
+    def __init__(self, **opts: Unpack[SandboxOpts]):
+        """
+        :deprecated: This constructor is deprecated
+
+        Use `Sandbox.create()` to create a new sandbox instead.
+        """
+        super().__init__(**opts)
+
+        self._envd_api = get_envd_api(self.connection_config, self.envd_api_url)
+        self._filesystem = Filesystem(
+            self.envd_api_url,
+            self._envd_version,
+            self.connection_config,
+            self._envd_api,
+        )
+        self._commands = Commands(
+            self.envd_api_url,
+            self.connection_config,
+            self._envd_version,
+            self._envd_api,
+        )
+        self._pty = Pty(
+            self.envd_api_url,
+            self.connection_config,
+            self._envd_version,
+            self._envd_api,
+        )
+        self._git = Git(self._commands)
+
+    def is_running(self, request_timeout: Optional[float] = None) -> bool:
+        """
+        Check if the sandbox is running.
+
+        :param request_timeout: Timeout for the request in **seconds**
+
+        :return: `True` if the sandbox is running, `False` otherwise
+
+        Example
+        ```python
+        sandbox = Sandbox.create()
+        sandbox.is_running() # Returns True
+
+        sandbox.kill()
+        sandbox.is_running() # Returns False
+        ```
+        """
+        try:
+            r = self._envd_api.get(
+                ENVD_API_HEALTH_ROUTE,
+                timeout=self.connection_config.get_request_timeout(request_timeout),
+            )
+
+            if r.status_code == 502:
+                return False
+
+            err = handle_envd_api_exception(r)
+
+            if err:
+                raise err
+
+        except httpx.TimeoutException:
+            raise format_request_timeout_error()
+
+        return True
+
+    @classmethod
+    def create(
+        cls,
+        template: Optional[str] = None,
+        timeout: Optional[int] = None,
+        metadata: Optional[Dict[str, str]] = None,
+        envs: Optional[Dict[str, str]] = None,
+        secure: Optional[bool] = None,
+        allow_internet_access: Optional[bool] = None,
+        mcp: Optional[McpServer] = None,
+        network: Optional[SandboxNetworkOpts] = None,
+        iam: Optional[SandboxIamOpts] = None,
+        lifecycle: Optional[SandboxLifecycle] = None,
+        volume_mounts: Optional[SandboxVolumeMount] = None,
+        logger: Optional[logging.Logger] = None,
+        idempotency_key: Optional[str] = None,
+        *,
+        cpu_count: Optional[int] = None,
+        memory_mb: Optional[int] = None,
+        **opts: Unpack[ApiParams],
+    ) -> Self:
+        """
+        Create a new sandbox.
+
+        By default, the sandbox is created from the default `base` sandbox template.
+
+        :param template: Sandbox template name or ID
+        :param timeout: Timeout for the sandbox in **seconds**. The maximum time a sandbox can be kept alive is 24 hours (86_400 seconds) for Pro users and 1 hour (3_600 seconds) for Hobby users.
+        :param metadata: Custom metadata for the sandbox
+        :param envs: Custom environment variables for the sandbox
+        :param secure: Deprecated — every sandbox secures envd access; accepted for backward compatibility and ignored
+        :param allow_internet_access: Allow sandbox to access the internet. If set to `False`, it works the same as setting network `deny_out` to `[0.0.0.0/0]`.
+        :param mcp: MCP server to enable in the sandbox
+        :param network: Sandbox network configuration. ``allow_out``/``deny_out`` may also be a callable receiving a :class:`SandboxNetworkSelectorContext` (``ctx.all_traffic``, ``ctx.rules``) and returning a list of strings. Per-host transform rules are nested under ``network.rules``; a rule's ``transform`` may be a callable receiving a :class:`SandboxNetworkTransformContext` of placeholder strings (``ctx.iam.tokens[name]``).
+        :param iam: Sandbox workload identity configuration. A non-empty ``tokens`` map enables workload identity for the sandbox; token definitions can be created with :meth:`Secret.iam_token`. Example: ``{"tokens": {"aws": Secret.iam_token(audience="sts.amazonaws.com", token_type="JWT-SVID")}}``. Registered tokens are exposed to ``network.rules`` ``transform`` callables as ``ctx.iam.tokens[name]`` placeholders, which the egress proxy resolves per request
+        :param lifecycle: Sandbox lifecycle configuration — ``on_timeout``: ``"kill"`` or ``"pause"`` (omitted from the request when unset, leaving the API's default, currently ``"kill"``, in effect), or an object ``{"action": "pause"|"kill", "mode": "full"|"filesystem"}`` where ``mode`` set to ``"filesystem"`` makes a timeout auto-pause filesystem-only (cold-boots on resume; cannot be combined with ``auto_resume``); an omitted ``mode`` leaves the snapshot kind to the API (``keep_memory`` is a deprecated alias); ``auto_resume``: leave unset to let the API pick the behavior, set ``False`` to opt out explicitly, or ``True`` (only when ``on_timeout`` action is ``"pause"``). Example: ``{"on_timeout": {"action": "pause", "mode": "filesystem"}}``
+        :param volume_mounts: Dictionary mapping mount paths to Volume instances or volume names
+        :param logger: Logger used for request and response logging for this sandbox. Accepts any standard library `logging.Logger`. When omitted, no request/response logging is emitted.
+        :param idempotency_key: Idempotency key sent as the ``Idempotency-Key``
+            header when creating a sandbox. Retries reuse it. Keys must contain
+            1–255 lowercase ASCII letters, digits or hyphens (e.g. a lowercase
+            UUID), otherwise ``InvalidArgumentException`` is raised.
+        :param cpu_count: CPUs to start with, from 1 to the template's ``max_cpu_count``. Defaults to the template's ``cpu_count``. Fixed-size templates accept only their own ``cpu_count``.
+        :param memory_mb: Memory in MiB to start with, from the template's ``memory_mb`` up to its ``max_memory_mb``, in steps of 128 MiB. Defaults to the template's ``memory_mb``. Templates without a ``max_memory_mb`` accept only their own ``memory_mb``.
+
+        :return: A Sandbox instance for the new sandbox
+
+        Use this method instead of using the constructor to create a new sandbox.
+        """
+        if not template and mcp is not None:
+            template = cls.default_mcp_template
+        elif not template:
+            template = cls.default_template
+
+        transformed_mounts = None
+        if volume_mounts:
+            transformed_mounts = [
+                SandboxVolumeMountAPI(
+                    name=vol.name if isinstance(vol, Volume) else vol,
+                    path=path,
+                )
+                for path, vol in volume_mounts.items()
+            ]
+
+        sandbox = cls._create(
+            template=template,
+            timeout=timeout,
+            metadata=metadata,
+            envs=envs,
+            allow_internet_access=allow_internet_access,
+            mcp=mcp,
+            network=network,
+            iam=iam,
+            lifecycle=lifecycle,
+            volume_mounts=transformed_mounts,
+            logger=logger,
+            idempotency_key=idempotency_key,
+            cpu_count=cpu_count,
+            memory_mb=memory_mb,
+            **opts,
+        )
+
+        if mcp is not None:
+            token = str(uuid.uuid4())
+            sandbox._mcp_token = token
+
+            try:
+                sandbox.commands.run(
+                    f"mcp-gateway --config {shlex.quote(json.dumps(mcp))}",
+                    user="root",
+                    envs={"GATEWAY_ACCESS_TOKEN": token},
+                )
+            except BaseException as e:
+                try:
+                    sandbox.kill()
+                except Exception:
+                    pass
+                if isinstance(e, CommandExitException):
+                    raise SandboxException(
+                        f"Failed to start MCP gateway: {e.stderr}"
+                    ) from e
+                raise
+
+        return sandbox
+
+    @overload
+    def connect(
+        self,
+        timeout: Optional[int] = None,
+        *,
+        on_resume: Union[SandboxOnResume, SandboxOnResumeOptions, None] = "restore",
+        **opts: Unpack[ApiParams],
+    ) -> Self:
+        """
+        Connect to a sandbox. If the sandbox is paused, it will be automatically resumed.
+        Sandbox must be either running or be paused.
+
+        With sandbox ID you can connect to the same sandbox from different places or environments (serverless functions, etc).
+
+        :param timeout: Timeout for the sandbox in **seconds**
+            For running sandboxes, the timeout will update only if the new timeout is longer than the existing one.
+        :param on_resume: `"restore"` (the default) restores the memory snapshot; `"reboot"`
+            cold-boots from disk state, so writes not flushed before the pause may be lost.
+            Rejected where filesystem-only resume is not enabled; a no-op for a snapshot
+            without memory or a sandbox that is already running. A value outside the two
+            literals raises `InvalidArgumentException`.
+            Needs a control plane that knows this option: E2B Cloud, or a self-hosted or BYOC
+            deployment built from `e2b-dev/runtime` at or after the commit that added the `memory`
+            field to connect/resume (2026-08-20). An older control plane drops the field and
+            restores memory while answering as if the request had succeeded.
+            Pass a ``SandboxOnResumeOptions`` dict (``action``, ``memory_mb``, ``cpu_count``) to also
+            choose the memory and CPUs it resumes with. A sandbox that is already running keeps its
+            sizes and they are ignored. For a paused sandbox, a size its template or the team cannot
+            take is refused by the API; a size it can take is ignored when another request is already
+            resuming the sandbox. Read them back with ``get_info()``. The sizes need a control plane
+            built from `e2b-dev/runtime` at or after 2026-11-25; an older one drops them and resumes
+            at the paused sizes with no error. An unknown action or key, or a size that is not a
+            positive integer, raises `InvalidArgumentException`.
+        :raises GuestUnresponsiveException: when the paused sandbox's snapshot was taken while its guest agent was not responding (``envd_unresponsive_at_pause``); connect with ``on_resume="reboot"``.
+        :return: A running sandbox instance
+
+        @example
+        ```python
+        sandbox = Sandbox.create()
+        sandbox.pause()
+
+        # Another code block
+        same_sandbox = sandbox.connect()
+
+        :return: A running sandbox instance
+        """
+        ...
+
+    @overload
+    @staticmethod
+    def connect(
+        sandbox_id: str,
+        timeout: Optional[int] = None,
+        logger: Optional[logging.Logger] = None,
+        *,
+        on_resume: Union[SandboxOnResume, SandboxOnResumeOptions, None] = "restore",
+        **opts: Unpack[ApiParams],
+    ) -> "Sandbox":
+        """
+        Connect to a sandbox. If the sandbox is paused, it will be automatically resumed.
+        Sandbox must be either running or be paused.
+
+        With sandbox ID you can connect to the same sandbox from different places or environments (serverless functions, etc).
+
+        :param sandbox_id: Sandbox ID
+        :param timeout: Timeout for the sandbox in **seconds**.
+            For running sandboxes, the timeout will update only if the new timeout is longer than the existing one.
+        :param logger: Logger used for request and response logging for this sandbox. Accepts any standard library `logging.Logger`. When omitted, no request/response logging is emitted.
+        :param on_resume: `"restore"` (the default) restores the memory snapshot; `"reboot"`
+            cold-boots from disk state, so writes not flushed before the pause may be lost.
+            Rejected where filesystem-only resume is not enabled; a no-op for a snapshot
+            without memory or a sandbox that is already running. A value outside the two
+            literals raises `InvalidArgumentException`.
+            Needs a control plane that knows this option: E2B Cloud, or a self-hosted or BYOC
+            deployment built from `e2b-dev/runtime` at or after the commit that added the `memory`
+            field to connect/resume (2026-08-20). An older control plane drops the field and
+            restores memory while answering as if the request had succeeded.
+            Pass a ``SandboxOnResumeOptions`` dict (``action``, ``memory_mb``, ``cpu_count``) to also
+            choose the memory and CPUs it resumes with. A sandbox that is already running keeps its
+            sizes and they are ignored. For a paused sandbox, a size its template or the team cannot
+            take is refused by the API; a size it can take is ignored when another request is already
+            resuming the sandbox. Read them back with ``get_info()``. The sizes need a control plane
+            built from `e2b-dev/runtime` at or after 2026-11-25; an older one drops them and resumes
+            at the paused sizes with no error. An unknown action or key, or a size that is not a
+            positive integer, raises `InvalidArgumentException`.
+        :raises GuestUnresponsiveException: when the paused sandbox's snapshot was taken while its guest agent was not responding (``envd_unresponsive_at_pause``); connect with ``on_resume="reboot"``.
+        :return: A running sandbox instance
+
+        @example
+        ```python
+        sandbox = Sandbox.create()
+        Sandbox.pause(sandbox.sandbox_id)
+
+        # Another code block
+        same_sandbox = Sandbox.connect(sandbox.sandbox_id)
+        ```
+        """
+        ...
+
+    @class_method_variant("_cls_connect_sandbox")
+    def connect(
+        self,
+        timeout: Optional[int] = None,
+        *,
+        on_resume: Union[SandboxOnResume, SandboxOnResumeOptions, None] = "restore",
+        **opts: Unpack[ApiParams],
+    ) -> Self:
+        """
+        Connect to a sandbox. If the sandbox is paused, it will be automatically resumed.
+        Sandbox must be either running or be paused.
+
+        With sandbox ID you can connect to the same sandbox from different places or environments (serverless functions, etc).
+
+        :param timeout: Timeout for the sandbox in **seconds**.
+            For running sandboxes, the timeout will update only if the new timeout is longer than the existing one.
+        :param on_resume: `"restore"` (the default) restores the memory snapshot; `"reboot"`
+            cold-boots from disk state, so writes not flushed before the pause may be lost.
+            Rejected where filesystem-only resume is not enabled; a no-op for a snapshot
+            without memory or a sandbox that is already running. A value outside the two
+            literals raises `InvalidArgumentException`.
+            Needs a control plane that knows this option: E2B Cloud, or a self-hosted or BYOC
+            deployment built from `e2b-dev/runtime` at or after the commit that added the `memory`
+            field to connect/resume (2026-08-20). An older control plane drops the field and
+            restores memory while answering as if the request had succeeded.
+            Pass a ``SandboxOnResumeOptions`` dict (``action``, ``memory_mb``, ``cpu_count``) to also
+            choose the memory and CPUs it resumes with. A sandbox that is already running keeps its
+            sizes and they are ignored. For a paused sandbox, a size its template or the team cannot
+            take is refused by the API; a size it can take is ignored when another request is already
+            resuming the sandbox. Read them back with ``get_info()``. The sizes need a control plane
+
+... [file ini memiliki total 1385 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/code-interpreter-python/package.json ---
+{
+  "name": "@e2b/code-interpreter-python",
+  "private": true,
+  "version": "2.11.14",
+  "dependencies": {
+    "@e2b/python-sdk": "workspace:*"
+  },
+  "scripts": {
+    "test": "uv run pytest -n 4 --verbose -x",
+    "postVersion": "uv version --frozen $(pnpm pkg get version --workspaces=false | tr -d \\\")",
+    "lock": "uv lock",
+    "postPublish": "uv build && uv publish --trusted-publishing always --check-url https://pypi.org/simple/",
+    "typecheck": "uv run make typecheck",
+    "lint": "uv run make lint",
+    "format": "uv run make format"
+  }
+}
+
+
+
+--- File: packages/dockerfile-utils-python/package.json ---
+{
+  "name": "@e2b/dockerfile-utils-python",
+  "private": true,
+  "version": "0.1.2",
+  "scripts": {
+    "test": "uv run pytest --verbose",
+    "postVersion": "uv version --frozen $(pnpm pkg get version --workspaces=false | tr -d \\\")",
+    "lock": "uv lock",
+    "postPublish": "uv build && uv publish --trusted-publishing always --check-url https://pypi.org/simple/",
+    "typecheck": "uv run make typecheck",
+    "lint": "uv run make lint",
+    "format": "uv run make format"
+  }
+}
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

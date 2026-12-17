@@ -1,0 +1,920 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: captum/attr/_core/lrp.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+import typing
+from collections import defaultdict
+from typing import Any, cast, Dict, List, Literal, Optional, Tuple, Union
+
+import torch.nn as nn
+from captum._utils.common import (
+    _format_output,
+    _format_tensor_into_tuples,
+    _is_tuple,
+    _register_backward_hook,
+    _run_forward,
+)
+from captum._utils.gradient import (
+    apply_gradient_requirements,
+    undo_gradient_requirements,
+)
+from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
+from captum.attr._utils.attribution import GradientAttribution
+from captum.attr._utils.common import _sum_rows
+from captum.attr._utils.custom_modules import Addition_Module
+from captum.attr._utils.lrp_rules import EpsilonRule, PropagationRule
+from captum.log import log_usage
+from torch import Tensor
+from torch.nn import Module
+from torch.utils.hooks import RemovableHandle
+
+
+class LRP(GradientAttribution):
+    r"""
+    Layer-wise relevance propagation is based on a backward propagation
+    mechanism applied sequentially to all layers of the model. Here, the
+    model output score represents the initial relevance which is decomposed
+    into values for each neuron of the underlying layers. The decomposition
+    is defined by rules that are chosen for each layer, involving its weights
+    and activations. Details on the model can be found in the original paper
+    [https://doi.org/10.1371/journal.pone.0130140]. The implementation is
+    inspired by the tutorial of the same group
+    [https://doi.org/10.1016/j.dsp.2017.10.011] and the publication by
+    Ancona et al. [https://openreview.net/forum?id=Sy21R9JAW].
+    """
+
+    verbose: bool = False
+    _original_state_dict: Dict[str, Any] = {}
+    layers: List[Module] = []
+    backward_handles: List[RemovableHandle] = []
+    forward_handles: List[RemovableHandle] = []
+
+    def __init__(self, model: Module) -> None:
+        r"""
+        Args:
+
+            model (Module): The forward function of the model or any modification of
+                it. Custom rules for a given layer need to be defined as attribute
+                `module.rule` and need to be of type PropagationRule. If no rule is
+                specified for a layer, a pre-defined default rule for the module type
+                is used.
+        """
+        GradientAttribution.__init__(self, model)
+        self.model = model
+        self._layers_with_added_rules: List[Module] = []
+        self._check_rules()
+
+    @property
+    def multiplies_by_inputs(self) -> bool:
+        return True
+
+    @typing.overload
+    @log_usage(part_of_slo=True)
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: Optional[object] = None,
+        *,
+        return_convergence_delta: Literal[True],
+        verbose: bool = False,
+    ) -> Tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+
+    @typing.overload
+    @log_usage(part_of_slo=True)
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: Optional[object] = None,
+        return_convergence_delta: Literal[False] = False,
+        verbose: bool = False,
+    ) -> TensorOrTupleOfTensorsGeneric: ...
+
+    @log_usage(part_of_slo=True)
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: Optional[object] = None,
+        return_convergence_delta: bool = False,
+        verbose: bool = False,
+    ) -> Union[
+        TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
+    ]:
+        r"""
+        Args:
+
+            inputs (Tensor or tuple[Tensor, ...]): Input for which relevance is
+                        propagated. If model takes a single
+                        tensor as input, a single input tensor should be provided.
+                        If model takes multiple tensors as input, a tuple
+                        of the input tensors should be provided. It is assumed
+                        that for all given input tensors, dimension 0 corresponds
+                        to the number of examples, and if multiple input tensors
+                        are provided, the examples must be aligned appropriately.
+
+            target (int, tuple, Tensor, or list, optional): Output indices for
+                    which gradients are computed (for classification cases,
+                    this is usually the target class).
+                    If the network returns a scalar value per example,
+                    no target index is necessary.
+                    For general 2D outputs, targets can be either:
+
+                    - a single integer or a tensor containing a single
+                        integer, which is applied to all input examples
+
+                    - a list of integers or a 1D tensor, with length matching
+                        the number of examples in inputs (dim 0). Each integer
+                        is applied as the target for the corresponding example.
+
+                    For outputs with > 2 dimensions, targets can be either:
+
+                    - A single tuple, which contains #output_dims - 1
+                        elements. This target index is applied to all examples.
+
+                    - A list of tuples with length equal to the number of
+                        examples in inputs (dim 0), and each tuple containing
+                        #output_dims - 1 elements. Each tuple is applied as the
+                        target for the corresponding example.
+
+                    Default: None
+            additional_forward_args (tuple, optional): If the forward function
+                    requires additional arguments other than the inputs for
+                    which attributions should not be computed, this argument
+                    can be provided. It must be either a single additional
+                    argument of a Tensor or arbitrary (non-tuple) type or a tuple
+                    containing multiple additional arguments including tensors
+                    or any arbitrary python types. These arguments are provided to
+                    model in order, following the arguments in inputs.
+                    Note that attributions are not computed with respect
+                    to these arguments.
+                    Default: None
+
+            return_convergence_delta (bool, optional): Indicates whether to return
+                    convergence delta or not. If `return_convergence_delta`
+                    is set to True convergence delta will be returned in
+                    a tuple following attributions.
+                    Default: False
+
+            verbose (bool, optional): Indicates whether information on application
+                    of rules is printed during propagation.
+
+        Returns:
+            *Tensor* or *tuple[Tensor, ...]* of **attributions**
+            or 2-element tuple of **attributions**, **delta**:
+
+              - **attributions** (*Tensor* or *tuple[Tensor, ...]*):
+                        The propagated relevance values with respect to each
+                        input feature. The values are normalized by the output score
+                        value (sum(relevance)=1). To obtain values comparable to other
+                        methods or implementations these values need to be multiplied
+                        by the output score. Attributions will always
+                        be the same size as the provided inputs, with each value
+                        providing the attribution of the corresponding input index.
+                        If a single tensor is provided as inputs, a single tensor is
+                        returned. If a tuple is provided for inputs, a tuple of
+                        corresponding sized tensors is returned. The sum of attributions
+                        is one and not corresponding to the prediction score as in other
+                        implementations.
+
+              - **delta** (*Tensor*, returned if return_convergence_delta=True):
+                        Delta is calculated per example, meaning that the number of
+                        elements in returned delta tensor is equal to the number of
+                        of examples in the inputs.
+
+        Examples::
+
+                >>> # ImageClassifier takes a single input tensor of images Nx3x32x32,
+                >>> # and returns an Nx10 tensor of class probabilities. It has one
+                >>> # Conv2D and a ReLU layer.
+                >>> net = ImageClassifier()
+                >>> lrp = LRP(net)
+                >>> input = torch.randn(3, 3, 32, 32)
+                >>> # Attribution size matches input size: 3x3x32x32
+                >>> attribution = lrp.attribute(input, target=5)
+
+        """
+        self.verbose = verbose
+        self._original_state_dict = self.model.state_dict()
+        self.layers = []
+        self._get_layers(self.model)
+        self._layers_with_added_rules = []
+        self._check_and_attach_rules()
+        self.backward_handles: List[RemovableHandle] = []
+        self.forward_handles: List[RemovableHandle] = []
+
+        is_inputs_tuple = _is_tuple(inputs)
+        input_tuple = _format_tensor_into_tuples(inputs)
+        gradient_mask = apply_gradient_requirements(input_tuple)
+
+        try:
+            # 1. Forward pass: Change weights of layers according to selected rules.
+            output = self._compute_output_and_change_weights(
+                input_tuple,
+                target,
+                additional_forward_args,
+            )
+            # 2. Forward pass + backward pass: Register hooks to configure relevance
+            # propagation and execute back-propagation.
+            self._register_forward_hooks()
+            normalized_relevances = self.gradient_func(
+                self._forward_fn_wrapper, input_tuple, target, additional_forward_args
+            )
+            relevances = tuple(
+                normalized_relevance
+                * output.reshape((-1,) + (1,) * (normalized_relevance.dim() - 1))
+                for normalized_relevance in normalized_relevances
+            )
+        finally:
+            self._restore_model()
+
+        undo_gradient_requirements(input_tuple, gradient_mask)
+
+        if return_convergence_delta:
+            return (
+                cast(
+                    TensorOrTupleOfTensorsGeneric,
+                    _format_output(is_inputs_tuple, relevances),
+                ),
+                self.compute_convergence_delta(relevances, output),
+            )
+        else:
+            return _format_output(is_inputs_tuple, relevances)  # type: ignore
+
+    def attribute_future(self) -> None:
+        r"""
+        This method is not implemented for LRP.
+        """
+        raise NotImplementedError("attribute_future is not implemented for LRP")
+
+    def has_convergence_delta(self) -> bool:
+        return True
+
+    def compute_convergence_delta(
+        self, attributions: Union[Tensor, Tuple[Tensor, ...]], output: Tensor
+    ) -> Tensor:
+        """
+        Here, we use the completeness property of LRP: The relevance is conserved
+        during the propagation through the models' layers. Therefore, the difference
+        between the sum of attribution (relevance) values and model output is taken as
+        the convergence delta. It should be zero for functional attribution. However,
+        when rules with an epsilon value are used for stability reasons, relevance is
+        absorbed during propagation and the convergence delta is non-zero.
+
+        Args:
+
+            attributions (Tensor or tuple[Tensor, ...]): Attribution scores that
+                        are precomputed by an attribution algorithm.
+                        Attributions can be provided in form of a single tensor
+                        or a tuple of those. It is assumed that attribution
+                        tensor's dimension 0 corresponds to the number of
+                        examples, and if multiple input tensors are provided,
+                        the examples must be aligned appropriately.
+
+            output (Tensor): The output value with respect to which
+                        the attribution values are computed. This value corresponds to
+                        the target score of a classification model. The given tensor
+                        should only have a single element.
+
+        Returns:
+            *Tensor*:
+            - **delta** Difference of relevance in output layer and input layer.
+        """
+        if isinstance(attributions, tuple):
+            for attr in attributions:
+                summed_attr = cast(
+                    Tensor, sum(_sum_rows(attr) for attr in attributions)
+                )
+        else:
+            summed_attr = _sum_rows(attributions)
+        # pyrefly: ignore [unbound-name]
+        return output.flatten() - summed_attr.flatten()
+
+    def _get_layers(self, model: Module) -> None:
+        for layer in model.children():
+            if len(list(layer.children())) == 0:
+                self.layers.append(layer)
+            else:
+                self._get_layers(layer)
+
+    def _check_and_attach_rules(self) -> None:
+        for layer in self.layers:
+            if hasattr(layer, "rule"):
+                layer.activations = {}  # type: ignore
+                layer.rule.relevance_input = defaultdict(list)  # type: ignore
+                layer.rule.relevance_output = {}  # type: ignore
+                pass
+            elif type(layer) in SUPPORTED_LAYERS_WITH_RULES.keys():
+                layer.activations = {}  # type: ignore
+                layer.rule = SUPPORTED_LAYERS_WITH_RULES[type(layer)]()  # type: ignore
+                self._layers_with_added_rules.append(layer)
+                layer.rule.relevance_input = defaultdict(list)  # type: ignore
+                layer.rule.relevance_output = {}  # type: ignore
+            elif type(layer) in SUPPORTED_NON_LINEAR_LAYERS:
+                layer.rule = None  # type: ignore
+                self._layers_with_added_rules.append(layer)
+            else:
+                raise TypeError(
+                    (
+                        f"Module of type {type(layer)} has no rule defined and no"
+                        "default rule exists for this module type. Please, set a rule"
+                        "explicitly for this module and assure that it is appropriate"
+                        "for this type of layer."
+                    )
+                )
+
+    def _check_rules(self) -> None:
+        for module in self.model.modules():
+            if hasattr(module, "rule"):
+                if (
+                    not isinstance(module.rule, PropagationRule)
+                    and module.rule is not None
+                ):
+                    raise TypeError(
+                        (
+                            f"Please select propagation rules inherited from class "
+                            f"PropagationRule for module: {module}"
+                        )
+                    )
+
+    def _register_forward_hooks(self) -> None:
+        for layer in self.layers:
+            if type(layer) in SUPPORTED_NON_LINEAR_LAYERS:
+                backward_handles = _register_backward_hook(
+                    layer, PropagationRule.backward_hook_activation, self
+                )
+                self.backward_handles.extend(backward_handles)
+            else:
+                forward_handle = layer.register_forward_hook(
+                    layer.rule.forward_hook  # type: ignore
+                )
+                self.forward_handles.append(forward_handle)
+                if self.verbose:
+                    print(f"Applied {layer.rule} on layer {layer}")
+
+    def _register_weight_hooks(self) -> None:
+        for layer in self.layers:
+            if layer.rule is not None:
+                forward_handle = layer.register_forward_hook(
+                    layer.rule.forward_hook_weights  # type: ignore
+                )
+                self.forward_handles.append(forward_handle)
+
+    def _register_pre_hooks(self) -> None:
+        for layer in self.layers:
+            if layer.rule is not None:
+                forward_handle = layer.register_forward_pre_hook(
+                    layer.rule.forward_pre_hook_activations  # type: ignore
+                )
+                self.forward_handles.append(forward_handle)
+
+    def _compute_output_and_change_weights(
+        self,
+        inputs: Tuple[Tensor, ...],
+        target: TargetType,
+        additional_forward_args: Optional[object],
+    ) -> Tensor:
+        try:
+            self._register_weight_hooks()
+            output = _run_forward(self.model, inputs, target, additional_forward_args)
+        finally:
+            self._remove_forward_hooks()
+        # Register pre_hooks that pass the initial activations from before weight
+        # adjustments as inputs to the layers with adjusted weights. This procedure
+        # is important for graph generation in the 2nd forward pass.
+        self._register_pre_hooks()
+
+        # _run_forward may return future of Tensor,
+        # but we don't support it here now
+        # And it will fail before here.
+        return cast(Tensor, output)
+
+    def _remove_forward_hooks(self) -> None:
+        for forward_handle in self.forward_handles:
+            forward_handle.remove()
+
+... [file ini memiliki total 466 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: sphinx/source/module.rst ---
+Module
+====================
+.. toctree::
+
+    binary_concrete_stg
+    gaussian_stg
+
+
+
+--- File: sphinx/source/neuron.rst ---
+Neuron Attribution
+===========================
+
+Neuron Gradient
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronGradient
+    :members:
+
+Neuron Integrated Gradients
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronIntegratedGradients
+    :members:
+
+Neuron Conductance
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronConductance
+    :members:
+
+Neuron DeepLift
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronDeepLift
+    :members:
+
+Neuron DeepLiftShap
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronDeepLiftShap
+    :members:
+
+Neuron GradientShap
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronGradientShap
+    :members:
+
+Neuron Guided Backprop
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronGuidedBackprop
+    :members:
+
+Neuron Deconvolution
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronDeconvolution
+    :members:
+
+Neuron Feature Ablation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronFeatureAblation
+    :members:
+    :exclude-members: compute_convergence_delta
+
+
+
+--- File: sphinx/source/robust.rst ---
+Robustness
+======================
+
+FGSM
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.robust.FGSM
+    :members:
+
+
+PGD
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.robust.PGD
+    :members:
+
+
+Attack Comparator
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.robust.AttackComparator
+    :members:
+
+
+Min Param Perturbation
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.robust.MinParamPerturbation
+    :members:
+
+
+
+--- File: tutorials/TCAV_NLP.ipynb ---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Testing with Concept Activation Vectors (TCAV) on Sensitivity Classification Examples and a ConvNet model trained on IMDB DataSet"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "This tutorial shows how to apply TCAV, a concept-based model interpretability algorithm, on a sentiment classification task using a ConvNet model (https://captum.ai/tutorials/IMDB_TorchText_Interpret) that was trained using IMDB sensitivity dataset.\n",
+    "\n",
+    "More details about the approach can be found here: https://arxiv.org/pdf/1711.11279.pdf.\n",
+    "\n",
+    "In order to use TCAV, we need to predefine a list of concepts that we want our predictions to be test against.\n",
+    "\n",
+    "Concepts are human-understandable, high-level abstractions such as visually represented \"stripes\" in case of images or \"positive adjective concept\" such as \"amazing\", \"great\", \"awesome\" in case of text. Concepts are formatted and represented as input tensors and do not need to be part of the training or test datasets.\n",
+    "\n",
+    "Concepts are incorporated into the importance score computations using Concept Activation Vectors (CAVs). Traditionally, CAVs train linear classifiers and learn decision boundaries between different concepts using the activations of predefined concepts in a NN layer as inputs to the classifier that we train. The vector that is orthogonal to the learnt decision boundary and is pointing towards the direction of a concept is the CAV of that concept.\n",
+    "\n",
+    "TCAV measures the importance of a concept for a prediction based on the directional sensitivity (derivatives) of a concept in Neural Network (NN) layers. It is obtained by aggregating the dot product between the CAV of a given concept in a given layer, with the gradients of model predictions with respect to the given layer output. The aggregation can be performed based on either signs or magnitudes of the directional sensitivities of concepts across multiple examples belonging to a certain class. More details about the technique can be found in the above referenced paper.\n",
+    "\n",
+    "Note: Before running this tutorial, please install the spacy, numpy, scipy, sklearn, PIL, and matplotlib packages.\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import os\n",
+    "import glob\n",
+    "import random\n",
+    "\n",
+    "import torch\n",
+    "import torchtext\n",
+    "import spacy\n",
+    "import torch.nn as nn\n",
+    "import torch.nn.functional as F\n",
+    "import numpy as np\n",
+    "\n",
+    "import matplotlib.pyplot as plt\n",
+    "\n",
+    "from scipy.stats import ttest_ind\n",
+    "\n",
+    "from torch.utils.data import DataLoader, Dataset, IterableDataset\n",
+    "\n",
+    "# Captum imports\n",
+    "from captum.concept import TCAV\n",
+    "from captum.concept import Concept\n",
+    "from captum.concept._utils.common import concepts_to_str\n",
+    "\n",
+    "from torchtext.vocab import Vocab\n",
+    "\n",
+    "from captum.concept._utils.data_iterator import dataset_to_dataloader, CustomIterableDataset\n",
+    "\n",
+    "nlp = spacy.load('en')\n",
+    "\n",
+    "# fixing the seed for CAV training purposes and performing train/test split\n",
+    "random.seed(123)\n",
+    "np.random.seed(123)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": []
+    }
+   ],
+   "source": [
+    "device = torch.device(\"cuda:0\" if torch.cuda.is_available() else \"cpu\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Defining torchtext data `Field` so that we can load the vocabulary for the IMDB dataset the way that was done to train the IMDB model. "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": []
+    }
+   ],
+   "source": [
+    "TEXT = torchtext.data.Field(lower=True, tokenize='spacy')\n",
+    "Label = torchtext.data.LabelField(dtype = torch.float)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Reading the IMDB dataset the same way we did for training the sensitivity analysis model. This will help us to load the correct token for embedding mapping using Glove."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": []
+    }
+   ],
+   "source": [
+    "train, _ = torchtext.datasets.IMDB.splits(text_field=TEXT,\n",
+    "                                              label_field=Label,\n",
+    "                                              train='train',\n",
+    "                                              test='test',\n",
+    "                                              path='data/aclImdb')\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Loading token-to-embedding vectors from Glove and building the vocabulary using IMDB training dataset."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from torchtext import vocab\n",
+    "\n",
+    "MAX_VOCAB_SIZE = 25_000\n",
+    "\n",
+    "# If you prefer to use pre-downloaded glove vectors, you can load them with the following two command line\n",
+    "loaded_vectors = torchtext.vocab.Vectors('data/glove.6B.50d.txt')\n",
+    "\n",
+    "TEXT.build_vocab(train, vectors=loaded_vectors, max_size=len(loaded_vectors.stoi))\n",
+    "TEXT.vocab.set_vectors(stoi=loaded_vectors.stoi, vectors=loaded_vectors.vectors, dim=loaded_vectors.dim)\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Vocabulary Size:  101513\n"
+     ]
+    }
+   ],
+   "source": [
+    "print('Vocabulary Size: ', len(TEXT.vocab))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "A helper function that allows to read concept examples from an input file. We also define `const_len=7`, minimum and maximum length of tokens in text. The text is extended up to 7 tokens with padding, if it is short or is truncated up to 7 tokens if it is long."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def get_tensor_from_filename(filename):\n",
+    "    ds = torchtext.data.TabularDataset(path=filename,\n",
+    "                                       fields=[('text', torchtext.data.Field()),\n",
+    "                                               ('label', torchtext.data.Field())],\n",
+    "                                       format='csv')\n",
+    "    const_len = 7\n",
+    "    for concept in ds:\n",
+    "        concept.text = concept.text[:const_len]\n",
+    "        concept.text += ['pad'] * max(0, const_len - len(concept.text))\n",
+    "        text_indices = torch.tensor([TEXT.vocab.stoi[t] for t in concept.text], device=device)\n",
+    "        yield text_indices\n",
+    "        "
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "The function below allows us to create a concept instance using a file path where the concepts are stored, concept name and id."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def assemble_concept(name, id, concepts_path=\"data/tcav/text-sensitivity\"):\n",
+    "    dataset = CustomIterableDataset(get_tensor_from_filename, concepts_path)\n",
+    "    concept_iter = dataset_to_dataloader(dataset, batch_size=1)\n",
+    "    return Concept(id=id, name=name, data_iter=concept_iter)\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Let's define and visualize the concepts that we'd like to explore in this tutorial.\n",
+    "\n",
+    "For this tutorial we look into two concepts, `Positive Adjectives` and `Neutral`. `Positive Adjectives` concept defines a group of adjectives that convey positive emotions such as `good` or `lovely`. The `Neutral` concept spans broader domains / subjects and is distinct from the `Positive Adjectives` concept.\n",
+    "\n",
+    "The concept definition and the examples describing that concepts are left up to the user.\n",
+    "\n",
+    "Below we visualize examples from both `Positive Adjectives` and `Neutral` concepts. These concepts are curated for demonstration purposes. It is up to a user what to include into a concept."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def print_concept_sample(concept_iter):\n",
+    "    cnt = 0\n",
+    "    max_print = 10\n",
+    "    item = next(concept_iter)\n",
+    "    while cnt < max_print and item is not None:\n",
+    "        print(' '.join([TEXT.vocab.itos[item_elem] for item_elem in item[0]]))\n",
+    "        item = next(concept_iter)\n",
+    "        cnt += 1\n",
+    "\n",
+    "neutral_concept = assemble_concept('neutral', 0, concepts_path=\"data/tcav/text-sensitivity/neutral.csv\")\n",
+    "positive_concept = assemble_concept('positive-adjectives', 5, \\\n",
+    "                                    concepts_path=\"data/tcav/text-sensitivity/positive-adjectives.csv\")\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Both `Positive Adjective` and `Neutral` concepts have the same number of examples representing their corresponding concepts. The examples for the `Positive Adjective` concept are semi-hand curated and the context is neutralized whereas those for neutral concept are chosen randomly from the Gutenberg Poem Dataset (https://github.com/google-research-datasets/poem-sentiment/blob/master/data/train.tsv).\n",
+    "\n",
+    "You can consider also using Stanford Sentiment Tree Bank (SST, https://nlp.stanford.edu/sentiment/index.html) dataset with `neutral` labels. "
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Examples representing `Neutral` Concept"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "with pale blue <unk> in these peaceful\n",
+      "it flows so long as falls the\n",
+      "and that is why pad pad pad\n",
+      "when i peruse the conquered fame of\n",
+      "of inward strife for truth and <unk>\n",
+      "the red sword sealed their <unk> pad\n",
+      "and very venus of a <unk> pad\n",
+      "who the man pad pad pad pad\n",
+      "and so <unk> then a worthless <unk>\n",
+      "to hide the orb of <unk> every\n"
+     ]
+    },
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": []
+    }
+   ],
+   "source": [
+    "print_concept_sample(iter(neutral_concept.data_iter))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Examples representing `Positive Adjective` Concept"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "The `Positive Adjective` concept is surrounded by a neutral / uninformative context. It is important to note that we positioned positive adjectives in different locations in the text. This makes concept definitions more abstract and independent of the location. Apart from that as we can see the length of the text in the concepts in fixed to 7. This is because our sensitivity classifier was trained for a fixed sequence length of 7. This ensures that the activations for concept and prediction examples have the same shape."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      ". . so well . . .\n",
+      ". . so good . . .\n",
+      ". . . love it . pad\n",
+      ". . . like it . pad\n",
+      ". . even greater . . .\n",
+      ". antic . . . . .\n",
+      ". . . fantastical . . .\n",
+      ". grotesque . . . . .\n",
+      "fantastic . . . . . pad\n",
+      "grand . . . . . pad\n"
+     ]
+    }
+   ],
+   "source": [
+    "print_concept_sample(iter(positive_concept.data_iter))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Define and load a pre-trained ConvNet model"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Define the model, so that we can load associated weights into memory."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "class CNN(nn.Module):\n",
+    "    def __init__(self, vocab_size, embedding_dim, n_filters, filter_sizes, output_dim, \n",
+    "                 dropout, pad_idx):\n",
+    "        \n",
+    "        super().__init__()\n",
+    "                \n",
+    "        self.embedding = nn.Embedding(vocab_size, embedding_dim, padding_idx = pad_idx)\n",
+    "        \n",
+    "        self.convs = nn.ModuleList([\n",
+    "                                    nn.Conv2d(in_channels = 1, \n",
+    "                                              out_channels = n_filters, \n",
+    "                                              kernel_size = (fs, embedding_dim)) \n",
+    "                                    for fs in filter_sizes\n",
+    "                                    ])\n",
+    "        \n",
+    "        self.fc = nn.Linear(len(filter_sizes) * n_filters, output_dim)\n",
+    "\n",
+    "        self.dropout = nn.Dropout(dropout)\n",
+    "        \n",
+    "    def forward(self, text):\n",
+    "        \n",
+    "        #text = [sent len, batch size]\n",
+    "        \n",
+    "        #text = text.permute(1, 0)\n",
+    "                \n",
+    "        #text = [batch size, sent len]\n",
+    "        \n",
+    "        embedded = self.embedding(text)\n",
+    "\n",
+    "        #embedded = [batch size, sent len, emb dim]\n",
+    "        \n",
+    "        embedded = embedded.unsqueeze(1)\n",
+    "        \n",
+    "        #embedded = [batch size, 1, sent len, emb dim]\n",
+    "        \n",
+    "        conved = [F.relu(conv(embedded)).squeeze(3) for conv in self.convs]\n",
+    "            \n",
+    "        #conved_n = [batch size, n_filters, sent len - filter_sizes[n] + 1]\n",
+    "                \n",
+    "        pooled = [F.max_pool1d(conv, conv.shape[2]).squeeze(2) for conv in conved]\n",
+
+... [file ini memiliki total 841 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: captum/_utils/__init__.py ---
+
+
+

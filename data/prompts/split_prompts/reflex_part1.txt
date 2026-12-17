@@ -1,0 +1,1427 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: reflex
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── .claude
+│   ├── hooks
+│   │   └── session-start.sh
+│   ├── skills
+│   │   └── prerelease-test
+│   └── settings.json
+├── .devcontainer
+│   └── devcontainer.json
+├── docker-example
+│   ├── app-platform-backend
+│   │   └── Dockerfile
+│   ├── production
+│   │   ├── Caddyfile
+│   │   └── Dockerfile
+│   └── production-compose
+│       ├── Caddy.Dockerfile
+│       ├── Caddyfile
+│       ├── compose.prod.yaml
+│       ├── compose.tools.yaml
+│       ├── compose.yaml
+│       └── Dockerfile
+├── news
+│   ├── +backend-var-on-load.bugfix.md
+│   ├── +browser-session-transport.feature.md
+│   ├── +compile-progress-total.bugfix.md
+│   ├── +cors-applied-once.bugfix.md
+│   ├── +event-decorator-deprecation-all-methods.bugfix.md
+│   ├── +exception-handler-annotations.bugfix.md
+│   ├── +explicit-loglevel-info.bugfix.md
+│   ├── +export-zip-dest-dir.bugfix.md
+│   ├── +form-data-by-name.breaking.md
+│   ├── +forwarded-client-ip-validation.bugfix.md
+│   ├── +freeze-worker-heap.performance.md
+│   ├── +hot-reload-missing-exclude-path.bugfix.md
+│   ├── +httpx2.breaking.md
+│   ├── +idle-disk-state-cleanup.performance.md
+│   ├── +init-keeps-existing-files.bugfix.md
+│   ├── +lost-and-found-subscribed-before-connect.bugfix.md
+│   ├── +memo-body-hooks.bugfix.md
+│   ├── +migration-unrenderable-default.bugfix.md
+│   ├── +no-default-og-image.bugfix.md
+│   ├── +nodeless-windows-frontend-start.bugfix.md
+│   ├── +origin-warning-forwarded-proto.bugfix.md
+│   ├── +persist-failed-disk-state.bugfix.md
+│   ├── +proxy-inplace-operator-dirty.bugfix.md
+│   ├── +redis-oplock-lock-pruning.bugfix.md
+│   ├── +rename-main-module-imports.bugfix.md
+│   ├── +session-harness.bugfix.md
+│   ├── +session-secret-key.feature.md
+│   ├── +shared-asset-copy-fallback.bugfix.md
+│   ├── +shared-asset-frame-lookup.performance.md
+│   ├── +shared-asset-subdirectory.bugfix.md
+│   ├── +shared-state-link-lock-leak.bugfix.md
+│   ├── +shared-token-disconnect-warning.bugfix.md
+│   ├── +socketio-engineio-security-floors.bugfix.md
+│   ├── +stale-nocompile-marker.bugfix.md
+│   ├── +super-background-handler.bugfix.md
+│   ├── +upgrading-to-0-11.docs.md
+│   ├── +versioned-stylesheet-asset.bugfix.md
+│   ├── +web-template-refresh.bugfix.md
+│   ├── 6162.performance.md
+│   ├── 6841.bugfix.md
+│   ├── 7033.feature.md
+│   ├── 7233.bugfix.md
+│   ├── 7308.bugfix.md
+│   ├── 7381.breaking.md
+│   ├── 7381.bugfix.md
+│   ├── 7849.bugfix.md
+│   └── 7947.bugfix.md
+├── packages
+│   ├── hatch-reflex-pyi
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── integrations-docs
+│   │   ├── src
+│   │   └── pyproject.toml
+│   ├── reflex-base
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── hatch_build.py
+│   │   └── pyproject.toml
+│   ├── reflex-bench
+│   │   ├── src
+│   │   ├── budgets.json
+│   │   └── pyproject.toml
+│   ├── reflex-build-sdk
+│   │   ├── scripts
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── openapi.json
+│   │   └── pyproject.toml
+│   ├── reflex-components-code
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-core
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-dataeditor
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-gridjs
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-internal
+│   │   ├── news
+│   │   ├── src
+│   │   └── pyproject.toml
+│   ├── reflex-components-lucide
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-markdown
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-moment
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-plotly
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-radix
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-react-player
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-recharts
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-components-sonner
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-docgen
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   ├── LICENSE
+│   │   └── pyproject.toml
+│   ├── reflex-frontend
+│   │   ├── src
+│   │   ├── types
+│   │   ├── lint.biome.jsonc
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.node.json
+│   │   └── vitest.config.js
+│   ├── reflex-hosting-cli
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-otel
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-release
+│   │   ├── news
+│   │   ├── src
+│   │   ├── CHANGELOG.md
+│   │   └── pyproject.toml
+│   ├── reflex-site-shared
+│   │   ├── news
+│   │   ├── src
+│   │   └── pyproject.toml
+│   └── reflex-workflow
+│       ├── src
+│       ├── CHANGELOG.md
+│       └── pyproject.toml
+├── reflex
+│   ├── .templates
+│   │   └── alembic
+│   ├── app_mixins
+│   │   ├── __init__.py
+│   │   ├── lifespan.py
+│   │   ├── middleware.py
+│   │   └── mixin.py
+│   ├── compiler
+│   │   ├── plugins
+│   │   ├── __init__.py
+│   │   ├── compiler.py
+│   │   ├── templates.py
+│   │   └── utils.py
+│   ├── components
+│   │   ├── tags
+│   │   ├── __init__.py
+│   │   ├── component.py
+│   │   ├── dynamic.py
+│   │   ├── field.py
+│   │   ├── literals.py
+│   │   ├── memo.py
+│   │   └── props.py
+│   ├── constants
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── colors.py
+│   │   ├── compiler.py
+│   │   ├── config.py
+│   │   ├── event.py
+│   │   ├── installer.py
+│   │   ├── route.py
+│   │   ├── state.py
+│   │   └── utils.py
+│   ├── experimental
+│   │   ├── __init__.py
+│   │   ├── client_state.py
+│   │   ├── hooks.py
+│   │   └── memo.py
+│   ├── istate
+│   │   ├── manager
+│   │   ├── __init__.py
+│   │   ├── data.py
+│   │   ├── delta.py
+│   │   ├── dynamic.py
+│   │   ├── proxy.py
+│   │   ├── shared.py
+│   │   ├── storage.py
+│   │   └── wrappers.py
+│   ├── middleware
+│   │   ├── __init__.py
+│   │   ├── hydrate_middleware.py
+│   │   └── middleware.py
+│   ├── plugins
+│   │   ├── __init__.py
+│   │   ├── _screenshot.py
+│   │   ├── base.py
+│   │   ├── shared_tailwind.py
+│   │   ├── sitemap.py
+│   │   ├── tailwind_v3.py
+│   │   └── tailwind_v4.py
+│   ├── utils
+│   │   ├── __init__.py
+│   │   ├── build.py
+│   │   ├── cli_options.py
+│   │   ├── codespaces.py
+│   │   ├── compat.py
+│   │   ├── console.py
+│   │   ├── decorator.py
+│   │   ├── exceptions.py
+│   │   ├── exec.py
+│   │   ├── export.py
+│   │   ├── format.py
+│   │   ├── frontend_skeleton.py
+│   │   ├── imports.py
+│   │   ├── js_runtimes.py
+│   │   ├── lazy_loader.py
+│   │   ├── log.py
+│   │   ├── migrations.py
+│   │   ├── misc.py
+│   │   ├── net.py
+│   │   ├── path_ops.py
+│   │   ├── precompressed_staticfiles.py
+│   │   ├── prerequisites.py
+│   │   ├── processes.py
+│   │   ├── pyi_generator.py
+│   │   ├── redir.py
+│   │   ├── registry.py
+│   │   ├── rename.py
+│   │   ├── serializers.py
+│   │   ├── tasks.py
+│   │   ├── telemetry.py
+│   │   ├── telemetry_accounting.py
+│   │   ├── templates.py
+│   │   ├── token_manager.py
+│   │   └── types.py
+│   ├── vars
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── color.py
+│   │   ├── datetime.py
+│   │   ├── dep_tracking.py
+│   │   ├── function.py
+│   │   ├── number.py
+│   │   ├── object.py
+│   │   ├── sequence.py
+│   │   └── set.py
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── _upload.py
+│   ├── admin.py
+│   ├── app.py
+│   ├── assets.py
+│   ├── config.py
+│   ├── environment.py
+│   ├── event.py
+│   ├── hosting.py
+│   ├── model.py
+│   ├── page.py
+│   ├── py.typed
+│   ├── reflex.py
+│   ├── route.py
+│   ├── session_middleware.py
+│   ├── state.py
+│   ├── style.py
+│   └── testing.py
+├── scripts
+│   ├── sfw-shims
+│   │   ├── activate.sh
+│   │   ├── bun
+│   │   └── npm
+│   ├── __init__.py
+│   ├── bun_install.sh
+│   ├── changed_paths.py
+│   ├── check_min_deps.py
+│   ├── check_outdated_deps.py
+│   ├── darglint_test.bat
+│   ├── delete_automated_releases.sh
+│   ├── hash_examples.py
+│   ├── hatch_build.py
+│   ├── install.ps1
+│   ├── integration.sh
+│   ├── make_pyi.py
+│   ├── run_lighthouse.py
+│   ├── verify_pyi.py
+│   └── wait_for_listening_port.py
+├── AGENTS.md
+├── CHANGELOG.md
+├── CLAUDE.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── DEBUGGING.md
+├── LICENSE
+├── MCP_README.md
+├── pyi_hashes.json
+├── pyproject.toml
+└── SECURITY.md
+
+METADATA PAKET (jika ada):
+
+### pyproject.toml
+```
+[project]
+name = "reflex"
+dynamic = ["version"]
+description = "Web apps in pure Python."
+license.text = "Apache-2.0"
+authors = [
+  { name = "Nikhil Rao" },
+  { name = "Alek Petuskey" },
+  { name = "Masen Furer" },
+  { name = "Elijah Ahianyo" },
+  { name = "Thomas Brandeho" },
+  { name = "Khaleel Al-Adhami" },
+]
+maintainers = [
+  { name = "Masen Furer" },
+  { name = "Khaleel Al-Adhami" },
+  { email = "maintainers@reflex.dev" },
+]
+readme = "README.md"
+keywords = ["web", "framework"]
+requires-python = ">=3.11,<4.0"
+dependencies = [
+  "click >=8.2",
+  "granian[reload] >=2.7.4",
+  "httpx2 >=2.15.1,<3.0",
+  "packaging >=24.2,<27",
+  "psutil >=7.0.0,<8.0; sys_platform == 'win32'",
+  "python-multipart >=0.0.32,<1.0",
+  "python-engineio >=4.13.2,<5.0",
+  "python-socketio >=5.16.2,<6.0",
+  "redis >=6.4,<9.0",
+  "rich >=13,<16",
+  "starlette >=1.3.1",
+  "typing_extensions >=4.13.0",
+  "wrapt >=1.17.0,<2.6",
+  "reflex-base >= 0.11.1.dev0",
+  "reflex-components-code >= 0.11.0",
+  "reflex-components-core >= 0.11.1.dev0",
+  "reflex-components-dataeditor >= 0.10.1",
+  "reflex-components-gridjs >= 0.10.0",
+  "reflex-components-lucide >= 1.1.2",
+  "reflex-components-markdown >= 0.10.0",
+  "reflex-components-moment >= 0.10.1",
+  "reflex-components-plotly >= 0.10.0",
+  "reflex-components-radix >= 0.11.0",
+  "reflex-components-react-player >= 0.10.0",
+  "reflex-components-recharts >= 0.10.0",
+  "reflex-components-sonner >= 0.10.0",
+  "reflex-hosting-cli >= 0.2.2.post2.dev0",
+]
+
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+
+[project.optional-dependencies]
+db = [
+  # The async SQLite driver, so the default sqlite database URL also works with
+  # SQLAlchemy's async engine and sessions.
+  "aiosqlite >=0.20.0",
+  "alembic >=1.15.2,<2.0",
+  # SQLAlchemy 2.1 made greenlet an optional extra, but reflex.model imports
+  # sqlalchemy.ext.asyncio, which needs it at import time. 3.3 is the first
+  # release with wheels for every supported CPython, Python 3.14 included.
+  "greenlet >=3.3",
+  "pydantic >=2.12.0,<3.0",
+  "sqlmodel >=0.0.24",
+]
+pydantic = ["reflex-base[pydantic]"]
+testing = [
+  "psutil >=7.0.0,<8.0",
+  "selenium >=4.0.0,<5.0",
+  "uvicorn >=0.34.0,<1.0",
+]
+
+[project.urls]
+homepage = "https://reflex.dev"
+repository = "https://github.com/reflex-dev/reflex"
+documentation = "https://reflex.dev/docs/getting-started/introduction"
+
+[project.scripts]
+reflex = "reflex.reflex:cli"
+
+[dependency-groups]
+dev = [
+  "alembic",
+  "asynctest",
+  "codespell",
+  "darglint",
+  "dill",
+  "fastapi",
+  "hatchling",
+  "libsass",
+
+... [file ini memiliki total 592 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: reflex/app.py ---
+"""The main Reflex app."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import copy
+import dataclasses
+import functools
+import importlib
+import inspect
+import ipaddress
+import json
+import logging
+import operator
+import os
+import sys
+import tempfile
+import time
+import traceback
+import urllib.parse
+import uuid
+from collections.abc import (
+    AsyncIterator,
+    Callable,
+    Collection,
+    Coroutine,
+    Iterable,
+    Mapping,
+    Sequence,
+)
+from contextvars import Token
+from datetime import timedelta
+from pathlib import Path
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any, ForwardRef, overload
+
+from reflex_base import constants, otel
+from reflex_base.client_state import _collect_declarations
+from reflex_base.components.component import Component, ComponentStyle
+from reflex_base.config import Config, get_config, reload_config
+from reflex_base.context.base import BaseContext
+from reflex_base.environment import auto_reload_cooldown, environment
+from reflex_base.event import (
+    _EVENT_FIELDS,
+    Event,
+    EventSpec,
+    EventType,
+    IndividualEventType,
+    _check_not_undecorated_state_method,
+    event_sequence,
+    noop,
+)
+from reflex_base.event.context import EventContext
+from reflex_base.event.processor import BaseStateEventProcessor, EventProcessor
+from reflex_base.registry import RegistrationContext
+from reflex_base.session import SessionToken, SessionTokenManager, authorize
+from reflex_base.telemetry_context import CompileTrigger, TelemetryContext
+from reflex_base.utils import memo_paths
+from reflex_base.utils.compat import MISSING_TYPE
+from reflex_base.utils.imports import ImportVar
+from reflex_base.utils.types import (
+    ASGIApp,
+    Message,
+    Receive,
+    Scope,
+    Send,
+    is_non_string_sequence,
+)
+from reflex_base.vars.base import Field
+from reflex_base.vars.dep_tracking import is_dependency
+from reflex_components_core.base.error_boundary import ErrorBoundary
+from reflex_components_core.base.fragment import Fragment
+from reflex_components_core.core.banner import (
+    backend_disabled,
+    connection_pulser,
+    connection_toaster,
+)
+from reflex_components_core.core.breakpoints import set_breakpoints
+from reflex_components_core.core.sticky import sticky
+from reflex_components_sonner.toast import toast
+from socketio import ASGIApp as EngineIOApp
+from socketio import AsyncNamespace, AsyncServer
+from starlette.applications import Starlette
+from starlette.datastructures import Headers
+from starlette.middleware import cors
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.staticfiles import StaticFiles
+from typing_extensions import Unpack, evaluate_forward_ref
+
+from reflex._upload import UploadedFilesHeadersMiddleware, upload
+from reflex._upload import UploadFile as UploadFile
+from reflex.app_mixins import AppMixin, LifespanMixin, MiddlewareMixin
+from reflex.compiler import compiler
+from reflex.compiler.compiler import readable_name_from_component
+from reflex.istate.data import SessionData
+from reflex.istate.manager import StateManager, StateModificationContext
+from reflex.istate.manager.token import BaseStateToken
+from reflex.route import (
+    get_route_args,
+    replace_brackets_with_keywords,
+    verify_route_validity,
+)
+from reflex.session_middleware import (
+    SessionMiddleware,
+    session_authorization_error,
+    session_endpoint,
+    trusted_session_origins,
+)
+from reflex.state import BaseState, State, StateUpdate, all_base_state_classes
+from reflex.utils import (
+    codespaces,
+    exceptions,
+    format,
+    js_runtimes,
+    prerequisites,
+    telemetry_accounting,
+)
+from reflex.utils.exec import (
+    get_backend_compile_trigger,
+    get_compile_context,
+    is_prod_mode,
+    is_testing_env,
+    should_prerender_routes,
+)
+from reflex.utils.misc import is_page_meta_set, run_in_thread
+from reflex.utils.token_manager import RedisTokenManager, TokenManager
+
+logger = logging.getLogger(__name__)
+
+if sys.version_info < (3, 13):
+    from typing_extensions import deprecated
+else:
+    from warnings import deprecated
+
+if sys.version_info >= (3, 14):
+    from annotationlib import Format
+
+if TYPE_CHECKING:
+    from engineio import AsyncServer as AsyncEngineIOServer
+    from reflex_base.plugins import Plugin
+    from reflex_base.plugins.base import AddPageProtocol
+    from reflex_base.vars import Var
+
+    # Define custom types.
+    ComponentCallable = Callable[[], Component | tuple[Component, ...] | str | Var]
+else:
+    ComponentCallable = Callable[[], Component | tuple[Component, ...] | str]
+
+Reducer = Callable[[Event], Coroutine[Any, Any, StateUpdate]]
+
+
+def default_frontend_exception_handler(exception: Exception) -> None:
+    """Default frontend exception handler function.
+
+    Args:
+        exception: The exception.
+
+    """
+    logger.error(f"[Reflex Frontend Exception]\n {exception}\n")
+
+
+def default_backend_exception_handler(exception: Exception) -> EventSpec:
+    """Default backend exception handler function.
+
+    Args:
+        exception: The exception.
+
+    Returns:
+        EventSpec: The window alert event.
+
+    """
+    from reflex_components_sonner.toast import toast
+
+    error = traceback.format_exception(
+        type(exception), exception, exception.__traceback__
+    )
+
+    logger.error(f"[Reflex Backend Exception]\n {''.join(error)}\n")
+
+    error_message = (
+        ["Contact the website administrator."]
+        if is_prod_mode()
+        else [f"{type(exception).__name__}: {exception}", "See logs for details."]
+    )
+
+    return toast(
+        "An error occurred.",
+        level="error",
+        fallback_to_alert=True,
+        description="\n".join(error_message),
+        position="top-center",
+        id="backend_error",
+        style={"width": "500px", "white-space": "pre-wrap"},
+    )
+
+
+def _resolve_import_path(import_path: str) -> Any:
+    """Resolve a dotted import path to the object it refers to.
+
+    The path is split on the final dot: everything before it is imported as a
+    module, and the final segment is read as an attribute of that module
+    (``from path_0.path_1... import path[-1]``).
+
+    Args:
+        import_path: The dotted import path (e.g. "my_app.components.loading").
+
+    Returns:
+        The object referenced by the import path.
+
+    Raises:
+        ValueError: If the path has no dot separating the module from the attribute.
+    """
+    module, _, attribute_name = import_path.rpartition(".")
+    if not module:
+        msg = (
+            f"Invalid import path {import_path!r}: expected a dotted "
+            "'module.attribute' path (e.g. 'my_app.components.loading')."
+        )
+        raise ValueError(msg)
+    return getattr(importlib.import_module(module), attribute_name)
+
+
+def _component_from_import_path(
+    import_path: str, feature_name: str
+) -> Component | None:
+    """Resolve a dotted import path and render its callable into a component.
+
+    The final segment of the path must be a no-arg callable returning a component.
+
+    Args:
+        import_path: The dotted import path to the component callable.
+        feature_name: The config name to reference in the error message on failure.
+
+    Returns:
+        The resolved component, or None if it could not be loaded.
+    """
+    try:
+        component = Fragment.create(_resolve_import_path(import_path)())
+        component._get_all_imports()
+    except Exception as e:
+        from reflex.compiler.utils import save_error
+
+        log_path = save_error(e)
+
+        logger.error(
+            f"Error loading {feature_name} {import_path}. Error saved to {log_path}"
+        )
+        return None
+
+    return component
+
+
+def extra_overlay_function() -> Component | None:
+    """Extra overlay function to add to the overlay component.
+
+    Returns:
+        The extra overlay function.
+    """
+    extra_config = get_config().extra_overlay_function
+    if extra_config:
+        return _component_from_import_path(extra_config, "extra_overlay_function")
+    return None
+
+
+def default_overlay_component() -> Component:
+    """Default overlay component included in the app wraps.
+
+    Returns:
+        The default overlay component, which is a connection banner/toaster set.
+    """
+    from reflex_base.components.memo import memo
+
+    def default_overlay_components() -> Component:
+        return Fragment.create(
+            connection_pulser(),
+            connection_toaster(),
+            *(
+                [backend_disabled()]
+                if get_compile_context() == constants.CompileContext.DEPLOY
+                else []
+            ),
+            *codespaces.codespaces_auto_redirect(),
+        )
+
+    return Fragment.create(memo(default_overlay_components)())
+
+
+def default_error_boundary(*children: Component, **props) -> Component:
+    """Default error_boundary attribute for App.
+
+    Args:
+        *children: The children to render in the error boundary.
+        **props: The props to pass to the error boundary.
+
+    Returns:
+        The default error_boundary, which is an ErrorBoundary.
+
+    """
+    return ErrorBoundary.create(
+        *children,
+        **props,
+    )
+
+
+def _reject_page_meta_fields(*values: Any) -> None:
+    """Reject page metadata or on_load events given as a field with no frontend var.
+
+    Args:
+        *values: The page metadata values or on_load events.
+
+    Raises:
+        BackendVarFormatError: If a value is a field with no frontend var.
+    """
+    for value in values:
+        if isinstance(value, Field):
+            raise value._no_frontend_var_error()
+
+
+@dataclasses.dataclass(
+    frozen=True,
+)
+class UnevaluatedPage:
+    """An uncompiled page."""
+
+    component: Component | ComponentCallable
+    route: str
+    title: Var | str | None = None
+    description: Var | str | None = None
+    image: str = ""
+    on_load: EventType[()] | None = None
+    meta: Sequence[Mapping[str, Any] | Component] = ()
+    context: Mapping[str, Any] = dataclasses.field(default_factory=dict)
+    _source_module: str | None = None
+
+    def merged_with(self, other: UnevaluatedPage) -> UnevaluatedPage:
+        """Merge the other page into this one.
+
+        Args:
+            other: The other page to merge with.
+
+        Returns:
+            The merged page.
+        """
+        return dataclasses.replace(
+            self,
+            title=self.title if self.title is not None else other.title,
+            description=self.description
+            if self.description is not None
+            else other.description,
+            on_load=self.on_load if self.on_load is not None else other.on_load,
+            context=self.context if self.context is not None else other.context,
+            _source_module=self._source_module
+            if self._source_module is not None
+            else other._source_module,
+        )
+
+
+@dataclasses.dataclass(frozen=True)
+class _PreparedPage:
+    """A validated page descriptor awaiting registration."""
+
+    page: UnevaluatedPage
+    route_args: dict[str, str]
+
+
+def _route_arg_label(arg_type: str) -> str:
+    """Return the human-readable label for a dynamic route argument type.
+
+    Args:
+        arg_type: The ``RouteArgType`` value.
+
+    Returns:
+        ``"list"`` for catch-all arguments, otherwise ``"single"``.
+    """
+    return "list" if arg_type == constants.RouteArgType.LIST else "single"
+
+
+class _RootMiddleware:
+    """The outermost ASGI layer: attach Reflex contexts and serve the lifespan.
+
+    Many ASGI servers start each request with a fresh contextvars scope, so this
+    middleware re-applies the RegistrationContext and EventContext that are
+    needed for Reflex state and event processing. It answers the server's
+    lifespan events itself, entering the given lifespan context in between.
+    """
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        reflex_app: App,
+        lifespan: Callable[[Scope], contextlib.AbstractAsyncContextManager[Any]],
+    ):
+        """Wrap an ASGI app so that it runs with the Reflex contexts set.
+
+        Args:
+            app: The next ASGI app in the middleware stack.
+            reflex_app: The Reflex app owning the contexts to attach.
+            lifespan: Returns the context to enter for the server's lifespan scope.
+
+... [file ini memiliki total 3318 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: pyproject.toml ---
+[project]
+name = "reflex"
+dynamic = ["version"]
+description = "Web apps in pure Python."
+license.text = "Apache-2.0"
+authors = [
+  { name = "Nikhil Rao" },
+  { name = "Alek Petuskey" },
+  { name = "Masen Furer" },
+  { name = "Elijah Ahianyo" },
+  { name = "Thomas Brandeho" },
+  { name = "Khaleel Al-Adhami" },
+]
+maintainers = [
+  { name = "Masen Furer" },
+  { name = "Khaleel Al-Adhami" },
+  { email = "maintainers@reflex.dev" },
+]
+readme = "README.md"
+keywords = ["web", "framework"]
+requires-python = ">=3.11,<4.0"
+dependencies = [
+  "click >=8.2",
+  "granian[reload] >=2.7.4",
+  "httpx2 >=2.15.1,<3.0",
+  "packaging >=24.2,<27",
+  "psutil >=7.0.0,<8.0; sys_platform == 'win32'",
+  "python-multipart >=0.0.32,<1.0",
+  "python-engineio >=4.13.2,<5.0",
+  "python-socketio >=5.16.2,<6.0",
+  "redis >=6.4,<9.0",
+  "rich >=13,<16",
+  "starlette >=1.3.1",
+  "typing_extensions >=4.13.0",
+  "wrapt >=1.17.0,<2.6",
+  "reflex-base >= 0.11.1.dev0",
+  "reflex-components-code >= 0.11.0",
+  "reflex-components-core >= 0.11.1.dev0",
+  "reflex-components-dataeditor >= 0.10.1",
+  "reflex-components-gridjs >= 0.10.0",
+  "reflex-components-lucide >= 1.1.2",
+  "reflex-components-markdown >= 0.10.0",
+  "reflex-components-moment >= 0.10.1",
+  "reflex-components-plotly >= 0.10.0",
+  "reflex-components-radix >= 0.11.0",
+  "reflex-components-react-player >= 0.10.0",
+  "reflex-components-recharts >= 0.10.0",
+  "reflex-components-sonner >= 0.10.0",
+  "reflex-hosting-cli >= 0.2.2.post2.dev0",
+]
+
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+
+[project.optional-dependencies]
+db = [
+  # The async SQLite driver, so the default sqlite database URL also works with
+  # SQLAlchemy's async engine and sessions.
+  "aiosqlite >=0.20.0",
+  "alembic >=1.15.2,<2.0",
+  # SQLAlchemy 2.1 made greenlet an optional extra, but reflex.model imports
+  # sqlalchemy.ext.asyncio, which needs it at import time. 3.3 is the first
+  # release with wheels for every supported CPython, Python 3.14 included.
+  "greenlet >=3.3",
+  "pydantic >=2.12.0,<3.0",
+  "sqlmodel >=0.0.24",
+]
+pydantic = ["reflex-base[pydantic]"]
+testing = [
+  "psutil >=7.0.0,<8.0",
+  "selenium >=4.0.0,<5.0",
+  "uvicorn >=0.34.0,<1.0",
+]
+
+[project.urls]
+homepage = "https://reflex.dev"
+repository = "https://github.com/reflex-dev/reflex"
+documentation = "https://reflex.dev/docs/getting-started/introduction"
+
+[project.scripts]
+reflex = "reflex.reflex:cli"
+
+[dependency-groups]
+dev = [
+  "alembic",
+  "asynctest",
+  "codespell",
+  "darglint",
+  "dill",
+  "fastapi",
+  "hatchling",
+  "libsass",
+  "numpy",
+  "opentelemetry-sdk",
+  "pandas",
+  "pillow",
+  "playwright",
+  "plotly",
+  "pre-commit",
+  "psutil",
+  "psycopg[binary]",
+  "pydantic",
+  "pyright",
+  "pytest-asyncio",
+  "pytest-benchmark",
+  "pytest-codspeed",
+  "pytest-cov",
+  "pytest-mock",
+  "pytest-playwright",
+  "pytest-rerunfailures",
+  "pytest-split",
+  "pytest",
+  "python-dotenv",
+  "pyyaml",
+  "reflex-bench",
+  "reflex-docgen",
+  "reflex-otel",
+  "reflex-release",
+  "reflex-build-sdk[aiohttp,httpx,httpx2,triggers]",
+  "reflex-site-shared",
+  "reflex-workflow",
+  "ruff",
+  "selenium",
+  "sqlalchemy",
+  "sqlmodel",
+  "toml",
+  "towncrier",
+  "ty",
+  "typer",
+  "uvicorn",
+  "cronsim",
+  "croniter",
+]
+# The benchmark CI jobs: the harness without the dev group (libsass builds from
+# source on arm64), and the playground's own dependencies beyond reflex[db].
+bench = ["reflex-bench", "plotly>=6.0,<7.0"]
+
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+# Leading slashes anchor to the repo root; unanchored patterns match nested
+# directories under packages/ too.
+include = ["/reflex"]
+# Include uncommitted pyi stubs generated for this package.
+artifacts = ["/reflex/**/*.pyi"]
+# The build hook is only needed to build the wheel from the sdist.
+targets.sdist.include = ["/reflex", "/scripts/hatch_build.py"]
+
+[tool.hatch.build.hooks.custom]
+path = "scripts/hatch_build.py"
+dependencies = ["plotly", "ruff"]
+require-runtime-dependencies = true
+
+[tool.pyright]
+extraPaths = [
+  "packages/reflex-bench/src",
+  "packages/reflex-code/src",
+  "packages/reflex-components/src",
+  "packages/reflex-dataeditor/src",
+  "packages/reflex-gridjs/src",
+  "packages/reflex-lucide/src",
+  "packages/reflex-markdown/src",
+  "packages/reflex-moment/src",
+  "packages/reflex-plotly/src",
+  "packages/reflex-radix/src",
+  "packages/reflex-release/src",
+  "packages/reflex-react-player/src",
+  "packages/reflex-react-router/src",
+  "packages/reflex-recharts/src",
+  "packages/reflex-sonner/src",
+  "packages/reflex-components-internal/src",
+  "packages/reflex-otel/src",
+  "packages/reflex-build-sdk/src",
+  "packages/reflex-site-shared/src",
+  "packages/reflex-workflow/src",
+  # The workflow examples are read from the repository rather than installed.
+  "packages/reflex-workflow",
+  "packages/integrations-docs/src",
+]
+exclude = [
+  ".venv",
+  "**/__pycache__",
+  "**/.*",
+  "**/.templates",
+  "**/node_modules",
+  "docs",
+  "packages/reflex-site-shared",
+  "packages/integrations-docs",
+  "packages/reflex-ui-shared",
+]
+reportIncompatibleMethodOverride = false
+
+[tool.ruff]
+target-version = "py311"
+output-format = "concise"
+extend-exclude = ["tests/units/reflex_base/utils/pyi_generator/golden"]
+lint.isort.split-on-trailing-comma = false
+lint.select = ["ALL"]
+lint.ignore = [
+  "A",
+  "ANN002",
+  "ANN003",
+  "ANN2",
+  "ANN4",
+  "ARG",
+  # Timeouts are explicit parameters of the testing and state-manager APIs.
+  "ASYNC109",
+  # Background event handlers hold `async with self` across `yield` by design.
+  "ASYNC119",
+  "BLE",
+  "C901",
+  "COM",
+  "CPY001",
+  "D205",
+  "DOC202",
+  "DOC501",
+  "DOC502",
+  "DTZ",
+  "E501",
+  "F403",
+  "FBT",
+  "FIX",
+  "FURB189",
+  "FURB140",
+  "G004",
+  "ISC003",
+  "PLC",
+  "PLR",
+  "PLW",
+  "PT011",
+  "PT012",
+  "PYI",
+  "RUF012",
+  "RUF067",
+  # State managers deliberately skip write-back when the `with` body raises.
+  "RUF075",
+  # `noqa` comments stay readable to non-ruff tooling and to older ruff versions.
+  "RUF105",
+  "RUF201",
+  "S",
+  "SLF",
+  "SLOT",
+  "TC",
+  "TD",
+  "TRY0",
+  "TRY400", # User-facing errors deliberately omit tracebacks; debug logs carry diagnostics where appropriate.
+  # `StrEnum` renders members as their value where `(str, Enum)` renders
+  # `Cls.NAME`; these enums rely on the latter in `str()` and f-strings.
+  "UP042",
+]
+lint.pydocstyle.convention = "google"
+lint.flake8-bugbear.extend-immutable-calls = [
+  "reflex_base.utils.types.Unset",
+  "reflex_base.vars.base.Var.create",
+]
+preview = true
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/*.py" = [
+  "ANN001",
+  "D100",
+  "D103",
+  "D104",
+  "INP",
+  "B018",
+  "PERF",
+  "T",
+  "N",
+]
+"benchmarks/*.py" = ["ANN001", "D100", "D103", "D104", "B018", "PERF", "T", "N"]
+# A benchmark is a script: it prints its results and is run, not imported.
+"packages/*/benchmarks/*.py" = ["INP", "PERF", "T", "ASYNC240"]
+"*/.templates/*.py" = ["D100", "D103", "D104"]
+# `alembic init` copies every file of the template directory, so no __init__.py.
+"reflex/.templates/alembic/*.py" = ["INP001"]
+"*.pyi" = ["D301", "D415", "D417", "D418", "E742", "N", "PGH"]
+"pyi_generator.py" = ["N802"]
+"packages/reflex-base/src/reflex_base/constants/*.py" = ["N"]
+# Generated from async generators, which cannot `yield from`.
+"packages/reflex-build-sdk/src/reflex_build_sdk/_sync/**/*.py" = ["UP028"]
+"packages/reflex-hosting-cli/src/reflex_cli/**/*.py" = [
+  "B008",
+  "D420",
+  "EM101",
+  "EM102",
+  "RET504",
+]
+"tests/units/reflex_cli/**/*.py" = ["DOC201", "PT006", "RUF052"]
+# Generated from async comprehensions, which have no list() equivalent.
+"tests/units/reflex_build_sdk/_sync/**/*.py" = ["C416"]
+"*/.templates/apps/blank/code/*" = ["INP001"]
+"*/blank.py" = ["I001"]
+"docs/package/scripts/*.py" = ["INP001"]
+"packages/reflex-build-sdk/scripts/*.py" = ["INP001", "T201"]
+"packages/reflex-base/hatch_build.py" = ["INP001"]
+"scripts/changed_paths.py" = ["T201"]
+"scripts/check_min_deps.py" = ["T201"]
+"scripts/check_outdated_deps.py" = ["T201"]
+"scripts/hash_examples.py" = ["T201"]
+"scripts/verify_pyi.py" = ["T201"]
+# Skill helper scripts are CLIs whose whole job is printing a report.
+".claude/skills/*/scripts/*.py" = ["T201"]
+
+[tool.pytest.ini_options]
+filterwarnings = "ignore:fields may not start with an underscore:RuntimeWarning"
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
+markers = [
+  "performance: scheduled wall-time, service, memory, lifecycle, or browser benchmark",
+]
+
+[tool.codespell]
+skip = "*.html, examples, *.pyi, */nba.csv, */olympic-winners.json, packages/reflex-build-sdk/openapi.json, uv.lock, */bun.lock, */package-lock.json, node_modules"
+ignore-words-list = "te, TreeE, selectin"
+
+
+[tool.coverage.run]
+source = [
+  "reflex",
+  "reflex_components_code",
+  "reflex_components_core",
+  "reflex_components_dataeditor",
+  "reflex_components_gridjs",
+  "reflex_components_lucide",
+  "reflex_components_markdown",
+  "reflex_components_moment",
+  "reflex_components_plotly",
+  "reflex_components_radix",
+  "reflex_components_react_player",
+  "reflex_components_recharts",
+  "reflex_components_sonner",
+  "reflex_base",
+  "reflex_docgen",
+  "reflex_otel",
+  "reflex_release",
+  "reflex_build_sdk",
+  "reflex_site_shared",
+  "reflex_components_internal",
+  "reflex_integrations_docs",
+  # Not reflex_bench: CI skips most of its tests on pull requests that leave it
+  # alone, so measuring it would make the total depend on whether one touched it.
+  "reflex_workflow",
+]
+branch = true
+omit = [
+  "*/pyi_generator.py",
+  "reflex/__main__.py",
+  "reflex/app_module_for_backend.py",
+  "reflex/components/chakra/*",
+  "reflex/experimental/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+# TODO bump back to 79
+fail_under = 72
+precision = 2
+ignore_errors = true
+
+exclude_also = [
+  "def __repr__",
+  # Don't complain about missing debug-only code:
+  "if self.debug",
+  # Don't complain if tests don't hit defensive assertion code:
+  "raise AssertionError",
+  "raise NotImplementedError",
+  # Regexes for lines to exclude from consideration
+  "if 0:",
+  # Don't complain if non-runnable code isn't run:
+  "if __name__ == .__main__.:",
+  # Don't complain about abstract methods, they aren't run:
+  "@(abc.)?abstractmethod",
+  # Don't complain about overloaded methods:
+  "@overload",
+]
+
+[tool.coverage.html]
+directory = "coverage_html_report"
+
+[tool.reflex-release]
+# The release path runs the reflex-release bundled in this repository, resolved
+
+... [file ini memiliki total 592 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/reflex-base/pyproject.toml ---
+[project]
+name = "reflex-base"
+dynamic = ["version"]
+description = "Core types for the Reflex framework."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+  "packaging >=24.2,<27",
+  "rich >=13,<16",
+  "typing_extensions >=4.13.0",
+  "platformdirs >=4.3.7,<5.0",
+]
+
+[project.optional-dependencies]
+pydantic = ["pydantic >=2.12.0,<3.0"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-base-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build]
+artifacts = [".templates/**"]
+
+# Embeds packages/reflex-frontend, the javascript package of the frontend, as the
+# web template that `reflex init` copies into a project.
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-otel/pyproject.toml ---
+[project]
+name = "reflex-otel"
+dynamic = ["version"]
+description = "OpenTelemetry instrumentation for the Reflex framework."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+maintainers = [{ name = "Khaleel Al-Adhami", email = "khaleel@reflex.dev" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+  "opentelemetry-api >=1.30.0,<2.0",
+  "opentelemetry-instrumentation >=0.49b0,<1.0",
+  "opentelemetry-instrumentation-asgi >=0.49b0,<1.0",
+  "reflex-base >= 0.10.0",
+]
+
+[project.entry-points.opentelemetry_instrumentor]
+reflex = "reflex_otel.instrumentor:ReflexInstrumentor"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-otel-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+
+--- File: packages/reflex-bench/pyproject.toml ---
+[project]
+name = "reflex-bench"
+dynamic = ["version"]
+description = "Macro benchmark harness for Reflex: runs benchmarks through the real CLI, stores raw samples and machine profiles, and reports statistically sound comparisons."
+license.text = "Apache-2.0"
+readme = "README.md"
+authors = [{ name = "Reflex", email = "maintainers@reflex.dev" }]
+maintainers = [{ name = "Reflex", email = "maintainers@reflex.dev" }]
+requires-python = ">=3.11"
+dependencies = [
+  "brotli >=1.1.0",
+  "click >=8.2",
+  "packaging >=24.2",
+  # 1.49 added `playwright install --only-shell`: headless runs need only the
+  # headless shell. 1.50 unpinned greenlet from 3.1.1, which has no Python 3.14
+  # wheels.
+  "playwright >=1.50",
+  "psutil >=7.0.0,<8.0",
+  "rich >=13,<16",
+  "websockets >=15,<18",
+]
+
+[project.scripts]
+reflex-bench = "reflex_bench.cli:main"
+
+[project.urls]
+Repository = "https://github.com/reflex-dev/reflex"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+pattern-prefix = "reflex-bench-"
+fallback-version = "0.0.0dev0"
+bump = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reflex_bench"]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+
+

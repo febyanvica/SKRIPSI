@@ -1,0 +1,691 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: validator.js
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── src
+│   ├── lib
+│   │   ├── util
+│   │   ├── alpha.js
+│   │   ├── blacklist.js
+│   │   ├── contains.js
+│   │   ├── equals.js
+│   │   ├── escape.js
+│   │   ├── isAbaRouting.js
+│   │   ├── isAfter.js
+│   │   ├── isAlpha.js
+│   │   ├── isAlphanumeric.js
+│   │   ├── isAscii.js
+│   │   ├── isBase32.js
+│   │   ├── isBase58.js
+│   │   ├── isBase64.js
+│   │   ├── isBefore.js
+│   │   ├── isBIC.js
+│   │   ├── isBoolean.js
+│   │   ├── isBtcAddress.js
+│   │   ├── isByteLength.js
+│   │   ├── isCreditCard.js
+│   │   ├── isCurrency.js
+│   │   ├── isDataURI.js
+│   │   ├── isDate.js
+│   │   ├── isDecimal.js
+│   │   ├── isDivisibleBy.js
+│   │   ├── isEAN.js
+│   │   ├── isEmail.js
+│   │   ├── isEmpty.js
+│   │   ├── isEthereumAddress.js
+│   │   ├── isFloat.js
+│   │   ├── isFQDN.js
+│   │   ├── isFullWidth.js
+│   │   ├── isHalfWidth.js
+│   │   ├── isHash.js
+│   │   ├── isHexadecimal.js
+│   │   ├── isHexColor.js
+│   │   ├── isHSL.js
+│   │   ├── isIBAN.js
+│   │   ├── isIdentityCard.js
+│   │   ├── isIMEI.js
+│   │   ├── isIn.js
+│   │   ├── isInt.js
+│   │   ├── isIP.js
+│   │   ├── isIPRange.js
+│   │   ├── isISBN.js
+│   │   ├── isISIN.js
+│   │   ├── isISO15924.js
+│   │   ├── isISO31661Alpha2.js
+│   │   ├── isISO31661Alpha3.js
+│   │   ├── isISO31661Numeric.js
+│   │   ├── isISO4217.js
+│   │   ├── isISO6346.js
+│   │   ├── isISO6391.js
+│   │   ├── isISO8601.js
+│   │   ├── isISRC.js
+│   │   ├── isISSN.js
+│   │   ├── isJSON.js
+│   │   ├── isJWT.js
+│   │   ├── isLatLong.js
+│   │   ├── isLength.js
+│   │   ├── isLicensePlate.js
+│   │   ├── isLocale.js
+│   │   ├── isLowercase.js
+│   │   ├── isLuhnNumber.js
+│   │   ├── isMACAddress.js
+│   │   ├── isMagnetURI.js
+│   │   ├── isMailtoURI.js
+│   │   ├── isMD5.js
+│   │   ├── isMimeType.js
+│   │   ├── isMobilePhone.js
+│   │   ├── isMongoId.js
+│   │   ├── isMultibyte.js
+│   │   ├── isNumeric.js
+│   │   ├── isOctal.js
+│   │   ├── isPassportNumber.js
+│   │   ├── isPort.js
+│   │   ├── isPostalCode.js
+│   │   ├── isRFC3339.js
+│   │   ├── isRgbColor.js
+│   │   ├── isSemVer.js
+│   │   ├── isSlug.js
+│   │   ├── isStrongPassword.js
+│   │   ├── isSurrogatePair.js
+│   │   ├── isTaxID.js
+│   │   ├── isTime.js
+│   │   ├── isULID.js
+│   │   ├── isUppercase.js
+│   │   ├── isURL.js
+│   │   ├── isUUID.js
+│   │   ├── isVariableWidth.js
+│   │   ├── isVAT.js
+│   │   ├── isWhitelisted.js
+│   │   ├── ltrim.js
+│   │   ├── matches.js
+│   │   ├── normalizeEmail.js
+│   │   ├── rtrim.js
+│   │   ├── stripLow.js
+│   │   ├── toBoolean.js
+│   │   ├── toDate.js
+│   │   ├── toFloat.js
+│   │   ├── toInt.js
+│   │   ├── trim.js
+│   │   ├── unescape.js
+│   │   └── whitelist.js
+│   └── index.js
+├── AGENTS.md
+├── bower.json
+├── build-browser.mjs
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── jsconfig.json
+├── LICENSE
+├── package.json
+├── SECURITY.md
+└── THREAT_MODEL.md
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "validator",
+  "description": "String validation and sanitization",
+  "version": "13.15.35",
+  "sideEffects": false,
+  "homepage": "https://github.com/validatorjs/validator.js",
+  "files": [
+    "index.js",
+    "es",
+    "lib",
+    "README.md",
+    "LICENSE",
+    "validator.js",
+    "validator.min.js"
+  ],
+  "keywords": [
+    "validator",
+    "validation",
+    "validate",
+    "sanitization",
+    "sanitize",
+    "sanitisation",
+    "sanitise",
+    "assert"
+  ],
+  "author": "Chris O'Hara <cohara87@gmail.com>",
+  "contributors": [
+    "Anthony Nandaa (https://github.com/profnandaa)"
+  ],
+  "main": "index.js",
+  "bugs": {
+    "url": "https://github.com/validatorjs/validator.js/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/validatorjs/validator.js.git"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.28.3",
+    "@babel/core": "^7.28.5",
+    "@babel/preset-env": "^7.28.5",
+    "@babel/register": "^7.28.3",
+    "@rollup/plugin-babel": "^6.1.0",
+    "babel-eslint": "^10.0.1",
+    "babel-plugin-add-module-exports": "^1.0.0",
+    "eslint": "^4.19.1",
+    "eslint-config-airbnb-base": "^12.1.0",
+    "eslint-plugin-import": "^2.11.0",
+    "mocha": "^6.2.3",
+    "npm-run-all": "^4.1.5",
+    "nyc": "^14.1.0",
+    "rimraf": "^3.0.0",
+    "rollup": "^4.53.2",
+    "timezone-mock": "^1.3.6",
+    "uglify-js": "^3.0.19"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "lint:fix": "eslint --fix src test",
+    "clean:node": "rimraf index.js lib",
+    "clean:es": "rimraf es",
+    "clean:browser": "rimraf validator*.js",
+    "clean": "run-p clean:*",
+    "minify": "uglifyjs validator.js -o validator.min.js  --compress --mangle --comments /Copyright/",
+    "build:browser": "node build-browser.mjs && npm run minify",
+    "build:es": "babel src -d es --env-name=es",
+    "build:node": "babel src -d .",
+    "build": "run-p build:*",
+    "pretest": "npm run build && npm run lint",
+    "test": "npm run test:ci",
+    "test:ci": "nyc --reporter=cobertura --reporter=text-summary mocha --require @babel/register --reporter dot --recursive"
+  },
+  "engines": {
+    "node": ">= 0.10"
+  },
+  "license": "MIT"
+}
+
+```
+
+
+KODE SUMBER:
+
+--- File: package.json ---
+{
+  "name": "validator",
+  "description": "String validation and sanitization",
+  "version": "13.15.35",
+  "sideEffects": false,
+  "homepage": "https://github.com/validatorjs/validator.js",
+  "files": [
+    "index.js",
+    "es",
+    "lib",
+    "README.md",
+    "LICENSE",
+    "validator.js",
+    "validator.min.js"
+  ],
+  "keywords": [
+    "validator",
+    "validation",
+    "validate",
+    "sanitization",
+    "sanitize",
+    "sanitisation",
+    "sanitise",
+    "assert"
+  ],
+  "author": "Chris O'Hara <cohara87@gmail.com>",
+  "contributors": [
+    "Anthony Nandaa (https://github.com/profnandaa)"
+  ],
+  "main": "index.js",
+  "bugs": {
+    "url": "https://github.com/validatorjs/validator.js/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/validatorjs/validator.js.git"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.28.3",
+    "@babel/core": "^7.28.5",
+    "@babel/preset-env": "^7.28.5",
+    "@babel/register": "^7.28.3",
+    "@rollup/plugin-babel": "^6.1.0",
+    "babel-eslint": "^10.0.1",
+    "babel-plugin-add-module-exports": "^1.0.0",
+    "eslint": "^4.19.1",
+    "eslint-config-airbnb-base": "^12.1.0",
+    "eslint-plugin-import": "^2.11.0",
+    "mocha": "^6.2.3",
+    "npm-run-all": "^4.1.5",
+    "nyc": "^14.1.0",
+    "rimraf": "^3.0.0",
+    "rollup": "^4.53.2",
+    "timezone-mock": "^1.3.6",
+    "uglify-js": "^3.0.19"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "lint:fix": "eslint --fix src test",
+    "clean:node": "rimraf index.js lib",
+    "clean:es": "rimraf es",
+    "clean:browser": "rimraf validator*.js",
+    "clean": "run-p clean:*",
+    "minify": "uglifyjs validator.js -o validator.min.js  --compress --mangle --comments /Copyright/",
+    "build:browser": "node build-browser.mjs && npm run minify",
+    "build:es": "babel src -d es --env-name=es",
+    "build:node": "babel src -d .",
+    "build": "run-p build:*",
+    "pretest": "npm run build && npm run lint",
+    "test": "npm run test:ci",
+    "test:ci": "nyc --reporter=cobertura --reporter=text-summary mocha --require @babel/register --reporter dot --recursive"
+  },
+  "engines": {
+    "node": ">= 0.10"
+  },
+  "license": "MIT"
+}
+
+
+
+--- File: src/index.js ---
+import toDate from './lib/toDate';
+import toFloat from './lib/toFloat';
+import toInt from './lib/toInt';
+import toBoolean from './lib/toBoolean';
+import equals from './lib/equals';
+import contains from './lib/contains';
+import matches from './lib/matches';
+
+import isEmail from './lib/isEmail';
+import isURL from './lib/isURL';
+import isMACAddress from './lib/isMACAddress';
+import isIP from './lib/isIP';
+import isIPRange from './lib/isIPRange';
+import isFQDN from './lib/isFQDN';
+import isDate from './lib/isDate';
+import isTime from './lib/isTime';
+
+import isBoolean from './lib/isBoolean';
+import isLocale from './lib/isLocale';
+
+import isAbaRouting from './lib/isAbaRouting';
+import isAlpha, { locales as isAlphaLocales } from './lib/isAlpha';
+import isAlphanumeric, { locales as isAlphanumericLocales } from './lib/isAlphanumeric';
+import isNumeric from './lib/isNumeric';
+import isPassportNumber, { locales as passportNumberLocales } from './lib/isPassportNumber';
+import isPort from './lib/isPort';
+import isLowercase from './lib/isLowercase';
+import isUppercase from './lib/isUppercase';
+
+import isIMEI from './lib/isIMEI';
+
+import isAscii from './lib/isAscii';
+import isFullWidth from './lib/isFullWidth';
+import isHalfWidth from './lib/isHalfWidth';
+import isVariableWidth from './lib/isVariableWidth';
+import isMultibyte from './lib/isMultibyte';
+import isSemVer from './lib/isSemVer';
+import isSurrogatePair from './lib/isSurrogatePair';
+
+import isInt from './lib/isInt';
+import isFloat, { locales as isFloatLocales } from './lib/isFloat';
+import isDecimal from './lib/isDecimal';
+import isHexadecimal from './lib/isHexadecimal';
+import isOctal from './lib/isOctal';
+import isDivisibleBy from './lib/isDivisibleBy';
+
+import isHexColor from './lib/isHexColor';
+import isRgbColor from './lib/isRgbColor';
+import isHSL from './lib/isHSL';
+
+import isISRC from './lib/isISRC';
+
+import isIBAN, { locales as ibanLocales } from './lib/isIBAN';
+import isBIC from './lib/isBIC';
+
+import isMD5 from './lib/isMD5';
+import isHash from './lib/isHash';
+import isJWT from './lib/isJWT';
+
+import isJSON from './lib/isJSON';
+import isEmpty from './lib/isEmpty';
+
+import isLength from './lib/isLength';
+import isByteLength from './lib/isByteLength';
+
+import isULID from './lib/isULID';
+import isUUID from './lib/isUUID';
+import isMongoId from './lib/isMongoId';
+
+import isAfter from './lib/isAfter';
+import isBefore from './lib/isBefore';
+
+import isIn from './lib/isIn';
+
+import isLuhnNumber from './lib/isLuhnNumber';
+import isCreditCard from './lib/isCreditCard';
+import isIdentityCard from './lib/isIdentityCard';
+
+import isEAN from './lib/isEAN';
+import isISIN from './lib/isISIN';
+import isISBN from './lib/isISBN';
+import isISSN from './lib/isISSN';
+import isTaxID from './lib/isTaxID';
+
+import isMobilePhone, { locales as isMobilePhoneLocales } from './lib/isMobilePhone';
+
+import isEthereumAddress from './lib/isEthereumAddress';
+
+import isCurrency from './lib/isCurrency';
+
+import isBtcAddress from './lib/isBtcAddress';
+
+import { isISO6346, isFreightContainerID } from './lib/isISO6346';
+import isISO6391 from './lib/isISO6391';
+import isISO8601 from './lib/isISO8601';
+import isRFC3339 from './lib/isRFC3339';
+import isISO15924 from './lib/isISO15924';
+import isISO31661Alpha2 from './lib/isISO31661Alpha2';
+import isISO31661Alpha3 from './lib/isISO31661Alpha3';
+import isISO31661Numeric from './lib/isISO31661Numeric';
+import isISO4217 from './lib/isISO4217';
+
+import isBase32 from './lib/isBase32';
+import isBase58 from './lib/isBase58';
+import isBase64 from './lib/isBase64';
+import isDataURI from './lib/isDataURI';
+import isMagnetURI from './lib/isMagnetURI';
+import isMailtoURI from './lib/isMailtoURI';
+
+import isMimeType from './lib/isMimeType';
+
+import isLatLong from './lib/isLatLong';
+import isPostalCode, { locales as isPostalCodeLocales } from './lib/isPostalCode';
+
+import ltrim from './lib/ltrim';
+import rtrim from './lib/rtrim';
+import trim from './lib/trim';
+import escape from './lib/escape';
+import unescape from './lib/unescape';
+import stripLow from './lib/stripLow';
+import whitelist from './lib/whitelist';
+import blacklist from './lib/blacklist';
+import isWhitelisted from './lib/isWhitelisted';
+
+import normalizeEmail from './lib/normalizeEmail';
+import toString from './lib/util/toString';
+
+import isSlug from './lib/isSlug';
+import isLicensePlate from './lib/isLicensePlate';
+import isStrongPassword from './lib/isStrongPassword';
+
+import isVAT from './lib/isVAT';
+
+const version = '13.15.35';
+
+const validator = {
+  version,
+  toDate,
+  toFloat,
+  toInt,
+  toBoolean,
+  equals,
+  contains,
+  matches,
+  isEmail,
+  isURL,
+  isMACAddress,
+  isIP,
+  isIPRange,
+  isFQDN,
+  isBoolean,
+  isIBAN,
+  isBIC,
+  isAbaRouting,
+  isAlpha,
+  isAlphaLocales,
+  isAlphanumeric,
+  isAlphanumericLocales,
+  isNumeric,
+  isPassportNumber,
+  passportNumberLocales,
+  isPort,
+  isLowercase,
+  isUppercase,
+  isAscii,
+  isFullWidth,
+  isHalfWidth,
+  isVariableWidth,
+  isMultibyte,
+  isSemVer,
+  isSurrogatePair,
+  isInt,
+  isIMEI,
+  isFloat,
+  isFloatLocales,
+  isDecimal,
+  isHexadecimal,
+  isOctal,
+  isDivisibleBy,
+  isHexColor,
+  isRgbColor,
+  isHSL,
+  isISRC,
+  isMD5,
+  isHash,
+  isJWT,
+  isJSON,
+  isEmpty,
+  isLength,
+  isLocale,
+  isByteLength,
+  isULID,
+  isUUID,
+  isMongoId,
+  isAfter,
+  isBefore,
+  isIn,
+  isLuhnNumber,
+  isCreditCard,
+  isIdentityCard,
+  isEAN,
+  isISIN,
+  isISBN,
+  isISSN,
+  isMobilePhone,
+  isMobilePhoneLocales,
+  isPostalCode,
+  isPostalCodeLocales,
+  isEthereumAddress,
+  isCurrency,
+  isBtcAddress,
+  isISO6346,
+  isFreightContainerID,
+  isISO6391,
+  isISO8601,
+  isISO15924,
+  isRFC3339,
+  isISO31661Alpha2,
+  isISO31661Alpha3,
+  isISO31661Numeric,
+  isISO4217,
+  isBase32,
+  isBase58,
+  isBase64,
+  isDataURI,
+  isMagnetURI,
+  isMailtoURI,
+  isMimeType,
+  isLatLong,
+  ltrim,
+  rtrim,
+  trim,
+  escape,
+  unescape,
+  stripLow,
+  whitelist,
+  blacklist,
+  isWhitelisted,
+  normalizeEmail,
+  toString,
+  isSlug,
+  isStrongPassword,
+  isTaxID,
+  isDate,
+  isTime,
+  isLicensePlate,
+  isVAT,
+  ibanLocales,
+};
+
+export default validator;
+
+
+
+--- File: LICENSE ---
+Copyright (c) 2018 Chris O'Hara <cohara87@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+--- File: AGENTS.md ---
+# AGENTS.md
+
+This file provides guidance to AI coding agents working with this repository.
+
+## Project map
+
+- validator.js is a single-package npm project for string validation and sanitization.
+- `src/index.js` defines the public exports, and `src/lib` contains validators, sanitizers, normalizers, converters, static format data, and shared utilities.
+- `test/validators.test.js` contains most API tests; additional test files cover browser builds and individual utilities.
+- `README.md` is the primary public API reference. Update it when documented API behavior or options change.
+- `build-browser.js` creates the browser bundle. Babel creates the Node and ES module distributions.
+- `index.js`, `lib/`, `es/`, `validator.js`, and `validator.min.js` are generated. Do not edit or commit them manually.
+- The published package contains only the generated distributions, `README.md`, `LICENSE`, and package metadata listed in the `files` field of `package.json`.
+- validator.js has no runtime dependencies. The packages in `devDependencies` are used only to build, lint, and test the project.
+
+## Branching and pull requests
+
+- Normal changes target `master`.
+- Keep changes focused on the reported behavior. Avoid unrelated API, formatting, generated-file, or data-table changes.
+- Bug fixes should include a focused regression test that fails before the fix and passes afterward.
+- Follow the style of recent commit and pull-request titles; the repository does not define a separate title convention in `CONTRIBUTING.md`.
+
+## Install and build
+
+- Use npm for the official build and test path.
+- Install development dependencies with `npm install --legacy-peer-deps`, as documented in `CONTRIBUTING.md` and used by CI.
+- Prefer the latest Node.js LTS release for local development. When adding syntax or runtime APIs, follow the compatibility range declared in `package.json` and verify compatibility with the Node.js versions supported by CI.
+- Run `npm run build` to generate the Node, ES module, and browser distributions.
+- Do not infer a source change from generated output alone; inspect the corresponding file under `src/`.
+
+## Test
+
+- `npm test` is the broad local check. Its `pretest` lifecycle builds every distribution and runs ESLint before the Mocha suite.
+- `npm run lint` checks `src/` and `test/`.
+- `npm run build` builds all published forms without running the tests.
+- For a focused Mocha run, use `npm test -- --grep '<test name>'`; retain the broad `npm test` run before considering a code change complete.
+- Tests use Mocha, Babel, and nyc. Coverage output under `coverage/` and `.nyc_output/` is generated and should not be committed.
+- When changing a shared helper, identify and test its public callers. A helper-level test alone does not establish public API behavior.
+- When changing behavior represented in multiple distributions, verify the source implementation and the relevant generated form rather than editing generated files.
+- If a command fails during setup, distinguish dependency, Node-version, filesystem, and tooling failures from product-code failures before changing source.
+
+## Change discipline
+
+- Preserve documented behavior and compatibility outside the stated scope of a change.
+- Prefer the smallest root-cause fix over special-casing a reported input.
+- Keep static locale and format data changes separate from algorithm changes when practical.
+- Do not update generated distributions manually; building and publishing generate them from `src/`.
+- Do not commit, push, publish a package or advisory, open an issue or pull request, or disclose private security material unless explicitly authorized.
+
+## Documentation and threat model
+
+- Update `README.md` when a public API, option, return contract, or documented limitation changes.
+- Read `SECURITY.md` for the supported-version and vulnerability-reporting policy.
+- Read `THREAT_MODEL.md` before triaging a suspected vulnerability.
+- Do not place private advisories, unpublished findings, reporter information, or private bug-hunt results in public documentation.
+
+## Security analysis
+
+- Before describing a finding as novel, check open and closed issues, pull requests, published advisories, available approved private advisory material, tests, documentation, changelog entries, and relevant source history.
+- Prefer rejecting speculative candidates over presenting unsupported security conclusions.
+
+## Security reproduction standards
+
+- Start from a documented or reasonably supported public API invocation. An internal-helper test alone does not demonstrate public behavior unless that helper is itself public.
+- State the exact arguments, options, environment, expected documented behavior, observed behavior, independent security effect, and relevant preconditions.
+- Add a focused regression test that expresses the expected correct behavior rather than an incidental implementation detail.
+- Run the test against the unchanged implementation and confirm that it fails for the stated reason. If the behavior does not reproduce, stop and report the evidence instead of modifying source.
+- After a fix, confirm that the focused test passes and run `npm test` to check the generated builds, lint, and existing test suite.
+- Keep reproductions safe, local, bounded, self-contained, and readable. Do not contact external targets or run unbounded denial-of-service payloads.
+- Report the root cause, files changed, before-and-after results, compatibility effects, assumptions, and remaining limitations.
+
+
+
+--- File: bower.json ---
+{
+  "name": "validator-js",
+  "main": "validator.js",
+  "homepage": "https://github.com/validatorjs/validator.js",
+  "authors": [
+    "Chris O'Hara <cohara87+gh@gmail.com>"
+  ],
+  "description": "String validation and sanitization",
+  "license": "MIT",
+  "ignore": [
+    "**/.*",
+    "index.js",
+    "build*.js",
+    "package.json",
+    "node_modules",
+    "bower_components",
+    "test"
+  ]
+}
+
+
+
+--- File: SECURITY.md ---
+# Security Policy
+
+## Supported Versions
+
+In the case of a confirmed security issue, only the current version of validator is guaranteed to be patched.
+
+## Reporting a Vulnerability
+
+**Please don't disclose security-related issues publicly.**
+
+Report the security issue to the Node.js Security Working Group through the [HackerOne program](https://hackerone.com/nodejs-ecosystem) for ecosystem modules on npm, or to [Snyk Security Team](https://snyk.io/vulnerability-disclosure). They will help triage the security issue and work with all involved parties to remediate and release a fix.
+
+
+

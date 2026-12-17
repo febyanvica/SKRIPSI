@@ -1,0 +1,884 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: axios
+- Ekosistem: NPM
+
+STRUKTUR FOLDER:
+├── .devcontainer
+│   └── devcontainer.json
+├── .husky
+│   └── commit-msg
+├── lib
+│   ├── adapters
+│   │   ├── adapters.js
+│   │   ├── fetch.js
+│   │   ├── http.js
+│   │   └── xhr.js
+│   ├── cancel
+│   │   ├── CanceledError.js
+│   │   ├── CancelToken.js
+│   │   └── isCancel.js
+│   ├── core
+│   │   ├── assertParamsAcyclic.js
+│   │   ├── assertValidRequestUrl.js
+│   │   ├── Axios.js
+│   │   ├── AxiosError.js
+│   │   ├── AxiosHeaders.js
+│   │   ├── buildFullPath.js
+│   │   ├── createMultipartBody.js
+│   │   ├── dispatchRequest.js
+│   │   ├── InterceptorManager.js
+│   │   ├── mergeConfig.js
+│   │   ├── methodList.js
+│   │   ├── setFormDataHeaders.js
+│   │   ├── settle.js
+│   │   └── transformData.js
+│   ├── defaults
+│   │   ├── index.js
+│   │   └── transitional.js
+│   ├── helpers
+│   │   ├── AxiosTransformStream.js
+│   │   ├── AxiosURLSearchParams.js
+│   │   ├── bind.js
+│   │   ├── buildURL.js
+│   │   ├── callbackify.js
+│   │   ├── combineURLs.js
+│   │   ├── composeSignals.js
+│   │   ├── cookies.js
+│   │   ├── deprecatedMethod.js
+│   │   ├── estimateDataURLDecodedBytes.js
+│   │   ├── formDataToBlob.js
+│   │   ├── formDataToJSON.js
+│   │   ├── formDataToStream.js
+│   │   ├── fromDataURI.js
+│   │   ├── Http2Sessions.js
+│   │   ├── HttpStatusCode.js
+│   │   ├── isAbsoluteURL.js
+│   │   ├── isAxiosError.js
+│   │   ├── isURLSameOrigin.js
+│   │   ├── normalizeURLForProtocolCheck.js
+│   │   ├── null.js
+│   │   ├── parseHeaders.js
+│   │   ├── parseProtocol.js
+│   │   ├── progressEventReducer.js
+│   │   ├── proxyFromEnv.js
+│   │   ├── readBlob.js
+│   │   ├── resolveConfig.js
+│   │   ├── sanitizeHeaderValue.js
+│   │   ├── shouldBypassProxy.js
+│   │   ├── speedometer.js
+│   │   ├── spread.js
+│   │   ├── throttle.js
+│   │   ├── toFormData.js
+│   │   ├── toURLEncodedForm.js
+│   │   ├── trackStream.js
+│   │   ├── validator.js
+│   │   └── ZlibHeaderTransformStream.js
+│   ├── platform
+│   │   ├── browser
+│   │   ├── common
+│   │   ├── node
+│   │   └── index.js
+│   ├── axios.js
+│   └── utils.js
+├── sandbox
+│   ├── client.html
+│   ├── client.js
+│   └── server.js
+├── scripts
+│   ├── axios-build-instance.js
+│   └── benchmark-merge-config.js
+├── AGENTS.md
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── COLLABORATOR_GUIDE.md
+├── CONTRIBUTING.md
+├── CONTRIBUTORS.md
+├── ECOSYSTEM.md
+├── eslint.config.js
+├── gulpfile.js
+├── index.d.cts
+├── index.d.ts
+├── index.js
+├── LICENSE
+├── MIGRATION_GUIDE.md
+├── package-lock.json
+├── package.json
+├── PRE_RELEASE_CHANGELOG.md
+├── PRE_RELEASE_DOCS.md
+├── rollup.config.js
+├── SECURITY.md
+├── THREATMODEL.md
+├── tsconfig.json
+├── tslint.json
+├── vitest.config.js
+└── webpack.config.js
+
+METADATA PAKET (jika ada):
+
+### package.json
+```
+{
+  "name": "axios",
+  "version": "1.22.0",
+  "description": "Promise based HTTP client for the browser and node.js",
+  "main": "./dist/node/axios.cjs",
+  "module": "./index.js",
+  "type": "module",
+  "types": "index.d.ts",
+  "jsdelivr": "dist/axios.min.js",
+  "unpkg": "dist/axios.min.js",
+  "typings": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": {
+        "require": "./index.d.cts",
+        "default": "./index.d.ts"
+      },
+      "bun": {
+        "require": "./dist/node/axios.cjs",
+        "default": "./index.js"
+      },
+      "react-native": {
+        "require": "./dist/browser/axios.cjs",
+        "default": "./dist/esm/axios.js"
+      },
+      "browser": {
+        "require": "./dist/browser/axios.cjs",
+        "default": "./index.js"
+      },
+      "default": {
+        "require": "./dist/node/axios.cjs",
+        "default": "./index.js"
+      }
+    },
+    "./lib/adapters/http.js": "./lib/adapters/http.js",
+    "./lib/adapters/xhr.js": "./lib/adapters/xhr.js",
+    "./unsafe/*": "./lib/*",
+    "./unsafe/core/settle.js": "./lib/core/settle.js",
+    "./unsafe/core/buildFullPath.js": "./lib/core/buildFullPath.js",
+    "./unsafe/helpers/isAbsoluteURL.js": "./lib/helpers/isAbsoluteURL.js",
+    "./unsafe/helpers/buildURL.js": "./lib/helpers/buildURL.js",
+    "./unsafe/helpers/combineURLs.js": "./lib/helpers/combineURLs.js",
+    "./unsafe/adapters/http.js": "./lib/adapters/http.js",
+    "./unsafe/adapters/xhr.js": "./lib/adapters/xhr.js",
+    "./unsafe/utils.js": "./lib/utils.js",
+    "./package.json": "./package.json",
+    "./dist/browser/axios.cjs": "./dist/browser/axios.cjs",
+    "./dist/node/axios.cjs": "./dist/node/axios.cjs"
+  },
+  "browser": {
+    "./dist/node/axios.cjs": "./dist/browser/axios.cjs",
+    "./lib/adapters/http.js": "./lib/helpers/null.js",
+    "./lib/platform/node/index.js": "./lib/platform/browser/index.js",
+    "./lib/platform/node/classes/Buffer.js": "./lib/helpers/null.js",
+    "./lib/platform/node/classes/FormData.js": "./lib/helpers/null.js"
+  },
+  "react-native": {
+    "./dist/node/axios.cjs": "./dist/browser/axios.cjs",
+    "./lib/adapters/http.js": "./lib/helpers/null.js",
+    "./lib/platform/node/index.js": "./lib/platform/browser/index.js",
+    "./lib/platform/node/classes/Buffer.js": "./lib/helpers/null.js",
+    "./lib/platform/node/classes/FormData.js": "./lib/helpers/null.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/axios/axios.git"
+  },
+  "keywords": [
+    "xhr",
+    "http",
+    "ajax",
+    "promise",
+    "node",
+    "browser",
+    "fetch",
+    "rest",
+    "api",
+    "client"
+  ],
+  "author": "Matt Zabriskie",
+  "contributors": [
+    "Jay (https://github.com/jasonsaayman)",
+    "Matt Zabriskie (https://github.com/mzabriskie)",
+    "Dmitriy Mozgovoy (https://github.com/DigitalBrainJS)",
+    "Nick Uraltsev (https://github.com/nickuraltsev)",
+    "Emily Morehouse (https://github.com/emilyemorehouse)",
+    "Rubén Norte (https://github.com/rubennorte)",
+    "Justin Beckwith (https://github.com/JustinBeckwith)",
+    "Martti Laine (https://github.com/codeclown)",
+    "Xianming Zhong (https://github.com/chinesedfan)",
+    "Shaan Majid (https://github.com/shaanmajid)",
+    "Remco Haszing (https://github.com/remcohaszing)",
+    "Willian Agostini (https://github.com/WillianAgostini)",
+    "Rikki Gibson (https://github.com/RikkiGibson)"
+  ],
+  "sideEffects": false,
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/axios/axios/issues"
+  },
+
+... [file ini memiliki total 201 baris, hanya menampilkan 100 baris pertama] ...
+```
+
+
+KODE SUMBER:
+
+--- File: index.js ---
+import axios from './lib/axios.js';
+
+// This module is intended to unwrap Axios default export as named.
+// Keep top-level export same with static properties
+// so that it can keep same with es module or cjs
+const {
+  Axios,
+  AxiosError,
+  CanceledError,
+  isCancel,
+  CancelToken,
+  VERSION,
+  all,
+  Cancel,
+  isAxiosError,
+  spread,
+  toFormData,
+  AxiosHeaders,
+  HttpStatusCode,
+  formToJSON,
+  getAdapter,
+  mergeConfig,
+  create,
+} = axios;
+
+export {
+  axios as default,
+  create,
+  Axios,
+  AxiosError,
+  CanceledError,
+  isCancel,
+  CancelToken,
+  VERSION,
+  all,
+  Cancel,
+  isAxiosError,
+  spread,
+  toFormData,
+  AxiosHeaders,
+  HttpStatusCode,
+  formToJSON,
+  getAdapter,
+  mergeConfig,
+};
+
+
+
+--- File: package.json ---
+{
+  "name": "axios",
+  "version": "1.22.0",
+  "description": "Promise based HTTP client for the browser and node.js",
+  "main": "./dist/node/axios.cjs",
+  "module": "./index.js",
+  "type": "module",
+  "types": "index.d.ts",
+  "jsdelivr": "dist/axios.min.js",
+  "unpkg": "dist/axios.min.js",
+  "typings": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": {
+        "require": "./index.d.cts",
+        "default": "./index.d.ts"
+      },
+      "bun": {
+        "require": "./dist/node/axios.cjs",
+        "default": "./index.js"
+      },
+      "react-native": {
+        "require": "./dist/browser/axios.cjs",
+        "default": "./dist/esm/axios.js"
+      },
+      "browser": {
+        "require": "./dist/browser/axios.cjs",
+        "default": "./index.js"
+      },
+      "default": {
+        "require": "./dist/node/axios.cjs",
+        "default": "./index.js"
+      }
+    },
+    "./lib/adapters/http.js": "./lib/adapters/http.js",
+    "./lib/adapters/xhr.js": "./lib/adapters/xhr.js",
+    "./unsafe/*": "./lib/*",
+    "./unsafe/core/settle.js": "./lib/core/settle.js",
+    "./unsafe/core/buildFullPath.js": "./lib/core/buildFullPath.js",
+    "./unsafe/helpers/isAbsoluteURL.js": "./lib/helpers/isAbsoluteURL.js",
+    "./unsafe/helpers/buildURL.js": "./lib/helpers/buildURL.js",
+    "./unsafe/helpers/combineURLs.js": "./lib/helpers/combineURLs.js",
+    "./unsafe/adapters/http.js": "./lib/adapters/http.js",
+    "./unsafe/adapters/xhr.js": "./lib/adapters/xhr.js",
+    "./unsafe/utils.js": "./lib/utils.js",
+    "./package.json": "./package.json",
+    "./dist/browser/axios.cjs": "./dist/browser/axios.cjs",
+    "./dist/node/axios.cjs": "./dist/node/axios.cjs"
+  },
+  "browser": {
+    "./dist/node/axios.cjs": "./dist/browser/axios.cjs",
+    "./lib/adapters/http.js": "./lib/helpers/null.js",
+    "./lib/platform/node/index.js": "./lib/platform/browser/index.js",
+    "./lib/platform/node/classes/Buffer.js": "./lib/helpers/null.js",
+    "./lib/platform/node/classes/FormData.js": "./lib/helpers/null.js"
+  },
+  "react-native": {
+    "./dist/node/axios.cjs": "./dist/browser/axios.cjs",
+    "./lib/adapters/http.js": "./lib/helpers/null.js",
+    "./lib/platform/node/index.js": "./lib/platform/browser/index.js",
+    "./lib/platform/node/classes/Buffer.js": "./lib/helpers/null.js",
+    "./lib/platform/node/classes/FormData.js": "./lib/helpers/null.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/axios/axios.git"
+  },
+  "keywords": [
+    "xhr",
+    "http",
+    "ajax",
+    "promise",
+    "node",
+    "browser",
+    "fetch",
+    "rest",
+    "api",
+    "client"
+  ],
+  "author": "Matt Zabriskie",
+  "contributors": [
+    "Jay (https://github.com/jasonsaayman)",
+    "Matt Zabriskie (https://github.com/mzabriskie)",
+    "Dmitriy Mozgovoy (https://github.com/DigitalBrainJS)",
+    "Nick Uraltsev (https://github.com/nickuraltsev)",
+    "Emily Morehouse (https://github.com/emilyemorehouse)",
+    "Rubén Norte (https://github.com/rubennorte)",
+    "Justin Beckwith (https://github.com/JustinBeckwith)",
+    "Martti Laine (https://github.com/codeclown)",
+    "Xianming Zhong (https://github.com/chinesedfan)",
+    "Shaan Majid (https://github.com/shaanmajid)",
+    "Remco Haszing (https://github.com/remcohaszing)",
+    "Willian Agostini (https://github.com/WillianAgostini)",
+    "Rikki Gibson (https://github.com/RikkiGibson)"
+  ],
+  "sideEffects": false,
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/axios/axios/issues"
+  },
+  "homepage": "https://axios-http.com",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "index.d.cts",
+    "CHANGELOG.md",
+    "MIGRATION_GUIDE.md",
+    "lib/",
+    "dist/axios.js",
+    "dist/axios.min.js",
+    "dist/axios.min.js.map",
+    "dist/esm/axios.js",
+    "dist/esm/axios.min.js",
+    "dist/esm/axios.min.js.map",
+    "dist/browser/axios.cjs",
+    "dist/node/axios.cjs"
+  ],
+  "scripts": {
+    "build": "gulp clear && cross-env NODE_ENV=production rollup -c",
+    "version": "npm run build && git add package.json",
+    "preversion": "gulp version",
+    "test": "npm run test:vitest",
+    "test:vitest": "vitest run",
+    "test:vitest:unit": "vitest run --project unit",
+    "test:vitest:browser": "vitest run --project browser",
+    "test:vitest:browser:headless": "vitest run --project browser-headless",
+    "test:vitest:watch": "vitest",
+    "test:smoke:cjs:vitest": "npm --prefix tests/smoke/cjs run test:smoke:cjs:mocha",
+    "test:smoke:esm:vitest": "npm --prefix tests/smoke/esm run test:smoke:esm:vitest",
+    "test:smoke:deno": "deno task --cwd tests/smoke/deno test",
+    "test:smoke:bun": "bun test --cwd tests/smoke/bun",
+    "test:module:cjs": "npm --prefix tests/module/cjs run test:module:cjs",
+    "test:module:esm": "npm --prefix tests/module/esm run test:module:esm",
+    "docs:dev": "cd docs && npm run docs:dev",
+    "start": "node ./sandbox/server.js",
+    "examples": "node ./examples/server.js",
+    "lint": "eslint lib/**/*.js",
+    "fix": "eslint --fix lib/**/*.js",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "follow-redirects": "^1.16.2",
+    "form-data": "^4.0.6",
+    "https-proxy-agent": "^5.0.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/preset-env": "^7.29.7",
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@eslint/js": "^10.0.1",
+    "@rollup/plugin-alias": "^6.0.1",
+    "@rollup/plugin-babel": "^7.1.0",
+    "@rollup/plugin-commonjs": "^29.0.3",
+    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-terser": "^1.0.2",
+    "@vitest/browser": "^5.0.5",
+    "@vitest/browser-playwright": "^5.0.5",
+    "abortcontroller-polyfill": "^1.7.8",
+    "acorn": "^8.19.0",
+    "body-parser": "^2.4.0",
+    "cross-env": "^10.1.0",
+    "dev-null": "^0.1.1",
+    "eslint": "^10.13.0",
+    "express": "^5.3.0",
+    "formdata-node": "^6.0.3",
+    "formidable": "^3.5.4",
+    "fs-extra": "^11.4.1",
+    "get-stream": "^9.0.1",
+    "globals": "^17.13.0",
+    "gulp": "^5.0.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "minimist": "^1.2.8",
+    "multer": "^2.5.0",
+    "playwright": "^1.64.1",
+    "prettier": "^3.9.10",
+    "rollup": "^4.66.0",
+    "rollup-plugin-bundle-size": "^1.0.3",
+    "selfsigned": "^5.5.0",
+    "stream-throttle": "^0.1.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  },
+  "commitlint": {
+    "rules": {
+      "header-max-length": [
+        2,
+        "always",
+        130
+      ]
+    },
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
+  },
+  "lint-staged": {
+    "*.{js,cjs,mjs,ts,json,md,yml,yaml}": "prettier --write"
+  }
+}
+
+
+--- File: sandbox/server.js ---
+import fs from 'fs';
+import path from 'path';
+import http from 'http';
+
+let server;
+
+/**
+ * Pipes a file to the HTTP response.
+ *
+ * @param {http.ServerResponse} res - The HTTP response object.
+ * @param {string} file - The relative path to the file to be served.
+ * @param {string} [type] - Optional MIME type for the response.
+ */
+function pipeFileToResponse(res, file, type) {
+  if (type) {
+    res.writeHead(200, {
+      'Content-Type': type,
+    });
+  }
+
+  fs.createReadStream(path.join(path.resolve(), 'sandbox', file)).pipe(res);
+}
+
+/**
+ * Handles API requests to /api.
+ *
+ * Collects request data, parses it as JSON, and returns a JSON response
+ * containing the request URL, method, headers, and parsed data.
+ *
+ * @param {http.IncomingMessage} req - The HTTP request object.
+ * @param {http.ServerResponse} res - The HTTP response object.
+ */
+function handleApiRequest(req, res) {
+  let status;
+  let result;
+  let data = '';
+
+  req.on('data', (chunk) => {
+    data += chunk;
+  });
+
+  req.on('end', () => {
+    try {
+      status = 200;
+      result = {
+        url: req.url,
+        data: data ? JSON.parse(data) : undefined,
+        method: req.method,
+        headers: req.headers,
+      };
+    } catch (e) {
+      console.error('Error:', e.message);
+      status = 400;
+      result = {
+        error: e.message,
+      };
+    }
+
+    res.writeHead(status, {
+      'Content-Type': 'application/json',
+    });
+    res.end(JSON.stringify(result));
+  });
+}
+
+/**
+ * Handles incoming HTTP requests.
+ *
+ * Serves static files like index.html and axios.js, or routes API requests to
+ * handleApiRequest. Responds with 404 for unrecognized paths.
+ *
+ * @param {http.IncomingMessage} req - The HTTP request object.
+ * @param {http.ServerResponse} res - The HTTP response object.
+ */
+function requestHandler(req, res) {
+  req.setEncoding('utf8');
+
+  const parsed = new URL(req.url, 'http://localhost');
+  let pathname = parsed.pathname;
+
+  console.log('[' + new Date() + ']', req.method, pathname);
+
+  if (pathname === '/') {
+    pathname = '/index.html';
+  }
+
+  switch (pathname) {
+    case '/index.html':
+      pipeFileToResponse(res, './client.html', 'text/html');
+      break;
+
+    case '/axios.js':
+      pipeFileToResponse(res, '../dist/axios.js', 'text/javascript');
+      break;
+
+    case '/axios.js.map':
+      pipeFileToResponse(res, '../dist/axios.js.map', 'text/javascript');
+      break;
+
+    case '/api':
+      handleApiRequest(req, res);
+      break;
+
+    default:
+      res.writeHead(404);
+      res.end('<h1>404 Not Found</h1>');
+      break;
+  }
+}
+
+const PORT = 3000;
+
+// Create and start the HTTP server
+server = http.createServer(requestHandler);
+
+server.listen(PORT, () => {
+  console.log(`Listening on localhost:${PORT}...`);
+});
+
+/**
+ * Handles server errors, e.g., port already in use.
+ *
+ * @param {NodeJS.ErrnoException} error - The server error object.
+ */
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.log(`Address localhost:${PORT} in use. Please retry when the port is available!`);
+    server.close();
+  }
+});
+
+
+
+--- File: lib/defaults/index.js ---
+'use strict';
+
+import utils from '../utils.js';
+import AxiosError from '../core/AxiosError.js';
+import transitionalDefaults from './transitional.js';
+import toFormData from '../helpers/toFormData.js';
+import toURLEncodedForm from '../helpers/toURLEncodedForm.js';
+import platform from '../platform/index.js';
+import formDataToJSON from '../helpers/formDataToJSON.js';
+import methodList from '../core/methodList.js';
+
+const own = (obj, key) => (obj != null && utils.hasOwnProp(obj, key) ? obj[key] : undefined);
+
+/**
+ * It takes a string, tries to parse it, and if it fails, it returns the stringified version
+ * of the input
+ *
+ * @param {any} rawValue - The value to be stringified.
+ * @param {Function} parser - A function that parses a string into a JavaScript object.
+ * @param {Function} encoder - A function that takes a value and returns a string.
+ *
+ * @returns {string} A stringified version of the rawValue.
+ */
+function stringifySafely(rawValue, parser, encoder) {
+  if (utils.isString(rawValue)) {
+    try {
+      (parser || JSON.parse)(rawValue);
+      return utils.trim(rawValue);
+    } catch (e) {
+      if (e.name !== 'SyntaxError') {
+        throw e;
+      }
+    }
+  }
+
+  return (encoder || JSON.stringify)(rawValue);
+}
+
+const defaults = {
+  transitional: transitionalDefaults,
+
+  adapter: ['xhr', 'http', 'fetch'],
+
+  transformRequest: [
+    function transformRequest(data, headers) {
+      const contentType = headers.getContentType() || '';
+      const hasJSONContentType = contentType.indexOf('application/json') > -1;
+      const isObjectPayload = utils.isObject(data);
+
+      if (isObjectPayload && utils.isHTMLForm(data)) {
+        data = new FormData(data);
+      }
+
+      const isFormData = utils.isFormData(data);
+
+      if (isFormData) {
+        return hasJSONContentType ? JSON.stringify(formDataToJSON(data)) : data;
+      }
+
+      if (
+        utils.isArrayBuffer(data) ||
+        utils.isBuffer(data) ||
+        utils.isStream(data) ||
+        utils.isFile(data) ||
+        utils.isBlob(data) ||
+        utils.isReadableStream(data)
+      ) {
+        return data;
+      }
+      if (utils.isArrayBufferView(data)) {
+        return data.buffer;
+      }
+      if (utils.isURLSearchParams(data)) {
+        headers.setContentType('application/x-www-form-urlencoded;charset=utf-8', false);
+        return data.toString();
+      }
+
+      let isFileList;
+
+      if (isObjectPayload) {
+        const formSerializer = own(this, 'formSerializer');
+        if (contentType.indexOf('application/x-www-form-urlencoded') > -1) {
+          return toURLEncodedForm(data, formSerializer).toString();
+        }
+
+        if (
+          (isFileList = utils.isFileList(data)) ||
+          contentType.indexOf('multipart/form-data') > -1
+        ) {
+          const env = own(this, 'env');
+          const _FormData = env && env.FormData;
+
+          return toFormData(
+            isFileList ? { 'files[]': data } : data,
+            _FormData && new _FormData(),
+            formSerializer
+          );
+        }
+      }
+
+      if (isObjectPayload || hasJSONContentType) {
+        headers.setContentType('application/json', false);
+        return stringifySafely(data);
+      }
+
+      return data;
+    },
+  ],
+
+  transformResponse: [
+    function transformResponse(data) {
+      const transitional = own(this, 'transitional') || defaults.transitional;
+      const forcedJSONParsing = transitional && transitional.forcedJSONParsing;
+      const responseType = own(this, 'responseType');
+      const JSONRequested = responseType === 'json';
+
+      if (utils.isResponse(data) || utils.isReadableStream(data)) {
+        return data;
+      }
+
+      if (
+        data &&
+        utils.isString(data) &&
+        ((forcedJSONParsing && !responseType) || JSONRequested)
+      ) {
+        const silentJSONParsing = transitional && transitional.silentJSONParsing;
+        const strictJSONParsing = !silentJSONParsing && JSONRequested;
+
+        try {
+          return JSON.parse(data, own(this, 'parseReviver'));
+        } catch (e) {
+          if (strictJSONParsing) {
+            if (e.name === 'SyntaxError') {
+              throw AxiosError.from(e, AxiosError.ERR_BAD_RESPONSE, this, null, own(this, 'response'));
+            }
+            throw e;
+          }
+        }
+      }
+
+      return data;
+    },
+  ],
+
+  /**
+   * A timeout in milliseconds to abort a request. If set to 0 (default) a
+   * timeout is not created.
+   */
+  timeout: 0,
+
+  xsrfCookieName: 'XSRF-TOKEN',
+  xsrfHeaderName: 'X-XSRF-TOKEN',
+
+  maxContentLength: -1,
+  maxBodyLength: -1,
+
+  env: {
+    FormData: platform.classes.FormData,
+    Blob: platform.classes.Blob,
+  },
+
+  validateStatus: function validateStatus(status) {
+    return status >= 200 && status < 300;
+  },
+
+  headers: {
+    common: {
+      Accept: 'application/json, text/plain, */*',
+      'Content-Type': undefined,
+    },
+  },
+};
+
+utils.forEach(methodList, (method) => {
+  defaults.headers[method] = {};
+});
+
+export default defaults;
+
+
+
+--- File: lib/platform/index.js ---
+import platform from './node/index.js';
+import * as utils from './common/utils.js';
+
+export default {
+  ...utils,
+  ...platform,
+};
+
+
+
+--- File: lib/platform/node/index.js ---
+import crypto from 'crypto';
+import URLSearchParams from './classes/URLSearchParams.js';
+import FormData from './classes/FormData.js';
+
+const ALPHA = 'abcdefghijklmnopqrstuvwxyz';
+
+const DIGIT = '0123456789';
+
+const ALPHABET = {
+  DIGIT,
+  ALPHA,
+  ALPHA_DIGIT: ALPHA + ALPHA.toUpperCase() + DIGIT,
+};
+
+const generateString = (size = 16, alphabet = ALPHABET.ALPHA_DIGIT) => {
+  let str = '';
+  const { length } = alphabet;
+  const randomValues = new Uint32Array(size);
+  crypto.randomFillSync(randomValues);
+  for (let i = 0; i < size; i++) {
+    str += alphabet[randomValues[i] % length];
+  }
+
+  return str;
+};
+
+export default {
+  isNode: true,
+  classes: {
+    URLSearchParams,
+    FormData,
+    Blob: (typeof Blob !== 'undefined' && Blob) || null,
+  },
+  ALPHABET,
+  generateString,
+  protocols: ['http', 'https', 'file', 'data'],
+};
+
+
+
+--- File: lib/platform/browser/index.js ---
+import URLSearchParams from './classes/URLSearchParams.js';
+import FormData from './classes/FormData.js';
+import Blob from './classes/Blob.js';
+
+export default {
+  isBrowser: true,
+  classes: {
+    URLSearchParams,
+    FormData,
+    Blob,
+  },
+  protocols: ['http', 'https', 'file', 'blob', 'url', 'data'],
+};
+
+
+
+--- File: LICENSE ---
+# Copyright (c) 2014-present Matt Zabriskie & Collaborators
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+

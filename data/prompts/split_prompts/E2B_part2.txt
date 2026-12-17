@@ -1,0 +1,1386 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: packages/python-sdk/pyproject.toml ---
+[project]
+name = "e2b"
+version = "2.67.1"
+description = "E2B SDK that give agents cloud environments"
+authors = [{ name = "e2b", email = "hello@e2b.dev" }]
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "python-dateutil>=2.8.2",
+    "wcmatch>=10.1,<13",
+    "protobuf-py>=0.6.0,<0.7",
+    "httpx>=0.27.0,<1.0.0",
+    "h2>=4.4.1,<5",
+    "attrs>=23.2.0",
+    "packaging>=24.1",
+    # 4.10 is the first release whose TypedDict accepts PEP 728's `closed`,
+    # which the generated e2b/sandbox/mcp.py passes at class-creation time.
+    "typing-extensions>=4.10.0",
+    "rich>=14.0.0",
+    "connectrpc>=0.12.1,<0.13",
+    "pyqwest>=0.15.0,<0.16",
+    "e2b-dockerfile-utils>=0.1.0,<0.2",
+]
+
+[project.urls]
+Homepage = "https://e2b.dev/?utm_source=pypi&utm_medium=referral&utm_campaign=package_homepage&utm_content=e2b"
+Repository = "https://github.com/e2b-dev/e2b/tree/main/packages/python-sdk"
+"Bug Tracker" = "https://github.com/e2b-dev/e2b/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3,<10",
+    "pytest-xdist>=3.3.1,<4",
+    "python-dotenv>=1.0.0,<2",
+    "pytest-dotenv>=0.5.2,<0.6",
+    "pytest-asyncio>=1.3.0,<2",
+    "ruff>=0.11.12,<0.12",
+    "pytest-timeout>=2.4.0,<3",
+    "ty>=1.0.0,<1.1",
+]
+
+# Tools for local code generation (`make init` && `uv run make generate-*`).
+# Pins mirror codegen.Dockerfile so local output matches CI. `generate-api`
+# and `generate-volume-api` additionally need @redocly/cli on the PATH
+# (pinned as a js-sdk devDependency and in codegen.Dockerfile — keep the
+# versions in sync) and `generate-envd` needs `buf`.
+codegen = [
+    "black==26.10.1",
+    "e2b-openapi-python-client==0.26.2",
+    "datamodel-code-generator==0.87.0",
+    "protoc-gen-connectrpc==0.12.1",
+    "protoc-gen-py==0.6.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["e2b"]
+module-root = ""
+
+[tool.uv.sources]
+e2b-dockerfile-utils = { path = "../dockerfile-utils-python", editable = true }
+
+[tool.basedpyright]
+reportInconsistentOverload = false
+
+[tool.ty.rules]
+inconsistent-overload-decorator = "ignore"
+no-matching-overload = "ignore"
+
+[[tool.ty.overrides]]
+include = ["e2b/api/client/models/**"]
+rules = { invalid-argument-type = "ignore" }
+
+[[tool.ty.overrides]]
+include = ["e2b/volume/**"]
+rules = { missing-attribute = "ignore" }
+
+
+
+--- File: packages/js-sdk/src/volume/index.ts ---
+import { ApiClient, handleApiError, components as ApiComponents } from '../api'
+import {
+  VolumeApiClient,
+  VolumeApiComponents,
+  VolumeConnectionConfig,
+  VolumeApiOpts,
+  FILE_TIMEOUT_MS,
+} from './client'
+import {
+  ClientFactory,
+  ConnectionConfig,
+  ConnectionOpts,
+  HttpVersion,
+  setupRequestController,
+  wrapStreamWithConnectionCleanup,
+} from '../connectionConfig'
+import { isArrayBufferLike, isBlobLike } from '../is'
+import {
+  VolumeError,
+  VolumeNotFoundError,
+  VolumePathNotFoundError,
+} from '../errors'
+import { toUploadBody } from '../utils'
+import { VolumeFileType } from './types'
+import type {
+  VolumeAndToken,
+  VolumeEntryStat,
+  VolumeInfo,
+  VolumeMetadataOpts,
+  VolumeReadOpts,
+  VolumeWriteOpts,
+} from './types'
+
+/**
+ * Convert API VolumeEntryStat to SDK VolumeEntryStat.
+ */
+function convertVolumeEntryStat(
+  entry: VolumeApiComponents['schemas']['VolumeEntryStat']
+): VolumeEntryStat {
+  return {
+    ...entry,
+    type: entry.type as VolumeFileType,
+    atime: new Date(entry.atime),
+    mtime: new Date(entry.mtime),
+    ctime: new Date(entry.ctime),
+  }
+}
+
+/**
+ * Module for interacting with E2B volumes.
+ *
+ * Create a `Volume` instance to interact with a volume by its ID,
+ * or use the static methods to manage volumes.
+ */
+export class Volume extends ClientFactory {
+  /**
+   * Volume ID.
+   */
+  readonly volumeId: string
+
+  /**
+   * Volume name.
+   */
+  readonly name: string
+
+  /**
+   * Volume auth token.
+   */
+  readonly token: string
+
+  /**
+   * Domain used for constructing the volume API URL.
+   */
+  readonly domain?: string
+
+  /**
+   * Whether to use debug mode (connects to local volume API server).
+   */
+  readonly debug?: boolean
+
+  /**
+   * Proxy URL used for requests to the volume content API.
+   */
+  readonly proxy?: string
+
+  /**
+   * HTTP version used for requests to the volume content API.
+   */
+  readonly httpVersion?: HttpVersion
+
+  /**
+   * Create a local Volume instance with no API call.
+   *
+   * @param volumeId volume ID.
+   * @param name volume name.
+   * @param token volume auth token.
+   * @param domain domain for the volume API.
+   * @param debug whether to use debug mode.
+   * @param proxy proxy URL for the volume content API.
+   * @param opts connection options kept for the volume content API.
+   */
+  constructor(
+    volumeId: string,
+    name: string,
+    token: string,
+    domain?: string,
+    debug?: boolean,
+    proxy?: string,
+    opts?: Pick<ConnectionOpts, 'httpVersion'>
+  ) {
+    super()
+    this.volumeId = volumeId
+    this.name = name
+    this.token = token
+    this.domain = domain
+    this.debug = debug
+    this.proxy = proxy
+    this.httpVersion = opts?.httpVersion
+  }
+
+  /**
+   * Create a new volume.
+   *
+   * @param name name of the volume.
+   * @param opts connection options.
+   *
+   * @returns new Volume instance.
+   */
+  static async create<V extends typeof Volume>(
+    this: V,
+    name: string,
+    opts?: ConnectionOpts
+  ): Promise<InstanceType<V>> {
+    const apiOpts = this.resolveOpts(opts)
+    const config = new ConnectionConfig(apiOpts)
+    const client = new ApiClient(config)
+
+    const res = await client.api.POST('/volumes', {
+      body: {
+        name,
+      },
+      signal: config.getSignal(apiOpts?.requestTimeoutMs, apiOpts?.signal),
+    })
+
+    const err = handleApiError(res, VolumeError)
+    if (err) {
+      throw err
+    }
+
+    if (!res.data) {
+      throw new Error('Response data is missing')
+    }
+
+    return new this(
+      res.data.volumeID,
+      res.data.name,
+      res.data.token,
+      res.data.domain || config.domain,
+      config.debug,
+      config.proxy,
+      { httpVersion: config.httpVersion }
+    ) as InstanceType<V>
+  }
+
+  /**
+   * Connect to an existing volume by ID.
+   *
+   * @param volumeId volume ID.
+   * @param opts connection options.
+   *
+   * @returns Volume instance.
+   */
+  static async connect<V extends typeof Volume>(
+    this: V,
+    volumeId: string,
+    opts?: ConnectionOpts
+  ): Promise<InstanceType<V>> {
+    const apiOpts = this.resolveOpts(opts)
+    const config = new ConnectionConfig(apiOpts)
+    const { name, token, domain } = await this.getInfo(volumeId, apiOpts)
+    return new this(
+      volumeId,
+      name,
+      token,
+      domain ?? config.domain,
+      config.debug,
+      config.proxy,
+      { httpVersion: config.httpVersion }
+    ) as InstanceType<V>
+  }
+
+  /**
+   * Get volume information.
+   *
+   * @param volumeId volume ID.
+   * @param opts connection options.
+   *
+   * @returns volume information.
+   */
+  static async getInfo(
+    volumeId: string,
+    opts?: ConnectionOpts
+  ): Promise<VolumeAndToken> {
+    const apiOpts = this.resolveOpts(opts)
+    const config = new ConnectionConfig(apiOpts)
+    const client = new ApiClient(config)
+
+    const res = await client.api.GET('/volumes/{volumeID}', {
+      params: {
+        path: {
+          volumeID: volumeId,
+        },
+      },
+      signal: config.getSignal(apiOpts?.requestTimeoutMs, apiOpts?.signal),
+    })
+
+    if (res.response.status === 404) {
+      throw new VolumeNotFoundError(`Volume ${volumeId} not found`)
+    }
+
+    const err = handleApiError(res, VolumeError)
+    if (err) {
+      throw err
+    }
+
+    return {
+      volumeId: res.data!.volumeID,
+      name: res.data!.name,
+      token: res.data!.token,
+      domain: res.data!.domain || undefined,
+    }
+  }
+
+  /**
+   * List all volumes.
+   *
+   * @param opts connection options.
+   *
+   * @returns list of volume information.
+   */
+  static async list(opts?: ConnectionOpts): Promise<VolumeInfo[]> {
+    const apiOpts = this.resolveOpts(opts)
+    const config = new ConnectionConfig(apiOpts)
+    const client = new ApiClient(config)
+
+    const res = await client.api.GET('/volumes', {
+      signal: config.getSignal(apiOpts?.requestTimeoutMs, apiOpts?.signal),
+    })
+
+    const err = handleApiError(res, VolumeError)
+    if (err) {
+      throw err
+    }
+
+    return (res.data ?? []).map((vol: ApiComponents['schemas']['Volume']) => ({
+      volumeId: vol.volumeID,
+      name: vol.name,
+    }))
+  }
+
+  /**
+   * Destroy a volume.
+   *
+   * @param volumeId volume ID.
+   * @param opts connection options.
+   */
+  static async destroy(
+    volumeId: string,
+    opts?: ConnectionOpts
+  ): Promise<boolean> {
+    const apiOpts = this.resolveOpts(opts)
+    const config = new ConnectionConfig(apiOpts)
+    const client = new ApiClient(config)
+
+    const res = await client.api.DELETE('/volumes/{volumeID}', {
+      params: {
+        path: {
+          volumeID: volumeId,
+        },
+      },
+      signal: config.getSignal(apiOpts?.requestTimeoutMs, apiOpts?.signal),
+    })
+
+    if (res.response.status === 404) {
+      return false
+    }
+
+    const err = handleApiError(res, VolumeError)
+    if (err) {
+      throw err
+    }
+
+    return true
+  }
+
+  /**
+   * List directory contents.
+   *
+   * @param path path to the directory.
+   * @param opts connection options.
+   * @param [opts.depth] number of layers deep to recurse into the directory (default: 1).
+   *
+   * @returns list of entries in the directory.
+   */
+  async list(
+    path: string,
+    opts?: VolumeApiOpts & { depth?: number }
+  ): Promise<VolumeEntryStat[]> {
+    const config = new VolumeConnectionConfig(this, opts)
+    const client = new VolumeApiClient(config)
+
+    const res = await client.api.GET('/volumecontent/{volumeID}/dir', {
+      params: {
+        path: {
+          volumeID: this.volumeId,
+        },
+        query: {
+          path,
+          depth: opts?.depth,
+        },
+      },
+      signal: config.getSignal(),
+    })
+
+    if (res.response.status === 404) {
+      throw new VolumePathNotFoundError(`Path ${path} not found`)
+    }
+
+    const err = handleApiError(res, VolumeError)
+    if (err) {
+      throw err
+    }
+
+    // VolumeDirectoryListing is an array according to the spec
+    const entries = Array.isArray(res.data) ? res.data : []
+    return entries.map(convertVolumeEntryStat)
+  }
+
+  /**
+   * Create a directory.
+   *
+   * @param path path to the directory to create.
+   * @param options directory creation options.
+   * @param opts connection options.
+   */
+  async makeDir(
+    path: string,
+    opts?: VolumeWriteOpts & VolumeApiOpts
+  ): Promise<VolumeEntryStat> {
+    const config = new VolumeConnectionConfig(this, opts)
+    const client = new VolumeApiClient(config)
+
+    const res = await client.api.POST('/volumecontent/{volumeID}/dir', {
+      params: {
+        path: {
+          volumeID: this.volumeId,
+        },
+        query: {
+          path,
+          uid: opts?.uid,
+          gid: opts?.gid,
+          mode: opts?.mode,
+          force: opts?.force,
+        },
+      },
+      signal: config.getSignal(),
+    })
+
+    if (res.response.status === 404) {
+      throw new VolumePathNotFoundError(`Path ${path} not found`)
+    }
+
+    const err = handleApiError(res, VolumeError)
+    if (err) {
+      throw err
+    }
+
+    if (!res.data) {
+      throw new Error('Response data is missing')
+    }
+
+    return convertVolumeEntryStat(
+      res.data as VolumeApiComponents['schemas']['VolumeEntryStat']
+    )
+  }
+
+  /**
+   * Get information about a file or directory.
+   *
+   * @param path path to the file or directory.
+   * @param opts connection options.
+   *
+   * @returns information about the entry.
+   */
+  async getInfo(path: string, opts?: VolumeApiOpts): Promise<VolumeEntryStat> {
+    const config = new VolumeConnectionConfig(this, opts)
+    const client = new VolumeApiClient(config)
+
+    const res = await client.api.GET('/volumecontent/{volumeID}/path', {
+      params: {
+
+... [file ini memiliki total 780 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/desktop-python/package.json ---
+{
+  "name": "@e2b/desktop-python",
+  "private": true,
+  "version": "2.7.2",
+  "scripts": {
+    "test": "uv run pytest -n 4 --verbose -x",
+    "postVersion": "uv version --frozen $(pnpm pkg get version --workspaces=false | tr -d \\\")",
+    "lock": "uv lock",
+    "postPublish": "uv build && uv publish --trusted-publishing always --check-url https://pypi.org/simple/",
+    "typecheck": "uv run make typecheck",
+    "lint": "uv run make lint",
+    "format": "uv run make format"
+  }
+}
+
+
+
+--- File: packages/js-sdk/src/sandbox/index.ts ---
+import { createConnectTransport } from '@connectrpc/connect-web'
+
+import {
+  ConnectionConfig,
+  ConnectionOpts,
+  defaultUsername,
+  Username,
+} from '../connectionConfig'
+import { EnvdApiClient, handleEnvdApiError } from '../envd/api'
+import { rejectProxyUnavailableResponse } from '../envd/rpc'
+import { createEnvdFetch, createEnvdRpcFetch } from '../envd/http2'
+import { createRpcLogger } from '../logs'
+import { createClientStreamingTransport } from '../envd/streamingTransport'
+import { Commands, Pty } from './commands'
+import { CommandExitError } from './commands/commandHandle'
+import { Filesystem } from './filesystem'
+import { Git } from './git'
+import {
+  SandboxOpts,
+  SandboxConnectOpts,
+  SandboxForkOpts,
+  SandboxMetricsOpts,
+  SandboxApi,
+  SandboxListOpts,
+  SandboxNetworkUpdate,
+  SandboxPaginator,
+  SnapshotListOpts,
+  SnapshotInfo,
+  SnapshotPaginator,
+  CreateSnapshotOpts,
+  SandboxPauseOpts,
+} from './sandboxApi'
+import { getSignature } from './signature'
+import { compareVersions } from 'compare-versions'
+import { InvalidArgumentError, SandboxError, TemplateError } from '../errors'
+import { ENVD_DEBUG_FALLBACK, ENVD_DEFAULT_USER } from '../envd/versions'
+import { shellQuote } from '../utils'
+
+/**
+ * Options for sandbox upload/download URL generation.
+ */
+export interface SandboxUrlOpts {
+  /**
+   * Use signature expiration for the URL.
+   * Optional parameter to set the expiration time for the signature in seconds.
+   */
+  useSignatureExpiration?: number
+
+  /**
+   * User that will be used to access the file.
+   */
+  user?: Username
+}
+
+/**
+ * E2B cloud sandbox is a secure and isolated cloud environment.
+ *
+ * The sandbox allows you to:
+ * - Access Linux OS
+ * - Create, list, and delete files and directories
+ * - Run commands
+ * - Run isolated code
+ * - Access the internet
+ *
+ * Check docs [here](https://e2b.dev/docs).
+ *
+ * Use {@link Sandbox.create} to create a new sandbox.
+ *
+ * @example
+ * ```ts
+ * import { Sandbox } from 'e2b'
+ *
+ * const sandbox = await Sandbox.create()
+ * ```
+ */
+export class Sandbox extends SandboxApi {
+  protected static readonly defaultTemplate: string = 'base'
+  protected static readonly defaultMcpTemplate: string = 'mcp-gateway'
+
+  /**
+   * Module for interacting with the sandbox filesystem
+   */
+  readonly files: Filesystem
+  /**
+   * Module for running commands in the sandbox
+   */
+  readonly commands: Commands
+  /**
+   * Module for interacting with the sandbox pseudo-terminals
+   */
+  readonly pty: Pty
+  /**
+   * Module for running git operations in the sandbox
+   *
+   * @deprecated Run git with `sandbox.commands.run()` instead. The git module will be removed in the next major version.
+   */
+  readonly git: Git
+
+  /**
+   * Unique identifier of the sandbox.
+   */
+  readonly sandboxId: string
+
+  /**
+   * Domain where the sandbox is hosted.
+   */
+  readonly sandboxDomain: string
+
+  /**
+   * Traffic access token for accessing sandbox services with restricted public traffic.
+   */
+  readonly trafficAccessToken?: string
+
+  protected readonly envdPort = 49983
+  protected readonly mcpPort = 50005
+
+  protected readonly connectionConfig: ConnectionConfig
+  protected readonly envdAccessToken?: string
+  private readonly envdApiUrl: string
+  private readonly envdDirectUrl: string
+  private readonly envdApi: EnvdApiClient
+  private mcpToken?: string
+
+  /**
+   * Use {@link Sandbox.create} to create a new Sandbox instead.
+   *
+   * @hidden
+   * @hide
+   * @internal
+   * @access protected
+   */
+  constructor(
+    opts: SandboxConnectOpts & {
+      sandboxId: string
+      sandboxDomain?: string
+      envdVersion: string
+      envdAccessToken?: string
+      trafficAccessToken?: string
+    }
+  ) {
+    super()
+
+    this.connectionConfig = new ConnectionConfig(opts)
+
+    this.sandboxId = opts.sandboxId
+    this.sandboxDomain = opts.sandboxDomain ?? this.connectionConfig.domain
+
+    this.envdAccessToken = opts.envdAccessToken
+    this.trafficAccessToken = opts.trafficAccessToken
+    this.envdApiUrl = this.connectionConfig.getSandboxUrl(this.sandboxId, {
+      sandboxDomain: this.sandboxDomain,
+      envdPort: this.envdPort,
+    })
+    this.envdDirectUrl = this.connectionConfig.getSandboxDirectUrl(
+      this.sandboxId,
+      {
+        sandboxDomain: this.sandboxDomain,
+        envdPort: this.envdPort,
+      }
+    )
+
+    const sandboxHeaders = {
+      'E2b-Sandbox-Id': this.sandboxId,
+      'E2b-Sandbox-Port': this.envdPort.toString(),
+    }
+    const envdFetch = createEnvdFetch(this.connectionConfig)
+    const envdRpcFetch = createEnvdRpcFetch(this.connectionConfig)
+    const interceptors = opts?.logger
+      ? [createRpcLogger(opts.logger)]
+      : undefined
+
+    const rpcFetch: typeof fetch = (url, options) => {
+      // Patch fetch to always use redirect: "follow"
+      // connect-web doesn't allow to configure redirect option - https://github.com/connectrpc/connect-es/pull/1082
+      // connect-web package uses redirect: "error" which is not supported in edge runtimes
+      // E2B endpoints should be safe to use with redirect: "follow" https://github.com/e2b-dev/E2B/issues/531#issuecomment-2779492867
+
+      const headers = new Headers({
+        'User-Agent': this.connectionConfig.headers?.['User-Agent'] ?? '',
+      })
+      new Headers(options?.headers).forEach((value, key) =>
+        headers.append(key, value)
+      )
+      new Headers(sandboxHeaders).forEach((value, key) =>
+        headers.append(key, value)
+      )
+
+      if (this.envdAccessToken) {
+        headers.append('X-Access-Token', this.envdAccessToken)
+      }
+
+      options = {
+        ...(options ?? {}),
+        headers: headers,
+        redirect: 'follow',
+      }
+
+      return envdRpcFetch(url, options).then(rejectProxyUnavailableResponse)
+    }
+
+    const rpcTransport = createConnectTransport({
+      baseUrl: this.envdApiUrl,
+      useBinaryFormat: false,
+      interceptors,
+      fetch: rpcFetch,
+    })
+    const rpcStreamingTransport = createClientStreamingTransport({
+      baseUrl: this.envdApiUrl,
+      fetch: rpcFetch,
+      interceptors,
+    })
+
+    this.envdApi = new EnvdApiClient(
+      {
+        apiUrl: this.envdApiUrl,
+        logger: opts?.logger,
+        envdAccessToken: this.envdAccessToken,
+        headers: {
+          'User-Agent': this.connectionConfig.headers?.['User-Agent'] ?? '',
+          ...sandboxHeaders,
+        },
+        fetch: (request) => envdFetch(request),
+      },
+      {
+        version: opts.envdVersion,
+      }
+    )
+    this.files = new Filesystem(
+      rpcTransport,
+      this.envdApi,
+      this.connectionConfig
+    )
+    this.commands = new Commands(
+      rpcTransport,
+      this.envdApi,
+      this.connectionConfig,
+      rpcStreamingTransport
+    )
+    this.pty = new Pty(
+      rpcTransport,
+      this.envdApi,
+      this.connectionConfig,
+      rpcStreamingTransport
+    )
+    this.git = new Git(this.commands)
+  }
+
+  /**
+   * List sandboxes.
+   *
+   * By default (no `query.state` set in `opts`), returns sandboxes in both
+   * `running` and `paused` states. To filter by state, pass
+   * `opts.query.state = [...]`.
+   *
+   * @param opts connection options, plus optional `query` to filter by
+   *   metadata / state / start time / template, `order` to sort by start
+   *   time across the whole result set (not within a page), and `limit` /
+   *   `nextToken` for pagination.
+   *
+   * @returns a {@link SandboxPaginator} that yields pages of sandboxes
+   *   (running and paused by default). Iterate pages via
+   *   `await paginator.nextItems()` while `paginator.hasNext` is `true`.
+   */
+  static list(opts?: SandboxListOpts): SandboxPaginator {
+    return new SandboxPaginator(this.resolveOpts(opts))
+  }
+
+  /**
+   * Create a new sandbox from the default `base` sandbox template.
+   *
+   * @param opts connection options.
+   *
+   * @returns sandbox instance for the new sandbox.
+   *
+   * @example
+   * ```ts
+   * const sandbox = await Sandbox.create()
+   * ```
+   * @constructs {@link Sandbox}
+   */
+  static async create<S extends typeof Sandbox>(
+    this: S,
+    opts?: SandboxOpts
+  ): Promise<InstanceType<S>>
+
+  /**
+   * Create a new sandbox from the specified sandbox template.
+   *
+   * @param template sandbox template name or ID.
+   * @param opts connection options.
+   *
+   * @returns sandbox instance for the new sandbox.
+   *
+   * @example
+   * ```ts
+   * const sandbox = await Sandbox.create('<template-name-or-id>')
+   * ```
+   * @constructs {@link Sandbox}
+   */
+  static async create<S extends typeof Sandbox>(
+    this: S,
+    template: string,
+    opts?: SandboxOpts
+  ): Promise<InstanceType<S>>
+  static async create<S extends typeof Sandbox>(
+    this: S,
+    templateOrOpts?: SandboxOpts | string,
+    opts?: SandboxOpts
+  ): Promise<InstanceType<S>> {
+    const { template, sandboxOpts } =
+      typeof templateOrOpts === 'string'
+        ? {
+            template: templateOrOpts,
+            sandboxOpts: opts,
+          }
+        : {
+            template:
+              templateOrOpts?.template ??
+              (templateOrOpts?.mcp
+                ? this.defaultMcpTemplate
+                : this.defaultTemplate),
+            sandboxOpts: templateOrOpts,
+          }
+
+    const apiOpts = this.resolveOpts(sandboxOpts)
+    const config = new ConnectionConfig(apiOpts)
+    if (config.debug) {
+      return new this({
+        sandboxId: 'debug_sandbox_id',
+        envdVersion: ENVD_DEBUG_FALLBACK,
+        ...config,
+      }) as InstanceType<S>
+    }
+
+    const sandboxInfo = await this.createSandbox(
+      template,
+      apiOpts?.timeoutMs,
+      apiOpts
+    )
+
+    const sandbox = new this({ ...sandboxInfo, ...config }) as InstanceType<S>
+
+    if (sandboxOpts?.mcp) {
+      sandbox.mcpToken = crypto.randomUUID()
+      try {
+        await sandbox.commands.run(
+          `mcp-gateway --config ${shellQuote(JSON.stringify(sandboxOpts.mcp))}`,
+          {
+            user: 'root',
+            envs: {
+              GATEWAY_ACCESS_TOKEN: sandbox.mcpToken ?? '',
+            },
+          }
+        )
+      } catch (error) {
+        await sandbox.kill().catch(() => undefined)
+        if (error instanceof CommandExitError) {
+          throw new SandboxError(`Failed to start MCP gateway: ${error.stderr}`)
+        }
+        throw error
+      }
+    }
+
+    return sandbox
+  }
+
+  /**
+   * Connect to a sandbox. If the sandbox is paused, it will be automatically resumed.
+   * Sandbox must be either running or be paused.
+   *
+   * With sandbox ID you can connect to the same sandbox from different places or environments (serverless functions, etc).
+   *
+   * @param sandboxId sandbox ID.
+   * @param opts connection options.
+   *
+   * @returns A running sandbox instance
+   *
+   * @throws {@link GuestUnresponsiveError} when the paused sandbox's snapshot was taken
+   * while its guest agent was not responding (`envdUnresponsiveAtPause`); connect with `onResume: 'reboot'`.
+   *
+   * @example
+   * ```ts
+   * const sandbox = await Sandbox.create()
+   * const sandboxId = sandbox.sandboxId
+   *
+   * // Connect to the same sandbox.
+   * const sameSandbox = await Sandbox.connect(sandboxId)
+   * ```
+   */
+  static async connect<S extends typeof Sandbox>(
+    this: S,
+    sandboxId: string,
+    opts?: SandboxConnectOpts
+  ): Promise<InstanceType<S>> {
+    const apiOpts = this.resolveOpts(opts)
+    const config = new ConnectionConfig(apiOpts)
+    if (config.debug) {
+      return new this({
+        sandboxId,
+        envdVersion: ENVD_DEBUG_FALLBACK,
+
+... [file ini memiliki total 991 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/js-sdk/src/template/index.ts ---
+import type { PathLike } from 'node:fs'
+import { ApiClient } from '../api'
+import {
+  ClientFactory,
+  ConnectionConfig,
+  ConnectionOpts,
+} from '../connectionConfig'
+import { BuildError, InvalidArgumentError } from '../errors'
+import { runtime, shellQuote } from '../utils'
+import { callableTemplate } from './callable'
+import { TemplateBuildPaginator, TemplatePaginator } from './paginator'
+import {
+  assignTags,
+  checkAliasExists,
+  getTemplateTags,
+  getTemplateInfo,
+  deleteTemplate,
+  removeTags,
+  getBuildStatus,
+  getFileUploadLink,
+  requestBuild,
+  triggerBuild,
+  TriggerBuildTemplate,
+  uploadFile,
+  waitForBuildFinish,
+} from './buildApi'
+import { GZIP, RESOLVE_SYMLINKS } from './consts'
+import { parseDockerfile } from './dockerfileParser'
+import { LogEntry, LogEntryEnd, LogEntryStart } from './logger'
+import { ReadyCmd, waitForFile } from './readycmd'
+import {
+  BuildInfo,
+  BuildOptions,
+  CopyItem,
+  GetBuildStatusOptions,
+  Instruction,
+  InstructionType,
+  McpServerName,
+  RegistryConfig,
+  TemplateBuilder,
+  TemplateBuildListOpts,
+  TemplateBuildStatusResponse,
+  TemplateClass,
+  TemplateDetail,
+  TemplateFinal,
+  TemplateFromImage,
+  TemplateListOpts,
+  TemplateOptions,
+  TemplateTag,
+  TemplateTagInfo,
+} from './types'
+import {
+  calculateFilesHash,
+  getCallerDirectory,
+  getCallerFrame,
+  normalizeBuildArguments,
+  padOctal,
+  readDockerignore,
+  readGCPServiceAccountJSON,
+  validateNameOrIdWithoutTag,
+  validateRelativePath,
+} from './utils'
+
+/**
+ * Builder for E2B sandbox templates, and the entrypoint for the template API.
+ *
+ * Exposed as {@link Template}, which can be called as a factory.
+ */
+export class TemplateBase
+  extends ClientFactory
+  implements TemplateFromImage, TemplateBuilder, TemplateFinal
+{
+  private defaultBaseImage: string = 'e2bdev/base'
+  private baseImage: string | undefined = this.defaultBaseImage
+  private baseTemplate: string | undefined = undefined
+  private registryConfig: RegistryConfig | undefined = undefined
+  private startCmd: string | undefined = undefined
+  private readyCmd: string | undefined = undefined
+  // Force the whole template to be rebuilt
+  private force: boolean = false
+  // Force the next layer to be rebuilt
+  private forceNextLayer: boolean = false
+  private instructions: Instruction[] = []
+  private fileContextPath: PathLike
+  private fileIgnorePatterns: string[] = []
+  private logsRefreshFrequency: number = 200
+  private stackTraces: (string | undefined)[] = []
+
+  constructor(options?: TemplateOptions) {
+    super()
+    this.fileContextPath =
+      options?.fileContextPath ??
+      (runtime === 'browser' ? '.' : (getCallerDirectory() ?? '.'))
+    this.fileIgnorePatterns =
+      options?.fileIgnorePatterns ?? this.fileIgnorePatterns
+  }
+
+  /**
+   * Convert a template to JSON representation.
+   *
+   * @param template The template to convert
+   * @param computeHashes Whether to compute file hashes for cache invalidation
+   * @returns JSON string representation of the template
+   */
+  static toJSON(
+    template: TemplateClass,
+    computeHashes: boolean = true
+  ): Promise<string> {
+    return (template as TemplateBase).toJSON(computeHashes)
+  }
+
+  /**
+   * Convert a template to Dockerfile format.
+   * Note: Templates based on other E2B templates cannot be converted to Dockerfile.
+   *
+   * @param template The template to convert
+   * @returns Dockerfile string representation
+   * @throws Error if the template is based on another E2B template
+   */
+  static toDockerfile(template: TemplateClass): string {
+    return (template as TemplateBase).toDockerfile()
+  }
+
+  /**
+   * Build and deploy a template to E2B infrastructure.
+   *
+   * @param template The template to build
+   * @param name Template name in 'name' or 'name:tag' format
+   * @param options Optional build configuration options
+   *
+   * @example
+   * ```ts
+   * const template = Template().fromPythonImage('3')
+   *
+   * // Build with single tag in name
+   * await Template.build(template, 'my-python-env:v1.0')
+   *
+   * // Build with multiple tags
+   * await Template.build(template, 'my-python-env', { tags: ['v1.0', 'stable'] })
+   * ```
+   */
+  static async build(
+    template: TemplateClass,
+    name: string,
+    options?: Omit<BuildOptions, 'alias'>
+  ): Promise<BuildInfo>
+  /**
+   * Build and deploy a template to E2B infrastructure.
+   *
+   * @param template The template to build
+   * @param options Build configuration options with alias (deprecated)
+   *
+   * @deprecated Use the overload with `name` parameter instead.
+   * @example
+   * ```ts
+   * // Deprecated:
+   * await Template.build(template, { alias: 'my-python-env' })
+   *
+   * // Use instead:
+   * await Template.build(template, 'my-python-env:v1.0')
+   * ```
+   */
+  static async build(
+    template: TemplateClass,
+    options: BuildOptions
+  ): Promise<BuildInfo>
+  static async build(
+    template: TemplateClass,
+    nameOrOptions: string | BuildOptions,
+    options?: Omit<BuildOptions, 'alias'>
+  ): Promise<BuildInfo> {
+    const { name, buildOptions } = normalizeBuildArguments(
+      nameOrOptions,
+      options
+    )
+
+    const buildOpts = this.resolveOpts(buildOptions) ?? {}
+
+    try {
+      buildOpts.onBuildLogs?.(new LogEntryStart(new Date(), 'Build started'))
+      const baseTemplate = template as TemplateBase
+
+      const config = new ConnectionConfig(buildOpts)
+      const client = new ApiClient(config)
+
+      const data = await baseTemplate.build(client, config, name, buildOpts)
+
+      buildOpts.onBuildLogs?.(
+        new LogEntry(new Date(), 'info', 'Waiting for logs...')
+      )
+
+      await waitForBuildFinish(client, {
+        templateID: data.templateId,
+        buildID: data.buildId,
+        onBuildLogs: buildOpts.onBuildLogs,
+        logsRefreshFrequency: baseTemplate.logsRefreshFrequency,
+        stackTraces: baseTemplate.stackTraces,
+        signal: buildOpts.signal,
+        requestTimeoutMs: config.requestTimeoutMs,
+      })
+
+      return data
+    } finally {
+      buildOpts.onBuildLogs?.(new LogEntryEnd(new Date(), 'Build finished'))
+    }
+  }
+
+  /**
+   * Build and deploy a template to E2B infrastructure without waiting for completion.
+   *
+   * @param template The template to build
+   * @param name Template name in 'name' or 'name:tag' format
+   * @param options Optional build configuration options
+   *
+   * @example
+   * ```ts
+   * const template = Template().fromPythonImage('3')
+   *
+   * // Build with single tag in name
+   * const data = await Template.buildInBackground(template, 'my-python-env:v1.0')
+   *
+   * // Build with multiple tags
+   * const data = await Template.buildInBackground(template, 'my-python-env', { tags: ['v1.0', 'stable'] })
+   * ```
+   */
+  static async buildInBackground(
+    template: TemplateClass,
+    name: string,
+    options?: Omit<BuildOptions, 'alias'>
+  ): Promise<BuildInfo>
+  /**
+   * Build and deploy a template to E2B infrastructure without waiting for completion.
+   *
+   * @param template The template to build
+   * @param options Build configuration options with alias (deprecated)
+   *
+   * @deprecated Use the overload with `name` parameter instead.
+   * @example
+   * ```ts
+   * // Deprecated:
+   * await Template.buildInBackground(template, { alias: 'my-python-env' })
+   *
+   * // Use instead:
+   * await Template.buildInBackground(template, 'my-python-env:v1.0')
+   * ```
+   */
+  static async buildInBackground(
+    template: TemplateClass,
+    options: BuildOptions
+  ): Promise<BuildInfo>
+  static async buildInBackground(
+    template: TemplateClass,
+    nameOrOptions: string | BuildOptions,
+    options?: Omit<BuildOptions, 'alias'>
+  ): Promise<BuildInfo> {
+    const { name, buildOptions } = normalizeBuildArguments(
+      nameOrOptions,
+      options
+    )
+
+    const buildOpts = this.resolveOpts(buildOptions) ?? {}
+    const config = new ConnectionConfig(buildOpts)
+    const client = new ApiClient(config)
+
+    return (template as TemplateBase).build(client, config, name, buildOpts)
+  }
+
+  /**
+   * Get the status of a build.
+   *
+   * @param data Build identifiers
+   * @param options Authentication options
+   *
+   * @example
+   * ```ts
+   * const status = await Template.getBuildStatus(data)
+   * ```
+   */
+  static async getBuildStatus(
+    data: Pick<BuildInfo, 'templateId' | 'buildId'>,
+    options?: GetBuildStatusOptions
+  ): Promise<TemplateBuildStatusResponse> {
+    const config = new ConnectionConfig(this.resolveOpts(options))
+    const client = new ApiClient(config)
+
+    return await getBuildStatus(
+      client,
+      {
+        templateID: data.templateId,
+        buildID: data.buildId,
+        logsOffset: options?.logsOffset,
+      },
+      config.getSignal(undefined, options?.signal)
+    )
+  }
+
+  /**
+   * Check if a template with the given name exists.
+   *
+   * @param name Template name to check
+   * @param options Authentication options
+   * @returns True if the name exists, false otherwise
+   *
+   * @example
+   * ```ts
+   * const exists = await Template.exists('my-python-env')
+   * if (exists) {
+   *   console.log('Template exists!')
+   * }
+   * ```
+   */
+  static async exists(
+    name: string,
+    options?: ConnectionOpts
+  ): Promise<boolean> {
+    return this.aliasExists(name, options)
+  }
+
+  /**
+   * Check if a template with the given alias exists.
+   *
+   * @param alias Template alias to check
+   * @param options Authentication options
+   * @returns True if the alias exists, false otherwise
+   *
+   * @deprecated Use `exists` instead.
+   * @example
+   * ```ts
+   * const exists = await Template.aliasExists('my-python-env')
+   * if (exists) {
+   *   console.log('Template exists!')
+   * }
+   * ```
+   */
+  static async aliasExists(
+    alias: string,
+    options?: ConnectionOpts
+  ): Promise<boolean> {
+    const config = new ConnectionConfig(this.resolveOpts(options))
+    const client = new ApiClient(config)
+
+    return checkAliasExists(
+      client,
+      { alias },
+      config.getSignal(undefined, options?.signal)
+    )
+  }
+
+  /**
+   * Assign tag(s) to an existing template build.
+   *
+   * @param targetName Template name in 'name:tag' format (the source build to tag from)
+   * @param tags Tag or tags to assign
+   * @param options Authentication options
+   * @returns Tag info with buildId and assigned tags
+   *
+   * @example
+   * ```ts
+   * // Assign a single tag
+   * await Template.assignTags('my-template:v1.0', 'production')
+   *
+   * // Assign multiple tags
+   * await Template.assignTags('my-template:v1.0', ['production', 'stable'])
+   * ```
+   */
+  static async assignTags(
+    targetName: string,
+    tags: string | string[],
+    options?: ConnectionOpts
+  ): Promise<TemplateTagInfo> {
+    const config = new ConnectionConfig(this.resolveOpts(options))
+    const client = new ApiClient(config)
+    const normalizedTags = Array.isArray(tags) ? tags : [tags]
+    return assignTags(
+      client,
+      { targetName, tags: normalizedTags },
+      config.getSignal(undefined, options?.signal)
+    )
+  }
+
+  /**
+   * Remove tag(s) from a template.
+   *
+   * @param name Template name
+   * @param tags Tag or tags to remove
+   * @param options Authentication options
+   *
+   * @example
+   * ```ts
+   * // Remove a single tag
+   * await Template.removeTags('my-template', 'production')
+   *
+   * // Remove multiple tags from a template
+   * await Template.removeTags('my-template', ['production', 'staging'])
+   * ```
+   */
+  static async removeTags(
+    name: string,
+    tags: string | string[],
+    options?: ConnectionOpts
+
+... [file ini memiliki total 1442 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: packages/desktop-python/pyproject.toml ---
+[project]
+name = "e2b-desktop"
+version = "2.7.2"
+description = "E2B Desktop Sandbox - Desktop sandbox in cloud powered by E2B"
+authors = [{ name = "e2b", email = "hello@e2b.dev" }]
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "e2b>=2.44.0,<3.0.0",
+]
+
+[project.urls]
+Homepage = "https://e2b.dev/?utm_source=pypi&utm_medium=referral&utm_campaign=package_homepage&utm_content=e2b-desktop"
+Repository = "https://github.com/e2b-dev/e2b/tree/main/packages/desktop-python"
+"Bug Tracker" = "https://github.com/e2b-dev/e2b/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3,<10",
+    "python-dotenv>=1.0.0,<2",
+    "pytest-dotenv>=0.5.2,<0.6",
+    "pytest-xdist>=3.6.1,<4",
+    "ruff>=0.11.12,<0.12",
+    "ty>=1.0.0,<1.1",
+    "pillow>=13.0.0,<14",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["e2b_desktop"]
+module-root = ""
+
+[tool.uv.sources]
+e2b = { workspace = true }
+
+[tool.uv.workspace]
+members = ["../python-sdk"]
+
+[tool.ruff.lint]
+ignore = ["F401", "F403"]
+
+[tool.ty.rules]
+incompatible-method-override = "ignore"
+
+
+
+--- File: packages/cli/src/commands/auth/index.ts ---
+import * as commander from '@commander-js/extra-typings'
+import { loginCommand } from './login'
+import { logoutCommand } from './logout'
+import { infoCommand } from './info'
+import { configureCommand } from './configure'
+
+export const authCommand = new commander.Command('auth')
+  .description('authentication commands')
+  .addCommand(loginCommand)
+  .addCommand(logoutCommand)
+  .addCommand(infoCommand)
+  .addCommand(configureCommand)
+
+
+

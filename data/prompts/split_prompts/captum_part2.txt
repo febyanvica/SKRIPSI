@@ -1,0 +1,1024 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: captum/_utils/av.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+import glob
+import os
+import re
+import warnings
+from typing import Any, List, Optional, Tuple, Union
+
+import captum._utils.common as common
+import torch
+from captum.attr import LayerActivation
+from torch import Tensor
+from torch.nn import Module
+from torch.utils.data import DataLoader, Dataset
+
+
+class AV:
+    r"""
+    This class provides functionality to store and load activation vectors
+    generated for pre-defined neural network layers.
+    It also provides functionality to check if activation vectors already
+    exist in the manifold and other auxiliary functions.
+
+    This class also defines a torch `Dataset`, representing Activation Vectors,
+    which enables lazy access to activation vectors and layer stored in the manifold.
+
+    """
+
+    r"""
+        The name of the subfolder in the manifold where the activation vectors
+        are stored.
+    """
+
+    class AVDataset(Dataset):
+        r"""
+        This dataset enables access to activation vectors for a given `model` stored
+        under a pre-defined path.
+        The iterator of this dataset returns a batch of data tensors.
+        Additionally, subsets of the model activations can be loaded based on layer
+        or identifier or num_id (representing batch number in source dataset).
+        """
+
+        def __init__(
+            self,
+            path: str,
+            model_id: str,
+            identifier: Optional[str] = None,
+            layer: Optional[str] = None,
+            num_id: Optional[str] = None,
+        ) -> None:
+            r"""
+            Loads into memory the list of all activation file paths associated
+            with the input `model_id`.
+
+            Args:
+                path (str): The path where the activation vectors
+                        for the `layer` are stored.
+                model_id (str): The name/version of the model for which layer
+                        activations are being computed and stored.
+                identifier (str or None): An optional identifier for the layer
+                        activations. Can be used to distinguish between activations for
+                        different training batches.
+                layer (str or None): The layer for which the activation vectors
+                        are computed.
+                num_id (str): An optional string representing the batch number for
+                    which the activation vectors are computed
+            """
+
+            # pyre-fixme[4]: Attribute must be annotated.
+            self.av_filesearch = AV._construct_file_search(
+                path, model_id, identifier, layer, num_id
+            )
+
+            files = glob.glob(self.av_filesearch)
+
+            # pyre-fixme[4]: Attribute must be annotated.
+            self.files = AV.sort_files(files)
+
+        # pyrefly: ignore [bad-override-param-name]
+        def __getitem__(self, idx: int) -> Union[Tensor, Tuple[Tensor, ...]]:
+            assert idx < len(self.files), "Layer index is out of bounds!"
+            fl = self.files[idx]
+            av = torch.load(fl, weights_only=True)
+            return av
+
+        def __len__(self) -> int:
+            return len(self.files)
+
+    AV_DIR_NAME: str = "av"
+
+    def __init__(self) -> None:
+        pass
+
+    @staticmethod
+    def _assemble_model_dir(path: str, model_id: str) -> str:
+        r"""
+        Returns a directory path for the given source path `path` and `model_id.`
+        This path is suffixed with the '/' delimiter.
+        """
+        return "/".join([path, AV.AV_DIR_NAME, model_id, ""])
+
+    @staticmethod
+    def _assemble_file_path(source_dir: str, identifier: str, layer: str) -> str:
+        r"""
+        Returns a full filepath given a source directory, layer, and required
+        identifier. The source dir is not required to end with a "/" delimiter.
+        """
+        if not source_dir.endswith("/"):
+            source_dir += "/"
+
+        filepath = os.path.join(source_dir, identifier)
+
+        filepath = os.path.join(filepath, layer)
+
+        return filepath
+
+    @staticmethod
+    def _construct_file_search(
+        source_dir: str,
+        model_id: str,
+        identifier: Optional[str] = None,
+        layer: Optional[str] = None,
+        num_id: Optional[str] = None,
+    ) -> str:
+        r"""
+        Returns a search string that can be used by glob to search `source_dir/model_id`
+        for the desired layer/identifier pair. Leaving `layer` as None will search ids
+        over all layers, and leaving `identifier` as none will search layers over all
+        ids.  Leaving both as none will return a path to glob for every activation.
+        Assumes identifier is always specified when saving activations, so that
+        activations live at source_dir/model_id/identifier/layer
+        (and never source_dir/model_id/layer)
+        """
+
+        av_filesearch = AV._assemble_model_dir(source_dir, model_id)
+
+        av_filesearch = os.path.join(
+            av_filesearch, "*" if identifier is None else identifier
+        )
+
+        av_filesearch = os.path.join(av_filesearch, "*" if layer is None else layer)
+
+        av_filesearch = os.path.join(
+            av_filesearch, "*.pt" if num_id is None else "%s.pt" % num_id
+        )
+
+        return av_filesearch
+
+    @staticmethod
+    def exists(
+        path: str,
+        model_id: str,
+        identifier: Optional[str] = None,
+        layer: Optional[str] = None,
+        num_id: Optional[str] = None,
+    ) -> bool:
+        r"""
+        Verifies whether the model + layer activations exist
+        under the path.
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `model_id` are stored.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            identifier (str or None): An optional identifier for the layer activations.
+                    Can be used to distinguish between activations for different
+                    training batches. For example, the id could be a suffix composed of
+                    a train/test label and numerical value, such as "-train-xxxxx".
+                    The numerical id is often a monotonic sequence taken from datetime.
+            layer (str or None): The layer for which the activation vectors are
+                    computed.
+            num_id (str): An optional string representing the batch number for which
+                    the activation vectors are computed
+
+        Returns:
+            exists (bool): Indicating whether the activation vectors for the `layer`
+                    and `identifier` (if provided) and num_id (if provided) were stored
+                    in the manifold. If no `identifier` is provided, will return `True`
+                    if any layer activation exists, whether it has an identifier or
+                    not, and vice-versa.
+        """
+        av_dir = AV._assemble_model_dir(path, model_id)
+        av_filesearch = AV._construct_file_search(
+            path, model_id, identifier, layer, num_id
+        )
+        return os.path.exists(av_dir) and len(glob.glob(av_filesearch)) > 0
+
+    @staticmethod
+    def save(
+        path: str,
+        model_id: str,
+        identifier: str,
+        layers: Union[str, List[str]],
+        act_tensors: Union[Tensor, List[Tensor]],
+        num_id: str,
+    ) -> None:
+        r"""
+        Saves the activation vectors `act_tensor` for the
+        `layer` under the manifold `path`.
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `layer` are stored.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            identifier (str or None): An optional identifier for the layer
+                    activations. Can be used to distinguish between activations for
+                    different training batches. For example, the identifier could be
+                    a suffix composed of a train/test label and numerical value, such
+                    as "-src-abc".
+                    Additionally, (abc) could be a unique identifying number. For
+                    example, it is automatically created in
+                    AV.generate_dataset_activations from batch index.
+                    It assumes identifier is same for all layers if a list of
+                    `layers` is provided.
+            layers (str or list[str]): The layer(s) for which the activation vectors
+                    are computed.
+            act_tensors (tensor or list of tensor): A batch of activation vectors.
+                    This must match the dimension of `layers`.
+            num_id (str): string representing the batch number for which the activation
+                    vectors are computed
+        """
+        if isinstance(layers, str):
+            layers = [layers]
+        if isinstance(act_tensors, Tensor):
+            act_tensors = [act_tensors]
+
+        if len(layers) != len(act_tensors):
+            raise ValueError("The dimension of `layers` and `act_tensors` must match!")
+
+        av_dir = AV._assemble_model_dir(path, model_id)
+
+        for i, layer in enumerate(layers):
+            av_save_fl_path = os.path.join(
+                AV._assemble_file_path(av_dir, identifier, layer), "%s.pt" % num_id
+            )
+
+            layer_dir = os.path.dirname(av_save_fl_path)
+            if not os.path.exists(layer_dir):
+                os.makedirs(layer_dir)
+            torch.save(act_tensors[i], av_save_fl_path)
+
+    @staticmethod
+    def load(
+        path: str,
+        model_id: str,
+        identifier: Optional[str] = None,
+        layer: Optional[str] = None,
+        num_id: Optional[str] = None,
+    ) -> AVDataset:
+        r"""
+        Loads lazily the activation vectors for given `model_id` and
+        `layer` saved under the `path`.
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `layer` are stored.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            identifier (str or None): An optional identifier for the layer
+                    activations. Can be used to distinguish between activations for
+                    different training batches.
+            layer (str or None): The layer for which the activation vectors
+                are computed.
+            num_id (str): An optional string representing the batch number for which
+                    the activation vectors are computed
+
+        Returns:
+            dataset (AV.AVDataset): AV.AVDataset that allows to iterate
+                    over the activation vectors for given layer, identifier (if
+                    provided), num_id (if provided).  Returning an AV.AVDataset as
+                    opposed to a DataLoader constructed from it offers more
+                    flexibility.  Raises RuntimeError if activation vectors are not
+                    found.
+        """
+
+        av_save_dir = AV._assemble_model_dir(path, model_id)
+
+        if os.path.exists(av_save_dir):
+            avdataset = AV.AVDataset(path, model_id, identifier, layer, num_id)
+            return avdataset
+        else:
+            raise RuntimeError(
+                f"Activation vectors for model {model_id} was not found at path {path}"
+            )
+
+    @staticmethod
+    def _manage_loading_layers(
+        path: str,
+        model_id: str,
+        layers: Union[str, List[str]],
+        load_from_disk: bool = True,
+        identifier: Optional[str] = None,
+        num_id: Optional[str] = None,
+    ) -> List[str]:
+        r"""
+        Returns unsaved layers, and deletes saved layers if load_from_disk is False.
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `layer` are stored.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            layers (str or list[str]): The layer(s) for which the activation vectors
+                    are computed.
+            load_from_disk (bool, optional): Whether or not to load from disk.
+                Default: True
+            identifier (str or None): An optional identifier for the layer
+                    activations. Can be used to distinguish between activations for
+                    different training batches.
+            num_id (str, optional): An optional string representing the batch number
+                for which the activation vectors are computed.
+
+        Returns:
+            List of layer names for which activations should be generated
+        """
+
+        layers = [layers] if isinstance(layers, str) else layers
+        unsaved_layers = []
+
+        if load_from_disk:
+            for layer in layers:
+                if not AV.exists(path, model_id, identifier, layer, num_id):
+                    unsaved_layers.append(layer)
+        else:
+            unsaved_layers = layers
+            warnings.warn(
+                "Overwriting activations: load_from_disk is set to False. Removing all "
+                f"activations matching specified parameters {{path: {path}, "
+                f"model_id: {model_id}, layers: {layers}, identifier: {identifier}}} "
+                "before generating new activations.",
+                stacklevel=1,
+            )
+            for layer in layers:
+                files = glob.glob(
+                    AV._construct_file_search(path, model_id, identifier, layer)
+                )
+                for filename in files:
+                    os.remove(filename)
+
+        return unsaved_layers
+
+    @staticmethod
+    def _compute_and_save_activations(
+        path: str,
+        model: Module,
+        model_id: str,
+        layers: Union[str, List[str]],
+        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        identifier: str,
+        num_id: str,
+        additional_forward_args: Optional[object] = None,
+        load_from_disk: bool = True,
+    ) -> None:
+        r"""
+        Computes layer activations for the given inputs and specified `layers`
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `layer` are stored.
+            model (torch.nn.Module): An instance of pytorch model. This model should
+                    define all of its layers as attributes of the model.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            layers (str or list[str]): The layer(s) for which the activation vectors
+                    are computed.
+            inputs (Tensor or tuple[Tensor, ...]): Batch of examples for
+                    which influential instances are computed. They are passed to the
+                    input `model`. The first dimension in `inputs` tensor or tuple of
+                    tensors corresponds to the batch size.
+            identifier (str or None): An optional identifier for the layer
+                    activations. Can be used to distinguish between activations for
+                    different training batches.
+            num_id (str): An required string representing the batch number for which the
+                    activation vectors are computed
+            additional_forward_args (Any, optional): Additional arguments that will be
+                    passed to `model` after inputs.
+                    Default: None
+            load_from_disk (bool): Forces function to regenerate activations if False.
+                    Default: True
+        """
+        unsaved_layers = AV._manage_loading_layers(
+            path,
+            model_id,
+            layers,
+            load_from_disk,
+            identifier,
+            num_id,
+        )
+        layer_modules = [
+            common._get_module_from_name(model, layer) for layer in unsaved_layers
+        ]
+
+... [file ini memiliki total 514 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: website/sidebars.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the BSD license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+const tutorials = () => {
+  // tutorials.json shape: { <Category>: [ { id, title } | { title, children: [...] }, ... ] }
+  const allTutorialMetadata = require('./tutorials.json');
+  const buildItem = (tutorial) => ({
+    type: 'doc',
+    label: tutorial.title,
+    id: `tutorials/${tutorial.id}/index`,
+  });
+
+  const tutorialsSidebar = [
+    {
+      type: 'doc',
+      id: 'tutorials/index',
+      label: 'Overview',
+    },
+  ];
+  for (const category in allTutorialMetadata) {
+    const items = [];
+    for (const entry of allTutorialMetadata[category]) {
+      if (entry.id) {
+        items.push(buildItem(entry));
+      } else if (entry.children) {
+        items.push({
+          type: 'category',
+          label: entry.title,
+          items: entry.children.map(buildItem),
+        });
+      }
+    }
+    tutorialsSidebar.push({
+      type: 'category',
+      label: category,
+      collapsed: false,
+      items,
+    });
+  }
+  return tutorialsSidebar;
+};
+
+export default {
+  docs: {
+    // Same as the v1 sidebar. overview.md is a stub; it is still published at
+    // /docs/overview, as in v1, but not listed.
+    About: ['introduction'],
+    General: [
+      'getting_started',
+      'attribution_algorithms',
+      'algorithms_comparison_matrix',
+      'faq',
+      'contribution_guidelines',
+    ],
+    Usage: ['extension/integrated_gradients'],
+  },
+  tutorials: tutorials(),
+};
+
+
+
+--- File: website/static/CNAME ---
+captum.ai
+
+
+--- File: scripts/build_docs.sh ---
+#!/bin/bash
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Build the Captum documentation site (Docusaurus v3 + Sphinx API docs).
+# Run from the project root: ./scripts/build_docs.sh
+#
+# Output ends up in website/build/. The Sphinx API reference is rendered
+# into website/static/api/ and served at /api/ by Docusaurus.
+set -euo pipefail
+
+usage() {
+  cat <<EOF
+Usage: $0 [-h]
+
+Build Captum documentation (Docusaurus v3 + Sphinx API docs).
+
+  -h   Show this help and exit.
+
+The script always produces a static build under website/build/.
+EOF
+  exit 1
+}
+
+while getopts 'h' flag; do
+  case "${flag}" in
+    h) usage ;;
+    *) usage ;;
+  esac
+done
+
+cd "$(dirname "$0")/.."
+
+echo "-----------------------------------"
+echo "Generating API reference via Sphinx"
+echo "-----------------------------------"
+(cd sphinx && make html)
+python3 scripts/parse_sphinx.py        # → website/static/api/
+
+echo "-----------------------------------"
+echo "Converting tutorials to MDX"
+echo "-----------------------------------"
+python3 scripts/convert_ipynb_to_mdx.py --clean   # → docs/tutorials/
+
+echo "-----------------------------------"
+echo "Installing website dependencies"
+echo "-----------------------------------"
+cd website
+yarn install --frozen-lockfile --ignore-scripts
+
+echo "-----------------------------------"
+echo "Building static site"
+echo "-----------------------------------"
+yarn build
+
+echo "-----------------------------------"
+echo "Adding trailing-slash redirects"
+echo "-----------------------------------"
+# Docusaurus 1 also served every docs and API page at <page>/ and
+# <page>/index.html. Keep those URLs working with a redirect to <page>, in the
+# same format as @docusaurus/plugin-client-redirects.
+find build/docs build/api -name '*.html' ! -name index.html | while read -r page; do
+  dir="${page%.html}"
+  [ -e "${dir}/index.html" ] && continue
+  name="$(basename "${dir}")"
+  mkdir -p "${dir}"
+  cat > "${dir}/index.html" <<EOF
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0; url=../${name}">
+    <link rel="canonical" href="../${name}" />
+  </head>
+  <script>
+    window.location.href = '../${name}' + window.location.search + window.location.hash;
+  </script>
+</html>
+EOF
+done
+
+
+
+--- File: sphinx/source/conf.py ---
+#! /usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Configuration file for the Sphinx documentation builder.
+#
+# This file does only contain a selection of the most common options. For a
+# full list see the documentation:
+# http://www.sphinx-doc.org/en/master/config
+
+
+# -- Path setup --------------------------------------------------------------
+
+import datetime
+import os
+import re
+import sys
+from typing import List
+
+base_path = os.path.abspath(os.path.join(__file__, "..", "..", ".."))
+# read module from src instead of installation
+sys.path.insert(0, base_path)
+
+print("base path for Captum module:", base_path)
+
+# -- Project information -----------------------------------------------------
+
+project = "Captum"
+copyright = "2019, Facebook, Inc."
+author = "The PyTorch Team"
+
+# import captum from base_path to get the version
+# but the version is no longer used
+# since version is trimmed in sphinx pages to embed into docusaurus
+import captum  # noqa: E402
+
+version = captum.__version__
+
+
+# -- General configuration ---------------------------------------------------
+
+# Sphinx extension modules
+extensions = [
+    "sphinx.ext.autodoc",
+    "sphinx.ext.napoleon",
+    "sphinx_autodoc_typehints",
+    "sphinx.ext.doctest",
+    "sphinx.ext.todo",
+    "sphinx.ext.coverage",
+    "sphinx.ext.ifconfig",
+    "sphinx.ext.viewcode",
+    "sphinx.ext.intersphinx",
+    "sphinxcontrib.katex",
+]
+
+# Add any paths that contain templates here, relative to this directory.
+templates_path = ["_templates"]
+
+# The suffix(es) of source filenames
+# source_suffix = [".rst", ".md"]
+source_suffix = ".rst"
+
+# The master toctree document.
+master_doc = "index"
+
+# The language for content autogenerated by Sphinx.
+language = "en"
+
+# List of patterns, relative to source directory, that match files and
+# directories to ignore when looking for source files.
+# This pattern also affects html_static_path and html_extra_path.
+exclude_patterns = []
+
+# The name of the Pygments (syntax highlighting) style to use.
+pygments_style = "sphinx"
+
+# Default options for autodoc directives. Applied to all autodoc directives
+autodoc_default_options = {}
+
+# Inlcude init docstrings into body of autoclass directives
+autoclass_content = "both"
+
+# Preserve signature defaults
+# Prevents entire tensors from being printed, & gives callable functions
+# proper names
+autodoc_preserve_defaults = True
+
+# Configuration for intersphinx: refer to the Python standard library and PyTorch
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "pytorch": ("https://pytorch.org/docs/stable", None),
+}
+
+
+# -- Options for HTML output -------------------------------------------------
+
+# The theme to use for HTML and HTML Help pages.  See the documentation for
+# a list of builtin themes.
+html_theme = "alabaster"
+
+# Theme options are theme-specific and customize the look and feel of a theme
+# further.  For a list of options available for each theme, see the
+# documentation.
+html_theme_options = {}
+
+# Page titles read "<page> — Captum" instead of "<page> — Captum  documentation".
+html_title = "Captum"
+
+# Add any paths that contain custom static files (such as style sheets) here,
+# relative to this directory. They are copied after the builtin static files,
+# so a file named "default.css" will overwrite the builtin "default.css".
+# html_static_path = ["_static"]
+html_static_path = []  # for now we have no static files to track
+
+# Custom sidebar templates, must be a dictionary that maps document names
+# to template names.
+#
+# The default sidebars (for documents that don't match any pattern) are
+# defined by theme itself.  Builtin themes are using these templates by
+# default: ``['localtoc.html', 'relations.html', 'sourcelink.html',
+# 'searchbox.html']``.
+#
+# html_sidebars = {}
+
+# If true, "Created using Sphinx" is shown in the HTML footer. Default is True.
+html_show_sphinx = False
+
+# If true, "(C) Copyright ..." is shown in the HTML footer. Default is True.
+html_show_copyright = False
+
+# Used by the site footer in _templates/layout.html.
+html_context = {"copyright_year": datetime.date.today().year}
+
+# If true, the reST sources are included in the HTML build as _sources/name.
+# The default is True.
+# Uncomment the following line after sphinx 4.5.0 release
+# https://github.com/sphinx-doc/sphinx/issues/9456
+# html_copy_source = False
+
+# -- Options for HTMLHelp output ---------------------------------------------
+
+# Output file base name for HTML help builder.
+htmlhelp_basename = "captumdoc"
+
+
+# -- Options for LaTeX output ------------------------------------------------
+
+latex_elements = {
+    # The paper size ('letterpaper' or 'a4paper').
+    #
+    # 'papersize': 'letterpaper',
+    # The font size ('10pt', '11pt' or '12pt').
+    #
+    # 'pointsize': '10pt',
+    # Additional stuff for the LaTeX preamble.
+    #
+    # 'preamble': '',
+    # Latex figure (float) alignment
+    #
+    # 'figure_align': 'htbp',
+}
+
+# Grouping the document tree into LaTeX files. List of tuples
+# (source start file, target name, title,
+#  author, documentclass [howto, manual, or own class]).
+latex_documents = [
+    (master_doc, "captum.tex", "Captum Documentation", "Facebook, Inc.", "manual")
+]
+
+
+# -- Options for manual page output ------------------------------------------
+
+# One entry per manual page. List of tuples
+# (source start file, name, description, authors, manual section).
+man_pages = [(master_doc, "captum", "captum Documentation", [author], 1)]
+
+
+# -- Options for Texinfo output ----------------------------------------------
+
+# Grouping the document tree into Texinfo files. List of tuples
+# (source start file, target name, title, author,
+#  dir menu entry, description, category)
+texinfo_documents = [
+    (
+        master_doc,
+        "captum",
+        "Captum Documentation",
+        author,
+        "Captum",
+        "Model interpretability and understanding for PyTorch.",
+        "Miscellaneous",
+    )
+]
+
+
+# -- Options for Epub output -------------------------------------------------
+
+# Bibliographic Dublin Core info.
+epub_title = project
+
+# The unique identifier of the text. This can be a ISBN number
+# or the project homepage.
+#
+# epub_identifier = ''
+
+# A unique identification for the text.
+#
+# epub_uid = ''
+
+# A list of files that should not be packed into the epub file.
+epub_exclude_files = ["search.html"]
+
+
+# -- Extension configuration -------------------------------------------------
+
+# -- Options for todo extension ----------------------------------------------
+
+# If true, `todo` and `todoList` produce output, else they produce nothing.
+todo_include_todos = True
+
+
+# -- Docstring Improvements --------------------------------------------------
+
+
+# Regex code for typing replacements.
+# The "(?<![\.])" part checks to see if the string
+# starts with a period, and "\b" denotes word boundaries.
+# Only words that don't start with a period are replaced.
+_rt = [r"(?<![\.])(\b", r"\b)"]
+
+
+def autodoc_process_docstring(
+    app, what: str, name: str, obj, options, lines: List[str]
+) -> None:
+    """
+    Modify docstrings before creating html files.
+    Sphinx converts the 'Args:' and 'Returns:' sections of docstrings into
+    reStructuredText (rST) syntax, which can then be found via ':type' & ':rtype'.
+
+    See here for more information:
+    https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html
+    """
+    for i in range(len(lines)):
+        # Skip unless line is an parameter doc or a return doc
+        if not lines[i].startswith(":type"):
+            continue
+        if ":py:data:" in lines[i]:
+            continue
+
+        # Ensure Any, Callable, & Iterator types are hyperlinked with intersphinx.
+        # The tilde '~' character hides the 'typing.' portion of the string.
+        lines[i] = re.sub(_rt[0] + r"Any" + _rt[1], "~typing.Any", lines[i])
+        lines[i] = re.sub(_rt[0] + r"Callable" + _rt[1], "~typing.Callable", lines[i])
+        lines[i] = re.sub(_rt[0] + r"Iterator" + _rt[1], "~typing.Iterator", lines[i])
+        lines[i] = re.sub(_rt[0] + r"Iterable" + _rt[1], "~typing.Iterable", lines[i])
+
+        # Ensure Tensor type is hyperlinked by interpshinx
+        lines[i] = re.sub(_rt[0] + r"Tensor" + _rt[1], "~torch.Tensor", lines[i])
+
+
+def setup(app) -> None:
+    app.connect("autodoc-process-docstring", autodoc_process_docstring)
+
+
+
+--- File: sphinx/source/lrp.rst ---
+LRP
+====================
+
+.. autoclass:: captum.attr.LRP
+    :members:
+
+
+
+--- File: captum/log/__init__.py ---
+#!/usr/bin/env python3
+
+# pyre-strict
+
+try:
+    from captum.log.fb.internal_log import (  # type: ignore
+        disable_detailed_logging,
+        log,
+        log_usage,
+        patch_methods,
+        set_environment,
+        TimedLog,
+    )
+except ImportError:
+    # bug with mypy: https://github.com/python/mypy/issues/1153
+    from captum.log.dummy_log import (  # type: ignore
+        disable_detailed_logging,
+        log,
+        log_usage,
+        patch_methods,
+        set_environment,
+        TimedLog,
+    )
+
+__all__ = [
+    "log",
+    "log_usage",
+    "TimedLog",
+    "set_environment",
+    "disable_detailed_logging",
+    "patch_methods",
+]
+
+
+
+--- File: sphinx/source/lime.rst ---
+Lime
+====================
+
+.. autoclass:: captum.attr.LimeBase
+    :members:
+    :exclude-members: compute_convergence_delta
+.. autoclass:: captum.attr.Lime
+    :members:
+
+.. autofunction:: captum.attr._core.lime.get_exp_kernel_similarity_function
+
+
+
+--- File: website/RESOLUTIONS.md ---
+# `package.json#resolutions`: rationale
+
+Why each `resolutions` entry exists. Re-check every entry on the next
+Docusaurus or Node upgrade, and drop pins the dependency tree has outgrown.
+
+## Current pins
+
+- `webpack` `5.104.1`: compatibility. Docusaurus 3.10 breaks with
+  `webpack@5.105+` (see https://github.com/meta-pytorch/botorch/pull/3268), so `@docusaurus/*` stays on
+  `~3.9.0` and webpack on 5.104.1. Re-check when Docusaurus ships a fix.
+- `serialize-javascript` `>=7.0.3`: npm advisory 1113686 (XSS), reached via
+  `copy-webpack-plugin` under `@docusaurus/core`.
+- `tinypool` `>=2.1.2`: GHSA-5gmw-xhrv-c9v3 and GHSA-85c8-ppgw-ccpr
+  (critical). `@docusaurus/core` 3.9 asks for `^1.0.2`; the build output with
+  2.2.0 is byte-identical to the build with 1.1.1.
+- `uuid` `^11.1.1`: GHSA-w5hq-g745-h8pq, reached via
+  `webpack-dev-server > sockjs` (dev server only). `sockjs` only calls
+  `uuid.v4`, which 11.x keeps.
+- `websocket-driver` `^0.8.3`: GHSA-v36f-rjg3-3v46 (critical),
+  GHSA-9g4r-f5gq-qjrr, GHSA-c4gv-fww2-jp3r, GHSA-v674-7268-hvqh and
+  GHSA-7487-9gcw-9w8w, plus the buffering fixes in 0.8.2 and 0.8.3. Reached
+  via `webpack-dev-server > sockjs` (dev server only), which asks for
+  `^0.7.4`, a range no fixed release satisfies.
+
+## Dropped v1 pins
+
+The Docusaurus 1 site pinned `url-parse`, `tar`, `send`, `immer`,
+`loader-utils`, `fast-xml-parser`, `toml`, `form-data`, `got`, `qs`, `lodash`,
+`minimatch`, `lodash.template` and `uuid@>=14`. None is needed by the
+Docusaurus 3 tree: the npm bulk-advisory check of the new `yarn.lock` reports
+no advisories.
+
+
+
+--- File: website/tutorials.json ---
+{
+  "Introduction to Captum": [
+     {
+      "id": "Titanic_Basic_Interpret",
+      "title": "Getting started with Captum"
+    }
+  ],
+  "Attribution": [
+    {
+      "id": "IMDB_TorchText_Interpret",
+      "title": "Interpreting text models"
+    },
+    {
+      "id": "CIFAR_TorchVision_Interpret",
+      "title": "Intepreting vision with CIFAR"
+    },
+    {
+      "id": "TorchVision_Interpret",
+      "title": "Interpreting vision with Pretrained Models"
+    },
+    {
+      "id": "Resnet_TorchVision_Ablation",
+      "title": "Feature ablation on images with ResNet"
+    },
+    {
+      "id": "Multimodal_VQA_Interpret",
+      "title": "Interpreting multimodal models"
+    },
+    {
+      "id": "House_Prices_Regression_Interpret",
+      "title": "Interpreting a regression model of California house prices"
+    },
+    {
+      "id": "Segmentation_Interpret",
+      "title": "Interpreting semantic segmentation models"
+    },
+    {
+      "id": "Distributed_Attribution",
+      "title": "Using Captum with torch.distributed"
+    },
+    {
+      "id": "DLRM_Tutorial",
+      "title": "Interpreting Deep Learning Recommender Models"
+    },
+    {
+      "id": "Image_and_Text_Classification_LIME",
+      "title": "Interpreting vision and text models with LIME"
+    },
+    {
+      "id": "Llama2_LLM_Attribution",
+      "title": "Understanding Llama2 with Captum LLM Attribution"
+    },
+    {
+      "id": "Multimodal_Image_Segment_Attribution",
+      "title": "Image Segment Attribution for Multi-Modal LLMs"
+    },
+    {
+      "title": "Interpreting BERT",
+      "children": [
+        {
+          "id": "Bert_SQUAD_Interpret",
+          "title": "Interpreting question answering with BERT Part 1"
+        },
+        {
+          "id": "Bert_SQUAD_Interpret2",
+          "title": "Interpreting question answering with BERT Part 2"
+        }
+      ]
+    }
+  ],
+  "Robustness": [
+    {
+      "id": "CIFAR_Captum_Robustness",
+      "title": "Applying robustness attacks and metrics to CIFAR model and dataset"
+    }
+  ],
+  "Concept": [
+    {
+      "id": "TCAV_Image",
+      "title": "TCAV for image classification for googlenet model"
+    },
+    {
+      "id": "TCAV_NLP",
+      "title": "TCAV for NLP sentiment analysis model"
+    }
+  ],
+  "Influential Examples": [
+    {
+      "id": "TracInCP_Tutorial",
+      "title": "Identifying influential examples and mis-labelled examples with TracInCP"
+    }
+  ]
+}
+
+
+

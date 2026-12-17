@@ -1,0 +1,1150 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: src/kimi_cli/web/app.py ---
+"""Kimi Code CLI Web UI application."""
+
+import os
+import secrets
+import sys
+import webbrowser
+from collections.abc import Callable
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, cast
+from urllib.parse import quote
+
+import scalar_fastapi
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import MutableHeaders
+from starlette.responses import HTMLResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from kimi_cli import logger
+from kimi_cli.utils.server import (
+    find_available_port,
+    format_url,
+    get_network_addresses,
+    is_local_host,
+)
+from kimi_cli.web.api import (
+    config_router,
+    open_in_router,
+    sessions_router,
+    work_dirs_router,
+)
+from kimi_cli.web.auth import (
+    DEFAULT_ALLOWED_ORIGIN_REGEX,
+    AuthMiddleware,
+    is_private_ip,
+    normalize_allowed_origins,
+)
+from kimi_cli.web.runner.process import KimiCLIRunner
+
+# Configure logging based on LOG_LEVEL environment variable
+_log_level = os.environ.get("LOG_LEVEL", "WARNING").upper()
+logger.remove()
+logger.enable("kimi_cli")
+logger.add(sys.stderr, level=_log_level)
+
+# scalar-fastapi does not ship typing stubs.
+get_scalar_api_reference = cast(  # pyright: ignore[reportUnknownMemberType]
+    Callable[..., HTMLResponse],
+    scalar_fastapi.get_scalar_api_reference,  # pyright: ignore[reportUnknownMemberType]
+)
+
+# Constants
+STATIC_DIR = Path(__file__).parent / "static"
+GZIP_MINIMUM_SIZE = 1024
+GZIP_COMPRESSION_LEVEL = 6
+DEFAULT_PORT = 5494
+MAX_PORT_ATTEMPTS = 10
+ENV_SESSION_TOKEN = "KIMI_WEB_SESSION_TOKEN"
+ENV_ALLOWED_ORIGINS = "KIMI_WEB_ALLOWED_ORIGINS"
+ENV_ENFORCE_ORIGIN = "KIMI_WEB_ENFORCE_ORIGIN"
+ENV_RESTRICT_SENSITIVE_APIS = "KIMI_WEB_RESTRICT_SENSITIVE_APIS"
+ENV_MAX_PUBLIC_PATH_DEPTH = "KIMI_WEB_MAX_PUBLIC_PATH_DEPTH"
+
+# Cache durations
+_IMMUTABLE_MAX_AGE = 365 * 24 * 3600  # 1 year for content-hashed assets
+
+
+class _StaticCacheHeadersMiddleware:
+    """Inject Cache-Control headers for static assets served by Starlette.
+
+    * ``index.html`` (and any non-hashed HTML) → ``no-cache`` so the browser
+      always revalidates, preventing stale references to renamed chunks after a
+      CLI upgrade (see #1602).
+    * Hashed assets under ``/assets/`` → long-lived ``immutable`` cache because
+      the content hash in the filename already guarantees uniqueness.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        path: str = scope.get("path", "")
+
+        async def _send_with_cache_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                if path.startswith("/assets/"):
+                    headers["cache-control"] = f"public, max-age={_IMMUTABLE_MAX_AGE}, immutable"
+                elif path == "/" or path.endswith(".html"):
+                    headers["cache-control"] = "no-cache, no-store, must-revalidate"
+            await send(message)
+
+        await self.app(scope, receive, _send_with_cache_headers)
+
+
+def _get_private_addresses(addresses: list[str]) -> list[str]:
+    """Filter addresses to only include private IPs."""
+    return [ip for ip in addresses if is_private_ip(ip)]
+
+
+def _load_env_flag(key: str) -> bool:
+    return os.environ.get(key, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+ENV_LAN_ONLY = "KIMI_WEB_LAN_ONLY"
+
+
+def create_app(
+    session_token: str | None = None,
+    allowed_origins: list[str] | None = None,
+    enforce_origin: bool | None = None,
+    restrict_sensitive_apis: bool | None = None,
+    max_public_path_depth: int | None = None,
+    lan_only: bool | None = None,
+) -> FastAPI:
+    """Create the FastAPI application for Kimi CLI web UI."""
+
+    env_token = os.environ.get(ENV_SESSION_TOKEN) or None
+    env_origins = normalize_allowed_origins(os.environ.get(ENV_ALLOWED_ORIGINS))
+    env_enforce_origin = _load_env_flag(ENV_ENFORCE_ORIGIN)
+    env_restrict_sensitive = _load_env_flag(ENV_RESTRICT_SENSITIVE_APIS)
+    env_max_depth_str = os.environ.get(ENV_MAX_PUBLIC_PATH_DEPTH)
+    env_max_depth = (
+        int(env_max_depth_str) if env_max_depth_str and env_max_depth_str.isdigit() else None
+    )
+    env_lan_only = _load_env_flag(ENV_LAN_ONLY)
+
+    session_token = session_token if session_token is not None else env_token
+    allowed_origins = allowed_origins if allowed_origins is not None else env_origins
+    enforce_origin = enforce_origin if enforce_origin is not None else env_enforce_origin
+    restrict_sensitive_apis = (
+        restrict_sensitive_apis if restrict_sensitive_apis is not None else env_restrict_sensitive
+    )
+    max_public_path_depth = (
+        max_public_path_depth if max_public_path_depth is not None else env_max_depth
+    )
+    lan_only = lan_only if lan_only is not None else env_lan_only
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        app.state.startup_dir = os.getcwd()
+        app.state.session_token = session_token
+        app.state.allowed_origins = allowed_origins
+        app.state.enforce_origin = enforce_origin
+        app.state.restrict_sensitive_apis = restrict_sensitive_apis
+        app.state.max_public_path_depth = max_public_path_depth
+        app.state.lan_only = lan_only
+
+        # Start KimiCLI runner
+        runner = KimiCLIRunner()
+        app.state.runner = runner
+        runner.start()
+
+        try:
+            yield
+        finally:
+            await runner.stop()
+
+    application = FastAPI(
+        title="Kimi Code CLI Web Interface",
+        docs_url=None,
+        lifespan=lifespan,
+        separate_input_output_schemas=False,
+    )
+
+    application.add_middleware(
+        cast(Any, GZipMiddleware),
+        minimum_size=GZIP_MINIMUM_SIZE,
+        compresslevel=GZIP_COMPRESSION_LEVEL,
+    )
+
+    application.add_middleware(cast(Any, _StaticCacheHeadersMiddleware))
+
+    application.add_middleware(
+        cast(Any, AuthMiddleware),
+        session_token=session_token,
+        allowed_origins=allowed_origins,
+        enforce_origin=enforce_origin,
+        lan_only=lan_only,
+    )
+
+    cors_kwargs: dict[str, Any] = {
+        "allow_credentials": True,
+        "allow_methods": ["*"],
+        "allow_headers": ["*"],
+    }
+    if allowed_origins:
+        cors_kwargs["allow_origins"] = allowed_origins
+    else:
+        cors_kwargs["allow_origin_regex"] = DEFAULT_ALLOWED_ORIGIN_REGEX.pattern
+
+    # CORS middleware for local development
+    application.add_middleware(cast(Any, CORSMiddleware), **cors_kwargs)
+
+    application.include_router(config_router)
+    application.include_router(sessions_router)
+    application.include_router(work_dirs_router)
+    if not restrict_sensitive_apis:
+        application.include_router(open_in_router)
+
+    @application.get("/scalar", include_in_schema=False)
+    @application.get("/docs", include_in_schema=False)
+    async def scalar_html() -> HTMLResponse:  # pyright: ignore[reportUnusedFunction]
+        return get_scalar_api_reference(
+            openapi_url=application.openapi_url or "",
+            title=application.title,
+        )
+
+    @application.get("/healthz")
+    async def health_probe() -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        """Health check endpoint."""
+        return {"status": "ok"}
+
+    # Mount static files as fallback (must be last)
+    if STATIC_DIR.exists():
+        application.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+
+    return application
+
+
+def run_web_server(
+    host: str = "127.0.0.1",
+    port: int = DEFAULT_PORT,
+    reload: bool = False,
+    open_browser: bool = True,
+    auth_token: str | None = None,
+    allowed_origins: str | None = None,
+    dangerously_omit_auth: bool = False,
+    restrict_sensitive_apis: bool | None = None,
+    lan_only: bool = True,
+) -> None:
+    """Run the web server."""
+    import sys
+    import threading
+
+    import uvicorn
+
+    from kimi_cli.utils.server import print_banner
+
+    public_mode = not is_local_host(host)
+    parsed_allowed_origins = normalize_allowed_origins(allowed_origins)
+    auto_populate_origins = public_mode and not parsed_allowed_origins
+
+    if restrict_sensitive_apis is None:
+        # Only restrict sensitive APIs in public mode (non-LAN-only)
+        restrict_sensitive_apis = public_mode and not lan_only
+
+    if public_mode and dangerously_omit_auth:
+        warning_lines = [
+            "SECURITY WARNING",
+            "",
+            "Authentication is DISABLED while running on a public host.",
+            "Anyone on the network can access your sessions and files.",
+            "",
+            "Type 'I UNDERSTAND THE RISKS' to continue:",
+        ]
+        print_banner(warning_lines)
+        if not sys.stdin.isatty():
+            raise RuntimeError("Refusing to start without auth in non-interactive mode.")
+        response = input("> ").strip()
+        if response != "I UNDERSTAND THE RISKS":
+            raise RuntimeError("Aborted by user.")
+
+    if dangerously_omit_auth:
+        session_token = None
+    elif auth_token:
+        session_token = auth_token
+    elif public_mode:
+        session_token = secrets.token_urlsafe(32)
+    else:
+        session_token = None
+
+    if session_token:
+        os.environ[ENV_SESSION_TOKEN] = session_token
+    else:
+        os.environ.pop(ENV_SESSION_TOKEN, None)
+
+    # Find available port first (needed for auto-populating origins)
+    actual_port = find_available_port(host, port)
+    if actual_port != port:
+        print(f"Port {port} is in use, using port {actual_port} instead")
+
+    # Auto-populate allowed origins with detected network addresses + port
+    if auto_populate_origins:
+        auto_origins = [
+            f"http://localhost:{actual_port}",
+            f"http://127.0.0.1:{actual_port}",
+        ]
+        if host == "0.0.0.0":
+            # Binding to all interfaces: add all network addresses
+            network_addrs = get_network_addresses()
+            for addr in network_addrs:
+                auto_origins.append(format_url(addr, actual_port))
+        else:
+            # Explicit host specified: only add that host
+            auto_origins.append(format_url(host, actual_port))
+        parsed_allowed_origins = auto_origins
+
+    if parsed_allowed_origins:
+        os.environ[ENV_ALLOWED_ORIGINS] = ",".join(parsed_allowed_origins)
+    else:
+        os.environ.pop(ENV_ALLOWED_ORIGINS, None)
+
+    os.environ[ENV_ENFORCE_ORIGIN] = "1" if (public_mode and not lan_only) else "0"
+    os.environ[ENV_RESTRICT_SENSITIVE_APIS] = "1" if restrict_sensitive_apis else "0"
+    os.environ[ENV_LAN_ONLY] = "1" if lan_only else "0"
+
+    # Determine display URLs
+    display_hosts: list[tuple[str, str]] = []
+    if host == "0.0.0.0":
+        # Show localhost as "Local" and network interfaces
+        display_hosts.append(("Local", "localhost"))
+        network_addrs = get_network_addresses()
+
+        # In lan_only mode, only show private IPs
+        if lan_only:
+            network_addrs = _get_private_addresses(network_addrs)
+
+        for addr in network_addrs:
+            display_hosts.append(("Network", addr))
+    else:
+        # Show the specified host
+        label = "Local" if is_local_host(host) else "Network"
+        display_hosts.append((label, host))
+
+    # Build URLs with token if needed
+    def make_url(host_addr: str) -> tuple[str, str]:
+        """Returns (url, browser_url) tuple."""
+        url = format_url(host_addr, actual_port)
+        browser_url = f"{url}/?token={quote(session_token)}" if session_token else url
+        return url, browser_url
+
+    # For browser opening, prefer localhost, then first network address
+    browser_host = "localhost" if host == "0.0.0.0" else host
+    _, browser_url = make_url(browser_host)
+
+    if open_browser:
+
+        def open_browser_after_delay():
+            import time
+
+            time.sleep(1.5)
+            webbrowser.open(browser_url)
+
+        # Start browser opener in a daemon thread
+        thread = threading.Thread(target=open_browser_after_delay, daemon=True)
+        thread.start()
+
+    banner_lines = [
+        "<center>██╗  ██╗██╗███╗   ███╗██╗     ██████╗ ██████╗ ██████╗ ███████╗",
+        "<center>██║ ██╔╝██║████╗ ████║██║    ██╔════╝██╔═══██╗██╔══██╗██╔════╝",
+        "<center>█████╔╝ ██║██╔████╔██║██║    ██║     ██║   ██║██║  ██║█████╗  ",
+        "<center>██╔═██╗ ██║██║╚██╔╝██║██║    ██║     ██║   ██║██║  ██║██╔══╝  ",
+        "<center>██║  ██╗██║██║ ╚═╝ ██║██║    ╚██████╗╚██████╔╝██████╔╝███████╗",
+        "<center>╚═╝  ╚═╝╚═╝╚═╝     ╚═╝╚═╝     ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝",
+        "",
+        "<center>WEB UI (Technical Preview)",
+        "",
+        "<hr>",
+        "",
+    ]
+
+    # Add URLs for each host (nowrap to keep URLs on single line for easy copying)
+    for label, host_addr in display_hosts:
+        url, url_with_token = make_url(host_addr)
+        if session_token:
+            banner_lines.append(f"<nowrap>  ➜  {label:8} {url_with_token}")
+        else:
+            banner_lines.append(f"<nowrap>  ➜  {label:8} {url}")
+
+    # Auth token or warnings
+    if session_token:
+        banner_lines.extend(
+            [
+                "",
+                f"<nowrap>  Token:   {session_token}",
+            ]
+        )
+    elif public_mode:
+        banner_lines.extend(
+            [
+                "",
+                "<nowrap>  ⚠ AUTH DISABLED - Anyone on the network can access",
+            ]
+        )
+
+    if restrict_sensitive_apis:
+        banner_lines.append("<nowrap>  ⚠ Sensitive APIs are restricted")
+
+    # Show network access mode and tips
+    banner_lines.append("")
+    banner_lines.append("<hr>")
+    banner_lines.append("")
+
+... [file ini memiliki total 451 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: web/src/lib/api/index.ts ---
+/* tslint:disable */
+/* eslint-disable */
+export * from './runtime';
+export * from './apis/index';
+export * from './models/index';
+
+
+
+--- File: packages/kaos/pyproject.toml ---
+[project]
+name = "pykaos"
+version = "0.9.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiofiles>=24.0,<26.0",
+    "asyncssh==2.21.1",
+]
+
+[dependency-groups]
+dev = [
+    "inline-snapshot[black]>=0.31.1",
+    "pyright>=1.1.407",
+    "ty>=0.0.7",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "ruff>=0.14.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.5,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["kaos"]
+source-exclude = ["tests/**/*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # Pyflakes
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "I",   # isort
+]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
+include = [
+    "src/**/*.py",
+    "tests/**/*.py",
+]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = [
+    "src/**/*.py",
+    "tests/**/*.py",
+]
+
+
+
+--- File: sdks/kimi-sdk/pyproject.toml ---
+[project]
+name = "kimi-sdk"
+version = "0.2.1"
+description = "A lightweight Python SDK for the Kimi API."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["kosong>=0.37.0"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1,<0.29.0",
+    "inline-snapshot[black]>=0.31.1",
+    "pdoc>=16.0.0",
+    "pyright>=1.1.407",
+    "ty>=0.0.7",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "ruff>=0.14.10",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.5,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["kimi_sdk"]
+source-exclude = ["tests/**/*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # Pyflakes
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "I",   # isort
+]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
+include = ["src/**/*.py", "tests/**/*.py"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = ["src/**/*.py", "tests/**/*.py"]
+
+
+
+--- File: web/src/lib/api/apis/index.ts ---
+/* tslint:disable */
+/* eslint-disable */
+export * from './ConfigApi';
+export * from './DefaultApi';
+export * from './OpenInApi';
+export * from './SessionsApi';
+export * from './WorkDirsApi';
+
+
+
+--- File: packages/kosong/pyproject.toml ---
+[project]
+name = "kosong"
+version = "0.56.0"
+description = "The LLM abstraction layer for modern AI agent applications."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=0.78.0",
+    "google-genai>=1.56.0",
+    "jsonschema>=4.25.1",
+    "loguru>=0.6.0,<0.8",
+    "openai>=2.14.0,<2.15.0",
+    "pydantic>=2.12.5",
+    "python-dotenv>=1.2.1",
+    "typing-extensions>=4.15.0",
+    "mcp>=1,<2",
+]
+
+[project.optional-dependencies]
+contrib = [
+    "anthropic>=0.78.0",
+    "google-genai>=1.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.407",
+    "ty>=0.0.7",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "respx>=0.22.0",
+    "ruff>=0.14.10",
+    "inline-snapshot[black]>=0.31.1",
+    "pdoc>=16.0.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.5,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["kosong"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # Pyflakes
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "I",   # isort
+]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
+include = [
+    "src/**/*.py",
+    "tests/**/*.py",
+]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = [
+    "src/**/*.py",
+    "tests/**/*.py",
+]
+
+
+
+--- File: src/kimi_cli/ui/shell/setup.py ---
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, NamedTuple
+
+import aiohttp
+from prompt_toolkit import PromptSession
+from prompt_toolkit.shortcuts.choice_input import ChoiceInput
+from pydantic import SecretStr
+
+from kimi_cli import logger
+from kimi_cli.auth import KIMI_CODE_PLATFORM_ID
+from kimi_cli.auth.platforms import (
+    PLATFORMS,
+    ModelInfo,
+    Platform,
+    get_platform_by_name,
+    list_models,
+    managed_model_key,
+    managed_provider_key,
+)
+from kimi_cli.config import (
+    LLMModel,
+    LLMProvider,
+    MoonshotFetchConfig,
+    MoonshotSearchConfig,
+    load_config,
+    save_config,
+)
+from kimi_cli.ui.shell.console import console
+from kimi_cli.ui.shell.slash import registry
+
+if TYPE_CHECKING:
+    from kimi_cli.ui.shell import Shell
+
+
+async def select_platform() -> Platform | None:
+    platform_name = await _prompt_choice(
+        header="Select a platform (↑↓ navigate, Enter select, Ctrl+C cancel):",
+        choices=[platform.name for platform in PLATFORMS],
+    )
+    if not platform_name:
+        console.print("[red]No platform selected[/red]")
+        return None
+
+    platform = get_platform_by_name(platform_name)
+    if platform is None:
+        console.print("[red]Unknown platform[/red]")
+        return None
+    return platform
+
+
+async def setup_platform(platform: Platform) -> bool:
+    result = await _setup_platform(platform)
+    if not result:
+        # error message already printed
+        return False
+
+    _apply_setup_result(result)
+    thinking_label = "on" if result.thinking else "off"
+    console.print("[green]✓ Setup complete![/green]")
+    console.print(f"  Platform: [bold]{result.platform.name}[/bold]")
+    console.print(f"  Model:    [bold]{result.selected_model.id}[/bold]")
+    console.print(f"  Thinking: [bold]{thinking_label}[/bold]")
+    console.print("  Reloading...")
+    return True
+
+
+class _SetupResult(NamedTuple):
+    platform: Platform
+    api_key: SecretStr
+    selected_model: ModelInfo
+    models: list[ModelInfo]
+    thinking: bool
+
+
+async def _setup_platform(platform: Platform) -> _SetupResult | None:
+    # enter the API key
+    api_key = await _prompt_text("Enter your API key", is_password=True)
+    if not api_key:
+        return None
+
+    # list models
+    try:
+        with console.status("[cyan]Verifying API key...[/cyan]"):
+            models = await list_models(platform, api_key)
+    except aiohttp.ClientResponseError as e:
+        logger.error("Failed to get models: {error}", error=e)
+        console.print(f"[red]Failed to get models: {e.message}[/red]")
+        if e.status == 401 and platform.id != KIMI_CODE_PLATFORM_ID:
+            console.print(
+                "[yellow]Hint: If your API key was obtained from Kimi Code, "
+                'please select "Kimi Code" instead.[/yellow]'
+            )
+        return None
+    except Exception as e:
+        logger.error("Failed to get models: {error}", error=e)
+        console.print(f"[red]Failed to get models: {e}[/red]")
+        return None
+
+    # select the model
+    if not models:
+        console.print("[red]No models available for the selected platform[/red]")
+        return None
+
+    model_map = {model.id: model for model in models}
+    model_id = await _prompt_choice(
+        header="Select a model (↑↓ navigate, Enter select, Ctrl+C cancel):",
+        choices=list(model_map),
+    )
+    if not model_id:
+        console.print("[red]No model selected[/red]")
+        return None
+
+    selected_model = model_map[model_id]
+
+    # Determine thinking mode based on model capabilities
+    capabilities = selected_model.capabilities
+    thinking: bool
+
+    if "always_thinking" in capabilities:
+        thinking = True
+    elif "thinking" in capabilities:
+        thinking_selection = await _prompt_choice(
+            header="Enable thinking mode? (↑↓ navigate, Enter select, Ctrl+C cancel):",
+            choices=["on", "off"],
+        )
+        if not thinking_selection:
+            return None
+        thinking = thinking_selection == "on"
+    else:
+        thinking = False
+
+    return _SetupResult(
+        platform=platform,
+        api_key=SecretStr(api_key),
+        selected_model=selected_model,
+        models=models,
+        thinking=thinking,
+    )
+
+
+def _apply_setup_result(result: _SetupResult) -> None:
+    config = load_config()
+    provider_key = managed_provider_key(result.platform.id)
+    model_key = managed_model_key(result.platform.id, result.selected_model.id)
+    config.providers[provider_key] = LLMProvider(
+        type="kimi",
+        base_url=result.platform.base_url,
+        api_key=result.api_key,
+    )
+    for key, model in list(config.models.items()):
+        if model.provider == provider_key:
+            del config.models[key]
+    for model_info in result.models:
+        capabilities = model_info.capabilities or None
+        config.models[managed_model_key(result.platform.id, model_info.id)] = LLMModel(
+            provider=provider_key,
+            model=model_info.id,
+            max_context_size=model_info.context_length,
+            capabilities=capabilities,
+        )
+    config.default_model = model_key
+    config.default_thinking = result.thinking
+
+    if result.platform.search_url:
+        config.services.moonshot_search = MoonshotSearchConfig(
+            base_url=result.platform.search_url,
+            api_key=result.api_key,
+        )
+
+    if result.platform.fetch_url:
+        config.services.moonshot_fetch = MoonshotFetchConfig(
+            base_url=result.platform.fetch_url,
+            api_key=result.api_key,
+        )
+
+    save_config(config)
+
+
+async def _prompt_choice(*, header: str, choices: list[str]) -> str | None:
+    if not choices:
+        return None
+
+    try:
+        return await ChoiceInput(
+            message=header,
+            options=[(choice, choice) for choice in choices],
+            default=choices[0],
+        ).prompt_async()
+    except (EOFError, KeyboardInterrupt):
+        return None
+
+
+async def _prompt_text(prompt: str, *, is_password: bool = False) -> str | None:
+    session = PromptSession[str]()
+    try:
+        return str(
+            await session.prompt_async(
+                f" {prompt}: ",
+                is_password=is_password,
+            )
+        ).strip()
+    except (EOFError, KeyboardInterrupt):
+        return None
+
+
+@registry.command
+def reload(app: Shell, args: str):
+    """Reload configuration"""
+    from kimi_cli.cli import Reload
+
+    raise Reload
+
+
+
+--- File: web/src/lib/api/models/index.ts ---
+/* tslint:disable */
+/* eslint-disable */
+export * from './ConfigModel';
+export * from './ConfigToml';
+export * from './CreateSessionRequest';
+export * from './GenerateTitleRequest';
+export * from './GenerateTitleResponse';
+export * from './GitDiffStats';
+export * from './GitFileDiff';
+export * from './GlobalConfig';
+export * from './HTTPValidationError';
+export * from './ModelCapability';
+export * from './OpenInRequest';
+export * from './OpenInResponse';
+export * from './ProviderType';
+export * from './Session';
+export * from './SessionStatus';
+export * from './UpdateConfigTomlRequest';
+export * from './UpdateConfigTomlResponse';
+export * from './UpdateGlobalConfigRequest';
+export * from './UpdateGlobalConfigResponse';
+export * from './UpdateSessionRequest';
+export * from './UploadSessionFileResponse';
+export * from './ValidationError';
+export * from './ValidationErrorLocInner';
+
+
+
+--- File: packages/kimi-code/pyproject.toml ---
+[project]
+name = "kimi-code"
+version = "1.52.0"
+description = "[Archived] Legacy PyPI package, NOT the new Kimi Code CLI. Install Kimi Code CLI from https://github.com/MoonshotAI/kimi-code"
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = ["Development Status :: 7 - Inactive"]
+dependencies = []
+
+[project.urls]
+"Kimi Code CLI" = "https://github.com/MoonshotAI/kimi-code"
+"Migration Guide" = "https://moonshotai.github.io/kimi-code/en/guides/migration"
+Source = "https://github.com/MoonshotAI/kimi-cli"
+
+[project.scripts]
+kimi-code = "kimi_code:main"
+
+[build-system]
+requires = ["uv_build>=0.8.5,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["kimi_code"]
+
+
+
+--- File: web/src/components/ai-elements/index.ts ---
+export * from "./chain-of-thought";
+export * from "./code-block";
+export * from "./confirmation";
+export * from "./context";
+export * from "./conversation";
+export * from "./loader";
+export * from "./message";
+export * from "./model-selector";
+export * from "./prompt-input";
+export * from "./reasoning";
+export * from "./shimmer";
+export * from "./subagent-steps";
+export * from "./tool";
+
+
+
+--- File: web/src/components/ui/diff/utils/index.ts ---
+export {
+  parseDiff,
+  mergeModifiedLines,
+  type LineSegment,
+  type Line,
+  type Hunk,
+  type SkipBlock,
+  type File,
+  type ParseOptions,
+} from "./parse";
+export * from "./guess-lang";
+
+
+
+--- File: NOTICE ---
+Kimi Code CLI
+Copyright 2025 Moonshot AI
+
+This product includes software developed at
+Moonshot AI (https://www.moonshot.ai/).
+
+The Kimi Code CLI project (formerly Kimi CLI) contains or reuses code
+that is licensed under the Apache 2.0 license from the following projects:
+- OpenAI Codex (https://github.com/openai/codex)
+
+  See: src/kimi_cli/skills/skill-creator/SKILL.md
+
+OpenAI Codex
+Copyright 2025 OpenAI
+
+
+
+--- File: LICENSE ---
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+

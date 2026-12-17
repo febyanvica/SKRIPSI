@@ -1,0 +1,1168 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: app/ui/ui.go ---
+//go:build windows || darwin
+
+// package ui implements a chat interface for Ollama
+package ui
+
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"net/http/httputil"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/ollama/ollama/api"
+	"github.com/ollama/ollama/app/server"
+	"github.com/ollama/ollama/app/store"
+	"github.com/ollama/ollama/app/tools"
+	"github.com/ollama/ollama/app/types/not"
+	"github.com/ollama/ollama/app/ui/responses"
+	"github.com/ollama/ollama/app/updater"
+	"github.com/ollama/ollama/app/version"
+	ollamaAuth "github.com/ollama/ollama/auth"
+	"github.com/ollama/ollama/cmd/launch"
+	"github.com/ollama/ollama/envconfig"
+	"github.com/ollama/ollama/manifest"
+	"github.com/ollama/ollama/types/model"
+	_ "github.com/tkrajina/typescriptify-golang-structs/typescriptify"
+)
+
+//go:generate tscriptify -package=github.com/ollama/ollama/app/ui/responses -target=./app/codegen/gotypes.gen.ts responses/types.go
+//go:generate npm --prefix ./app run build
+
+var CORS = envconfig.Bool("OLLAMA_CORS")
+
+// OllamaDotCom returns the URL for ollama.com, allowing override via environment variable
+var OllamaDotCom = func() string {
+	if url := os.Getenv("OLLAMA_DOT_COM_URL"); url != "" {
+		return url
+	}
+	return "https://ollama.com"
+}()
+
+type statusRecorder struct {
+	http.ResponseWriter
+	code int
+}
+
+func (r *statusRecorder) Written() bool {
+	return r.code != 0
+}
+
+func (r *statusRecorder) WriteHeader(code int) {
+	r.code = code
+	r.ResponseWriter.WriteHeader(code)
+}
+
+func (r *statusRecorder) Status() int {
+	if r.code == 0 {
+		return http.StatusOK
+	}
+	return r.code
+}
+
+func (r *statusRecorder) Flush() {
+	if flusher, ok := r.ResponseWriter.(http.Flusher); ok {
+		flusher.Flush()
+	}
+}
+
+// Event is a string that represents the type of event being sent to the
+// client. It is used in the Server-Sent Events (SSE) protocol to identify
+// the type of data being sent.
+// The client (template) will use this type in the sse event listener to
+// determine how to handle the incoming data. It will also be used in the
+// sse-swap htmx event listener to determine how to handle the incoming data.
+type Event string
+
+const (
+	EventChat       Event = "chat"
+	EventComplete   Event = "complete"
+	EventLoading    Event = "loading"
+	EventToolResult Event = "tool_result" // Used for both tool calls and their results
+	EventThinking   Event = "thinking"
+	EventToolCall   Event = "tool_call"
+	EventDownload   Event = "download"
+)
+
+type Server struct {
+	Logger       *slog.Logger
+	Restart      func()
+	Token        string
+	Store        *store.Store
+	ToolRegistry *tools.Registry
+	Tools        bool   // if true, the server will use single-turn tools to fulfill the user's request
+	WebSearch    bool   // if true, the server will use single-turn browser tool to fulfill the user's request
+	Agent        bool   // if true, the server will use multi-turn tools to fulfill the user's request
+	WorkingDir   string // Working directory for all agent operations
+
+	// Dev is true if the server is running in development mode
+	Dev bool
+
+	// Updater for checking and downloading updates
+	Updater              *updater.Updater
+	UpdateAvailableFunc  func()
+	IntegrationInstalled func(string) bool
+	IntegrationModels    http.Handler
+	ListCloudModels      func(context.Context) (*api.ListResponse, error)
+}
+
+func (s *Server) log() *slog.Logger {
+	if s.Logger == nil {
+		return slog.Default()
+	}
+	return s.Logger
+}
+
+// ollamaProxy creates a reverse proxy handler to the Ollama server
+func (s *Server) ollamaProxy() http.Handler {
+	var (
+		proxy   http.Handler
+		proxyMu sync.Mutex
+	)
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		proxyMu.Lock()
+		p := proxy
+		proxyMu.Unlock()
+
+		if p == nil {
+			proxyMu.Lock()
+			if proxy == nil {
+				var err error
+				for i := range 2 {
+					if i > 0 {
+						s.log().Warn("ollama server not ready, retrying", "attempt", i+1)
+						time.Sleep(1 * time.Second)
+					}
+
+					err = WaitForServer(context.Background(), 10*time.Second)
+					if err == nil {
+						break
+					}
+				}
+
+				if err != nil {
+					proxyMu.Unlock()
+					s.log().Error("ollama server not ready after retries", "error", err)
+					http.Error(w, "Ollama server is not ready", http.StatusServiceUnavailable)
+					return
+				}
+
+				target := envconfig.ConnectableHost()
+				s.log().Info("configuring ollama proxy", "target", target.String())
+
+				newProxy := httputil.NewSingleHostReverseProxy(target)
+
+				originalDirector := newProxy.Director
+				newProxy.Director = func(req *http.Request) {
+					originalDirector(req)
+					req.Host = target.Host
+					s.log().Debug("proxying request", "method", req.Method, "path", req.URL.Path, "target", target.Host)
+				}
+
+				newProxy.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
+					s.log().Error("proxy error", "error", err, "path", r.URL.Path, "target", target.String())
+					http.Error(w, "proxy error: "+err.Error(), http.StatusBadGateway)
+				}
+
+				proxy = newProxy
+				p = newProxy
+			} else {
+				p = proxy
+			}
+			proxyMu.Unlock()
+		}
+
+		p.ServeHTTP(w, r)
+	})
+}
+
+type errHandlerFunc func(http.ResponseWriter, *http.Request) error
+
+func (s *Server) Handler() http.Handler {
+	handle := func(f errHandlerFunc) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Add CORS headers for dev work
+			if CORS() {
+				w.Header().Set("Access-Control-Allow-Origin", "*")
+				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+				w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, User-Agent, Accept, X-Requested-With")
+				w.Header().Set("Access-Control-Allow-Credentials", "true")
+
+				// Handle preflight requests
+				if r.Method == "OPTIONS" {
+					w.WriteHeader(http.StatusOK)
+					return
+				}
+			}
+
+			// Don't check for token in development mode
+			if !s.Dev {
+				cookie, err := r.Cookie("token")
+				if err != nil {
+					w.WriteHeader(http.StatusForbidden)
+					json.NewEncoder(w).Encode(map[string]string{"error": "Token is required"})
+					return
+				}
+
+				if cookie.Value != s.Token {
+					w.WriteHeader(http.StatusForbidden)
+					json.NewEncoder(w).Encode(map[string]string{"error": "Token is required"})
+					return
+				}
+			}
+
+			sw := &statusRecorder{ResponseWriter: w}
+
+			log := s.log()
+			level := slog.LevelInfo
+			start := time.Now()
+			requestID := fmt.Sprintf("%d", time.Now().UnixNano())
+
+			defer func() {
+				p := recover()
+				if p != nil {
+					log = log.With("panic", p, "request_id", requestID)
+					level = slog.LevelError
+
+					// Handle panic with user-friendly error
+					if !sw.Written() {
+						s.handleError(sw, fmt.Errorf("internal server error"))
+					}
+				}
+
+				log.Log(r.Context(), level, "site.serveHTTP",
+					"http.method", r.Method,
+					"http.path", r.URL.Path,
+					"http.pattern", r.Pattern,
+					"http.status", sw.Status(),
+					"http.d", time.Since(start),
+					"request_id", requestID,
+					"version", version.Version,
+				)
+
+				// let net/http.Server deal with panics
+				if p != nil {
+					panic(p)
+				}
+			}()
+
+			w.Header().Set("X-Frame-Options", "DENY")
+			w.Header().Set("X-Version", version.Version)
+			w.Header().Set("X-Request-ID", requestID)
+
+			ctx := r.Context()
+			if err := f(sw, r); err != nil {
+				if ctx.Err() != nil {
+					return
+				}
+				level = slog.LevelError
+				log = log.With("error", err)
+				s.handleError(sw, err)
+			}
+		})
+	}
+
+	mux := http.NewServeMux()
+
+	// CORS is handled in `handle`, but we have to match on OPTIONS to handle preflight requests
+	mux.Handle("OPTIONS /", handle(func(w http.ResponseWriter, r *http.Request) error {
+		return nil
+	}))
+
+	// API routes - handle first to take precedence
+	mux.Handle("GET /api/v1/chats", handle(s.listChats))
+	mux.Handle("GET /api/v1/chat/{id}", handle(s.getChat))
+	mux.Handle("POST /api/v1/chat/{id}", handle(s.chat))
+	mux.Handle("DELETE /api/v1/chat/{id}", handle(s.deleteChat))
+	mux.Handle("POST /api/v1/create-chat", handle(s.createChat))
+	mux.Handle("PUT /api/v1/chat/{id}/rename", handle(s.renameChat))
+
+	mux.Handle("GET /api/v1/inference-compute", handle(s.getInferenceCompute))
+	mux.Handle("POST /api/v1/model/upstream", handle(s.modelUpstream))
+	mux.Handle("GET /api/v1/settings", handle(s.getSettings))
+	mux.Handle("POST /api/v1/settings", handle(s.settings))
+	mux.Handle("GET /api/v1/cloud", handle(s.getCloudSetting))
+	mux.Handle("POST /api/v1/cloud", handle(s.cloudSetting))
+	mux.Handle("GET /api/v1/models/cloud", handle(s.getCloudModels))
+	mux.Handle("GET /api/v1/integrations", handle(s.getIntegrationStatuses))
+	if s.IntegrationModels != nil {
+		mux.Handle("GET /api/v1/integrations/{integration}/models", handle(func(w http.ResponseWriter, r *http.Request) error {
+			s.IntegrationModels.ServeHTTP(w, r)
+			return nil
+		}))
+	}
+
+	// Ollama proxy endpoints
+	ollamaProxy := s.ollamaProxy()
+	mux.Handle("GET /api/tags", ollamaProxy)
+	mux.Handle("POST /api/show", ollamaProxy)
+	mux.Handle("GET /api/version", ollamaProxy)
+	mux.Handle("GET /api/status", ollamaProxy)
+	mux.Handle("HEAD /api/version", ollamaProxy)
+	mux.Handle("POST /api/me", ollamaProxy)
+	mux.Handle("POST /api/signout", ollamaProxy)
+	mux.Handle("GET /api/experimental/model-recommendations", ollamaProxy)
+
+	// React app - catch all non-API routes and serve the React app
+	mux.Handle("GET /", s.appHandler())
+	mux.Handle("PUT /", s.appHandler())
+	mux.Handle("POST /", s.appHandler())
+	mux.Handle("PATCH /", s.appHandler())
+	mux.Handle("DELETE /", s.appHandler())
+
+	return mux
+}
+
+func (s *Server) getIntegrationStatuses(w http.ResponseWriter, _ *http.Request) error {
+	isInstalled := s.IntegrationInstalled
+	if isInstalled == nil {
+		isInstalled = launch.IsIntegrationInstalled
+	}
+
+	type integrationStatus struct {
+		ID          string `json:"id"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Installed   *bool  `json:"installed,omitempty"`
+		Action      string `json:"action"`
+		Command     string `json:"command,omitempty"`
+	}
+
+	infos := launch.ListIntegrationInfos()
+	statuses := make([]integrationStatus, 0, len(infos)+2)
+	claudeDesktopInstalled := isInstalled("claude-desktop")
+	statuses = append(statuses, integrationStatus{
+		ID:          "claude-desktop",
+		Name:        "Claude Code (Desktop)",
+		Description: "Use Ollama models in Claude Desktop",
+		Installed:   &claudeDesktopInstalled,
+		Action:      "connect",
+	})
+
+	byName := make(map[string]launch.IntegrationInfo, len(infos))
+	for _, info := range infos {
+		byName[info.Name] = info
+	}
+	seen := map[string]bool{"chatgpt": true}
+	launcherMenuOrder := []string{"claude", "codex", "openclaw", "opencode", "hermes", "hermes-desktop", "droid", "pi", "cline"}
+	orderedInfos := make([]launch.IntegrationInfo, 0, len(infos))
+	for _, name := range launcherMenuOrder {
+		if info, ok := byName[name]; ok {
+			orderedInfos = append(orderedInfos, info)
+			seen[name] = true
+		}
+	}
+	for _, info := range infos {
+		if !seen[info.Name] {
+			orderedInfos = append(orderedInfos, info)
+		}
+	}
+
+	for _, info := range orderedInfos {
+		installed := isInstalled(info.Name)
+		statuses = append(statuses, integrationStatus{
+			ID:          info.Name,
+			Name:        info.DisplayName,
+			Description: info.Description,
+			Installed:   &installed,
+			Action:      "copy",
+			Command:     "ollama launch " + info.Name,
+		})
+	}
+
+	statuses = append(statuses, integrationStatus{
+		ID:          "terminal",
+		Name:        "Terminal",
+		Description: "Run local models from your terminal",
+		Action:      "copy",
+		Command:     "ollama",
+	})
+
+	return json.NewEncoder(w).Encode(statuses)
+}
+
+// handleError renders appropriate error responses based on request type
+func (s *Server) handleError(w http.ResponseWriter, e error) {
+	// Preserve CORS headers for API requests
+	if CORS() {
+
+... [file ini memiliki total 1958 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: auth/auth.go ---
+package auth
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"golang.org/x/crypto/ssh"
+)
+
+const defaultPrivateKey = "id_ed25519"
+
+func GetPublicKey() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+
+	keyPath := filepath.Join(home, ".ollama", defaultPrivateKey)
+	privateKeyFile, err := os.ReadFile(keyPath)
+	if err != nil {
+		slog.Info(fmt.Sprintf("Failed to load private key: %v", err))
+		return "", err
+	}
+
+	privateKey, err := ssh.ParsePrivateKey(privateKeyFile)
+	if err != nil {
+		return "", err
+	}
+
+	publicKey := ssh.MarshalAuthorizedKey(privateKey.PublicKey())
+
+	return strings.TrimSpace(string(publicKey)), nil
+}
+
+func NewNonce(r io.Reader, length int) (string, error) {
+	nonce := make([]byte, length)
+	if _, err := io.ReadFull(r, nonce); err != nil {
+		return "", err
+	}
+
+	return base64.RawURLEncoding.EncodeToString(nonce), nil
+}
+
+func Sign(ctx context.Context, bts []byte) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+
+	keyPath := filepath.Join(home, ".ollama", defaultPrivateKey)
+	privateKeyFile, err := os.ReadFile(keyPath)
+	if err != nil {
+		slog.Info(fmt.Sprintf("Failed to load private key: %v", err))
+		return "", err
+	}
+
+	privateKey, err := ssh.ParsePrivateKey(privateKeyFile)
+	if err != nil {
+		return "", err
+	}
+
+	// get the pubkey, but remove the type
+	publicKey := ssh.MarshalAuthorizedKey(privateKey.PublicKey())
+	parts := bytes.Split(publicKey, []byte(" "))
+	if len(parts) < 2 {
+		return "", errors.New("malformed public key")
+	}
+
+	signedData, err := privateKey.Sign(rand.Reader, bts)
+	if err != nil {
+		return "", err
+	}
+
+	// signature is <pubkey>:<signature>
+	return fmt.Sprintf("%s:%s", bytes.TrimSpace(parts[1]), base64.StdEncoding.EncodeToString(signedData.Blob)), nil
+}
+
+
+
+--- File: cmd/start.go ---
+//go:build darwin || windows
+
+package cmd
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/ollama/ollama/api"
+)
+
+func waitForServer(ctx context.Context, client *api.Client) error {
+	// wait for the server to start
+	timeout := time.After(5 * time.Second)
+	tick := time.Tick(500 * time.Millisecond)
+	for {
+		select {
+		case <-timeout:
+			return errors.New("timed out waiting for server to start")
+		case <-tick:
+			if err := client.Heartbeat(ctx); err == nil {
+				return nil // server has started
+			}
+		}
+	}
+}
+
+
+
+--- File: create/d3.go ---
+package create
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+
+	"github.com/ollama/ollama/fs/safetensors"
+)
+
+const d3FormatID = "d3-code-readout-v1"
+
+func qwenDecisionFormat(dir string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "decision_config.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	var cfg struct {
+		FormatID string `json:"format_id"`
+	}
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		return "", fmt.Errorf("parse decision_config.json: %w", err)
+	}
+	if cfg.FormatID != "" && cfg.FormatID != d3FormatID {
+		return "", fmt.Errorf("unsupported Qwen decision format %q", cfg.FormatID)
+	}
+	return cfg.FormatID, nil
+}
+
+func prepareD3Inventory(inv Inventory) (Inventory, error) {
+	var backbone struct {
+		TextConfig struct {
+			HiddenSize int32 `json:"hidden_size"`
+		} `json:"text_config"`
+	}
+	if err := json.Unmarshal(inv.RawConfig, &backbone); err != nil {
+		return Inventory{}, fmt.Errorf("parse d3 backbone config: %w", err)
+	}
+	data, err := os.ReadFile(filepath.Join(inv.Dir, "decision_config.json"))
+	if err != nil {
+		return Inventory{}, fmt.Errorf("read d3 decision config: %w", err)
+	}
+	var decision struct {
+		FormatVersion int      `json:"format_version"`
+		FormatID      string   `json:"format_id"`
+		Prompt        string   `json:"prompt"`
+		Codes         []string `json:"codes"`
+		TokenIDs      []int32  `json:"token_ids"`
+		AttentionMode string   `json:"attention_mode"`
+		Pooling       string   `json:"pooling"`
+		ReadoutDType  string   `json:"readout_dtype"`
+	}
+	if err := json.Unmarshal(data, &decision); err != nil {
+		return Inventory{}, fmt.Errorf("parse d3 decision config: %w", err)
+	}
+	if backbone.TextConfig.HiddenSize <= 0 || decision.FormatVersion != 1 || decision.FormatID != d3FormatID || decision.Prompt != "d3" || len(decision.Codes) != 255 || len(decision.TokenIDs) != 255 || decision.AttentionMode != "noncausal_full_attention" || decision.Pooling != "last" || decision.ReadoutDType != "float32" {
+		return Inventory{}, fmt.Errorf("unsupported d3 decision config (format %q, attention %q)", decision.FormatID, decision.AttentionMode)
+	}
+	reader, err := safetensors.OpenForExtraction(filepath.Join(inv.Dir, "readout.safetensors"))
+	if err != nil {
+		return Inventory{}, fmt.Errorf("open d3 readout: %w", err)
+	}
+	defer reader.Close()
+	if names := reader.ListTensors(); !slices.Equal(names, []string{"weight"}) {
+		return Inventory{}, fmt.Errorf("d3 readout must contain only weight")
+	}
+	weight, err := reader.GetTensor("weight")
+	if err != nil || weight.Dtype != "F32" || !slices.Equal(weight.Shape, []int32{255, backbone.TextConfig.HiddenSize}) {
+		return Inventory{}, fmt.Errorf("d3 requires an FP32 readout of shape [255,%d]", backbone.TextConfig.HiddenSize)
+	}
+	if inv.Has("weight") {
+		return Inventory{}, fmt.Errorf("d3 readout weight collides with a backbone tensor")
+	}
+	inv.Tensors["weight"] = SourceTensor{Name: "weight", Dtype: weight.Dtype, Shape: weight.Shape, File: "readout.safetensors"}
+	return inv, nil
+}
+
+
+
+--- File: llm/media.go ---
+package llm
+
+import (
+	"bytes"
+	"net/http"
+	"strings"
+)
+
+func NewMediaData(id int, data []byte) MediaData {
+	return MediaData{
+		Data: data,
+		ID:   id,
+		Kind: DetectMediaKind(data),
+	}
+}
+
+func DetectMediaKind(data []byte) MediaKind {
+	if _, ok := AudioFormat(data); ok {
+		return MediaKindAudio
+	}
+	if strings.HasPrefix(http.DetectContentType(data), "image/") {
+		return MediaKindImage
+	}
+	return MediaKindUnknown
+}
+
+func AudioFormat(data []byte) (string, bool) {
+	if len(data) >= 12 && bytes.Equal(data[:4], []byte("RIFF")) && bytes.Equal(data[8:12], []byte("WAVE")) {
+		return "wav", true
+	}
+	if len(data) >= 3 && bytes.Equal(data[:3], []byte("ID3")) {
+		return "mp3", true
+	}
+	if len(data) >= 2 && data[0] == 0xff && data[1]&0xe0 == 0xe0 {
+		return "mp3", true
+	}
+	return "", false
+}
+
+
+
+--- File: llm/score.go ---
+package llm
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/ollama/ollama/api"
+)
+
+// Scorer is an optional runner capability for bounded decision scoring.
+// Inputs are already encoded; no chat template or generation options apply.
+type Scorer interface {
+	Score(context.Context, ScoreRequest) (ScoreResponse, error)
+}
+
+// ScoreRequest carries prompt rows or model-native decision head inputs.
+type ScoreRequest struct {
+	// System is the Modelfile instruction for scorers that assemble a native prompt.
+	// Generic candidate rows already include it in their rendered prompts.
+	System        string            `json:"system,omitempty"`
+	PointerRows   []ScorePointerRow `json:"pointer_rows,omitempty"`
+	State         string            `json:"state,omitempty"`
+	Rows          []ScoreRow        `json:"rows,omitempty"`
+	Segments      []string          `json:"segments,omitempty"`
+	Fields        []ScoreField      `json:"fields,omitempty"`
+	MaxTokens     int               `json:"max_tokens"`
+	Images        []api.ImageData   `json:"images,omitempty"`
+	ImagePosition int               `json:"image_position,omitempty"` // Segment boundary at which images are inserted.
+	// Native carries a whole System One request to a model that renders and
+	// answers it itself; Images are its media in order.
+	Native *NativeDecision `json:"native,omitempty"`
+}
+
+// NativeDecision is a System One request as its caller wrote it.
+type NativeDecision struct {
+	State     json.RawMessage  `json:"state,omitempty"`
+	Questions []NativeQuestion `json:"questions"`
+}
+
+// NativeQuestion keeps one question's JSON in request order.
+type NativeQuestion struct {
+	Name     string          `json:"name"`
+	Question json.RawMessage `json:"question"`
+}
+
+type ScoreRow struct {
+	Prompt     string         `json:"prompt"`
+	Candidates []string       `json:"candidates"`
+	Question   *ScoreQuestion `json:"question,omitempty"`
+}
+
+// ScoreQuestion preserves a field's schema for model-native decision heads.
+type ScoreQuestion struct {
+	Type         string   `json:"type"`
+	Instructions string   `json:"instructions"`
+	Options      []string `json:"options"`
+}
+
+type ScoreResponse struct {
+	// Logits may be log probabilities: a shared offset within a row does not
+	// affect the softmax over its candidates.
+	Logits       [][]float32 `json:"logits"`
+	InputTokens  int         `json:"input_tokens"`            // Sum of complete prompt lengths, including shared tokens.
+	OutputTokens int         `json:"output_tokens,omitempty"` // Tokens generated internally to obtain candidate scores.
+	CachedTokens *int        `json:"cached_tokens,omitempty"` // Subset of InputTokens restored instead of evaluated; nil when unavailable.
+	// Answers are complete System One answers, one per NativeDecision question.
+	Answers []json.RawMessage `json:"answers,omitempty"`
+}
+
+// ScoreField identifies a question and its allowed options for a decision head.
+// Spans index ScoreRequest.Segments; the runner maps them to token offsets.
+// Type is 0 for noul, 1 for choice, and 2 for score.
+type ScoreField struct {
+	Type     int      `json:"type"`
+	Question [2]int   `json:"question"`
+	Options  [][2]int `json:"options"`
+}
+
+// ScorePointerRow is an independent state/question pair for a pointer head.
+// Options are byte spans in Prompt; Type is 0 for noul, 1 for choice, 2 for score.
+type ScorePointerRow struct {
+	Prefix  string   `json:"prefix"`
+	Prompt  string   `json:"prompt"`
+	Type    int      `json:"type"`
+	Options [][2]int `json:"options"`
+}
+
+
+
+--- File: ml/device.go ---
+package ml
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"os"
+	"runtime"
+	"strconv"
+	"strings"
+
+	"github.com/ollama/ollama/format"
+)
+
+// Minimal unique device identification
+type DeviceID struct {
+	// ID is an identifier for the device for matching with system
+	// management libraries.  The ID is only unique for other devices
+	// using the same Library.
+	// This ID represents a "post filtered" view of the enumerated devices
+	// if the ID is numeric
+	ID string `json:"id"`
+
+	// Library identifies which library is used for the device (e.g. CUDA, ROCm, etc.)
+	Library string `json:"backend,omitempty"`
+}
+
+type DeviceInfo struct {
+	DeviceID
+
+	// Name is the name of the device as labeled by the backend. It
+	// may not be persistent across instances of the runner.
+	Name string `json:"name"`
+
+	// Description is the longer user-friendly identification of the device
+	Description string `json:"description"`
+
+	// FilterID is populated with the unfiltered device ID if a numeric ID is used
+	// so the device can be included.
+	FilterID string `json:"filter_id,omitempty"`
+
+	// Integrated is set true for integrated GPUs, false for Discrete GPUs
+	Integrated bool `json:"integration,omitempty"`
+
+	// PCIID is the bus, device and domain ID of the device for deduplication
+	// when discovered by multiple backends
+	PCIID string `json:"pci_id,omitempty"`
+
+	// TotalMemory is the total amount of memory the device can use for loading models
+	TotalMemory uint64 `json:"total_memory"`
+
+	// FreeMemory is the amount of memory currently available on the device for loading models
+	FreeMemory uint64 `json:"free_memory,omitempty"`
+
+	// ComputeMajor is the major version of capabilities of the device
+	// if unsupported by the backend, -1 will be returned
+	ComputeMajor int
+
+	// ComputeMinor is the minor version of capabilities of the device
+	// if unsupported by the backend, -1 will be returned
+	ComputeMinor int
+
+	// Driver Information
+	DriverMajor int `json:"driver_major,omitempty"`
+	DriverMinor int `json:"driver_minor,omitempty"`
+
+	// NVIDIADriverMajor is the NVIDIA kernel driver branch. CUDA driver APIs
+	// expose a separate CUDA compatibility version, so keep this distinct.
+	NVIDIADriverMajor int `json:"-"`
+
+	// GFXTarget is the AMD GPU gfx target string (e.g. "gfx1100") for ROCm
+	// device validation. Empty on non-AMD devices.
+	GFXTarget string `json:"gfx_target,omitempty"`
+
+	// Where backends were loaded from
+	LibraryPath []string
+
+	// RunnerEnvOverrides stores exceptional per-device runner environment
+	// overrides discovered during bootstrap. This is internal server state and
+	// is not serialized.
+	RunnerEnvOverrides map[string]string `json:"-"`
+}
+
+type SystemInfo struct {
+	// TotalMemory is the total amount of system memory
+	TotalMemory uint64 `json:"total_memory,omitempty"`
+
+	// FreeMemory is the amount of memory currently available on the system for loading models
+	FreeMemory uint64 `json:"free_memory,omitempty"`
+
+	// FreeSwap is the amount of system swap space reported as available
+	FreeSwap uint64 `json:"free_swap,omitempty"`
+}
+
+func (d DeviceInfo) Compute() string {
+	// AMD gfx is encoded into the major minor in hex form
+	if strings.EqualFold(d.Library, "ROCm") {
+		return fmt.Sprintf("gfx%x%02x", d.ComputeMajor, d.ComputeMinor)
+	}
+	return strconv.Itoa(d.ComputeMajor) + "." + strconv.Itoa(d.ComputeMinor)
+}
+
+func (d DeviceInfo) Driver() string {
+	return strconv.Itoa(d.DriverMajor) + "." + strconv.Itoa(d.DriverMinor)
+}
+
+// MinimumMemory reports the amount of memory that should be set aside
+// on the device for overhead (e.g. VRAM consumed by context structures independent
+// of model allocations)
+func (d DeviceInfo) MinimumMemory() uint64 {
+	if d.Library == "Metal" {
+		return 512 * format.MebiByte
+	}
+	return 457 * format.MebiByte
+}
+
+// Sort by Free Space.
+// iGPUs are reported first, thus Reverse() yields the largest discrete GPU first
+type ByFreeMemory []DeviceInfo
+
+func (a ByFreeMemory) Len() int      { return len(a) }
+func (a ByFreeMemory) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
+func (a ByFreeMemory) Less(i, j int) bool {
+	if a[i].Integrated && !a[j].Integrated {
+		return true
+	} else if !a[i].Integrated && a[j].Integrated {
+		return false
+	}
+	return a[i].FreeMemory < a[j].FreeMemory
+}
+
+func ByLibrary(l []DeviceInfo) [][]DeviceInfo {
+	resp := [][]DeviceInfo{}
+	libs := []string{}
+	for _, info := range l {
+		found := false
+		requested := info.Library
+		for i, lib := range libs {
+			if lib == requested {
+				resp[i] = append(resp[i], info)
+				found = true
+				break
+			}
+		}
+		if !found {
+			libs = append(libs, requested)
+			resp = append(resp, []DeviceInfo{info})
+		}
+	}
+	return resp
+}
+
+func LibraryPaths(l []DeviceInfo) []string {
+	gpuLibs := []string{LibOllamaPath}
+	for _, gpu := range l {
+		for _, dir := range gpu.LibraryPath {
+			needed := true
+			for _, existing := range gpuLibs {
+				if dir == existing {
+					needed = false
+					break
+				}
+			}
+			if needed {
+				gpuLibs = append(gpuLibs, dir)
+			}
+		}
+	}
+	return gpuLibs
+}
+
+type DeviceComparison int
+
+const (
+	UniqueDevice      DeviceComparison = iota
+	SameBackendDevice                  // The device is the same, and the library/backend is the same
+	DuplicateDevice                    // The same physical device but different library/backend (overlapping device)
+)
+
+func (a DeviceInfo) Compare(b DeviceInfo) DeviceComparison {
+	if a.PCIID != "" && b.PCIID != "" {
+		if !strings.EqualFold(a.PCIID, b.PCIID) {
+			return UniqueDevice
+		}
+		if a.Library == b.Library {
+			return SameBackendDevice
+		}
+		return DuplicateDevice
+	}
+	if likelyVulkanDuplicate(a, b) {
+		return DuplicateDevice
+	}
+	if a.PCIID != b.PCIID {
+		return UniqueDevice
+	}
+	// If PCIID is empty, we have to use ID + library for uniqueness
+	if a.PCIID == "" && a.DeviceID != b.DeviceID {
+		return UniqueDevice
+	}
+	if a.Library == b.Library {
+		return SameBackendDevice
+	}
+	return DuplicateDevice
+}
+
+func likelyVulkanDuplicate(a, b DeviceInfo) bool {
+	if a.Library == b.Library {
+		return false
+	}
+	vulkan, other := a, b
+	if b.Library == "Vulkan" {
+		vulkan, other = b, a
+	}
+	if vulkan.Library != "Vulkan" {
+		return false
+	}
+	if other.Library != "CUDA" && other.Library != "ROCm" {
+		return false
+	}
+	if normalizeDeviceDescription(vulkan.Description) == "" {
+		return false
+	}
+	if !SimilarDeviceDescription(vulkan.Description, other.Description) {
+		return false
+	}
+	return SimilarDeviceMemory(vulkan.TotalMemory, other.TotalMemory)
+}
+
+// SimilarDeviceDescription reports whether two backend device descriptions are
+// close enough to identify the same physical GPU across different libraries.
+func SimilarDeviceDescription(a, b string) bool {
+	normalizedA := normalizeDeviceDescription(a)
+	return normalizedA != "" && normalizedA == normalizeDeviceDescription(b)
+}
+
+func normalizeDeviceDescription(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	var b strings.Builder
+	depth := 0
+	for _, r := range s {
+		switch {
+		case r == '(':
+			depth++
+			continue
+		case r == ')':
+			if depth > 0 {
+				depth--
+				continue
+			}
+		case depth > 0:
+			continue
+		case r >= 'a' && r <= 'z' || r >= '0' && r <= '9':
+			b.WriteRune(r)
+		default:
+			b.WriteByte(' ')
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
+}
+
+func SimilarDeviceMemory(a, b uint64) bool {
+	if a == 0 || b == 0 {
+		return false
+	}
+	maxMemory := max(a, b)
+	tolerance := maxMemory / 20
+	if tolerance < 512*1024*1024 {
+		tolerance = 512 * 1024 * 1024
+	}
+	return maxMemory-min(a, b) <= tolerance
+}
+
+// FlashAttentionSupported reports whether flash attention can be used across
+// all selected devices.
+func FlashAttentionSupported(l []DeviceInfo) bool {
+	for _, gpu := range l {
+		supportsFA := gpu.Library == "cpu" ||
+			gpu.Name == "Metal" || gpu.Library == "Metal" ||
+			cudaFlashAttentionSupported(gpu) ||
+			gpu.Library == "ROCm" ||
+			gpu.Library == "Vulkan"
+
+		if !supportsFA {
+			return false
+		}
+	}
+	return true
+}
+
+func cudaFlashAttentionSupported(gpu DeviceInfo) bool {
+	if gpu.Library != "CUDA" ||
+		gpu.ComputeMajor < 6 ||
+		(gpu.ComputeMajor == 7 && gpu.ComputeMinor == 2) {
+		return false
+	}
+
+	if gpu.DriverMajor == 0 {
+		slog.Warn("CUDA driver version unavailable; allowing flash attention based on compute capability",
+			"device", gpu.Description, "compute", gpu.Compute())
+		return true
+	}
+
+	return gpu.DriverMajor >= 7
+}
+
+type FlashAttentionType int32
+
+const (
+	// Aligned with llama_flash_attn_type
+	FlashAttentionAuto     FlashAttentionType = -1
+	FlashAttentionDisabled FlashAttentionType = 0
+	FlashAttentionEnabled  FlashAttentionType = 1
+)
+
+func (f FlashAttentionType) LogValue() slog.Value {
+	return slog.AnyValue(f.String())
+}
+
+func (f FlashAttentionType) String() string {
+	switch f {
+	case FlashAttentionAuto:
+		return "Auto"
+	case FlashAttentionDisabled:
+		return "Disabled"
+	case FlashAttentionEnabled:
+		return "Enabled"
+	default:
+		return "unknown"
+	}
+}
+
+// Given the list of GPUs this instantiation is targeted for,
+// figure out the device environment variables and any recorded
+// per-device runner environment overrides.
+func GetDevicesEnv(l []DeviceInfo) map[string]string {
+	if len(l) == 0 {
+		return nil
+	}
+	// CUDA-only groups need filtering so devices removed during discovery do
+	// not reappear in the child process.
+	mustFilter := len(l) == 1 || allDevicesUseLibrary(l, "CUDA")
+	env := map[string]string{}
+	for _, d := range l {
+		d.updateVisibleDevicesEnv(env, mustFilter)
+		for k, v := range d.RunnerEnvOverrides {
+			if existing, ok := env[k]; ok && existing != v {
+				slog.Warn("conflicting device environment override", "key", k, "existing", existing, "new", v, "library", d.Library, "id", d.ID)
+			}
+			env[k] = v
+		}
+	}
+
+	return env
+}
+
+func allDevicesUseLibrary(l []DeviceInfo, library string) bool {
+	for _, d := range l {
+		if d.Library != library {
+			return false
+		}
+	}
+	return true
+}
+
+// NeedsInitValidation returns true if the device in question has the potential
+// to crash at inference time and requires deeper validation before we include
+// it in the supported devices list.
+func (d DeviceInfo) NeedsInitValidation() bool {
+	// ROCm: rocblas will crash on unsupported devices.
+	// CUDA: verify CC is supported by the version of the library
+	return d.Library == "ROCm" || d.Library == "CUDA"
+}
+
+// Set the init validation environment variable
+func (d DeviceInfo) AddInitValidation(env map[string]string) {
+	env["GGML_CUDA_INIT"] = "1" // force deep initialization to trigger crash on unsupported GPUs
+}
+
+// PreferredLibrary returns true if this library is preferred over the other input
+// library
+// Used to filter out Vulkan in favor of CUDA or ROCm
+func (d DeviceInfo) PreferredLibrary(other DeviceInfo) bool {
+	// TODO in the future if we find Vulkan is better than ROCm on some devices
+	// that implementation can live here.
+
+	if d.Library == "CUDA" || d.Library == "ROCm" {
+		return true
+	}
+	return false
+}
+
+func (d DeviceInfo) updateVisibleDevicesEnv(env map[string]string, mustFilter bool) {
+	var envVar string
+	var rocmOrdinalEnv string
+	switch d.Library {
+	case "ROCm":
+		// ROCm must be filtered as it can crash the runner on unsupported devices
+		envVar = "ROCR_VISIBLE_DEVICES"
+		if runtime.GOOS != "linux" {
+			envVar = rocmNonLinuxVisibleDevicesEnv()
+
+... [file ini memiliki total 515 baris, hanya menampilkan 400 baris pertama] ...
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.

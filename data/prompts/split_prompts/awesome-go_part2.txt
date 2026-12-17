@@ -1,0 +1,820 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: CONTRIBUTING.md ---
+# Contribution Guidelines
+
+This resource was made by the Go community and wouldn't be possible without you!
+We appreciate and recognize [all contributors](https://github.com/avelino/awesome-go/graphs/contributors).
+
+> Please be aware that we want to accept your contribution, but we have **some rules to keep the minimum quality** of the packages listed here. All reviews are **not personal feedback**, even if you are a _developer reviewing your contribution_. **Sorry, if we can't meet your expectations; we do our best**.
+
+- **To add, remove, or change things on the list:** Submit a pull request
+
+## Table of Contents
+
+- [Quick checklist](#quick-checklist)
+- [Quality standards](#quality-standards)
+- [What is checked automatically](#what-is-checked-automatically)
+- [Preparing for review](#preparing-for-review)
+- [How to add an item to the list](#how-to-add-an-item-to-the-list)
+  - [Entry formatting rules](#entry-formatting-rules)
+  - [PR body example](#pr-body-example)
+- [Congrats, your project got accepted - what now](#congrats-your-project-got-accepted---what-now)
+- [Maintenance expectations for projects listed here](#maintenance-expectations-for-projects-listed-here)
+- [How to remove an item from the list](#how-to-remove-an-item-from-the-list)
+- [Maintainers](#maintainers)
+- [Reporting issues](#reporting-issues)
+- [How decisions are made](#how-decisions-are-made)
+- [How to become a contributor](#how-to-become-a-contributor)
+- [How to become an ~~"official maintainer"~~](#how-to-become-an-official-maintainer)
+
+## Quick checklist
+
+Before opening a pull request, ensure the following:
+
+- [ ] One PR adds, removes, or changes **only one item**.
+- [ ] The item is in the **correct category** and in **alphabetical order**.
+- [ ] The link text is the **exact project/package name**.
+- [ ] The description is **concise, non-promotional, and ends with a period**.
+- [ ] The repository has: at least **5 months of history**, an **open source license**, a `go.mod`, and at least one **SemVer release** (`vX.Y.Z`).
+- [ ] Documentation in English: **README** and **pkg.go.dev doc comments** for public APIs.
+- [ ] Tests meet the coverage guideline (**≥80%** for non-data packages, **≥90%** for data packages) when applicable.
+- [ ] Include links in the PR body to **pkg.go.dev** and a **coverage report**.
+- [ ] For ongoing development: issues and PRs are responded to within ~2 weeks; or, if the project is mature/stable, there are no bug reports older than 6 months.
+
+To set this list apart from and complement the excellent [Go wiki Projects page](https://go.dev/wiki/Projects),
+and other lists, awesome-go is a specially curated list of high-quality, actively maintained Go packages and resources.
+
+Please contribute links to packages/projects you have used or are familiar with. This will help ensure high-quality entries.
+
+> the maintainers do not work full-time on the project, meaning that we do not have a set periodicity for reviewing contributions - rest assured that we will do our best to review and eventually accept contributions
+
+## Quality standards
+
+To be on the list, project repositories should adhere to the following quality standards:
+
+- have at least 5 months of history since the first commit.
+- have an **open source license**, [see list of allowed licenses](https://opensource.org/licenses/alphabetical);
+- function as documented and expected;
+- be generally useful to the wider community of Go programmers;
+- be actively maintained with:
+  - regular, recent commits;
+  - or, for finished projects, issues and pull requests are responded to generally within 2 weeks;
+- be stable or progressing toward stable;
+- be thoroughly documented (README, pkg.go.dev doc comments, etc.) in the English language, so everyone is able to understand the project's intention and how it works. All public functions and types should have a Go-style documentation header;
+- if the library/program is testable, then coverage should be >= 80% for non-data-related packages and >=90% for data-related packages. (**Note**: the tests will be reviewed too. We will check your coverage manually if your package's coverage is just a benchmark result);
+- have at least one official version-numbered release that allows go.mod files to list the file by version number of the form vX.X.X.
+
+Categories must have at least 3 items.
+
+## What is checked automatically
+
+When you open a PR, the following checks run automatically via CI. Fixing these before submitting saves review time.
+
+### Blocking checks (PR cannot be merged if these fail)
+
+| Check | What it validates |
+|-------|-------------------|
+| **Repo accessible** | Repository URL responds and is not archived |
+| **go.mod present** | `go.mod` exists at the repository root |
+| **SemVer release** | At least one tag matching `vX.Y.Z` exists |
+| **pkg.go.dev reachable** | The provided pkg.go.dev link loads |
+| **PR body links present** | Forge link and pkg.go.dev are provided |
+| **Single item per PR** | Only one package added or removed per PR |
+| **Link consistency** | URL added to README matches the forge link in the PR body |
+| **Description format** | Entry ends with a period |
+| **Alphabetical order** | Entry is in the correct alphabetical position |
+| **No duplicate links** | URL is not already in the list |
+| **Entry format** | Matches `- [name](url) - Description.` pattern |
+| **Category minimum** | Category has at least 3 items |
+
+### Non-blocking checks (reported as warnings)
+
+| Check | What it validates |
+|-------|-------------------|
+| **Open source license** | GitHub detects a recognized OSS license |
+| **Repository maturity** | First commit is at least 5 months old |
+| **CI/CD configured** | GitHub Actions workflows are present |
+| **README present** | Repository has a README file |
+| **Coverage link** | A Codecov or Coveralls link is provided and reachable |
+| **Link text** | Link text matches the repository name |
+| **Non-promotional** | Description avoids superlative/marketing language |
+| **Extra files** | Only README.md is modified (for package additions) |
+
+### Still reviewed manually by maintainers
+
+- Package is in the **correct category** for its functionality
+- Package is **generally useful** to the Go community
+- Description is **accurate and clear**
+- Test coverage is **real** (not just benchmarks)
+- Documentation quality (README detail, pkg.go.dev comments)
+- Package **functions as documented**
+- For surrounding packages: still meet quality standards
+
+## Preparing for review
+
+Projects listed must have the following in their documentation. When submitting, you will be asked
+to provide them.
+
+- A link to the project's pkg.go.dev page
+- A link to a code coverage report
+
+One way to accomplish the above is to add badges to your project's README file.
+
+- Use <https://pkg.go.dev/badge/> to create the pkg.go.dev link.
+- Codecov, coveralls, and gocover all offer ways to create badges for code coverage reports. Another option is to generate a badge as part of a continuous integration process. See [Code Coverage](COVERAGE.md) for an example.
+
+Optional: running `go vet ./...` and [staticcheck](https://staticcheck.dev/) before submitting catches most of the issues reviewers would point out.
+
+## How to add an item to the list
+
+Open a pull request against the README.md document that adds the repository to the list.
+
+- The pull request should add one and only one item to the list.
+- The added item should be in alphabetical order within its category.
+- The link should be the name of the package or project.
+- Descriptions should be clear, concise, and non-promotional.
+- Descriptions should follow the link on the same line and end with a punctuation mark.
+- Remember to put a period `.` at the end of the project description.
+
+If you are creating a new category, move the projects that apply to the new category, ensuring
+that the resulting list has at least 3 projects in every category, and that the categories are alphabetized.
+
+Fill out the template in your PR with the links asked for. If you accidentally remove the PR template from the submission, you can find it [here](https://github.com/avelino/awesome-go/blob/main/.github/PULL_REQUEST_TEMPLATE.md).
+
+### Entry formatting rules
+
+Good:
+
+```md
+- [project-name](https://github.com/org/project) - Short, clear description.
+```
+
+Bad (not alphabetical):
+
+```md
+- [zeta](https://github.com/org/zeta) - ...
+- [alpha](https://github.com/org/alpha) - ...
+```
+
+Bad (promotional, missing period, or mismatched link text):
+
+```md
+- [Awesome Best Project Ever!!!](https://github.com/org/project) - The ultimate, world-class solution
+```
+
+### PR body example
+
+Provide these links in the PR body to speed up review:
+
+```md
+Forge link: https://github.com/org/project
+pkg.go.dev: https://pkg.go.dev/github.com/org/project
+Coverage: https://app.codecov.io/gh/org/project
+```
+
+## Congrats, your project got accepted - what now
+
+You are an outstanding project now! Feel encouraged to tell others about it by adding one of these badges:
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge.svg)](https://github.com/avelino/awesome-go)
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge-flat.svg)](https://github.com/avelino/awesome-go)
+
+```md
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge.svg)](https://github.com/avelino/awesome-go)
+[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge-flat.svg)](https://github.com/avelino/awesome-go)
+```
+
+## Maintenance expectations for projects listed here
+
+To prevent removal from awesome-go, your project must maintain the following quality standards.
+
+- Development should be ongoing and maintain code quality. Official releases should be at least once a year if the project is ongoing.
+- Or, if development has halted because the project is mature and stable, that can be demonstrated by having no bug reports in the Issues list that are older than 6 months.
+- All links to quality reports should be to the most recent official release or current ongoing development.
+
+Highly recommended but not required:
+
+- A continuous integration process to be part of the ongoing development process
+- That the project uses a pull-request process, and the owners do not commit directly to the repository
+- That the pull-request process requires the continuous-integration tests to pass before a pull request can be merged
+
+## How to remove an item from the list
+
+- Open a pull request that deletes the line of the project in question.
+- Delete the submission template and substitute a description of which criteria the project is not meeting. It should be a combination of the following.
+  - The project has not made an official release within the last year and has open issues.
+  - The project is not responding to bug reports issued within 6 months of submission.
+  - The project is not meeting quality standards as indicated by its code coverage report.
+  - The quality standard links have been removed from the documentation.
+  - The project is no longer open-sourced.
+  - The project is incompatible with any Go version issued within the last year (there is hopefully an open PR about this at the project).
+
+If the project is hosted on GitHub, include a link to the project's submitter and/or author so
+that they will be notified of the desire to remove the project and have an opportunity to respond.
+The link should be of the form @githubID.
+
+If the project is not hosted on GitHub, open an issue at the project in question's repository linking to the PR
+and stating the following:
+
+>This project is currently listed at awesome-go at <https://github.com/avelino/awesome-go>.
+However, it appears that the project is not maintaining the quality standards required to continue to be listed at the awesome-go project.
+This project is scheduled to be removed within 2 weeks of this posting. To continue to be listed at awesome-go, please respond at:
+  -- link to above PR --
+
+Then, comment on your PR at awesome-go with a link to the removal issue at the project.
+
+## Maintainers
+
+To make sure every PR is checked, we have [team maintainers](MAINTAINERS). Every PR MUST be reviewed by at least one maintainer before it can get merged.
+
+The maintainers will review your PR and notify you and tag it in case any
+information is still missing. They will wait 15 days for your interaction, after
+that the PR will be closed.
+
+## Reporting issues
+
+Please open an issue if you would like to discuss anything that could be improved or have suggestions for making the list a more valuable resource. We realize sometimes packages fall into abandonment or have breaking builds for extended periods of time, so if you see that, feel free to change its listing, or please let us know. We also realize that sometimes projects are just going through transitions or are more experimental in nature. These can still be cool, but we can indicate them as transitory or experimental.
+
+Removal changes will not be applied until they have been pending for a minimum of 1 week (7 days). This grace window benefits projects that may be going through a temporary transition, but are otherwise worthy of being on the list.
+
+Thanks, everyone!
+
+## How decisions are made
+
+The official group of maintainers has the final decision on what PRs are accepted. Discussions are made openly in issues. Decisions are made by consensus.
+
+## How to become a contributor
+
+awesome-go is an open source project (created and maintained by the community), we are always open to new people to help us review the contributions (pull requests), **you don't need permission** or _name on the maintainers list_ to review a contribution and mark it as **LGTM**.
+
+> Before you do anything, please read [this topic](https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md#quality-standards) very carefully.
+
+Now that you've read it, let's go!
+
+Go into the pull requests (PR) and look at the following aspects:
+
+- **shared links in the body of the PR:** they need to be valid and follow the quality specified above
+- **check that the link added to `README.md`** is the same as the link to the repository mentioned in the body of the PR.
+- **is it in the correct category?**
+
+If everything is OK, mark the PR as approved, [read this documentation](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request#starting-a-review) on how to do it.
+
+**Welcome to awesome-go!**
+
+## How to become an ~~"official maintainer"~~
+
+We don't give this name to people who are allowed to accept the PR.
+
+If you are a person who is constantly active in reviewing PR and contributing to the project, you will be invited by a maintainer.
+
+> **remember:** if you stop contributing with awesome-go for a long time, you will automatically be removed from the list of maintainers.
+
+
+
+--- File: tmpl/robots.txt ---
+User-Agent: *
+Allow: /
+
+Sitemap: https://awesome-go.com/sitemap.xml
+
+
+
+--- File: maturity_test.go ---
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/PuerkitoBio/goquery"
+)
+
+var (
+	githubApiAuthorizationToken = os.Getenv("GITHUB_API_TOKEN")
+	minimumMaturityDate         = time.Now().AddDate(0, -5, 0)
+)
+
+func TestMaturity(t *testing.T) {
+	doc := goqueryFromReadme(t)
+	doc.Find("body li > a:first-child").Each(func(_ int, s *goquery.Selection) {
+		t.Run(s.Text(), func(t *testing.T) {
+			href, ok := s.Attr("href")
+			if !ok {
+				t.Error("expected to have href")
+			}
+
+			matches := reGithubRepo.FindStringSubmatch(href)
+			if matches == nil {
+				return
+			}
+
+			if len(matches) != 3 {
+				t.Fatalf("failed to extract repo and user from: %s, got [%v]", href, strings.Join(matches, ", "))
+			}
+
+			if err := checkRepositoryMaturity(matches[1], matches[2]); err != nil {
+				t.Fatal(err)
+			}
+		})
+	})
+}
+
+func checkRepositoryMaturity(user, repo string) error {
+	until := minimumMaturityDate.Format(time.RFC3339)
+	url := fmt.Sprintf("https://api.github.com/repos/%s/%s/commits?per_page=1&until=%s", user, repo, until)
+	request, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return fmt.Errorf("failed to create request for `%s`, %v", url, err)
+	}
+
+	request.Header.Set("Accept", "application/vnd.github+json")
+	request.Header.Set("X-GitHub-Api-Version", "2022-11-28")
+	request.Header.Set("User-Agent", "avelino")
+	request.Header.Set("Authorization", "Bearer "+githubApiAuthorizationToken)
+
+	http.DefaultClient.Timeout = time.Minute
+	httpRes, err := http.DefaultClient.Do(request)
+	if err != nil {
+		return fmt.Errorf("failed to fetch commits for [%s/%s], %v", user, repo, err)
+	}
+	defer httpRes.Body.Close()
+
+	var commits []any
+	err = json.NewDecoder(httpRes.Body).Decode(&commits)
+	if err != nil {
+		return fmt.Errorf("failed to decode response for [%s/%s], %v", user, repo, err)
+	}
+
+	if len(commits) == 0 {
+		minimumDate := minimumMaturityDate.Format(time.DateOnly)
+		return fmt.Errorf("the project [%s/%s] doesn't have any commits before %s, this is a maturity violation", user, repo, minimumDate)
+	}
+
+	return nil
+}
+
+
+
+--- File: CODE_OF_CONDUCT.md ---
+# Code of Conduct
+
+## 1. Purpose
+
+A primary goal of Awesome Go is to be inclusive to the largest number of contributors, with the most varied and diverse backgrounds possible. As such, we are committed to providing a friendly, safe and welcoming environment for all, regardless of gender, sexual orientation, ability, ethnicity, socioeconomic status, and religion (or lack thereof).
+
+This code of conduct outlines our expectations for all those who participate in our community, as well as the consequences for unacceptable behavior.
+
+We invite all those who participate in Awesome Go to help us create safe and positive experiences for everyone.
+
+## 2. Open Source Citizenship
+
+A supplemental goal of this Code of Conduct is to increase open source citizenship by encouraging participants to recognize and strengthen the relationships between our actions and their effects on our community.
+
+Communities mirror the societies in which they exist, and positive action is essential to counteract the many forms of inequality and abuses of power that exist in society.
+
+If you see someone who is making an extra effort to ensure our community is welcoming, friendly, and encourages all participants to contribute to the fullest extent, we want to know.
+
+## 3. Expected Behavior
+
+The following behaviors are expected and requested of all community members:
+
+* Participate in an authentic and active way. In doing so, you contribute to the health and longevity of this community.
+* Exercise consideration and respect in your speech and actions.
+* Attempt collaboration before conflict.
+* Refrain from demeaning, discriminatory, or harassing behavior and speech.
+* Be mindful of your surroundings and of your fellow participants. Alert community leaders if you notice a dangerous situation, someone distressed, or violations of this Code of Conduct, even if they seem inconsequential.
+* Remember that community event venues may be shared with members of the public; please be respectful to all patrons of these locations.
+
+## 4. Unacceptable Behavior
+
+The following behaviors are considered harassment and are unacceptable within our community:
+
+* Violence, threats of violence or violent language directed against another person.
+* Sexist, racist, homophobic, transphobic, ableist or otherwise discriminatory jokes and language.
+* Posting or displaying sexually explicit or violent material.
+* Posting or threatening to post other people’s personally identifying information ("doxing").
+* Personal insults, particularly those related to gender, sexual orientation, race, religion, or disability.
+* Inappropriate photography or recording.
+* Inappropriate physical contact. You should have someone’s consent before touching them.
+* Unwelcome sexual attention. This includes, sexualized comments or jokes; inappropriate touching, groping, and unwelcomed sexual advances.
+* Deliberate intimidation, stalking or following (online or in person).
+* Advocating for, or encouraging, any of the above behavior.
+* Sustained disruption of community events, including talks and presentations.
+
+## 5. Consequences of Unacceptable Behavior
+
+Unacceptable behavior from any community member, including sponsors and those with decision-making authority, will not be tolerated.
+
+Anyone asked to stop unacceptable behavior is expected to comply immediately.
+
+If a community member engages in unacceptable behavior, the community organizers may take any action they deem appropriate, up to and including a temporary ban or permanent expulsion from the community unexpected (and without refund in the case of a paid event).
+
+## 6. Reporting Guidelines
+
+If you are subject to or witness unacceptable behavior, or have any other concerns, please notify a community organizer as soon as possible.
+
+[Reporting Guidelines](https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md#contribution-guidelines)
+
+Additionally, community organizers are available to help community members engage with local law enforcement or to otherwise help those experiencing unacceptable behavior feel safe. In the context of in-person events, organizers will also provide escorts as desired by the person experiencing distress.
+
+## 7. Addressing Grievances
+
+If you feel you have been falsely or unfairly accused of violating this Code of Conduct, you should notify Avelino with a concise description of your grievance. Your grievance will be handled in accordance with our existing governing policies.
+
+[Policy](https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md)
+
+## 8. Scope
+
+We expect all community participants (contributors, paid or otherwise; sponsors; and other guests) to abide by this Code of Conduct in all community venues–online and in-person–as well as in all one-on-one communications pertaining to community business.
+
+This code of conduct and its related procedures also applies to unacceptable behavior occurring outside the scope of community activities when such behavior has the potential to adversely affect the safety and well-being of community members.
+
+## 9. Contact info
+
+avelinorun AT gmail DOT com
+
+## 10. License and attribution
+
+This Code of Conduct is distributed under a [Creative Commons Attribution-ShareAlike license](http://creativecommons.org/licenses/by-sa/3.0/).
+
+Portions of text derived from the [Django Code of Conduct](https://www.djangoproject.com/conduct/) and the [Geek Feminism Anti-Harassment Policy](http://geekfeminism.wikia.com/wiki/Conference_anti-harassment/Policy).
+
+Retrieved on November 22, 2016
+
+
+
+--- File: tmpl/index.tmpl.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+
+    <title>Awesome Go - A curated list of awesome Go frameworks, libraries and software</title>
+    <meta name="description" content="A curated list of awesome Go frameworks, libraries and software. Community-driven, regularly updated.">
+    <meta name="keywords" content="golang, go, awesome, awesome-go, go framework, golang framework, go library, go packages">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Awesome Go - Curated list of Go frameworks, libraries and software">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://awesome-go.com/">
+    <meta property="og:image" content="https://awesome-go.com/assets/logo.png">
+    <meta property="og:description" content="A curated list of awesome Go frameworks, libraries and software. Community-driven, regularly updated.">
+    <meta property="og:site_name" content="Awesome Go">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Awesome Go - Curated Go frameworks, libraries and software">
+    <meta name="twitter:description" content="A curated list of awesome Go frameworks, libraries and software.">
+    <meta name="twitter:image" content="https://awesome-go.com/assets/logo.png">
+
+    <link rel="canonical" href="https://awesome-go.com/">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/assets/awesome-go.css">
+
+    <!-- Icons -->
+    <link rel="icon" href="/assets/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/manifest.json">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Awesome Go",
+        "url": "https://awesome-go.com/",
+        "description": "A curated list of awesome Go frameworks, libraries and software",
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Go",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesome-go.com/assets/logo.png"
+            }
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <header class="site-header" role="banner">
+        <div class="header-inner">
+            <a href="/" class="header-brand" aria-label="Awesome Go home">
+                <img src="/assets/logo.png" alt="" width="30" height="30">
+                Awesome Go
+            </a>
+            <nav class="header-nav" role="navigation" aria-label="Main navigation">
+                <a href="#contents">Categories</a>
+                <a href="https://github.com/avelino/awesome-go" rel="noopener" class="github-link">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div id="content">
+            {{.Body}}
+        </div>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://github.com/avelino/awesome-go" rel="noopener">GitHub</a>
+                <a href="https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+                <a href="https://awesome-go.com/sitemap.xml">Sitemap</a>
+            </div>
+            <p class="footer-credit">Maintained by the <a href="https://github.com/avelino/awesome-go/graphs/contributors" rel="noopener">awesome-go community</a></p>
+        </div>
+    </footer>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DXZMLYYVYM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-DXZMLYYVYM');
+    </script>
+</body>
+</html>
+
+
+
+--- File: pkg/slug/generator.go ---
+package slug
+
+import (
+	"strings"
+
+	"github.com/avelino/slugify"
+)
+
+// Generate slugs similar to GitHub's slugs on markdown parsing
+func Generate(text string) string {
+	// FIXME: this is should be like regexp.Replace(`[^-a-zA-Z\d]+`, ``)
+	s := strings.ReplaceAll(text, "/", "")
+	return slugify.Slugify(strings.TrimSpace(s))
+}
+
+
+
+--- File: tmpl/sitemap.tmpl.xml ---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+
+  <url>
+    <loc>https://awesome-go.com/</loc>
+    <lastmod>{{now}}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  {{range .Categories}}
+  <url>
+    <loc>https://awesome-go.com/{{xml .Slug}}/</loc>
+    <lastmod>{{now}}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  {{end}}
+  {{range .Projects}}
+  <url>
+    <loc>https://awesome-go.com/{{xml .CategorySlug}}/{{xml .Slug}}/</loc>
+    <lastmod>{{now}}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  {{end}}
+</urlset>
+
+
+
+--- File: tmpl/project.tmpl.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+
+    <title>{{.Title}} - {{.CategoryTitle}} - Awesome Go</title>
+    <meta name="description" content="{{.Description}} - Curated Go library in {{.CategoryTitle}}.">
+    <meta name="keywords" content="{{.Title}}, {{.CategoryTitle}}, golang, go, awesome-go">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{.Title}} - Awesome Go">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesome-go.com/{{.CategorySlug}}/{{.Slug}}/">
+    <meta property="og:image" content="https://awesome-go.com/assets/logo.png">
+    <meta property="og:description" content="{{.Description}}">
+    <meta property="og:site_name" content="Awesome Go">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{.Title}} - Awesome Go">
+    <meta name="twitter:description" content="{{.Description}}">
+
+    <link rel="canonical" href="https://awesome-go.com/{{.CategorySlug}}/{{.Slug}}/">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/assets/awesome-go.css">
+
+    <!-- Icons -->
+    <link rel="icon" href="/assets/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/manifest.json">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "{{.Title}}",
+        "description": "{{.Description}}",
+        "url": "https://awesome-go.com/{{.CategorySlug}}/{{.Slug}}/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Cross-platform",
+        "programmingLanguage": "Go",
+        "codeRepository": "{{.URL}}"{{if .Meta}},
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingCount": {{.Meta.Stars}}
+        }{{end}},
+        "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://awesome-go.com/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "{{.CategoryTitle}}",
+                    "item": "https://awesome-go.com/{{.CategorySlug}}/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "name": "{{.Title}}"
+                }
+            ]
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <header class="site-header" role="banner">
+        <div class="header-inner">
+            <a href="/" class="header-brand" aria-label="Awesome Go home">
+                <img src="/assets/logo.png" alt="" width="30" height="30">
+                Awesome Go
+            </a>
+            <nav class="header-nav" role="navigation" aria-label="Main navigation">
+                <a href="/#contents">Categories</a>
+                <a href="https://github.com/avelino/awesome-go" rel="noopener" class="github-link">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="project-hero">
+        <div class="project-hero-inner">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="/">Home</a>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <a href="/{{.CategorySlug}}/">{{.CategoryTitle}}</a>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span aria-current="page">{{.Title}}</span>
+            </nav>
+
+            <div class="project-header">
+                <h1>{{.Title}}</h1>
+                <p>{{.Description}}</p>
+                <a href="{{.URL}}" rel="nofollow noopener" target="_blank" class="repo-link">
+                    View Repository
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div id="content">
+            {{if .Meta}}
+            <div class="project-meta">
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.Stars}}</span>
+                    <span class="meta-label">Stars</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.Forks}}</span>
+                    <span class="meta-label">Forks</span>
+                </div>
+                {{if .Meta.License}}
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.License}}</span>
+                    <span class="meta-label">License</span>
+                </div>
+                {{end}}
+                {{if .Meta.Language}}
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.Language}}</span>
+                    <span class="meta-label">Language</span>
+                </div>
+                {{end}}
+                {{if .Meta.LastPush}}
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.LastPush}}</span>
+                    <span class="meta-label">Last Update</span>
+                </div>
+                {{end}}
+                <div class="meta-card">
+                    <span class="meta-value">{{.Meta.OpenIssues}}</span>
+                    <span class="meta-label">Open Issues</span>
+                </div>
+            </div>
+
+            {{if .Meta.Topics}}
+            <div class="project-topics">
+                {{range .Meta.Topics}}
+                <span class="topic-tag">{{.}}</span>
+                {{end}}
+            </div>
+            {{end}}
+            {{end}}
+
+            {{if .Related}}
+            <section class="related-projects">
+                <h2>Related in {{.CategoryTitle}}</h2>
+                <ul class="category-list">
+                    {{range .Related}}
+                    <li>
+                        {{if .ProjectSlug}}
+                        <a href="/{{$.CategorySlug}}/{{.ProjectSlug}}/">{{.Description}}</a>
+                        {{else}}
+                        <a href="{{.URL}}" rel="noopener nofollow">{{.Description}}</a>
+                        {{end}}
+                    </li>
+                    {{end}}
+                </ul>
+            </section>
+            {{end}}
+
+            <a href="/{{.CategorySlug}}/" class="back-link">&larr; All {{.CategoryTitle}}</a>
+        </div>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://github.com/avelino/awesome-go" rel="noopener">GitHub</a>
+                <a href="https://github.com/avelino/awesome-go/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+                <a href="https://awesome-go.com/sitemap.xml">Sitemap</a>
+            </div>
+            <p class="footer-credit">Maintained by the <a href="https://github.com/avelino/awesome-go/graphs/contributors" rel="noopener">awesome-go community</a></p>
+        </div>
+    </footer>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DXZMLYYVYM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-DXZMLYYVYM');
+    </script>
+</body>
+</html>
+
+
+

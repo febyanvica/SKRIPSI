@@ -1,0 +1,1022 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: docker-compose.yml ---
+volumes:
+  simple:
+  packages:
+  packages-archive:
+  sponsorlogos:
+  caches:
+  redis_data:
+  rstuf-metadata:
+  pgdata:
+  cachedata:
+  node_modules:
+  mailpit_data:
+
+services:
+  traefik:
+    image: traefik:v3.7
+    command:
+      - "--api.insecure=true"  # enables dashboard on 8080 with no routing rules
+      - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
+      - "--entrypoints.web.address=:80"  # web application, addressable at http://localhost/
+      - "--entrypoints.camo.address=:9000"  # camo image proxy, addressable at http://localhost:9000/
+      - "--entrypoints.files.address=:9001"  # file server, addressable at http://localhost:9001/
+      # TODO: Is this too noisy, duplicating the web logs?
+      # - "--accesslog=true"
+      # - "--accesslog.format=json"
+    ports:
+      - "${WEB_PORT:-80}:80"
+      - "${TRAEFIK_DASHBOARD_PORT:-8080}:8080"
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      web:
+        condition: service_started  # no healthcheck yet
+
+  db:
+    image: postgres:17.11
+    ports:
+      # 5432 may already in use by another PostgreSQL on host
+      - "5433:5432"
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust  # never do this in production!
+      POSTGRES_INITDB_ARGS: '--no-sync --set fsync=off --set full_page_writes=off'
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
+      interval: 1s
+      start_period: 10s
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./dev/db/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d:z
+      - ./dev/example.sql.xz:/example.sql.xz:z
+      - ./dev/db/post-migrations.sql:/post-migrations.sql:z
+      - ./bin/wait-for-db:/usr/local/bin/wait-for-db:z
+
+  stripe:
+    image: stripe/stripe-mock:v0.162.0
+    ports:
+      - "12111:12111"
+
+  cache:
+    image: redis:7.0
+    volumes:
+      - cachedata:/data
+
+  opensearch:
+    build:
+      context: ./dev/compose/opensearch
+    init: true
+    healthcheck:
+        test: ["CMD-SHELL", "curl -u admin:$$OPENSEARCH_INITIAL_ADMIN_PASSWORD --silent --fail http://localhost:9200/_cluster/health || exit 1"]
+        interval: 1s
+        start_period: 10s
+    environment:
+      - discovery.type=single-node
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=gqYeDIzbEwTTYmB7
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI=true
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  camo:
+    image: pypa/warehouse-camo:2.0.0
+    command: "/bin/go-camo --listen=0.0.0.0:9000 --header 'Access-Control-Allow-Origin: *'"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.camo.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.camo.entrypoints=camo"
+      - "traefik.http.services.camo.loadbalancer.server.port=9000"
+    environment:
+      GOCAMO_HMAC: "insecurecamokey"
+      GOCAMO_MAXSIZE: 10000
+      GOCAMO_MAXSIZEREDIRECT: "https://warehouse-camo.ingress.cmh1.psfhosted.org/d1e139dd79d95783a48690c79813071314e45a69/68747470733a2f2f73746f726167652e676f6f676c65617069732e636f6d2f707970692d6173736574732f696d6167652d746f6f2d6c617267652d31306d622e706e67"
+
+  base:
+    build:
+      context: .
+      args:
+        DEVEL: "yes"
+        IPYTHON: "no"
+    image: warehouse:docker-compose
+    environment:
+      # Runs as `nobody`, override the home directory
+      - XDG_CACHE_HOME=/opt/warehouse/src/.cache
+      - PIP_CACHE_DIR=/opt/warehouse/src/.cache/pip
+      - PIP_TOOLS_CACHE_DIR=/opt/warehouse/src/.cache/pip-tools
+    volumes: &base_volumes
+      # The :z option fixes permission issues with SELinux by setting a
+      # permissive security context.
+      - .:/opt/warehouse/src:z
+      - packages:/var/opt/warehouse/packages
+      - packages-archive:/var/opt/warehouse/packages-archive
+      - sponsorlogos:/var/opt/warehouse/sponsorlogos
+      - simple:/var/opt/warehouse/simple
+      - node_modules:/opt/warehouse/src/node_modules
+      - caches:/opt/warehouse/src/.cache
+
+  web:
+    image: warehouse:docker-compose
+    command: gunicorn --forwarder-headers= --reload --reload-extra-file=warehouse/api/openapi.yaml --threads 4 -b 0.0.0.0:8000 --access-logfile - --error-logfile - --logger-class warehouse.logging.GunicornLogger warehouse.wsgi:application
+    env_file: dev/environment
+    pull_policy: never
+    volumes: *base_volumes
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.web.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.web.priority=1"
+      - "traefik.http.routers.web.entrypoints=web"
+      - "traefik.http.services.web.loadbalancer.server.port=8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      opensearch:
+        condition: service_started
+      cache:
+        condition: service_started
+      stripe:
+        condition: service_started
+
+  tests:
+    image: warehouse:docker-compose
+    pull_policy: never
+    environment:
+      ENCODING: "C"
+    volumes: *base_volumes
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+      stripe:
+        condition: service_started
+
+  files:
+    image: warehouse:docker-compose
+    pull_policy: never
+    working_dir: /var/opt/warehouse
+    command: python -m http.server 9001
+    stop_signal: SIGINT
+    volumes:
+      - packages:/var/opt/warehouse/packages
+      - packages-archive:/var/opt/warehouse/packages-archive
+      - sponsorlogos:/var/opt/warehouse/sponsorlogos
+      - simple:/var/opt/warehouse/simple
+      - rstuf-metadata:/var/opt/warehouse/tuf-metadata
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.files.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.files.entrypoints=files"
+      - "traefik.http.services.files.loadbalancer.server.port=9001"
+
+  worker:
+    image: warehouse:docker-compose
+    pull_policy: never
+    command: hupper --shutdown-interval 10 --reload-interval 10 -m celery -A warehouse worker --concurrency=1 --beat --scheduler redbeat.RedBeatScheduler -l info
+    volumes:
+      - .:/opt/warehouse/src:z
+      - packages:/var/opt/warehouse/packages
+      - packages-archive:/var/opt/warehouse/packages-archive
+      - node_modules:/opt/warehouse/src/node_modules
+      - caches:/opt/warehouse/src/.cache
+    env_file: dev/environment
+    environment:
+      C_FORCE_ROOT: "1"
+      FILES_BACKEND: "warehouse.packaging.services.LocalFileStorage path=/var/opt/warehouse/packages/ url=http://files:9001/packages/{path}"
+      ARCHIVE_FILES_BACKEND: "warehouse.packaging.services.LocalArchiveFileStorage path=/var/opt/warehouse/packages-archive/ url=http://files:9001/packages-archive/{path}"
+      SIMPLE_BACKEND: "warehouse.packaging.services.LocalSimpleStorage path=/var/opt/warehouse/simple/ url=http://files:9001/simple/{path}"
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+
+  rstuf-api:
+    image: ghcr.io/repository-service-tuf/repository-service-tuf-api:v0.12.0b1
+    ports:
+      - 8001:80
+    stop_signal: SIGKILL
+    environment:
+      - RSTUF_BROKER_SERVER=redis://cache/1
+      - RSTUF_REDIS_SERVER=redis://cache
+      - RSTUF_REDIS_SERVER_DB_RESULT=1
+      - RSTUF_REDIS_SERVER_DB_REPO_SETTINGS=2
+    depends_on:
+      cache:
+        condition: service_started
+
+  rstuf-worker:
+    image: ghcr.io/repository-service-tuf/repository-service-tuf-worker:v0.14.0b1
+    volumes:
+      - rstuf-metadata:/var/opt/repository-service-tuf/storage
+      - ./dev/rstuf/keys/online:/keyvault
+    stop_signal: SIGKILL
+    environment:
+      - RSTUF_STORAGE_BACKEND=LocalStorage
+      - RSTUF_ONLINE_KEY_DIR=/keyvault
+      - RSTUF_LOCAL_STORAGE_BACKEND_PATH=/var/opt/repository-service-tuf/storage
+      - RSTUF_BROKER_SERVER=redis://cache/1
+      - RSTUF_REDIS_SERVER=redis://cache
+      - RSTUF_REDIS_SERVER_DB_RESULT=1
+      - RSTUF_REDIS_SERVER_DB_REPO_SETTINGS=2
+      - RSTUF_SQL_SERVER=postgresql://postgres@db:5432/rstuf
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+
+  static:
+    build:
+      context: .
+      target: static-deps
+    image: warehouse:docker-compose-static
+    ports:
+      - "35729:35729" # LiveReload
+    environment:
+      NODE_ENV: "development"
+    command: ["npm", "run", "watch"]
+    stop_signal: SIGKILL
+    volumes:
+      - .:/opt/warehouse/src:z
+      - node_modules:/opt/warehouse/src/node_modules
+      - caches:/opt/warehouse/src/.cache
+
+  mailpit:
+    image: axllent/mailpit:v1.30.4
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "1080:8025"
+      - "1025:1025"
+    volumes:
+      - mailpit_data:/data
+
+  notdatadog:
+    image: warehouse:docker-compose
+    pull_policy: never
+    command: python /opt/warehouse/dev/notdatadog.py 0.0.0.0:8125
+    stop_signal: SIGINT
+    environment:
+      METRICS_OUTPUT: "false"
+    ports:
+      - "8125:8125/udp"
+    volumes:
+      - ./dev/notdatadog.py:/opt/warehouse/dev/notdatadog.py
+
+  notgithub:
+    image: ewjoachim/notgithub-token-scanning
+    environment:
+      NOTGITHUB_DEFAULT_URL: "http://web:8000/_/github/disclose-token"
+    ports:
+      - "8964:8000"
+
+  dev-docs:
+    build:
+      context: .
+      target: docs
+    image: warehouse:docker-compose-docs
+    command: zensical serve -a 0.0.0.0:10002 -f docs/mkdocs-dev-docs.yml
+    stop_signal: SIGINT
+    volumes:
+      - ./bin:/opt/warehouse/src/bin:z
+      - ./docs/mkdocs-dev-docs.yml:/opt/warehouse/src/docs/mkdocs-dev-docs.yml:z
+      - ./docs:/opt/warehouse/src/docs:z
+    ports:
+      - "10002:10002"
+
+  user-docs:
+    image: warehouse:docker-compose-docs
+    pull_policy: never
+    command: zensical serve -a 0.0.0.0:10000 -f docs/mkdocs-user-docs.yml
+    stop_signal: SIGINT
+    volumes:
+      - ./bin:/opt/warehouse/src/bin:z
+      - ./docs/mkdocs-user-docs.yml:/opt/warehouse/src/docs/mkdocs-user-docs.yml:z
+      - ./docs:/opt/warehouse/src/docs:z
+    ports:
+      - "10000:10000"
+
+  blog:
+    image: warehouse:docker-compose-docs
+    pull_policy: never
+    command: zensical serve -a 0.0.0.0:10001 -f docs/mkdocs-blog.yml
+    stop_signal: SIGINT
+    environment:
+      # rss reads post dates with git from inside the docs mount
+      GIT_DISCOVERY_ACROSS_FILESYSTEM: "1"
+    volumes:
+      # we mount git because rss, thanks feed nerds
+      - ./.git:/opt/warehouse/src/.git:ro
+      - ./bin:/opt/warehouse/src/bin:z
+      - ./docs:/opt/warehouse/src/docs:z
+    ports:
+      - "10001:10001"
+
+
+
+--- File: pyramid_components/pyproject.toml ---
+[project]
+name = "pyramid-components"
+description = "Reusable HTML/CSS/JS components for Pyramid + Jinja2 applications"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["jinja2", "markupsafe"]
+# Single source of truth for the version is __version__ in the package itself.
+dynamic = ["version"]
+
+[project.optional-dependencies]
+# Runtime feature extra: the framework itself needs only jinja2/markupsafe, but
+# the Pyramid integration (config.includeme) expects these in the host app.
+pyramid = ["pyramid", "pyramid_jinja2"]
+
+[dependency-groups]
+# Dev/test tooling (PEP 735), not published as an installable extra. The suite
+# only needs pytest; jinja2 and markupsafe already arrive as runtime deps.
+test = ["pytest"]
+
+[build-system]
+# >=77 for PEP 639: the `license` SPDX string and `license-files` above are
+# rejected by the pyproject validator in earlier versions.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]  # tombi: lint.rules.schema-resolution.disabled = true
+where = ["src"]
+
+[tool.setuptools.dynamic]
+# Read statically (AST literal), so no import of the package happens at build time.
+version = { attr = "pyramid_components.__version__" }
+
+[tool.setuptools.package-data]
+# Ship the PEP 561 marker so consumers (and mypy) type-check against this package.
+pyramid_components = ["py.typed"]
+
+# NOTE: Inside warehouse this package is installed editable from its src/ layout
+# (`pip install -e ./pyramid_components` in the Dockerfile), so `import
+# pyramid_components` resolves like any installed dependency and dev bind-mounts
+# still live-reload. The config above keeps it publishable as-is once extracted.
+# The package's tests live alongside src/ (in ./tests) and are not packaged.
+
+
+
+--- File: warehouse/static/js/warehouse/index.js ---
+/* SPDX-License-Identifier: Apache-2.0 */
+
+// Import stimulus
+import { Application } from "@hotwired/stimulus";
+import { definitionsFromContext } from "@hotwired/stimulus-webpack-helpers";
+import { Autocomplete } from "stimulus-autocomplete";
+
+// Import our utility functions
+import HTMLInclude from "warehouse/utils/html-include";
+import * as formUtils from "warehouse/utils/forms";
+import PositionWarning from "warehouse/utils/position-warning";
+import Statuspage from "warehouse/utils/statuspage";
+import timeAgo from "warehouse/utils/timeago";
+import searchFilterToggle from "warehouse/utils/search-filter-toggle";
+import BindModalKeys from "warehouse/utils/bind-modal-keys";
+import BindFilterKeys from "warehouse/utils/bind-filter-keys";
+import {GuardWebAuthn, AuthenticateWebAuthn, ProvisionWebAuthn} from "warehouse/utils/webauthn";
+
+// Show unsupported browser warning if necessary
+if (navigator.appVersion.includes("MSIE 10")) {
+  if (document.getElementById("unsupported-browser") === null) {
+    let warning_div = document.createElement("div");
+    warning_div.innerHTML = "<div id='unsupported-browser' class='notification-bar notification-bar--warning' role='status'><span class='notification-bar__icon'><i class='fa fa-exclamation-triangle' aria-hidden='true'></i><span class='sr-only'>Warning:</span></span><span class='notification-bar__message'>You are using an unsupported browser, please upgrade to a newer version.</span></div>";
+
+    document.getElementById("sticky-notifications").appendChild(warning_div);
+  }
+}
+
+// Human-readable timestamps for project histories
+timeAgo();
+
+// toggle search panel behavior
+if (document.querySelector(".-js-add-filter")) searchFilterToggle();
+
+// Kick off the client side HTML includes.
+HTMLInclude();
+
+// Handle the JS based automatic form submission.
+formUtils.submitTriggers();
+formUtils.registerFormValidation();
+
+Statuspage();
+
+// Close modals when escape button is pressed
+document.addEventListener("keydown", event => {
+  // Only handle the escape key press when a modal is open
+  if (document.querySelector(".modal:target") && event.keyCode === 27) {
+    for (let element of document.querySelectorAll(".modal")) {
+      application
+        .getControllerForElementAndIdentifier(element, "confirm")
+        .cancel();
+    }
+  }
+});
+
+// Position sticky bar
+setTimeout(PositionWarning, 200);
+
+let resizeTimer;
+const onResize = () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(PositionWarning, 200);
+};
+window.addEventListener("resize", onResize, false);
+
+let bindDropdowns = function () {
+  // Bind click handlers to dropdowns for keyboard users
+  let dropdowns = document.querySelectorAll(".dropdown");
+  for (let dropdown of dropdowns) {
+    let trigger = dropdown.querySelector(".dropdown__trigger");
+    let content = dropdown.querySelector(".dropdown__content");
+
+    let openDropdown = function () {
+      content.classList.add("display-block");
+      content.removeAttribute("aria-hidden");
+      trigger.setAttribute("aria-expanded", "true");
+    };
+
+    let closeDropdown = function () {
+      content.classList.remove("display-block");
+      content.setAttribute("aria-hidden", "true");
+      trigger.setAttribute("aria-expanded", "false");
+    };
+
+    if (!trigger.dataset.dropdownBound) {
+      // If the user has clicked the trigger (either with a mouse or by
+      // pressing space/enter on the keyboard) show the content
+      trigger.addEventListener("click", function () {
+        if (content.classList.contains("display-block")) {
+          closeDropdown();
+        } else {
+          openDropdown();
+        }
+      });
+
+      // Close the dropdown when a user moves away with their mouse or keyboard
+      let closeInactiveDropdown = function (event) {
+        if (dropdown.contains(event.relatedTarget)) {
+          return;
+        }
+        closeDropdown();
+      };
+
+      dropdown.addEventListener("focusout", closeInactiveDropdown, false);
+      dropdown.addEventListener("mouseout", closeInactiveDropdown, false);
+
+      // Close the dropdown if the user presses the escape key
+      document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+          closeDropdown();
+        }
+      });
+
+      // Set the 'data-dropdownBound' attribute so we don't bind multiple
+      // handlers to the same trigger after the client-side-includes load
+      trigger.dataset.dropdownBound = true;
+    }
+  }
+};
+
+// Bind the dropdowns when the page is ready
+bindDropdowns();
+
+// Get modal keypress event listeners ready
+BindModalKeys();
+
+// Get filter pane keypress event listeners ready
+BindFilterKeys();
+
+// Get WebAuthn compatibility checks ready
+GuardWebAuthn();
+
+// Get WebAuthn provisioning ready
+ProvisionWebAuthn();
+
+// Get WebAuthn authentication ready
+AuthenticateWebAuthn();
+
+const tokenSelect = document.getElementById("token_scope");
+
+if (tokenSelect !== null) {
+  tokenSelect.addEventListener("change", () => {
+    const tokenScopeWarning = document.getElementById("api-token-scope-warning");
+    if (tokenScopeWarning === null) {
+      return;
+    }
+
+    const tokenScope = tokenSelect.options[tokenSelect.selectedIndex].value;
+    tokenScopeWarning.hidden = (tokenScope !== "scope:user");
+  });
+}
+
+// Bind again when client-side includes have been loaded (for the logged-in
+// user dropdown)
+document.addEventListener("CSILoaded", bindDropdowns);
+document.addEventListener("CSILoaded", PositionWarning);
+
+const application = Application.start();
+const context = require.context("./controllers", true, /\.js$/);
+application.load(definitionsFromContext(context));
+application.register("autocomplete", Autocomplete);
+
+
+
+--- File: LICENSE ---
+                              Apache License
+                        Version 2.0, January 2004
+                     https://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1. Definitions.
+
+   "License" shall mean the terms and conditions for use, reproduction,
+   and distribution as defined by Sections 1 through 9 of this document.
+
+   "Licensor" shall mean the copyright owner or entity authorized by
+   the copyright owner that is granting the License.
+
+   "Legal Entity" shall mean the union of the acting entity and all
+   other entities that control, are controlled by, or are under common
+   control with that entity. For the purposes of this definition,
+   "control" means (i) the power, direct or indirect, to cause the
+   direction or management of such entity, whether by contract or
+   otherwise, or (ii) ownership of fifty percent (50%) or more of the
+   outstanding shares, or (iii) beneficial ownership of such entity.
+
+   "You" (or "Your") shall mean an individual or Legal Entity
+   exercising permissions granted by this License.
+
+   "Source" form shall mean the preferred form for making modifications,
+   including but not limited to software source code, documentation
+   source, and configuration files.
+
+   "Object" form shall mean any form resulting from mechanical
+   transformation or translation of a Source form, including but
+   not limited to compiled object code, generated documentation,
+   and conversions to other media types.
+
+   "Work" shall mean the work of authorship, whether in Source or
+   Object form, made available under the License, as indicated by a
+   copyright notice that is included in or attached to the work
+   (an example is provided in the Appendix below).
+
+   "Derivative Works" shall mean any work, whether in Source or Object
+   form, that is based on (or derived from) the Work and for which the
+   editorial revisions, annotations, elaborations, or other modifications
+   represent, as a whole, an original work of authorship. For the purposes
+   of this License, Derivative Works shall not include works that remain
+   separable from, or merely link (or bind by name) to the interfaces of,
+   the Work and Derivative Works thereof.
+
+   "Contribution" shall mean any work of authorship, including
+   the original version of the Work and any modifications or additions
+   to that Work or Derivative Works thereof, that is intentionally
+   submitted to Licensor for inclusion in the Work by the copyright owner
+   or by an individual or Legal Entity authorized to submit on behalf of
+   the copyright owner. For the purposes of this definition, "submitted"
+   means any form of electronic, verbal, or written communication sent
+   to the Licensor or its representatives, including but not limited to
+   communication on electronic mailing lists, source code control systems,
+   and issue tracking systems that are managed by, or on behalf of, the
+   Licensor for the purpose of discussing and improving the Work, but
+   excluding communication that is conspicuously marked or otherwise
+   designated in writing by the copyright owner as "Not a Contribution."
+
+   "Contributor" shall mean Licensor and any individual or Legal Entity
+   on behalf of whom a Contribution has been received by Licensor and
+   subsequently incorporated within the Work.
+
+2. Grant of Copyright License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   copyright license to reproduce, prepare Derivative Works of,
+   publicly display, publicly perform, sublicense, and distribute the
+   Work and such Derivative Works in Source or Object form.
+
+3. Grant of Patent License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   (except as stated in this section) patent license to make, have made,
+   use, offer to sell, sell, import, and otherwise transfer the Work,
+   where such license applies only to those patent claims licensable
+   by such Contributor that are necessarily infringed by their
+   Contribution(s) alone or by combination of their Contribution(s)
+   with the Work to which such Contribution(s) was submitted. If You
+   institute patent litigation against any entity (including a
+   cross-claim or counterclaim in a lawsuit) alleging that the Work
+   or a Contribution incorporated within the Work constitutes direct
+   or contributory patent infringement, then any patent licenses
+   granted to You under this License for that Work shall terminate
+   as of the date such litigation is filed.
+
+4. Redistribution. You may reproduce and distribute copies of the
+   Work or Derivative Works thereof in any medium, with or without
+   modifications, and in Source or Object form, provided that You
+   meet the following conditions:
+
+   (a) You must give any other recipients of the Work or
+       Derivative Works a copy of this License; and
+
+   (b) You must cause any modified files to carry prominent notices
+       stating that You changed the files; and
+
+   (c) You must retain, in the Source form of any Derivative Works
+       that You distribute, all copyright, patent, trademark, and
+       attribution notices from the Source form of the Work,
+       excluding those notices that do not pertain to any part of
+       the Derivative Works; and
+
+   (d) If the Work includes a "NOTICE" text file as part of its
+       distribution, then any Derivative Works that You distribute must
+       include a readable copy of the attribution notices contained
+       within such NOTICE file, excluding those notices that do not
+       pertain to any part of the Derivative Works, in at least one
+       of the following places: within a NOTICE text file distributed
+       as part of the Derivative Works; within the Source form or
+       documentation, if provided along with the Derivative Works; or,
+       within a display generated by the Derivative Works, if and
+       wherever such third-party notices normally appear. The contents
+       of the NOTICE file are for informational purposes only and
+       do not modify the License. You may add Your own attribution
+       notices within Derivative Works that You distribute, alongside
+       or as an addendum to the NOTICE text from the Work, provided
+       that such additional attribution notices cannot be construed
+       as modifying the License.
+
+   You may add Your own copyright statement to Your modifications and
+   may provide additional or different license terms and conditions
+   for use, reproduction, or distribution of Your modifications, or
+   for any such Derivative Works as a whole, provided Your use,
+   reproduction, and distribution of the Work otherwise complies with
+   the conditions stated in this License.
+
+5. Submission of Contributions. Unless You explicitly state otherwise,
+   any Contribution intentionally submitted for inclusion in the Work
+   by You to the Licensor shall be under the terms and conditions of
+   this License, without any additional terms or conditions.
+   Notwithstanding the above, nothing herein shall supersede or modify
+   the terms of any separate license agreement you may have executed
+   with Licensor regarding such Contributions.
+
+6. Trademarks. This License does not grant permission to use the trade
+   names, trademarks, service marks, or product names of the Licensor,
+   except as required for reasonable and customary use in describing the
+   origin of the Work and reproducing the content of the NOTICE file.
+
+7. Disclaimer of Warranty. Unless required by applicable law or
+   agreed to in writing, Licensor provides the Work (and each
+   Contributor provides its Contributions) on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+   implied, including, without limitation, any warranties or conditions
+   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+   PARTICULAR PURPOSE. You are solely responsible for determining the
+   appropriateness of using or redistributing the Work and assume any
+   risks associated with Your exercise of permissions under this License.
+
+8. Limitation of Liability. In no event and under no legal theory,
+   whether in tort (including negligence), contract, or otherwise,
+   unless required by applicable law (such as deliberate and grossly
+   negligent acts) or agreed to in writing, shall any Contributor be
+   liable to You for damages, including any direct, indirect, special,
+   incidental, or consequential damages of any character arising as a
+   result of this License or out of the use or inability to use the
+   Work (including but not limited to damages for loss of goodwill,
+   work stoppage, computer failure or malfunction, or any and all
+   other commercial damages or losses), even if such Contributor
+   has been advised of the possibility of such damages.
+
+9. Accepting Warranty or Additional Liability. While redistributing
+   the Work or Derivative Works thereof, You may choose to offer,
+   and charge a fee for, acceptance of support, warranty, indemnity,
+   or other liability obligations and/or rights consistent with this
+   License. However, in accepting such obligations, You may act only
+   on Your own behalf and on Your sole responsibility, not on behalf
+   of any other Contributor, and only if You agree to indemnify,
+   defend, and hold each Contributor harmless for any liability
+   incurred by, or claims asserted against, such Contributor by reason
+   of your accepting any such warranty or additional liability.
+
+
+
+--- File: Makefile ---
+DB := example
+IPYTHON := no
+
+# set environment variable WAREHOUSE_IPYTHON_SHELL=1 if IPython
+# needed in development environment
+ifeq ($(WAREHOUSE_IPYTHON_SHELL), 1)
+    IPYTHON = yes
+endif
+
+# Optimization: if the user explicitly passes tests via `T`, disable coverage
+# unless COVERAGE is set, and disable xdist (since the overhead of spawning
+# workers is typically higher than running a small handful of specific tests).
+# Only disable xdist when the user doesn't set any explicit `TESTARGS` to avoid
+# confusion.
+ifneq ($(T),)
+		COVERAGE ?= no
+		ifeq ($(TESTARGS),)
+				TESTARGS = -n 0
+		endif
+endif
+COVERAGE ?= yes
+
+# Set COVERAGE_HTML=yes to write an HTML report to htmlcov/ with per-test
+# contexts. Recording contexts forces the slower ctrace core instead of
+# sys.monitoring.
+COVERAGE_HTML ?= no
+
+.DEFAULT_GOAL := help
+
+.PHONY: help
+help: ## Show available commands
+	@awk 'BEGIN {FS = ":.*##"; printf "Warehouse development commands\n\nUsage:\n  make \033[36m<target>\033[0m\n"} \
+		/^[a-zA-Z0-9_.-]+:.*##/ {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2} \
+		/^##@/ {printf "\n\033[1m%s\033[0m\n", substr($$0, 5)}' $(MAKEFILE_LIST)
+
+.state/docker-build-base: Dockerfile package.json package-lock.json requirements/main.txt requirements/deploy.txt requirements/lint.txt requirements/tests.txt requirements/dev.txt
+	# Build our base container for this project.
+	docker compose build --build-arg IPYTHON=$(IPYTHON) --force-rm base
+
+	# Mark the state so we don't rebuild this needlessly.
+	mkdir -p .state
+	touch .state/docker-build-base
+
+.state/docker-build-static: Dockerfile package.json package-lock.json babel.config.js
+	# Build our static container for this project.
+	docker compose build --force-rm static
+
+	# Mark the state so we don't rebuild this needlessly.
+	mkdir -p .state
+	touch .state/docker-build-static
+
+.state/docker-build-docs: Dockerfile requirements/docs-dev.txt requirements/docs-blog.txt requirements/docs-user.txt
+	# Build the worker container for this project
+	docker compose build --build-arg  USER_ID=$(shell id -u)  --build-arg GROUP_ID=$(shell id -g) --force-rm dev-docs
+
+	# Mark the state so we don't rebuild this needlessly.
+	mkdir -p .state
+	touch .state/docker-build-docs
+
+.state/docker-build: .state/docker-build-base .state/docker-build-static .state/docker-build-docs
+	# Build the worker container for this project
+	docker compose build --force-rm worker
+
+	# Mark the state so we don't rebuild this needlessly.
+	mkdir -p .state
+	touch .state/docker-build
+
+##@ Build & Serve
+
+build: ## Build all development containers
+	@$(MAKE) .state/docker-build
+
+	docker system prune -f --filter "label=com.docker.compose.project=warehouse"
+
+serve: .state/docker-build ## Start Warehouse and its dependencies
+	$(MAKE) .state/db-populated
+	$(MAKE) .state/search-indexed
+	docker compose up --remove-orphans
+
+debug: .state/docker-build-base ## Start the web service in debug mode
+	docker compose run --rm --service-ports web
+
+shell: .state/docker-build-base ## Open a Warehouse Python shell
+	docker compose run --rm web python -m warehouse shell
+
+totp: .state/docker-build-base ## Generate a dev TOTP code
+	@docker compose run --rm base bin/devtotp
+
+##@ Testing & Quality
+
+tests: .state/docker-build-base ## Run Python tests; use T=path/to/test.py
+	docker compose run --rm --env COVERAGE=$(COVERAGE) --env COVERAGE_HTML=$(COVERAGE_HTML) tests bin/tests --postgresql-host db $(T) $(TESTARGS)
+
+static_lint: .state/docker-build-static ## Run static asset linters
+	docker compose run --rm static bin/static_lint
+
+static_tests: .state/docker-build-static ## Run static asset tests
+	docker compose run --rm static bin/static_tests $(T) $(TESTARGS)
+
+static_pipeline: .state/docker-build-static ## Build the static asset pipeline
+	docker compose run --rm static bin/static_pipeline $(T) $(TESTARGS)
+
+reformat: .state/docker-build-base ## Reformat source files
+	docker compose run --rm base bin/reformat
+
+lint: .state/docker-build-base .state/docker-build-static ## Run Python and static linters
+	docker compose run --rm base bin/lint
+	docker compose run --rm static bin/static_lint
+
+##@ Documentation
+
+dev-docs: .state/docker-build-docs ## Build developer documentation
+	docker compose run --rm dev-docs bin/dev-docs
+
+dev-docs-serve: .state/docker-build-docs ## Serve developer documentation
+	docker compose up dev-docs
+
+user-docs: .state/docker-build-docs ## Build user documentation
+	docker compose run --rm user-docs bin/user-docs
+
+user-docs-serve: .state/docker-build-docs ## Serve user documentation
+	docker compose up user-docs
+
+blog: .state/docker-build-docs ## Build the blog
+	docker compose run --rm blog zensical build -f docs/mkdocs-blog.yml
+
+blog-serve: .state/docker-build-docs ## Serve the blog
+	docker compose up blog
+
+##@ Dependencies & Maintenance
+
+licenses: .state/docker-build-base ## Check dependency licenses
+	docker compose run --rm base bin/licenses
+
+deps: .state/docker-build-base ## Check for outdated dependencies
+	docker compose run --rm base bin/deps
+
+deps_upgrade_all: .state/docker-build-base ## Upgrade all dependencies
+	docker compose run --rm base bin/deps-upgrade -a
+
+deps_upgrade_project: .state/docker-build-base ## Upgrade dependencies for one project; use P=name
+	docker compose run --rm base bin/deps-upgrade -p $(P)
+
+translations: .state/docker-build-base ## Extract translatable strings to .state/messages.pot
+	docker compose run --rm base bin/translations
+
+patch: .state/docker-build-base ## Apply local patches
+	docker compose run --rm base bin/patch
+
+requirements/%.txt: requirements/%.in
+	docker compose run --rm base pip-compile --generate-hashes --output-file=$@ $<
+
+##@ Database
+
+resetdb: .state/docker-build-base ## Reset and repopulate the database
+	docker compose pause web worker
+	docker compose up -d db
+	docker compose exec --user postgres db /docker-entrypoint-initdb.d/init-dbs.sh
+	rm -f .state/db-populated .state/db-migrated
+	$(MAKE) initdb
+	docker compose unpause web worker
+
+.state/search-indexed: .state/db-populated
+	$(MAKE) reindex
+	mkdir -p .state && touch .state/search-indexed
+
+.state/db-populated: .state/db-migrated
+	docker compose run --rm web python -m warehouse sponsors populate-db
+	docker compose run --rm web python -m warehouse classifiers sync
+	docker compose exec --user postgres db psql -U postgres warehouse -f /post-migrations.sql
+	mkdir -p .state && touch .state/db-populated
+
+.state/db-migrated: .state/docker-build-base
+	docker compose up -d db
+	docker compose exec db /usr/local/bin/wait-for-db
+	$(MAKE) runmigrations
+	mkdir -p .state && touch .state/db-migrated
+
+initdb: .state/docker-build-base .state/db-populated ## Initialize and populate the database
+	$(MAKE) reindex
+
+inittuf: .state/db-migrated ## Bootstrap the TUF repository
+	docker compose up -d rstuf-api
+	docker compose up -d rstuf-worker
+	docker compose run --rm web python -m warehouse tuf bootstrap dev/rstuf/bootstrap.json --api-server http://rstuf-api
+
+runmigrations: .state/docker-build-base ## Run database migrations
+	docker compose run --rm web python -m warehouse db upgrade head
+
+checkdb: .state/docker-build-base ## Check database consistency
+	docker compose run --rm web bin/db-check
+
+reindex: .state/docker-build-base ## Rebuild the search index
+	docker compose run --rm web python -m warehouse search reindex
+
+dbshell: .state/docker-build-base ## Open a PostgreSQL shell
+	docker compose run --rm web psql -h db -d warehouse -U postgres
+
+##@ Cleanup
+
+clean: ## Remove generated project files
+	rm -rf dev/*.sql
+	rm -rf docs/blog-site/ docs/dev-site/ docs/user-site/ docs/.cache/
+	rm -rf warehouse/static/dist/ warehouse/admin/static/dist/
+
+purge: stop clean ## Remove generated files, containers, and volumes
+	rm -rf .state .coverage* .cache
+	docker compose down -v --remove-orphans
+	docker compose rm --force
+
+stop: ## Stop development containers
+	docker compose stop
+
+# ============================================================================
+# CodeQL static analysis (runs on host, not in Docker)
+# ============================================================================
+# First-time run:
+#   make codeql                       # install packs, build DB, analyze everything
+#
+# Other useful targets:
+#   make codeql-analyze-python        # analyze one language against existing DB
+#   make codeql-db                    # (re)build just the database
+#   make codeql-rebuild               # force DB rebuild (packs/CLI sentinels kept)
+#   make codeql-test                  # run custom query unit tests
+#   make codeql-clean                 # remove DB, results, and sentinels
+#
+# The DB is automatically rebuilt when any tracked source file under
+# warehouse/ changes (detected at make-invocation time via `find`).
+#
+# Override CODEQL_LANGS to scope to a subset (requires codeql-clean first if
+# the existing DB was built with a different set):
+#   make codeql CODEQL_LANGS=python
+#
+# Artifacts land under dev/codeql/ (gitignored):
+#   dev/codeql/db/        database cluster
+#   dev/codeql/results/   <language>.sarif per analyzed language
+
+CODEQL_LANGS ?= python javascript
+
+_codeql_db        := dev/codeql/db
+_codeql_results   := dev/codeql/results
+
+_codeql_pack_python      = .github/codeql/custom-queries/python
+_codeql_custom_python    = .github/codeql/custom-queries/python/warehouse-suite.qls
+_codeql_sources          := $(shell git ls-files 'warehouse/*.py' 'warehouse/*.js' ':!warehouse/migrations/*' 2>/dev/null)
+
+.state/codeql-cli:
+	@command -v codeql >/dev/null 2>&1 || { \
+		echo "error: 'codeql' not found on PATH."; \
+		echo "       macOS:   brew install --cask codeql"; \
+		echo "       other:   https://github.com/github/codeql-cli-binaries/releases"; \
+		exit 1; \
+	}
+	@mkdir -p .state && touch .state/codeql-cli
+
+.state/codeql-packs: .state/codeql-cli
+	codeql pack install $(_codeql_pack_python)
+	@mkdir -p .state && touch .state/codeql-packs
+
+.state/codeql-db: .state/codeql-packs .github/codeql/codeql-config.yml $(_codeql_sources)
+	rm -rf $(_codeql_db)
+	@mkdir -p $(dir $(_codeql_db))
+	codeql database create $(_codeql_db) --db-cluster --threads=0 \
+		$(addprefix --language=,$(CODEQL_LANGS)) \
+		--codescanning-config=.github/codeql/codeql-config.yml
+	@mkdir -p .state && touch .state/codeql-db
+
+##@ CodeQL
+
+codeql-db: .state/codeql-db ## Build the CodeQL database
+
+codeql-rebuild: ## Force a CodeQL database rebuild
+	rm -rf $(_codeql_db) .state/codeql-db
+	$(MAKE) codeql-db
+
+codeql-analyze-%: .state/codeql-db
+	@mkdir -p $(_codeql_results)
+	codeql database analyze $(_codeql_db)/$* --threads=0 \
+		--format=sarif-latest \
+		--output=$(_codeql_results)/$*.sarif \
+		$(_codeql_custom_$*)
+
+codeql-analyze: $(addprefix codeql-analyze-,$(CODEQL_LANGS)) ## Analyze the existing CodeQL database
+
+codeql: codeql-analyze ## Build the CodeQL database and run analysis
+
+codeql-test: .state/codeql-packs ## Run custom CodeQL query tests
+	codeql test run $(_codeql_pack_python)/tests
+
+codeql-clean: ## Remove CodeQL-generated files
+	rm -rf dev/codeql .state/codeql-db .state/codeql-packs .state/codeql-cli
+
+.PHONY: help build serve resetdb initdb shell dbshell tests dev-docs user-docs deps deps_upgrade_all deps_upgrade_project clean purge debug stop compile-pot runmigrations checkdb codeql codeql-db codeql-rebuild codeql-analyze codeql-test codeql-clean patch
+
+
+
+--- File: Procfile ---
+release: bin/release
+web: ddtrace-run python -m gunicorn.app.wsgiapp -c gunicorn-prod.conf.py warehouse.wsgi:application
+web-api: ddtrace-run python -m gunicorn.app.wsgiapp -c gunicorn-prod.conf.py warehouse.wsgi:application
+web-uploads: ddtrace-run python -m gunicorn.app.wsgiapp -c gunicorn-uploads.conf.py warehouse.wsgi:application
+worker: celery -A warehouse worker --concurrency=${CELERY_CONCURRENCY:-1} -Q default -l info --max-tasks-per-child 1024
+worker-beat: celery -A warehouse beat -S redbeat.RedBeatScheduler -l info
+worker-traced: env DD_SERVICE=warehouse-worker ddtrace-run celery -A warehouse worker --concurrency=${CELERY_CONCURRENCY:-1} -Q default -l info --max-tasks-per-child 32
+
+
+

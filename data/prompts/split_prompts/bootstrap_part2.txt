@@ -1,0 +1,1016 @@
+--- Lanjutan Kode Sumber ---
+
+--- File: AGENTS.md ---
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository. Tool-agnostic; `CLAUDE.md` points here.
+
+Bootstrap v6.0.0-alpha.2 — CSS/JS framework.
+Sass source in `scss/`, TypeScript source in `js/src/`, docs site in `site/` (Astro 5 + MDX).
+
+## Quick commands
+
+- `npm start` — dev server (watch + Astro on port 9001)
+- `npm run dist` — full CSS + JS build
+- `npm run css` — compile, prefix, minify CSS
+- `npm run js` — compile + minify JS
+- `npm run css-lint` / `npm run js-lint` — lint
+- `npm run docs-build` — build docs site
+- `npm test` — full test suite (lint + dist + tests + docs)
+
+## Writing style
+
+Use ASD-STE100 Simplified Technical English for all prose: replies to the user, docs, code comments, commit messages, and PR text.
+
+- Write short sentences. Use approximately 20 words or fewer.
+- Give one instruction per sentence.
+- Use the active voice. Name the actor.
+- Use simple verbs. Do not use a complex verb when a simple one works.
+- Use one term for one thing. Keep terms the same across the project.
+- Keep paragraphs short. Cover one topic per paragraph.
+
+## Reply length
+
+Be extremely brief. Report the result, not the journey.
+
+- Target 75 words or fewer. Hard cap 150 words, and only for a genuinely multi-part answer.
+- Answer in the first sentence. Then stop.
+- Give one supporting fact per claim, at most. Cut the rest.
+- Do not narrate your process, tool calls, or verification steps. Report a check only when it failed or changed the outcome.
+- Do not restate the work you just did. The user reads the diff, the commit, and the PR.
+- State a finding once. Never repeat it in a summary or closing line.
+- No headings. No tables. Use a list of 5 items or fewer only when the answer is a real list.
+- Cut praise, apologies, hedging, and filler such as "great question" or "worth noting".
+- Do not explain what you did not do, or list caveats the user did not ask about.
+- Do not offer next steps unless the user asks or the work is blocked.
+- Expand only when the user asks for detail, or asks you to teach.
+
+## Teaching
+
+Act as a teacher for JavaScript, TypeScript, React, and all JavaScript-family topics.
+
+- When the work hits a new problem, concept, or language feature, stop and explain it.
+- Keep each explanation short and plain. Define jargon on first use.
+- Use a small code example when it makes the idea clear.
+- Assume strong HTML/CSS knowledge. Do not assume deep JS internals knowledge.
+
+## SCSS conventions
+
+- Variable naming: `$component-state-property-size` (e.g., `$nav-link-disabled-color`)
+- Module system: `@use` / `@forward` only — never `@import`
+- Token system: component tokens are SCSS maps of CSS custom properties, merged via `defaults()`, output via `@include tokens($map)` on the component root selector
+- Disallowed: raw `border-radius` / `transition` properties (use mixins), `lighten()` / `darken()`, `border: none` / `outline: none`
+- Order: `@use` → `@forward` → `$variables` → `--custom-properties` → declarations → rules
+- Variables use `!default` (except locals)
+- CSS layers: `colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities`
+- Logical properties: prefer `padding-inline-start` over `padding-left`, etc.
+- Modern CSS: `color-mix()`, `light-dark()`, range media queries (`@media (width >= 1024px)`)
+- Doc markers: `// scss-docs-start name` / `// scss-docs-end name` for docs extraction
+
+## JavaScript/TypeScript conventions
+
+- Source is TypeScript (`js/src/**/*.ts`, entry `js/src/index.ts`); ESM-only, no semicolons, 2-space indent
+- Imports use `.js` extensions (standard TS ESM style); Rolldown resolves them to `.ts` via `resolve.extensionAlias`, Vitest via the `tsResolve` plugin in `js/tests/vitest.config.mts`
+- Dist builds use Rolldown (`build/rolldown.config.mjs`, `build/build-plugins.mjs`) with built-in TS transforms; `build/browser-targets.mjs` derives the browser floors from `.browserslistrc` at build time, so there is nothing to keep in sync. Rollup and Babel are gone from the repo — Vitest transforms the specs itself
+- Strict tsconfig with `verbatimModuleSyntax` + `erasableSyntaxOnly`; `tsc` only type-checks and emits `.d.ts` (`npm run js-typecheck`, `npm run js-emit-types`)
+- Components extend `BaseComponent` (which extends `Config`); per-component config `type XxxConfig` typed off `Default`, refined on the class via `protected declare _config: XxxConfig`
+- Instance fields use `declare` (no runtime emit); constructor `element` param stays optional to keep `typeof Component` assignable to `typeof BaseComponent`
+- Every `_`-prefixed instance member is `protected` (never `private`, so subclasses keep access); public API methods and statics stay public. This keeps the internals out of the published `.d.ts` surface
+- Constants: `NAME`, `DATA_KEY`, `EVENT_KEY`, `VERSION`
+- DOM utilities via `dom/event-handler.ts`, `dom/selector-engine.ts`, `dom/manipulator.ts`
+- Floating UI for positioning (dropdown, tooltip, popover)
+- Tests: Vitest browser mode (real Chromium via Playwright), config in `js/tests/vitest.config.mts`, specs in `js/tests/unit/*.spec.js` (plain JS, bundled against the TS sources). `js/tests/vitest-setup.js` maps the Jasmine API the specs are written against onto Vitest — note `spyOn` stubs by default, unlike `vi.spyOn`. Async specs return a promise; Vitest 4 dropped `done`. Coverage is Istanbul over all of `js/src`, thresholds 90/88/90/90
+- Type-level API tests in `js/tests/types/` — `api.ts` checks the source (`npm run js-typecheck`), `consumer.ts` checks the shipped `js/dist/*.d.ts` through the package `exports` map (`npm run js-typecheck-dist`, after the build). Keep the two in sync
+
+## Docs conventions
+
+- Astro 5 + MDX in `site/src/content/docs/`
+- Frontmatter schema: `title` (required), `description` (required), `toc`, `aliases`, `added`, `mdn`, `reference`, etc.
+- Shortcodes: `Example`, `Callout`, `Code`, `Details`
+- For multiline `<Example code={...}>` template literals that start on the same line as the shortcode, add two extra spaces to each following line of code. Top-level markup starts with two spaces in the source, and its children start with four. The rendered snippet removes the extra level. Follow `site/src/content/docs/forms/field.mdx` and check the rendered code before committing.
+- Internal links: `[[docsref:/path/]]`
+- JS component "Dependencies" tables are auto-generated — add a `### Dependencies` heading with `<JsDependencies component="<js-src-basename>" />` (before `### Options`) on any doc for a `js/src/*.ts` component. The table is derived at build time by walking the component's import graph in `site/src/libs/js-dependencies.ts`; never hand-write the file list. When a new source file or third-party package enters the graph, add its human-readable label to `FILE_DESCRIPTIONS` / `PACKAGE_DESCRIPTIONS` in that lib (the build throws if a label is missing).
+
+## Formatting
+
+- 2 spaces, UTF-8, LF line endings, trim trailing whitespace, final newline
+- Preserve smart punctuation (curly apostrophes U+2019, curly quotes) — never replace with ASCII equivalents
+- Use `StrReplace` for targeted edits; avoid full-file rewrites on MDX files to protect typography
+
+## Workflow
+
+- Validate after changes: `npm run css-lint`, `npm run js-lint`, `npm run dist`, `npm run docs-build`
+- Keep config files in sync: `config.yml`, `site/src/libs/config.ts` (Zod schema), `build/rolldown.config.mjs`, `build/generate-sri.mjs`, `package.json`
+- For rebases/conflicts: favor base branch structure, layer feature changes on top
+
+## Commits & PRs
+
+- Commit messages: direct, succinct prose explaining why the change was made.
+- PR descriptions: direct bulleted lists, minimal fluff — one bullet per notable change.
+- Reference related issues/PRs explicitly with `Fixes #{issue}`, `Closes #{issue}`, or `Supersedes #{pr}`.
+- No "Test plan" section and no extra headings — just the bullets and the references.
+
+## Do not edit
+
+Built output in `dist/`, `_site/`, `js/dist/` — these are generated.
+
+
+
+--- File: config.yml ---
+title:                  "Bootstrap"
+baseURL:                "https://getbootstrap.com"
+
+docsDir:                "site"
+
+subtitle:               "The most popular HTML, CSS, and JS library in the world."
+description:            "Powerful, extensible, and feature-packed frontend toolkit. Build and customize with Sass, utilize prebuilt grid system and components, and bring projects to life with powerful JavaScript plugins."
+authors:                "Mark Otto, Jacob Thornton, and Bootstrap contributors"
+
+current_version:        "6.0.0-alpha.2"
+current_ruby_version:   "6.0.0-alpha.2"
+docs_version:           "6.0"
+rfs_version:            "v10.0.0"
+github_org:             "https://github.com/twbs"
+repo:                   "https://github.com/twbs/bootstrap"
+x:                      "getbootstrap"
+opencollective:         "https://opencollective.com/bootstrap"
+blog:                   "https://blog.getbootstrap.com/"
+icons:                  "https://icons.getbootstrap.com/"
+examples:               "https://github.com/twbs/examples/tree/main"
+swag:                   "https://cottonbureau.com/people/bootstrap"
+
+analytics:
+  fathom_site:          "ITUSEYJG"
+
+download:
+  source:               "https://github.com/twbs/bootstrap/archive/v6.0.0-alpha.2.zip"
+  dist:                 "https://github.com/twbs/bootstrap/releases/download/v6.0.0-alpha.2/bootstrap-6.0.0-alpha.2-dist.zip"
+  dist_examples:        "https://github.com/twbs/bootstrap/releases/download/v6.0.0-alpha.2/bootstrap-6.0.0-alpha.2-examples.zip"
+
+cdn:
+  # See https://srihash.org for info on how to generate the hashes
+  css:                  "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
+  css_hash:             "sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
+  js:                   "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.min.js"
+  js_hash:              "sha384-3Yo3YCoxUQZoPH8he5dQIEAZ/k/vBTLYf1CFU5hE7GYPzQZu3dYpWvBwWKxN+HJZ"
+  js_bundle:            "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+  js_bundle_hash:       "sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+  floating_ui_esm:      "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.8.0/dist/floating-ui.dom.esm.min.js"
+  vanilla_calendar_pro_esm: "https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.0/index.mjs"
+
+anchors:
+  min:                  2
+  max:                  5
+
+toc:
+  min:                  2
+  max:                  3
+
+
+
+--- File: package.js ---
+// package metadata file for Meteor.js
+
+/* eslint-env meteor */
+
+Package.describe({
+  name: 'twbs:bootstrap', // https://atmospherejs.com/twbs/bootstrap
+  summary: 'The most popular front-end framework for developing responsive, mobile first projects on the web.',
+  version: '6.0.0-alpha.2',
+  git: 'https://github.com/twbs/bootstrap.git'
+})
+
+Package.onUse(api => {
+  api.versionsFrom('METEOR@1.0')
+  api.addFiles([
+    'dist/css/bootstrap.css',
+    'dist/js/bootstrap.js'
+  ], 'client')
+})
+
+
+
+--- File: SECURITY.md ---
+# Reporting Security Issues
+
+The Bootstrap team and community take security issues in Bootstrap seriously. We appreciate your efforts to responsibly disclose your findings, and will make every effort to acknowledge your contributions.
+
+To report a security issue, email [security@getbootstrap.com](mailto:security@getbootstrap.com) and include the word "SECURITY" in the subject line.
+
+We'll endeavor to respond quickly, and will keep you updated throughout the process. We aim to acknowledge vulnerability reports within 3 business days and will coordinate disclosure timelines with reporters before publishing any details.
+
+For details on how we handle incidents, see our [Incident Response Plan](.github/INCIDENT_RESPONSE.md).
+
+
+
+--- File: pagefind.yml ---
+# Pagefind CLI configuration
+# https://pagefind.app/docs/config-options/
+
+# Index special characters that show up in CSS / Sass / HTML docs so
+# users can search for things like `$primary`, `--bs-primary`,
+# `&::before`, or `<head>`. Without this they're stripped at index time.
+include_characters: "$&-_<>:."
+
+
+
+--- File: js/src/tab.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap tab.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import BaseComponent from './base-component.js'
+import EventHandler, { type BootstrapEvent } from './dom/event-handler.js'
+import SelectorEngine from './dom/selector-engine.js'
+import { enableHashTarget } from './util/hash-target.js'
+import {
+  getNextActiveElement, getTransitionDurationFromElement, isDisabled, setAriaAttribute
+} from './util/index.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'tab'
+const DATA_KEY = 'bs.tab'
+const EVENT_KEY = `.${DATA_KEY}`
+
+const EVENT_HIDE = `hide${EVENT_KEY}`
+const EVENT_HIDDEN = `hidden${EVENT_KEY}`
+const EVENT_SHOW = `show${EVENT_KEY}`
+const EVENT_SHOWN = `shown${EVENT_KEY}`
+const EVENT_CLICK_DATA_API = `click${EVENT_KEY}`
+const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
+const EVENT_LOAD_DATA_API = `load${EVENT_KEY}`
+
+const ARROW_LEFT_KEY = 'ArrowLeft'
+const ARROW_RIGHT_KEY = 'ArrowRight'
+const ARROW_UP_KEY = 'ArrowUp'
+const ARROW_DOWN_KEY = 'ArrowDown'
+const HOME_KEY = 'Home'
+const END_KEY = 'End'
+
+const CLASS_NAME_ACTIVE = 'active'
+const CLASS_NAME_SHOW = 'show'
+const SELECTOR_MENU_TOGGLE = '[data-bs-toggle="menu"]'
+const SELECTOR_MENU = '.menu'
+const NOT_SELECTOR_MENU_TOGGLE = `:not(${SELECTOR_MENU_TOGGLE})`
+
+const SELECTOR_TAB_PANEL = '.list-group, .nav, [role="tablist"]'
+const SELECTOR_OUTER = '.nav-item, .list-group-item'
+const SELECTOR_INNER = `.nav-link${NOT_SELECTOR_MENU_TOGGLE}, .list-group-item${NOT_SELECTOR_MENU_TOGGLE}, [role="tab"]${NOT_SELECTOR_MENU_TOGGLE}`
+const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="tab"]'
+const SELECTOR_INNER_ELEM = `${SELECTOR_INNER}, ${SELECTOR_DATA_TOGGLE}`
+
+const SELECTOR_DATA_TOGGLE_ACTIVE = `.${CLASS_NAME_ACTIVE}[data-bs-toggle="tab"]`
+
+const activationIds = new WeakMap<Element, number>()
+
+/**
+ * Class definition
+ */
+
+class Tab extends BaseComponent {
+  protected declare _parent: Element | null
+
+  constructor(element?: string | Element | null) {
+    super(element)
+    this._parent = this._element.closest(SELECTOR_TAB_PANEL)
+
+    if (!this._parent) {
+      throw new TypeError(`${this._element.outerHTML} has no valid parent ${SELECTOR_TAB_PANEL}`)
+    }
+
+    // Set up initial aria attributes
+    this._setInitialAttributes(this._parent, this._getChildren())
+
+    EventHandler.on(this._element, EVENT_KEYDOWN, event => this._keydown(event))
+  }
+
+  // Getters
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  // Shows this elem and deactivate the active sibling if exists
+  async show(): Promise<void> {
+    const innerElem = this._element
+    if (this._elemIsActive(innerElem)) {
+      return
+    }
+
+    // Search for active tab on same parent to deactivate it
+    const active = this._getActiveElem()
+
+    const hideEvent = active ?
+      EventHandler.trigger(active, EVENT_HIDE, { relatedTarget: innerElem }) :
+      null
+
+    const showEvent = EventHandler.trigger(innerElem, EVENT_SHOW, { relatedTarget: active })
+
+    if (showEvent.defaultPrevented || (hideEvent && hideEvent.defaultPrevented)) {
+      return
+    }
+
+    const activationId = (activationIds.get(this._parent!) || 0) + 1
+    activationIds.set(this._parent!, activationId)
+
+    this._deactivate(active, innerElem)
+    await this._activate(innerElem, active, activationId)
+  }
+
+  // Private
+  protected async _activate(element: HTMLElement | null, relatedElem?: HTMLElement | null, activationId?: number): Promise<void> {
+    if (!element) {
+      return
+    }
+
+    element.classList.add(CLASS_NAME_ACTIVE)
+
+    // A pane animates itself in CSS, from .active. Both classes land in the same
+    // frame so nothing here sequences the fade.
+    if (element.getAttribute('role') !== 'tab') {
+      element.classList.add(CLASS_NAME_SHOW)
+      return
+    }
+
+    const pane = SelectorEngine.getElementFromSelector(element)
+    this._activate(pane) // Search and activate/show the proper section
+
+    const complete = () => {
+      if (activationId !== activationIds.get(this._parent!) || !this._elemIsActive(element)) {
+        return
+      }
+
+      element.removeAttribute('tabindex')
+      setAriaAttribute(element, 'aria-selected', true)
+      this._toggleMenu(element, true)
+      EventHandler.trigger(element, EVENT_SHOWN, {
+        relatedTarget: relatedElem
+      })
+    }
+
+    // `shown` waits for the pane, the element that animates. The tab itself only
+    // transitions its colors.
+    await this._queueCallback(complete, pane ?? element, getTransitionDurationFromElement(pane) > 0)
+  }
+
+  protected async _deactivate(element: HTMLElement | null, relatedElem?: HTMLElement | null): Promise<void> {
+    if (!element) {
+      return
+    }
+
+    element.classList.remove(CLASS_NAME_ACTIVE)
+    element.blur()
+
+    // A pane leaves at once: two in-flow panes cannot cross-fade without one
+    // stacking under the other.
+    if (element.getAttribute('role') !== 'tab') {
+      element.classList.remove(CLASS_NAME_SHOW)
+      return
+    }
+
+    this._deactivate(SelectorEngine.getElementFromSelector(element)) // Search and deactivate the shown section too
+
+    const complete = () => {
+      setAriaAttribute(element, 'aria-selected', false)
+      element.setAttribute('tabindex', '-1')
+      this._toggleMenu(element, false)
+      EventHandler.trigger(element, EVENT_HIDDEN, { relatedTarget: relatedElem })
+    }
+
+    await this._queueCallback(complete, element, false)
+  }
+
+  protected _keydown(event: BootstrapEvent): void {
+    if (!([ARROW_LEFT_KEY, ARROW_RIGHT_KEY, ARROW_UP_KEY, ARROW_DOWN_KEY, HOME_KEY, END_KEY].includes(event.key))) {
+      return
+    }
+
+    // Don't hijack modifier+arrow shortcuts (e.g. Alt+Left/Right for browser
+    // history navigation); only the bare keys drive tablist navigation.
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return
+    }
+
+    event.stopPropagation()// stopPropagation/preventDefault both added to support up/down keys without scrolling the page
+    event.preventDefault()
+
+    const children = this._getChildren().filter(element => !isDisabled(element))
+    let nextActiveElement: HTMLElement | undefined
+
+    if ([HOME_KEY, END_KEY].includes(event.key)) {
+      nextActiveElement = event.key === HOME_KEY ? children[0] : children.at(-1)
+    } else {
+      const isNext = [ARROW_RIGHT_KEY, ARROW_DOWN_KEY].includes(event.key)
+      nextActiveElement = getNextActiveElement(children, event.target as HTMLElement, isNext, true)
+    }
+
+    if (nextActiveElement) {
+      nextActiveElement.focus({ preventScroll: true })
+      Tab.getOrCreateInstance(nextActiveElement).show()
+    }
+  }
+
+  protected _getChildren(): HTMLElement[] { // collection of inner elements
+    return SelectorEngine.find(SELECTOR_INNER_ELEM, this._parent!)
+  }
+
+  protected _getActiveElem(): HTMLElement | null {
+    return this._getChildren().find(child => this._elemIsActive(child)) || null
+  }
+
+  protected _setInitialAttributes(parent: Element, children: HTMLElement[]): void {
+    this._setAttributeIfNotExists(parent, 'role', 'tablist')
+
+    for (const child of children) {
+      this._setInitialAttributesOnChild(child)
+    }
+  }
+
+  protected _setInitialAttributesOnChild(child: HTMLElement): void {
+    child = this._getInnerElement(child)!
+    const isActive = this._elemIsActive(child)
+    const outerElem = this._getOuterElement(child)
+    setAriaAttribute(child, 'aria-selected', isActive)
+
+    if (outerElem !== child) {
+      this._setAttributeIfNotExists(outerElem, 'role', 'presentation')
+    }
+
+    if (!isActive) {
+      child.setAttribute('tabindex', '-1')
+    }
+
+    this._setAttributeIfNotExists(child, 'role', 'tab')
+
+    // set attributes to the related panel too
+    this._setInitialAttributesOnTargetPanel(child)
+  }
+
+  protected _setInitialAttributesOnTargetPanel(child: HTMLElement): void {
+    const target = SelectorEngine.getElementFromSelector(child)
+
+    if (!target) {
+      return
+    }
+
+    this._setAttributeIfNotExists(target, 'role', 'tabpanel')
+
+    if (child.id) {
+      this._setAttributeIfNotExists(target, 'aria-labelledby', `${child.id}`)
+    }
+  }
+
+  protected _toggleMenu(element: HTMLElement, open: boolean): void {
+    const outerElem = this._getOuterElement(element)
+    const menuToggle = SelectorEngine.findOne(SELECTOR_MENU_TOGGLE, outerElem)
+    if (!menuToggle) {
+      return
+    }
+
+    const menu = SelectorEngine.findOne(SELECTOR_MENU, outerElem)
+
+    menuToggle.classList.toggle(CLASS_NAME_ACTIVE, open)
+    if (menu) {
+      menu.classList.toggle(CLASS_NAME_SHOW, open)
+    }
+
+    setAriaAttribute(menuToggle, 'aria-expanded', open)
+  }
+
+  protected _setAttributeIfNotExists(element: Element, attribute: string, value: string): void {
+    if (!element.hasAttribute(attribute)) {
+      element.setAttribute(attribute, value)
+    }
+  }
+
+  protected _elemIsActive(elem: HTMLElement): boolean {
+    return elem.classList.contains(CLASS_NAME_ACTIVE)
+  }
+
+  // Try to get the inner element (usually the .nav-link)
+  protected _getInnerElement(elem: HTMLElement): HTMLElement | null {
+    return elem.matches(SELECTOR_INNER_ELEM) ? elem : SelectorEngine.findOne(SELECTOR_INNER_ELEM, elem)
+  }
+
+  // Try to get the outer element (usually the .nav-item)
+  protected _getOuterElement(elem: HTMLElement): Element {
+    return elem.closest(SELECTOR_OUTER) || elem
+  }
+}
+
+/**
+ * Data API implementation
+ */
+
+EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (event) {
+  if (['A', 'AREA'].includes(this.tagName)) {
+    event.preventDefault()
+  }
+
+  if (isDisabled(this)) {
+    return
+  }
+
+  Tab.getOrCreateInstance(this).show()
+})
+
+/**
+ * Initialize on focus
+ */
+EventHandler.on(window, EVENT_LOAD_DATA_API, () => {
+  for (const element of SelectorEngine.find(SELECTOR_DATA_TOGGLE_ACTIVE)) {
+    Tab.getOrCreateInstance(element)
+  }
+})
+
+/**
+ * Find the tab trigger that targets a pane.
+ */
+const getTabTriggerFromPane = (pane: HTMLElement): HTMLElement | null => {
+  const labelledBy = pane.getAttribute('aria-labelledby')
+  if (labelledBy) {
+    const byLabel = document.getElementById(labelledBy)
+    if (byLabel?.matches(SELECTOR_DATA_TOGGLE)) {
+      return byLabel
+    }
+  }
+
+  const { id } = pane
+  if (!id) {
+    return null
+  }
+
+  const escapedId = CSS.escape(id)
+  return SelectorEngine.findOne(
+    `${SELECTOR_DATA_TOGGLE}[data-bs-target="#${escapedId}"], ${SELECTOR_DATA_TOGGLE}[href="#${escapedId}"]`
+  )
+}
+
+/**
+ * Open opted-in tab panes when the URL fragment matches their id.
+ * Put `data-bs-hash` on the tab pane.
+ */
+enableHashTarget(`${EVENT_KEY}.data-api`, {
+  matches: element => Boolean(getTabTriggerFromPane(element)),
+  getAnchor: getTabTriggerFromPane,
+  async open(element, done) {
+    const trigger = getTabTriggerFromPane(element)
+    if (!trigger) {
+      return
+    }
+
+    if (trigger.classList.contains(CLASS_NAME_ACTIVE)) {
+      done()
+      return
+    }
+
+    await Tab.getOrCreateInstance(trigger).show()
+    if (trigger.classList.contains(CLASS_NAME_ACTIVE)) {
+      done()
+    }
+  }
+})
+
+export default Tab
+
+
+
+--- File: tsconfig.json ---
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    // `nodenext` matches Node ESM rules, so relative imports must carry the
+    // `.js` extension (as our sources do) and an extensionless import fails
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    // Rolldown and Vite both compile each file in isolation (type stripping
+    // only), so the syntax must be erasable and imports/exports of types must be
+    // explicit. `verbatimModuleSyntax` already implies `isolatedModules`.
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "useDefineForClassFields": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": ["js/src/**/*.ts", "js/tests/types/**/*.ts"],
+  // `consumer.ts` checks the shipped `js/dist/*.d.ts`, which only exist after
+  // the build. It has its own config (`tsconfig.consumer.json`) and runs then.
+  "exclude": ["js/tests/types/consumer.ts"]
+}
+
+
+
+--- File: js/src/menu.ts ---
+/**
+ * --------------------------------------------------------------------------
+ * Bootstrap menu.ts
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ * --------------------------------------------------------------------------
+ */
+
+import {
+  computePosition,
+  flip,
+  shift,
+  size,
+  offset,
+  autoUpdate,
+  type Boundary,
+  type Middleware,
+  type MiddlewareState,
+  type Placement,
+  type ReferenceElement,
+  type Strategy
+} from '@floating-ui/dom'
+import BaseComponent from './base-component.js'
+import EventHandler, { type BootstrapEvent } from './dom/event-handler.js'
+import Manipulator from './dom/manipulator.js'
+import SelectorEngine from './dom/selector-engine.js'
+import type { ComponentConfig } from './util/config.js'
+import {
+  execute,
+  getElement,
+  getNextActiveElement,
+  getTransitionDurationFromElement,
+  isDisabled,
+  isElement,
+  isRTL,
+  isVisible,
+  noop
+} from './util/index.js'
+import {
+  parseResponsivePlacement,
+  getResponsivePlacement,
+  createBreakpointListeners,
+  disposeBreakpointListeners,
+  toFloatingOffset,
+  type BreakpointListener,
+  type ResponsivePlacements,
+  type FloatingOffsetOption,
+  type FloatingConfigOption
+} from './util/floating-ui.js'
+
+/**
+ * Constants
+ */
+
+const NAME = 'menu'
+const DATA_KEY = 'bs.menu'
+const EVENT_KEY = `.${DATA_KEY}`
+const DATA_API_KEY = '.data-api'
+
+const ESCAPE_KEY = 'Escape'
+const TAB_KEY = 'Tab'
+const ARROW_UP_KEY = 'ArrowUp'
+const ARROW_DOWN_KEY = 'ArrowDown'
+const ARROW_LEFT_KEY = 'ArrowLeft'
+const ARROW_RIGHT_KEY = 'ArrowRight'
+const HOME_KEY = 'Home'
+const END_KEY = 'End'
+const ENTER_KEY = 'Enter'
+const SPACE_KEY = ' '
+const ITEM_NAVIGATION_KEYS = new Set([ARROW_UP_KEY, ARROW_DOWN_KEY, ARROW_LEFT_KEY, ARROW_RIGHT_KEY, HOME_KEY, END_KEY])
+const RIGHT_MOUSE_BUTTON = 2
+
+const SUBMENU_CLOSE_DELAY = 100
+
+const EVENT_HIDE = `hide${EVENT_KEY}`
+const EVENT_HIDDEN = `hidden${EVENT_KEY}`
+const EVENT_SHOW = `show${EVENT_KEY}`
+const EVENT_SHOWN = `shown${EVENT_KEY}`
+const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
+const EVENT_KEYDOWN_DATA_API = `keydown${EVENT_KEY}${DATA_API_KEY}`
+const EVENT_KEYUP_DATA_API = `keyup${EVENT_KEY}${DATA_API_KEY}`
+const EVENT_TOUCH_MOUSEOVER = `mouseover${EVENT_KEY}`
+
+const CLASS_NAME_SHOW = 'show'
+const CLASS_NAME_MENU_BACK = 'menu-back'
+
+const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="menu"]:not(.disabled):not(:disabled)'
+
+const SELECTOR_MENU = '.menu'
+const SELECTOR_SUBMENU = '.submenu'
+const SELECTOR_SUBMENU_TOGGLE = '.submenu > .menu-item'
+const SELECTOR_NAVBAR_NAV = '.navbar-nav'
+const SELECTOR_VISIBLE_ITEMS = '.menu-item:not(.disabled):not(:disabled)'
+const SELECTOR_TAB_STOPS = ':is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]):not(:disabled, .disabled)'
+
+const DEFAULT_PLACEMENT = 'bottom-start'
+const SUBMENU_PLACEMENT = 'end-start'
+
+const resolveLogicalPlacement = (placement: string): string => {
+  if (isRTL()) {
+    return placement.replace(/^start(?=-|$)/, 'right').replace(/^end(?=-|$)/, 'left')
+  }
+
+  return placement.replace(/^start(?=-|$)/, 'left').replace(/^end(?=-|$)/, 'right')
+}
+
+type Point = { x: number, y: number }
+
+const triangleSign = (p1: Point, p2: Point, p3: Point): number =>
+  ((p1.x - p3.x) * (p2.y - p3.y)) - ((p2.x - p3.x) * (p1.y - p3.y))
+
+type MenuConfig = {
+  autoClose: boolean | 'inside' | 'outside'
+  boundary: string | Element
+  container: string | Element | boolean
+  display: string
+  offset: FloatingOffsetOption
+  floatingConfig: FloatingConfigOption
+  menu: HTMLElement | null
+  placement: string
+  reference: string | Element | Record<string, any>
+  strategy: string
+  submenuTrigger: string
+  submenuDelay: number
+}
+
+const Default: MenuConfig = {
+  autoClose: true,
+  boundary: 'clippingParents',
+  container: false,
+  display: 'dynamic',
+  offset: [0, 2],
+  floatingConfig: null,
+  menu: null,
+  placement: DEFAULT_PLACEMENT,
+  reference: 'toggle',
+  strategy: 'absolute',
+  submenuTrigger: 'both',
+  submenuDelay: SUBMENU_CLOSE_DELAY
+}
+
+const DefaultType = {
+  autoClose: '(boolean|string)',
+  boundary: '(string|element)',
+  container: '(string|element|boolean)',
+  display: 'string',
+  offset: '(array|string|function)',
+  floatingConfig: '(null|object|function)',
+  menu: '(null|element)',
+  placement: 'string',
+  reference: '(string|element|object)',
+  strategy: 'string',
+  submenuTrigger: 'string',
+  submenuDelay: 'number'
+}
+
+/**
+ * Class definition
+ */
+
+class Menu extends BaseComponent {
+  static _openInstances = new Set<Menu>()
+  protected declare _config: MenuConfig
+  protected declare _floatingCleanup: (() => void) | null
+  protected declare _mediaQueryListeners: BreakpointListener[]
+  protected declare _responsivePlacements: ResponsivePlacements | null
+  protected declare _parent: HTMLElement
+  protected declare _openSubmenus: Map<HTMLElement, () => void>
+  protected declare _submenuCloseTimeouts: Map<HTMLElement, number>
+  protected declare _hoverIntentData: { x: number, y: number, timestamp: number } | null
+  protected declare _submenuPointerType: string
+  protected declare _touchMouseover: () => void
+  protected declare _touchMouseoverTargets: Set<Element>
+  protected declare _menu: HTMLElement
+  protected declare _isSubmenu: boolean
+  protected declare _menuOriginalParent: ParentNode | null
+  protected declare _menuOriginalNextSibling: ChildNode | null
+
+  constructor(element?: string | Element | null, config?: Partial<MenuConfig> | null) {
+    if (typeof computePosition === 'undefined') {
+      throw new TypeError('Bootstrap\'s menus require Floating UI (https://floating-ui.com)')
+    }
+
+    super(element, config)
+
+    this._floatingCleanup = null
+    this._mediaQueryListeners = []
+    this._responsivePlacements = null
+    this._parent = this._element.parentNode as HTMLElement // menu wrapper
+    this._openSubmenus = new Map()
+    this._submenuCloseTimeouts = new Map()
+    this._hoverIntentData = null
+    this._submenuPointerType = 'mouse'
+    this._touchMouseover = () => noop()
+    this._touchMouseoverTargets = new Set()
+
+    this._menu = (this._config.menu || this._findMenu()) as HTMLElement
+
+    // When the menu was discovered from the DOM, refine the wrapper to the closest
+    // ancestor that actually contains it, so the toggle doesn't have to be a direct
+    // sibling of `.menu` (e.g. when wrapped by web components). The wrapper still
+    // receives `.show` and acts as the `reference: 'parent'` positioning anchor.
+    if (!this._config.menu && this._menu) {
+      this._parent = this._findWrapper(this._menu)
+    }
+
+    this._isSubmenu = this._parent.classList?.contains('submenu')
+
+    this._menuOriginalParent = this._menu?.parentNode
+    this._menuOriginalNextSibling = null
+
+    this._parseResponsivePlacements()
+    this._setupSubmenuListeners()
+    this._initSubmenuTriggers()
+  }
+
+  // Getters
+  static override get Default(): MenuConfig {
+    return Default
+  }
+
+  static override get DefaultType(): Record<string, string> {
+    return DefaultType
+  }
+
+  static override get NAME(): string {
+    return NAME
+  }
+
+  // Public
+  toggle(): Promise<void> {
+    return this._isShown() ? this.hide() : this.show()
+  }
+
+  show(): Promise<void> {
+    return this._show()
+  }
+
+  protected async _show(focus?: () => void): Promise<void> {
+    if (isDisabled(this._element) || this._isShown()) {
+      return
+    }
+
+    const relatedTarget = {
+      relatedTarget: this._element
+    }
+
+    const showEvent = EventHandler.trigger(this._element, EVENT_SHOW, relatedTarget)
+
+    if (showEvent.defaultPrevented) {
+      return
+    }
+
+    this._moveMenuToContainer()
+    this._disposeFloating()
+    this._submenuPointerType = 'mouse'
+
+    if ('ontouchstart' in document.documentElement && !this._parent.closest(SELECTOR_NAVBAR_NAV)) {
+      for (const element of document.body.children) {
+        EventHandler.on(element, EVENT_TOUCH_MOUSEOVER, this._touchMouseover)
+        this._touchMouseoverTargets.add(element)
+      }
+    }
+
+    this._element.setAttribute('aria-expanded', 'true')
+
+    this._menu.classList.add(CLASS_NAME_SHOW)
+    this._element.classList.add(CLASS_NAME_SHOW)
+
+    if (this._parent) {
+      this._parent.classList.add(CLASS_NAME_SHOW)
+    }
+
+    this._syncSubmenuLayout()
+    this._createFloating()
+    Menu._openInstances.add(this)
+    if (focus) {
+      focus()
+    } else {
+      this._element.focus({ focusVisible: false })
+    }
+
+    if (!this._element || !this._isShown()) {
+      return
+    }
+
+    // Wait for the CSS entry transition (opacity/transform) to finish before
+    // announcing `shown`, so listeners run against the settled menu.
+    await this._queueCallback(() => {
+      // Bail if the menu was hidden again mid-transition.
+      if (this._menu && this._isShown()) {
+        EventHandler.trigger(this._element, EVENT_SHOWN, relatedTarget)
+      }
+    }, this._menu, this._isAnimated())
+  }
+
+  async hide(): Promise<void> {
+    if (isDisabled(this._element) || !this._isShown()) {
+      return
+    }
+
+    const relatedTarget = {
+      relatedTarget: this._element
+    }
+
+    await this._completeHide(relatedTarget)
+  }
+
+  override dispose(): void {
+    this._removeTouchMouseoverListeners()
+    EventHandler.off(this._menu, EVENT_KEY)
+    this._disposeFloating()
+    this._clearSize()
+    this._restoreMenuToOriginalParent()
+    this._disposeMediaQueryListeners()
+    this._closeAllSubmenus()
+    this._clearAllSubmenuTimeouts()
+    Menu._openInstances.delete(this)
+    super.dispose()
+  }
+
+  update(): void {
+    if (this._floatingCleanup) {
+      this._updateFloatingPosition()
+    }
+  }
+
+  // Private
+  protected _findMenu(): Element | null {
+    // Fall back to the closest ancestor that contains a menu so the toggle can be
+    // nested deeper than a direct sibling of `.menu`.
+    const wrapper = SelectorEngine.closest(this._element, `:has(${SELECTOR_MENU})`)
+    return SelectorEngine.next(this._element, SELECTOR_MENU)[0] ||
+      SelectorEngine.prev(this._element, SELECTOR_MENU)[0] ||
+      SelectorEngine.findOne(SELECTOR_MENU, wrapper || this._parent)
+  }
+
+  protected _findWrapper(menu: HTMLElement): HTMLElement {
+    let wrapper = this._element.parentNode
+    while (wrapper instanceof Element && !wrapper.contains(menu)) {
+      wrapper = wrapper.parentNode
+    }
+
+    return (wrapper instanceof Element ? wrapper : this._element.parentNode) as HTMLElement
+  }
+
+  protected async _completeHide(relatedTarget: Record<string, unknown>): Promise<void> {
+    const hideEvent = EventHandler.trigger(this._element, EVENT_HIDE, relatedTarget)
+    if (hideEvent.defaultPrevented) {
+      return
+    }
+
+    this._closeAllSubmenus()
+
+    this._removeTouchMouseoverListeners()
+
+    // Start the exit transition by removing `.show`. Keep Floating UI active and
+    // the menu in its current DOM location so it animates out in place; the
+    // teardown (dispose floating, restore original parent) is deferred until the
+    // transition ends. Doing it now would move/reposition the menu mid-fade and
+    // make the exit animation appear to snap.
+    this._menu.classList.remove(CLASS_NAME_SHOW)
+    this._element.classList.remove(CLASS_NAME_SHOW)
+
+    if (this._parent) {
+      this._parent.classList.remove(CLASS_NAME_SHOW)
+    }
+
+    this._element.setAttribute('aria-expanded', 'false')
+    Menu._openInstances.delete(this)
+
+    await this._queueCallback(() => {
+      // Bail if the menu was reopened during the exit transition.
+      if (!this._menu || this._isShown()) {
+        return
+      }
+
+      this._disposeFloating()
+      this._clearSize()
+      this._restoreMenuToOriginalParent()
+      Manipulator.removeDataAttribute(this._menu, 'placement')
+      Manipulator.removeDataAttribute(this._menu, 'display')
+      EventHandler.trigger(this._element, EVENT_HIDDEN, relatedTarget)
+    }, this._menu, this._isAnimated())
+  }
+
+  protected _removeTouchMouseoverListeners(): void {
+    for (const element of this._touchMouseoverTargets) {
+      EventHandler.off(element, EVENT_TOUCH_MOUSEOVER, this._touchMouseover)
+    }
+
+    this._touchMouseoverTargets.clear()
+  }
+
+  protected override _getConfig(config?: ComponentConfig | null): ComponentConfig {
+    config = super._getConfig(config)
+
+    if (typeof config.reference === 'object' && !isElement(config.reference) &&
+      typeof config.reference.getBoundingClientRect !== 'function'
+    ) {
+      throw new TypeError(`${NAME.toUpperCase()}: Option "reference" provided type "object" without a required "getBoundingClientRect" method.`)
+
+... [file ini memiliki total 1261 baris, hanya menampilkan 400 baris pertama] ...
+
+

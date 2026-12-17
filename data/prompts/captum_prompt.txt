@@ -1,0 +1,4693 @@
+Anda adalah seorang technical writer ahli. Tugas Anda adalah menulis file README.md untuk sebuah repositori perangkat lunak open source.
+
+ATURAN KETAT:
+1. Anda HANYA boleh menggunakan informasi dari kode sumber, struktur folder, dan metadata paket yang disediakan di bawah.
+2. JANGAN mengarang fitur, perintah, nama dependensi, versi, atau API yang tidak muncul dalam materi yang diberikan.
+3. Jika suatu informasi tidak dapat dipastikan dari materi, lewati atau tulis "Tidak dapat dipastikan dari kode sumber".
+4. Output HARUS berupa Markdown murni, siap disimpan sebagai README.md.
+5. Jangan menambahkan komentar meta seperti "berikut adalah README..." — langsung mulai dengan judul `#`.
+
+KONTEKS REPOSITORI:
+- Nama repositori: captum
+- Ekosistem: PyPI
+
+STRUKTUR FOLDER:
+├── .conda
+│   └── meta.yaml
+├── captum
+│   ├── _utils
+│   │   ├── models
+│   │   ├── __init__.py
+│   │   ├── av.py
+│   │   ├── common.py
+│   │   ├── exceptions.py
+│   │   ├── gradient.py
+│   │   ├── progress.py
+│   │   ├── sample_gradient.py
+│   │   └── typing.py
+│   ├── attr
+│   │   ├── _core
+│   │   ├── _models
+│   │   ├── _utils
+│   │   ├── __init__.py
+│   │   └── visualization.py
+│   ├── concept
+│   │   ├── _core
+│   │   ├── _utils
+│   │   └── __init__.py
+│   ├── influence
+│   │   ├── _core
+│   │   ├── _utils
+│   │   └── __init__.py
+│   ├── insights
+│   │   └── __init__.py
+│   ├── log
+│   │   ├── __init__.py
+│   │   ├── __init__.pyi
+│   │   └── dummy_log.py
+│   ├── metrics
+│   │   ├── _core
+│   │   ├── _utils
+│   │   └── __init__.py
+│   ├── module
+│   │   ├── __init__.py
+│   │   ├── binary_concrete_stochastic_gates.py
+│   │   ├── gaussian_stochastic_gates.py
+│   │   └── stochastic_gates_base.py
+│   ├── robust
+│   │   ├── _core
+│   │   └── __init__.py
+│   ├── __init__.py
+│   └── py.typed
+├── scripts
+│   ├── build_docs.sh
+│   ├── check_website_links.py
+│   ├── convert_ipynb_to_mdx.py
+│   ├── install_via_pip.sh
+│   └── parse_sphinx.py
+├── sphinx
+│   ├── source
+│   │   ├── _templates
+│   │   ├── attribution.rst
+│   │   ├── base_classes.rst
+│   │   ├── binary_concrete_stg.rst
+│   │   ├── concept.rst
+│   │   ├── conf.py
+│   │   ├── deconvolution.rst
+│   │   ├── deep_lift.rst
+│   │   ├── deep_lift_shap.rst
+│   │   ├── feature_ablation.rst
+│   │   ├── feature_permutation.rst
+│   │   ├── gaussian_stg.rst
+│   │   ├── gradient_shap.rst
+│   │   ├── guided_backprop.rst
+│   │   ├── guided_grad_cam.rst
+│   │   ├── index.rst
+│   │   ├── influence.rst
+│   │   ├── input_x_gradient.rst
+│   │   ├── integrated_gradients.rst
+│   │   ├── kernel_shap.rst
+│   │   ├── layer.rst
+│   │   ├── lime.rst
+│   │   ├── llm_attr.rst
+│   │   ├── lrp.rst
+│   │   ├── metrics.rst
+│   │   ├── module.rst
+│   │   ├── neuron.rst
+│   │   ├── noise_tunnel.rst
+│   │   ├── occlusion.rst
+│   │   ├── robust.rst
+│   │   ├── saliency.rst
+│   │   ├── shapley_value_sampling.rst
+│   │   └── utilities.rst
+│   ├── make.bat
+│   └── Makefile
+├── tutorials
+│   ├── data
+│   │   ├── dlrm
+│   │   └── tcav
+│   ├── img
+│   │   ├── bert
+│   │   ├── resnet
+│   │   └── vqa
+│   ├── models
+│   │   ├── california_model.pt
+│   │   ├── cifar_torchvision.pt
+│   │   ├── embedding_bag_ag_news.pt
+│   │   ├── imdb-model-cnn-large.pt
+│   │   └── titanic_model.pt
+│   ├── Bert_SQUAD_Interpret.ipynb
+│   ├── Bert_SQUAD_Interpret2.ipynb
+│   ├── CIFAR_Captum_Robustness.ipynb
+│   ├── CIFAR_TorchVision_Interpret.ipynb
+│   ├── Detectron2_Instance_Segmentation_Interpret.ipynb
+│   ├── Distributed_Attribution.ipynb
+│   ├── DLRM_Tutorial.ipynb
+│   ├── House_Prices_Regression_Interpret.ipynb
+│   ├── Image_and_Text_Classification_LIME.ipynb
+│   ├── IMDB_TorchText_Interpret.ipynb
+│   ├── Llama2_LLM_Attribution.ipynb
+│   ├── Multimodal_Image_Segment_Attribution.ipynb
+│   ├── Multimodal_VQA_Interpret.ipynb
+│   ├── Resnet_TorchVision_Ablation.ipynb
+│   ├── Segmentation_Interpret.ipynb
+│   ├── TCAV_Image.ipynb
+│   ├── TCAV_NLP.ipynb
+│   ├── Titanic_Basic_Interpret.ipynb
+│   ├── TorchVision_Interpret.ipynb
+│   └── TracInCP_Tutorial.ipynb
+├── website
+│   ├── src
+│   │   ├── pages
+│   │   └── theme
+│   ├── static
+│   │   ├── css
+│   │   ├── img
+│   │   └── CNAME
+│   ├── docusaurus.config.js
+│   ├── package.json
+│   ├── RESOLUTIONS.md
+│   ├── sidebars.js
+│   └── tutorials.json
+├── CITATION
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── pyproject.toml
+
+METADATA PAKET (jika ada):
+
+### pyproject.toml
+```
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "captum"
+dynamic = ["version"]
+description = "Model Interpretability for PyTorch"
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.10"
+authors = [{ name = "PyTorch Team" }]
+keywords = [
+    "Model Interpretability",
+    "Model Understanding",
+    "Feature Importance",
+    "Neuron Importance",
+    "Data Attribution",
+    "Explainable AI",
+    "PyTorch",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "packaging",
+    "torch>=2.3",
+    "tqdm",
+    "typing_extensions>=4.4",
+]
+
+[project.urls]
+Homepage = "https://captum.ai"
+Documentation = "https://captum.ai"
+Source = "https://github.com/pytorch/captum"
+conda = "https://anaconda.org/pytorch/captum"
+
+[project.optional-dependencies]
+tutorials = ["torchtext", "torchvision"]
+test = [
+    "pytest",
+    "pytest-cov",
+    "parameterized",
+    "black==26.10.1",
+    "flake8",
+    "pyrefly",
+    "usort==1.1.0",
+    "ufmt",
+]
+# Optional dependencies
+# captum may have some functionality that requires these packages,
+# but they are not required for the core functionality.
+# These packages should be lazily imported.
+optional = [
+    "openai",
+    "scikit-learn",
+    "annoy",
+]
+dev = [
+    "captum[test,optional]",
+    # Documentation dependencies
+    "sphinx<8.2.0",
+    "sphinx-autodoc-typehints",
+    "sphinxcontrib-katex",
+]
+
+[tool.setuptools.package-data]
+captum = ["py.typed"]
+
+[tool.setuptools.packages.find]
+include = ["captum", "captum.*"]
+
+[tool.setuptools.dynamic]
+# This imports captum to read __version__, so build with the same minimum
+# python version as requires-python to avoid syntax errors during import.
+version = { attr = "captum.__version__" }
+
+[tool.usort]
+first_party_detection = false
+
+[tool.black]
+target-version = ['py310']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.report]
+omit = ["test/*"]
+
+```
+
+
+KODE SUMBER:
+
+--- File: pyproject.toml ---
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "captum"
+dynamic = ["version"]
+description = "Model Interpretability for PyTorch"
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.10"
+authors = [{ name = "PyTorch Team" }]
+keywords = [
+    "Model Interpretability",
+    "Model Understanding",
+    "Feature Importance",
+    "Neuron Importance",
+    "Data Attribution",
+    "Explainable AI",
+    "PyTorch",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "packaging",
+    "torch>=2.3",
+    "tqdm",
+    "typing_extensions>=4.4",
+]
+
+[project.urls]
+Homepage = "https://captum.ai"
+Documentation = "https://captum.ai"
+Source = "https://github.com/pytorch/captum"
+conda = "https://anaconda.org/pytorch/captum"
+
+[project.optional-dependencies]
+tutorials = ["torchtext", "torchvision"]
+test = [
+    "pytest",
+    "pytest-cov",
+    "parameterized",
+    "black==26.10.1",
+    "flake8",
+    "pyrefly",
+    "usort==1.1.0",
+    "ufmt",
+]
+# Optional dependencies
+# captum may have some functionality that requires these packages,
+# but they are not required for the core functionality.
+# These packages should be lazily imported.
+optional = [
+    "openai",
+    "scikit-learn",
+    "annoy",
+]
+dev = [
+    "captum[test,optional]",
+    # Documentation dependencies
+    "sphinx<8.2.0",
+    "sphinx-autodoc-typehints",
+    "sphinxcontrib-katex",
+]
+
+[tool.setuptools.package-data]
+captum = ["py.typed"]
+
+[tool.setuptools.packages.find]
+include = ["captum", "captum.*"]
+
+[tool.setuptools.dynamic]
+# This imports captum to read __version__, so build with the same minimum
+# python version as requires-python to avoid syntax errors during import.
+version = { attr = "captum.__version__" }
+
+[tool.usort]
+first_party_detection = false
+
+[tool.black]
+target-version = ['py310']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.report]
+omit = ["test/*"]
+
+
+
+--- File: website/package.json ---
+{
+  "scripts": {
+    "docusaurus": "docusaurus",
+    "start": "docusaurus start",
+    "build": "docusaurus build",
+    "swizzle": "docusaurus swizzle",
+    "deploy": "docusaurus deploy",
+    "clear": "docusaurus clear",
+    "serve": "docusaurus serve",
+    "write-translations": "docusaurus write-translations",
+    "write-heading-ids": "docusaurus write-heading-ids"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "~3.9.0",
+    "@docusaurus/types": "~3.9.0"
+  },
+  "dependencies": {
+    "@docusaurus/core": "~3.9.0",
+    "@docusaurus/plugin-client-redirects": "~3.9.0",
+    "@docusaurus/preset-classic": "~3.9.0",
+    "clsx": "^1.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "webpack": "5.104.1"
+  },
+  "resolutions": {
+    "webpack": "5.104.1",
+    "serialize-javascript": ">=7.0.3",
+    "tinypool": ">=2.1.2",
+    "uuid": "^11.1.1",
+    "websocket-driver": "^0.8.3"
+  }
+}
+
+
+
+--- File: website/src/pages/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the BSD license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @format
+ */
+
+import React from 'react';
+import Link from '@docusaurus/Link';
+import Layout from '@theme/Layout';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import CodeBlock from '@theme/CodeBlock';
+import Heading from '@theme/Heading';
+
+const features = [
+  {
+    content:
+      'Supports interpretability of models across modalities including vision, text, and more.',
+    image: 'img/multi-modal.png',
+    title: 'Multi-Modal',
+  },
+  {
+    content:
+      'Supports most types of PyTorch models and can be used with minimal modification to the original neural network.',
+    image: 'img/pytorch_logo.svg',
+    title: 'Built on PyTorch',
+  },
+  {
+    content:
+      'Open source, generic library for interpretability research. Easily implement and benchmark new algorithms.',
+    image: 'img/expanding_arrows.svg',
+    title: 'Extensible',
+  },
+];
+
+const Feature = ({imageUrl, title, content, image}) => {
+  const imgUrl = useBaseUrl(imageUrl);
+  const resolvedImage = useBaseUrl(image);
+  return (
+    <div className="col col--4 feature text--center">
+      {imgUrl && (
+        <div>
+          <img src={imgUrl} alt="" />
+        </div>
+      )}
+      {resolvedImage && (
+        <div>
+          <img
+            className="margin--md"
+            src={resolvedImage}
+            alt=""
+            style={{width: '80px', height: '80px'}}
+          />
+        </div>
+      )}
+      <h3>{title}</h3>
+      <p>{content}</p>
+    </div>
+  );
+};
+
+const Features = () => (
+  <div className="padding--xl">
+    <h2 className="text--center padding--md">Key Features</h2>
+    {features && features.length > 0 && (
+      <div className="row">
+        {features.map(({title, imageUrl, content, image}) => (
+          <Feature
+            key={title}
+            title={title}
+            imageUrl={imageUrl}
+            content={content}
+            image={image}
+          />
+        ))}
+      </div>
+    )}
+  </div>
+);
+
+const HomeSplash = () => {
+  const {siteConfig} = useDocusaurusContext();
+  return (
+    <div
+      className="homeContainer text--center"
+      style={{height: '30rem'}}>
+      <div className="padding-vert--md">
+        <h1 className="productTitle">{siteConfig.title}</h1>
+        <p className="hero__subtitle text--secondary margin-vert--md">
+          {siteConfig.tagline}
+        </p>
+      </div>
+      <div>
+        <Link
+          to="/docs/introduction"
+          className="button button--lg button--outline button--secondary margin--sm">
+          Introduction
+        </Link>
+        <Link
+          to="/#quickstart"
+          className="button button--lg button--outline button--secondary margin--sm">
+          Get Started
+        </Link>
+        <Link
+          to="/docs/tutorials/Titanic_Basic_Interpret"
+          className="button button--lg button--outline button--secondary margin--sm">
+          Tutorials
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+const VideoContainer = () => (
+  <div className="container text--center margin-bottom--xl margin-top--lg">
+    <div className="row">
+      <div className="col" style={{textAlign: 'center'}}>
+        <Heading as="h2">Check it out in the intro video</Heading>
+        <div>
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/YYatLlT3tPI"
+            title="Explain Like I'm 5: Captum"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+export default () => {
+  const {siteConfig} = useDocusaurusContext();
+
+  const createModelExample = `import numpy as np
+
+import torch
+import torch.nn as nn
+
+from captum.attr import IntegratedGradients
+
+class ToyModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.lin1 = nn.Linear(3, 3)
+        self.relu = nn.ReLU()
+        self.lin2 = nn.Linear(3, 2)
+
+        # initialize weights and biases
+        self.lin1.weight = nn.Parameter(torch.arange(-4.0, 5.0).view(3, 3))
+        self.lin1.bias = nn.Parameter(torch.zeros(1, 3))
+        self.lin2.weight = nn.Parameter(torch.arange(-3.0, 3.0).view(2, 3))
+        self.lin2.bias = nn.Parameter(torch.ones(1, 2))
+
+    def forward(self, input):
+        return self.lin2(self.relu(self.lin1(input)))
+
+
+model = ToyModel()
+model.eval()`;
+
+  const randomSeedsDefinition = `torch.manual_seed(123)
+np.random.seed(123)`;
+
+  const defineInputBaseline = `input = torch.rand(2, 3)
+baseline = torch.zeros(2, 3)`;
+
+  const instantiateApply = `ig = IntegratedGradients(model)
+attributions, delta = ig.attribute(input, baseline, target=0, return_convergence_delta=True)
+print('IG Attributions:', attributions)
+print('Convergence Delta:', delta)`;
+
+  const igOutput = `IG Attributions: tensor([[-0.5922, -1.5497, -1.0067],
+                         [ 0.0000, -0.2219, -5.1991]])
+Convergence Delta: tensor([2.3842e-07, -4.7684e-07])`;
+
+  const QuickStart = () => (
+    <div
+      className="padding--xl"
+      style={{backgroundColor: 'var(--ifm-color-emphasis-200)'}}>
+      <Heading
+        as="h2"
+        className="text--center padding--md"
+        id="quickstart">
+        Get Started
+      </Heading>
+      <div>
+        <ol>
+          <li>
+            <h3>Install Captum:</h3>
+            via conda (recommended):
+            <CodeBlock language="bash">conda install captum -c pytorch</CodeBlock>
+            via pip:
+            <CodeBlock language="bash">pip install captum</CodeBlock>
+          </li>
+          <li>
+            <h3>Create and prepare model:</h3>
+            <CodeBlock language="python">{createModelExample}</CodeBlock>
+          </li>
+          <li>
+            <h3>To make computations deterministic, let's fix random seeds:</h3>
+            <CodeBlock language="python">{randomSeedsDefinition}</CodeBlock>
+          </li>
+          <li>
+            <h3>Define input and baseline tensors:</h3>
+            <CodeBlock language="python">{defineInputBaseline}</CodeBlock>
+          </li>
+          <li>
+            <h3>
+              Select algorithm to instantiate and apply (Integrated Gradients in
+              this example):
+            </h3>
+            <CodeBlock language="python">{instantiateApply}</CodeBlock>
+          </li>
+          <li>
+            <h3>View Output:</h3>
+            <CodeBlock language="python">{igOutput}</CodeBlock>
+          </li>
+        </ol>
+      </div>
+    </div>
+  );
+
+  return (
+    <Layout title={siteConfig.title} description={siteConfig.tagline}>
+      <HomeSplash />
+      <VideoContainer />
+      <Features />
+      <QuickStart />
+    </Layout>
+  );
+};
+
+
+
+--- File: website/src/theme/MDXComponents/A/index.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the BSD license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * Swizzled from @docusaurus/theme-classic/src/theme/MDXComponents/A.
+ *
+ * Why this exists:
+ *   Docusaurus' built-in `@docusaurus/mdx-loader` `transformLinks` remark plugin
+ *   visits Markdown `link` AST nodes and, for URLs that resolve against a
+ *   `staticDirectories` entry, rewrites them to a `require()` and attaches
+ *   `data-noBrokenLinkCheck` so the broken-link checker leaves them alone.
+ *   That plugin does NOT visit `mdxJsxFlowElement` / `mdxJsxTextElement` nodes,
+ *   so a raw HTML `<a href="/img/foo.png">…</a>` written inside a Markdown
+ *   file (Captum's algorithms_comparison_matrix.md does this) bypasses asset
+ *   resolution and gets reported as a broken link.
+ *
+ *   This swizzle mirrors what Docusaurus does for Markdown asset links: when
+ *   the href looks like an internal static asset (absolute path with a
+ *   non-page file extension), pass `data-noBrokenLinkCheck` through to the
+ *   underlying `<Link>` so the checker treats it the same way.
+ */
+
+import React from 'react';
+import clsx from 'clsx';
+import Link from '@docusaurus/Link';
+import {useAnchorTargetClassName} from '@docusaurus/theme-common';
+
+const PAGE_LIKE_EXT = /\.(?:mdx?|html)$/i;
+
+function isInternalStaticAssetHref(href) {
+  if (typeof href !== 'string' || !href.startsWith('/')) {
+    return false;
+  }
+  // Strip query/hash for extension detection.
+  const pathname = href.split(/[?#]/, 1)[0];
+  const dotIdx = pathname.lastIndexOf('.');
+  if (dotIdx < 0) {
+    return false;
+  }
+  const ext = pathname.slice(dotIdx);
+  // Treat any non-page file extension as a static asset, mirroring the
+  // `hasAssetLikeExtension` heuristic in @docusaurus/mdx-loader.
+  return !PAGE_LIKE_EXT.test(ext);
+}
+
+export default function MDXA(props) {
+  const anchorTargetClassName = useAnchorTargetClassName(props.id);
+  const skipBrokenLinkCheck =
+    isInternalStaticAssetHref(props.href) || undefined;
+  // Static assets are files, not routes: the `pathname://` prefix makes <Link>
+  // render a plain <a> (with the base URL) so a click loads the file instead
+  // of going through the client router, which would show the 404 page.
+  const href = skipBrokenLinkCheck ? `pathname://${props.href}` : props.href;
+  // `pathname://` links (the API reference, static assets) are part of this
+  // site, so open them in the same tab. <Link> would use a new tab.
+  const target =
+    props.target ?? (href?.startsWith('pathname://') ? '_self' : undefined);
+  return (
+    <Link
+      {...props}
+      href={href}
+      target={target}
+      data-noBrokenLinkCheck={skipBrokenLinkCheck}
+      className={clsx(anchorTargetClassName, props.className)}
+    />
+  );
+}
+
+
+
+--- File: LICENSE ---
+BSD 3-Clause License
+
+Copyright (c) 2019, PyTorch team
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+
+--- File: CITATION ---
+@misc{kokhlikyan2020captum,
+    title={Captum: A unified and generic model interpretability library for PyTorch},
+    author={Narine Kokhlikyan and Vivek Miglani and Miguel Martin and Edward Wang and Bilal Alsallakh and Jonathan Reynolds and Alexander Melnikov and Natalia Kliushkina and Carlos Araya and Siqi Yan and Orion Reblitz-Richardson},
+    year={2020},
+    eprint={2009.07896},
+    archivePrefix={arXiv},
+    primaryClass={cs.LG}
+}
+
+
+
+--- File: CONTRIBUTING.md ---
+# Contributing to Captum
+
+Thank you for your interest in contributing to Captum! We want to make contributing to Captum as easy and transparent as possible.
+Before you begin writing code, it is important that you share your intention to contribute with the team, based on the type of contribution:
+
+
+1. You want to propose and implement a new algorithm, add a new feature or fix a bug. This can be both code and documentation proposals.
+    1. For all non-outstanding features, bug-fixes and algorithms in the Captum issue list (https://github.com/pytorch/captum/issues) please create an issue first.
+    2. If the implementation requires API or any other major code changes (new files, packages or algorithms), we will likely request a design document to review and discuss the design and implementation before making changes. An example design document for LIME can be found here (https://github.com/pytorch/captum/issues/467).
+    3. Once we agree that the plan looks good or confirmed that the change is small enough to not require a detailed design discussion, go ahead and implement it!
+
+2. You want to implement a feature or bug-fix for an outstanding issue.
+
+    1. Search for your issue in the Captum issue list (https://github.com/pytorch/captum/issues).
+    2. Pick an issue and comment that you'd like to work on the feature or bug-fix.
+    3. If you need more context on a particular issue, please ask and we’ll be happy to help.
+
+Once you implement and test your feature or bug-fix, please submit a Pull Request to https://github.com/pytorch/captum (https://github.com/pytorch/pytorch).
+
+This document covers some of the techical aspects of contributing to Captum. More details on what we are looking for in the contributions can be found in the [Contributing Guidelines](https://captum.ai/docs/contribution_guidelines).
+
+
+## Development installation
+
+To get the development installation with all the necessary dependencies for
+linting, testing, and building the documentation, run the following:
+```bash
+git clone https://github.com/pytorch/captum.git
+cd captum
+pip install -e .[dev]
+```
+
+
+## Our Development Process
+
+#### Code Style
+
+Captum uses [ufmt](https://pypi.org/project/ufmt/) and  [flake8](https://github.com/PyCQA/flake8) to
+enforce a common code style across the code base. ufmt and flake8 are installed easily via
+pip using `pip install ufmt flake8`, and run locally by calling
+```bash
+ufmt format .
+flake8 .
+```
+from the repository root.
+
+We feel strongly that having a consistent code style is extremely important, so
+Github Actions will fail on your PR if it does not adhere to the ufmt or flake8 formatting style.
+
+
+#### Type Hints
+
+Captum is fully typed using Python 3.10+
+[type hints](https://www.python.org/dev/peps/pep-0484/).
+We expect any contributions to also use proper type annotations, and we enforce
+consistency of these in our continuous integration tests.
+
+We use [Pyrefly](https://pyrefly.org/) for type checking. It is installed as part of the dev
+dependencies (`pip install -e ".[dev]"`), or on its own with `pip install pyrefly`. To run Pyrefly,
+use the following command from inside the repository root, which matches what continuous
+integration runs:
+```bash
+pyrefly check captum \
+  --project-excludes='**/fb/**' \
+  --python-version=3.10 \
+  --permissive-ignores \
+  --untyped-def-behavior=check-and-infer-return-any
+```
+
+#### Unit Tests
+
+To run the unit tests, you can either use `pytest` (if installed):
+```bash
+pytest -ra
+```
+or python's `unittest`:
+```bash
+python -m unittest
+```
+
+To get coverage reports we recommend using the `pytest-cov` plugin:
+```bash
+pytest -ra --cov=. --cov-report term-missing
+```
+
+
+#### Documentation
+
+Captum's website is also open source, and is part of this very repository (the
+code can be found in the [website](/website/) folder).
+It is built using [Docusaurus](https://docusaurus.io/), and consists of three
+main elements:
+
+1. The documentation in Docusaurus itself (if you know Markdown, you can
+   already contribute!). This lives in the [docs](/docs/).
+2. The API reference, auto-generated from the docstrings using
+   [Sphinx](http://www.sphinx-doc.org), and embedded into the Docusaurus website.
+   The sphinx .rst source files for this live in [sphinx/source](/sphinx/source/).
+3. The Jupyter notebook tutorials, parsed by `nbconvert`, and embedded into the
+   Docusaurus website. These live in [tutorials](/tutorials/).
+
+To build the documentation you will need [Node](https://nodejs.org/en/) >= 8.x
+and [Yarn](https://yarnpkg.com/en/) >= 1.5.
+
+The following command will both build the docs and serve the site locally:
+```bash
+./scripts/build_docs.sh
+```
+
+## Pull Requests
+We actively welcome your pull requests.
+
+1. Fork the repo and create your branch from `master`.
+2. If you have added code that should be tested, add unit tests.
+   In other words, add unit tests.
+3. If you have changed APIs, update the documentation. Make sure the
+   documentation builds.
+4. Ensure the test suite passes.
+5. Make sure your code passes both `black` and `flake8` formatting checks.
+
+
+## Issues
+
+We use GitHub issues to track public bugs. Please ensure your description is
+clear and has sufficient instructions to be able to reproduce the issue.
+
+Facebook has a [bounty program](https://www.facebook.com/whitehat/) for the safe
+disclosure of security bugs. In those cases, please go through the process
+outlined on that page and do not file a public issue.
+
+
+## License
+
+By contributing to Captum, you agree that your contributions will be licensed
+under the LICENSE file in the root directory of this source tree.
+
+
+
+--- File: captum/py.typed ---
+
+
+
+--- File: sphinx/Makefile ---
+# Minimal makefile for Sphinx documentation
+#
+
+# You can set these variables from the command line.
+SPHINXOPTS    =
+SPHINXBUILD   = sphinx-build
+SOURCEDIR     = source
+BUILDDIR      = build
+
+# Put it first so that "make" without argument is like "make help".
+help:
+	@$(SPHINXBUILD) -M help "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+
+.PHONY: help Makefile
+
+# Catch-all target: route all unknown targets to Sphinx using the new
+# "make mode" option.  $(O) is meant as a shortcut for $(SPHINXOPTS).
+%: Makefile
+	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+
+
+
+--- File: sphinx/make.bat ---
+@ECHO OFF
+
+@REM Copyright (c) Meta Platforms, Inc. and affiliates.
+@REM
+@REM This source code is licensed under the BSD-style license found in the
+@REM LICENSE file in the root directory of this source tree.
+
+pushd %~dp0
+
+REM Command file for Sphinx documentation
+
+if "%SPHINXBUILD%" == "" (
+	set SPHINXBUILD=sphinx-build
+)
+set SOURCEDIR=source
+set BUILDDIR=build
+
+if "%1" == "" goto help
+
+%SPHINXBUILD% >NUL 2>NUL
+if errorlevel 9009 (
+	echo.
+	echo.The 'sphinx-build' command was not found. Make sure you have Sphinx
+	echo.installed, then set the SPHINXBUILD environment variable to point
+	echo.to the full path of the 'sphinx-build' executable. Alternatively you
+	echo.may add the Sphinx directory to PATH.
+	echo.
+	echo.If you don't have Sphinx installed, grab it from
+	echo.http://sphinx-doc.org/
+	exit /b 1
+)
+
+%SPHINXBUILD% -M %1 %SOURCEDIR% %BUILDDIR% %SPHINXOPTS%
+goto end
+
+:help
+%SPHINXBUILD% -M help %SOURCEDIR% %BUILDDIR% %SPHINXOPTS%
+
+:end
+popd
+
+
+
+--- File: .conda/meta.yaml ---
+{% set data = load_setup_py_data(setup_file="../setup.py", from_recipe_dir=True) %}
+
+package:
+  name: {{ data.get("name")|lower }}
+  version: {{ data.get("version") }}
+
+source:
+  path: ..
+
+build:
+  noarch: python
+  script: "$PYTHON setup.py install --single-version-externally-managed --record=record.txt"
+
+requirements:
+  host:
+    - python>=3.10
+    - setuptools
+  run:
+    - numpy
+    - pytorch>=2.3
+    - matplotlib-base
+    - tqdm
+    - packaging
+
+test:
+  imports:
+    - captum
+
+about:
+  home: https://captum.ai
+  license: BSD-3
+  license_file: LICENSE
+  summary: Model interpretability for PyTorch
+  description: |
+    Captum is a model interpretability and understanding library for PyTorch.
+    Captum means comprehension in Latin and contains general purpose implementations
+    of integrated gradients, saliency maps, smoothgrad, vargrad and others for
+    PyTorch models. It has quick integration for models built with domain-specific
+    libraries such as torchvision, torchtext, and others.
+  doc_url: https://captum.ai
+  dev_url: https://github.com/pytorch/captum
+
+
+
+--- File: CODE_OF_CONDUCT.md ---
+# Code of Conduct
+
+## Our Pledge
+
+In the interest of fostering an open and welcoming environment, we as
+contributors and maintainers pledge to make participation in our project and
+our community a harassment-free experience for everyone, regardless of age, body
+size, disability, ethnicity, sex characteristics, gender identity and expression,
+level of experience, education, socio-economic status, nationality, personal
+appearance, race, religion, or sexual identity and orientation.
+
+## Our Standards
+
+Examples of behavior that contributes to creating a positive environment
+include:
+
+* Using welcoming and inclusive language
+* Being respectful of differing viewpoints and experiences
+* Gracefully accepting constructive criticism
+* Focusing on what is best for the community
+* Showing empathy towards other community members
+
+Examples of unacceptable behavior by participants include:
+
+* The use of sexualized language or imagery and unwelcome sexual attention or
+advances
+* Trolling, insulting/derogatory comments, and personal or political attacks
+* Public or private harassment
+* Publishing others' private information, such as a physical or electronic
+address, without explicit permission
+* Other conduct which could reasonably be considered inappropriate in a
+professional setting
+
+## Our Responsibilities
+
+Project maintainers are responsible for clarifying the standards of acceptable
+behavior and are expected to take appropriate and fair corrective action in
+response to any instances of unacceptable behavior.
+
+Project maintainers have the right and responsibility to remove, edit, or
+reject comments, commits, code, wiki edits, issues, and other contributions
+that are not aligned to this Code of Conduct, or to ban temporarily or
+permanently any contributor for other behaviors that they deem inappropriate,
+threatening, offensive, or harmful.
+
+## Scope
+
+This Code of Conduct applies within all project spaces, and it also applies when
+an individual is representing the project or its community in public spaces.
+Examples of representing a project or community include using an official
+project e-mail address, posting via an official social media account, or acting
+as an appointed representative at an online or offline event. Representation of
+a project may be further defined and clarified by project maintainers.
+
+## Enforcement
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported by contacting the project team at <conduct@pytorch.org>. All
+complaints will be reviewed and investigated and will result in a response that
+is deemed necessary and appropriate to the circumstances. The project team is
+obligated to maintain confidentiality with regard to the reporter of an incident.
+Further details of specific enforcement policies may be posted separately.
+
+Project maintainers who do not follow or enforce the Code of Conduct in good
+faith may face temporary or permanent repercussions as determined by other
+members of the project's leadership.
+
+## Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 1.4,
+available at https://www.contributor-covenant.org/version/1/4/code-of-conduct.html
+
+[homepage]: https://www.contributor-covenant.org
+
+For answers to common questions about this code of conduct, see
+https://www.contributor-covenant.org/faq
+
+
+
+--- File: captum/__init__.py ---
+#!/usr/bin/env python3
+
+# pyre-strict
+import captum.attr as attr
+import captum.concept as concept
+import captum.influence as influence
+import captum.log as log
+import captum.metrics as metrics
+import captum.robust as robust
+
+__version__ = "0.9.0"
+
+__all__ = ["attr", "concept", "influence", "log", "metrics", "robust"]
+
+
+
+--- File: captum/_utils/av.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+import glob
+import os
+import re
+import warnings
+from typing import Any, List, Optional, Tuple, Union
+
+import captum._utils.common as common
+import torch
+from captum.attr import LayerActivation
+from torch import Tensor
+from torch.nn import Module
+from torch.utils.data import DataLoader, Dataset
+
+
+class AV:
+    r"""
+    This class provides functionality to store and load activation vectors
+    generated for pre-defined neural network layers.
+    It also provides functionality to check if activation vectors already
+    exist in the manifold and other auxiliary functions.
+
+    This class also defines a torch `Dataset`, representing Activation Vectors,
+    which enables lazy access to activation vectors and layer stored in the manifold.
+
+    """
+
+    r"""
+        The name of the subfolder in the manifold where the activation vectors
+        are stored.
+    """
+
+    class AVDataset(Dataset):
+        r"""
+        This dataset enables access to activation vectors for a given `model` stored
+        under a pre-defined path.
+        The iterator of this dataset returns a batch of data tensors.
+        Additionally, subsets of the model activations can be loaded based on layer
+        or identifier or num_id (representing batch number in source dataset).
+        """
+
+        def __init__(
+            self,
+            path: str,
+            model_id: str,
+            identifier: Optional[str] = None,
+            layer: Optional[str] = None,
+            num_id: Optional[str] = None,
+        ) -> None:
+            r"""
+            Loads into memory the list of all activation file paths associated
+            with the input `model_id`.
+
+            Args:
+                path (str): The path where the activation vectors
+                        for the `layer` are stored.
+                model_id (str): The name/version of the model for which layer
+                        activations are being computed and stored.
+                identifier (str or None): An optional identifier for the layer
+                        activations. Can be used to distinguish between activations for
+                        different training batches.
+                layer (str or None): The layer for which the activation vectors
+                        are computed.
+                num_id (str): An optional string representing the batch number for
+                    which the activation vectors are computed
+            """
+
+            # pyre-fixme[4]: Attribute must be annotated.
+            self.av_filesearch = AV._construct_file_search(
+                path, model_id, identifier, layer, num_id
+            )
+
+            files = glob.glob(self.av_filesearch)
+
+            # pyre-fixme[4]: Attribute must be annotated.
+            self.files = AV.sort_files(files)
+
+        # pyrefly: ignore [bad-override-param-name]
+        def __getitem__(self, idx: int) -> Union[Tensor, Tuple[Tensor, ...]]:
+            assert idx < len(self.files), "Layer index is out of bounds!"
+            fl = self.files[idx]
+            av = torch.load(fl, weights_only=True)
+            return av
+
+        def __len__(self) -> int:
+            return len(self.files)
+
+    AV_DIR_NAME: str = "av"
+
+    def __init__(self) -> None:
+        pass
+
+    @staticmethod
+    def _assemble_model_dir(path: str, model_id: str) -> str:
+        r"""
+        Returns a directory path for the given source path `path` and `model_id.`
+        This path is suffixed with the '/' delimiter.
+        """
+        return "/".join([path, AV.AV_DIR_NAME, model_id, ""])
+
+    @staticmethod
+    def _assemble_file_path(source_dir: str, identifier: str, layer: str) -> str:
+        r"""
+        Returns a full filepath given a source directory, layer, and required
+        identifier. The source dir is not required to end with a "/" delimiter.
+        """
+        if not source_dir.endswith("/"):
+            source_dir += "/"
+
+        filepath = os.path.join(source_dir, identifier)
+
+        filepath = os.path.join(filepath, layer)
+
+        return filepath
+
+    @staticmethod
+    def _construct_file_search(
+        source_dir: str,
+        model_id: str,
+        identifier: Optional[str] = None,
+        layer: Optional[str] = None,
+        num_id: Optional[str] = None,
+    ) -> str:
+        r"""
+        Returns a search string that can be used by glob to search `source_dir/model_id`
+        for the desired layer/identifier pair. Leaving `layer` as None will search ids
+        over all layers, and leaving `identifier` as none will search layers over all
+        ids.  Leaving both as none will return a path to glob for every activation.
+        Assumes identifier is always specified when saving activations, so that
+        activations live at source_dir/model_id/identifier/layer
+        (and never source_dir/model_id/layer)
+        """
+
+        av_filesearch = AV._assemble_model_dir(source_dir, model_id)
+
+        av_filesearch = os.path.join(
+            av_filesearch, "*" if identifier is None else identifier
+        )
+
+        av_filesearch = os.path.join(av_filesearch, "*" if layer is None else layer)
+
+        av_filesearch = os.path.join(
+            av_filesearch, "*.pt" if num_id is None else "%s.pt" % num_id
+        )
+
+        return av_filesearch
+
+    @staticmethod
+    def exists(
+        path: str,
+        model_id: str,
+        identifier: Optional[str] = None,
+        layer: Optional[str] = None,
+        num_id: Optional[str] = None,
+    ) -> bool:
+        r"""
+        Verifies whether the model + layer activations exist
+        under the path.
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `model_id` are stored.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            identifier (str or None): An optional identifier for the layer activations.
+                    Can be used to distinguish between activations for different
+                    training batches. For example, the id could be a suffix composed of
+                    a train/test label and numerical value, such as "-train-xxxxx".
+                    The numerical id is often a monotonic sequence taken from datetime.
+            layer (str or None): The layer for which the activation vectors are
+                    computed.
+            num_id (str): An optional string representing the batch number for which
+                    the activation vectors are computed
+
+        Returns:
+            exists (bool): Indicating whether the activation vectors for the `layer`
+                    and `identifier` (if provided) and num_id (if provided) were stored
+                    in the manifold. If no `identifier` is provided, will return `True`
+                    if any layer activation exists, whether it has an identifier or
+                    not, and vice-versa.
+        """
+        av_dir = AV._assemble_model_dir(path, model_id)
+        av_filesearch = AV._construct_file_search(
+            path, model_id, identifier, layer, num_id
+        )
+        return os.path.exists(av_dir) and len(glob.glob(av_filesearch)) > 0
+
+    @staticmethod
+    def save(
+        path: str,
+        model_id: str,
+        identifier: str,
+        layers: Union[str, List[str]],
+        act_tensors: Union[Tensor, List[Tensor]],
+        num_id: str,
+    ) -> None:
+        r"""
+        Saves the activation vectors `act_tensor` for the
+        `layer` under the manifold `path`.
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `layer` are stored.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            identifier (str or None): An optional identifier for the layer
+                    activations. Can be used to distinguish between activations for
+                    different training batches. For example, the identifier could be
+                    a suffix composed of a train/test label and numerical value, such
+                    as "-src-abc".
+                    Additionally, (abc) could be a unique identifying number. For
+                    example, it is automatically created in
+                    AV.generate_dataset_activations from batch index.
+                    It assumes identifier is same for all layers if a list of
+                    `layers` is provided.
+            layers (str or list[str]): The layer(s) for which the activation vectors
+                    are computed.
+            act_tensors (tensor or list of tensor): A batch of activation vectors.
+                    This must match the dimension of `layers`.
+            num_id (str): string representing the batch number for which the activation
+                    vectors are computed
+        """
+        if isinstance(layers, str):
+            layers = [layers]
+        if isinstance(act_tensors, Tensor):
+            act_tensors = [act_tensors]
+
+        if len(layers) != len(act_tensors):
+            raise ValueError("The dimension of `layers` and `act_tensors` must match!")
+
+        av_dir = AV._assemble_model_dir(path, model_id)
+
+        for i, layer in enumerate(layers):
+            av_save_fl_path = os.path.join(
+                AV._assemble_file_path(av_dir, identifier, layer), "%s.pt" % num_id
+            )
+
+            layer_dir = os.path.dirname(av_save_fl_path)
+            if not os.path.exists(layer_dir):
+                os.makedirs(layer_dir)
+            torch.save(act_tensors[i], av_save_fl_path)
+
+    @staticmethod
+    def load(
+        path: str,
+        model_id: str,
+        identifier: Optional[str] = None,
+        layer: Optional[str] = None,
+        num_id: Optional[str] = None,
+    ) -> AVDataset:
+        r"""
+        Loads lazily the activation vectors for given `model_id` and
+        `layer` saved under the `path`.
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `layer` are stored.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            identifier (str or None): An optional identifier for the layer
+                    activations. Can be used to distinguish between activations for
+                    different training batches.
+            layer (str or None): The layer for which the activation vectors
+                are computed.
+            num_id (str): An optional string representing the batch number for which
+                    the activation vectors are computed
+
+        Returns:
+            dataset (AV.AVDataset): AV.AVDataset that allows to iterate
+                    over the activation vectors for given layer, identifier (if
+                    provided), num_id (if provided).  Returning an AV.AVDataset as
+                    opposed to a DataLoader constructed from it offers more
+                    flexibility.  Raises RuntimeError if activation vectors are not
+                    found.
+        """
+
+        av_save_dir = AV._assemble_model_dir(path, model_id)
+
+        if os.path.exists(av_save_dir):
+            avdataset = AV.AVDataset(path, model_id, identifier, layer, num_id)
+            return avdataset
+        else:
+            raise RuntimeError(
+                f"Activation vectors for model {model_id} was not found at path {path}"
+            )
+
+    @staticmethod
+    def _manage_loading_layers(
+        path: str,
+        model_id: str,
+        layers: Union[str, List[str]],
+        load_from_disk: bool = True,
+        identifier: Optional[str] = None,
+        num_id: Optional[str] = None,
+    ) -> List[str]:
+        r"""
+        Returns unsaved layers, and deletes saved layers if load_from_disk is False.
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `layer` are stored.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            layers (str or list[str]): The layer(s) for which the activation vectors
+                    are computed.
+            load_from_disk (bool, optional): Whether or not to load from disk.
+                Default: True
+            identifier (str or None): An optional identifier for the layer
+                    activations. Can be used to distinguish between activations for
+                    different training batches.
+            num_id (str, optional): An optional string representing the batch number
+                for which the activation vectors are computed.
+
+        Returns:
+            List of layer names for which activations should be generated
+        """
+
+        layers = [layers] if isinstance(layers, str) else layers
+        unsaved_layers = []
+
+        if load_from_disk:
+            for layer in layers:
+                if not AV.exists(path, model_id, identifier, layer, num_id):
+                    unsaved_layers.append(layer)
+        else:
+            unsaved_layers = layers
+            warnings.warn(
+                "Overwriting activations: load_from_disk is set to False. Removing all "
+                f"activations matching specified parameters {{path: {path}, "
+                f"model_id: {model_id}, layers: {layers}, identifier: {identifier}}} "
+                "before generating new activations.",
+                stacklevel=1,
+            )
+            for layer in layers:
+                files = glob.glob(
+                    AV._construct_file_search(path, model_id, identifier, layer)
+                )
+                for filename in files:
+                    os.remove(filename)
+
+        return unsaved_layers
+
+    @staticmethod
+    def _compute_and_save_activations(
+        path: str,
+        model: Module,
+        model_id: str,
+        layers: Union[str, List[str]],
+        inputs: Union[Tensor, Tuple[Tensor, ...]],
+        identifier: str,
+        num_id: str,
+        additional_forward_args: Optional[object] = None,
+        load_from_disk: bool = True,
+    ) -> None:
+        r"""
+        Computes layer activations for the given inputs and specified `layers`
+
+        Args:
+            path (str): The path where the activation vectors
+                    for the `layer` are stored.
+            model (torch.nn.Module): An instance of pytorch model. This model should
+                    define all of its layers as attributes of the model.
+            model_id (str): The name/version of the model for which layer activations
+                    are being computed and stored.
+            layers (str or list[str]): The layer(s) for which the activation vectors
+                    are computed.
+            inputs (Tensor or tuple[Tensor, ...]): Batch of examples for
+                    which influential instances are computed. They are passed to the
+                    input `model`. The first dimension in `inputs` tensor or tuple of
+                    tensors corresponds to the batch size.
+            identifier (str or None): An optional identifier for the layer
+                    activations. Can be used to distinguish between activations for
+                    different training batches.
+            num_id (str): An required string representing the batch number for which the
+                    activation vectors are computed
+            additional_forward_args (Any, optional): Additional arguments that will be
+                    passed to `model` after inputs.
+                    Default: None
+            load_from_disk (bool): Forces function to regenerate activations if False.
+                    Default: True
+        """
+        unsaved_layers = AV._manage_loading_layers(
+            path,
+            model_id,
+            layers,
+            load_from_disk,
+            identifier,
+            num_id,
+        )
+        layer_modules = [
+            common._get_module_from_name(model, layer) for layer in unsaved_layers
+        ]
+
+... [file ini memiliki total 514 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: website/sidebars.js ---
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the BSD license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+const tutorials = () => {
+  // tutorials.json shape: { <Category>: [ { id, title } | { title, children: [...] }, ... ] }
+  const allTutorialMetadata = require('./tutorials.json');
+  const buildItem = (tutorial) => ({
+    type: 'doc',
+    label: tutorial.title,
+    id: `tutorials/${tutorial.id}/index`,
+  });
+
+  const tutorialsSidebar = [
+    {
+      type: 'doc',
+      id: 'tutorials/index',
+      label: 'Overview',
+    },
+  ];
+  for (const category in allTutorialMetadata) {
+    const items = [];
+    for (const entry of allTutorialMetadata[category]) {
+      if (entry.id) {
+        items.push(buildItem(entry));
+      } else if (entry.children) {
+        items.push({
+          type: 'category',
+          label: entry.title,
+          items: entry.children.map(buildItem),
+        });
+      }
+    }
+    tutorialsSidebar.push({
+      type: 'category',
+      label: category,
+      collapsed: false,
+      items,
+    });
+  }
+  return tutorialsSidebar;
+};
+
+export default {
+  docs: {
+    // Same as the v1 sidebar. overview.md is a stub; it is still published at
+    // /docs/overview, as in v1, but not listed.
+    About: ['introduction'],
+    General: [
+      'getting_started',
+      'attribution_algorithms',
+      'algorithms_comparison_matrix',
+      'faq',
+      'contribution_guidelines',
+    ],
+    Usage: ['extension/integrated_gradients'],
+  },
+  tutorials: tutorials(),
+};
+
+
+
+--- File: website/static/CNAME ---
+captum.ai
+
+
+--- File: scripts/build_docs.sh ---
+#!/bin/bash
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Build the Captum documentation site (Docusaurus v3 + Sphinx API docs).
+# Run from the project root: ./scripts/build_docs.sh
+#
+# Output ends up in website/build/. The Sphinx API reference is rendered
+# into website/static/api/ and served at /api/ by Docusaurus.
+set -euo pipefail
+
+usage() {
+  cat <<EOF
+Usage: $0 [-h]
+
+Build Captum documentation (Docusaurus v3 + Sphinx API docs).
+
+  -h   Show this help and exit.
+
+The script always produces a static build under website/build/.
+EOF
+  exit 1
+}
+
+while getopts 'h' flag; do
+  case "${flag}" in
+    h) usage ;;
+    *) usage ;;
+  esac
+done
+
+cd "$(dirname "$0")/.."
+
+echo "-----------------------------------"
+echo "Generating API reference via Sphinx"
+echo "-----------------------------------"
+(cd sphinx && make html)
+python3 scripts/parse_sphinx.py        # → website/static/api/
+
+echo "-----------------------------------"
+echo "Converting tutorials to MDX"
+echo "-----------------------------------"
+python3 scripts/convert_ipynb_to_mdx.py --clean   # → docs/tutorials/
+
+echo "-----------------------------------"
+echo "Installing website dependencies"
+echo "-----------------------------------"
+cd website
+yarn install --frozen-lockfile --ignore-scripts
+
+echo "-----------------------------------"
+echo "Building static site"
+echo "-----------------------------------"
+yarn build
+
+echo "-----------------------------------"
+echo "Adding trailing-slash redirects"
+echo "-----------------------------------"
+# Docusaurus 1 also served every docs and API page at <page>/ and
+# <page>/index.html. Keep those URLs working with a redirect to <page>, in the
+# same format as @docusaurus/plugin-client-redirects.
+find build/docs build/api -name '*.html' ! -name index.html | while read -r page; do
+  dir="${page%.html}"
+  [ -e "${dir}/index.html" ] && continue
+  name="$(basename "${dir}")"
+  mkdir -p "${dir}"
+  cat > "${dir}/index.html" <<EOF
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0; url=../${name}">
+    <link rel="canonical" href="../${name}" />
+  </head>
+  <script>
+    window.location.href = '../${name}' + window.location.search + window.location.hash;
+  </script>
+</html>
+EOF
+done
+
+
+
+--- File: sphinx/source/conf.py ---
+#! /usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Configuration file for the Sphinx documentation builder.
+#
+# This file does only contain a selection of the most common options. For a
+# full list see the documentation:
+# http://www.sphinx-doc.org/en/master/config
+
+
+# -- Path setup --------------------------------------------------------------
+
+import datetime
+import os
+import re
+import sys
+from typing import List
+
+base_path = os.path.abspath(os.path.join(__file__, "..", "..", ".."))
+# read module from src instead of installation
+sys.path.insert(0, base_path)
+
+print("base path for Captum module:", base_path)
+
+# -- Project information -----------------------------------------------------
+
+project = "Captum"
+copyright = "2019, Facebook, Inc."
+author = "The PyTorch Team"
+
+# import captum from base_path to get the version
+# but the version is no longer used
+# since version is trimmed in sphinx pages to embed into docusaurus
+import captum  # noqa: E402
+
+version = captum.__version__
+
+
+# -- General configuration ---------------------------------------------------
+
+# Sphinx extension modules
+extensions = [
+    "sphinx.ext.autodoc",
+    "sphinx.ext.napoleon",
+    "sphinx_autodoc_typehints",
+    "sphinx.ext.doctest",
+    "sphinx.ext.todo",
+    "sphinx.ext.coverage",
+    "sphinx.ext.ifconfig",
+    "sphinx.ext.viewcode",
+    "sphinx.ext.intersphinx",
+    "sphinxcontrib.katex",
+]
+
+# Add any paths that contain templates here, relative to this directory.
+templates_path = ["_templates"]
+
+# The suffix(es) of source filenames
+# source_suffix = [".rst", ".md"]
+source_suffix = ".rst"
+
+# The master toctree document.
+master_doc = "index"
+
+# The language for content autogenerated by Sphinx.
+language = "en"
+
+# List of patterns, relative to source directory, that match files and
+# directories to ignore when looking for source files.
+# This pattern also affects html_static_path and html_extra_path.
+exclude_patterns = []
+
+# The name of the Pygments (syntax highlighting) style to use.
+pygments_style = "sphinx"
+
+# Default options for autodoc directives. Applied to all autodoc directives
+autodoc_default_options = {}
+
+# Inlcude init docstrings into body of autoclass directives
+autoclass_content = "both"
+
+# Preserve signature defaults
+# Prevents entire tensors from being printed, & gives callable functions
+# proper names
+autodoc_preserve_defaults = True
+
+# Configuration for intersphinx: refer to the Python standard library and PyTorch
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "pytorch": ("https://pytorch.org/docs/stable", None),
+}
+
+
+# -- Options for HTML output -------------------------------------------------
+
+# The theme to use for HTML and HTML Help pages.  See the documentation for
+# a list of builtin themes.
+html_theme = "alabaster"
+
+# Theme options are theme-specific and customize the look and feel of a theme
+# further.  For a list of options available for each theme, see the
+# documentation.
+html_theme_options = {}
+
+# Page titles read "<page> — Captum" instead of "<page> — Captum  documentation".
+html_title = "Captum"
+
+# Add any paths that contain custom static files (such as style sheets) here,
+# relative to this directory. They are copied after the builtin static files,
+# so a file named "default.css" will overwrite the builtin "default.css".
+# html_static_path = ["_static"]
+html_static_path = []  # for now we have no static files to track
+
+# Custom sidebar templates, must be a dictionary that maps document names
+# to template names.
+#
+# The default sidebars (for documents that don't match any pattern) are
+# defined by theme itself.  Builtin themes are using these templates by
+# default: ``['localtoc.html', 'relations.html', 'sourcelink.html',
+# 'searchbox.html']``.
+#
+# html_sidebars = {}
+
+# If true, "Created using Sphinx" is shown in the HTML footer. Default is True.
+html_show_sphinx = False
+
+# If true, "(C) Copyright ..." is shown in the HTML footer. Default is True.
+html_show_copyright = False
+
+# Used by the site footer in _templates/layout.html.
+html_context = {"copyright_year": datetime.date.today().year}
+
+# If true, the reST sources are included in the HTML build as _sources/name.
+# The default is True.
+# Uncomment the following line after sphinx 4.5.0 release
+# https://github.com/sphinx-doc/sphinx/issues/9456
+# html_copy_source = False
+
+# -- Options for HTMLHelp output ---------------------------------------------
+
+# Output file base name for HTML help builder.
+htmlhelp_basename = "captumdoc"
+
+
+# -- Options for LaTeX output ------------------------------------------------
+
+latex_elements = {
+    # The paper size ('letterpaper' or 'a4paper').
+    #
+    # 'papersize': 'letterpaper',
+    # The font size ('10pt', '11pt' or '12pt').
+    #
+    # 'pointsize': '10pt',
+    # Additional stuff for the LaTeX preamble.
+    #
+    # 'preamble': '',
+    # Latex figure (float) alignment
+    #
+    # 'figure_align': 'htbp',
+}
+
+# Grouping the document tree into LaTeX files. List of tuples
+# (source start file, target name, title,
+#  author, documentclass [howto, manual, or own class]).
+latex_documents = [
+    (master_doc, "captum.tex", "Captum Documentation", "Facebook, Inc.", "manual")
+]
+
+
+# -- Options for manual page output ------------------------------------------
+
+# One entry per manual page. List of tuples
+# (source start file, name, description, authors, manual section).
+man_pages = [(master_doc, "captum", "captum Documentation", [author], 1)]
+
+
+# -- Options for Texinfo output ----------------------------------------------
+
+# Grouping the document tree into Texinfo files. List of tuples
+# (source start file, target name, title, author,
+#  dir menu entry, description, category)
+texinfo_documents = [
+    (
+        master_doc,
+        "captum",
+        "Captum Documentation",
+        author,
+        "Captum",
+        "Model interpretability and understanding for PyTorch.",
+        "Miscellaneous",
+    )
+]
+
+
+# -- Options for Epub output -------------------------------------------------
+
+# Bibliographic Dublin Core info.
+epub_title = project
+
+# The unique identifier of the text. This can be a ISBN number
+# or the project homepage.
+#
+# epub_identifier = ''
+
+# A unique identification for the text.
+#
+# epub_uid = ''
+
+# A list of files that should not be packed into the epub file.
+epub_exclude_files = ["search.html"]
+
+
+# -- Extension configuration -------------------------------------------------
+
+# -- Options for todo extension ----------------------------------------------
+
+# If true, `todo` and `todoList` produce output, else they produce nothing.
+todo_include_todos = True
+
+
+# -- Docstring Improvements --------------------------------------------------
+
+
+# Regex code for typing replacements.
+# The "(?<![\.])" part checks to see if the string
+# starts with a period, and "\b" denotes word boundaries.
+# Only words that don't start with a period are replaced.
+_rt = [r"(?<![\.])(\b", r"\b)"]
+
+
+def autodoc_process_docstring(
+    app, what: str, name: str, obj, options, lines: List[str]
+) -> None:
+    """
+    Modify docstrings before creating html files.
+    Sphinx converts the 'Args:' and 'Returns:' sections of docstrings into
+    reStructuredText (rST) syntax, which can then be found via ':type' & ':rtype'.
+
+    See here for more information:
+    https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html
+    """
+    for i in range(len(lines)):
+        # Skip unless line is an parameter doc or a return doc
+        if not lines[i].startswith(":type"):
+            continue
+        if ":py:data:" in lines[i]:
+            continue
+
+        # Ensure Any, Callable, & Iterator types are hyperlinked with intersphinx.
+        # The tilde '~' character hides the 'typing.' portion of the string.
+        lines[i] = re.sub(_rt[0] + r"Any" + _rt[1], "~typing.Any", lines[i])
+        lines[i] = re.sub(_rt[0] + r"Callable" + _rt[1], "~typing.Callable", lines[i])
+        lines[i] = re.sub(_rt[0] + r"Iterator" + _rt[1], "~typing.Iterator", lines[i])
+        lines[i] = re.sub(_rt[0] + r"Iterable" + _rt[1], "~typing.Iterable", lines[i])
+
+        # Ensure Tensor type is hyperlinked by interpshinx
+        lines[i] = re.sub(_rt[0] + r"Tensor" + _rt[1], "~torch.Tensor", lines[i])
+
+
+def setup(app) -> None:
+    app.connect("autodoc-process-docstring", autodoc_process_docstring)
+
+
+
+--- File: sphinx/source/lrp.rst ---
+LRP
+====================
+
+.. autoclass:: captum.attr.LRP
+    :members:
+
+
+
+--- File: captum/log/__init__.py ---
+#!/usr/bin/env python3
+
+# pyre-strict
+
+try:
+    from captum.log.fb.internal_log import (  # type: ignore
+        disable_detailed_logging,
+        log,
+        log_usage,
+        patch_methods,
+        set_environment,
+        TimedLog,
+    )
+except ImportError:
+    # bug with mypy: https://github.com/python/mypy/issues/1153
+    from captum.log.dummy_log import (  # type: ignore
+        disable_detailed_logging,
+        log,
+        log_usage,
+        patch_methods,
+        set_environment,
+        TimedLog,
+    )
+
+__all__ = [
+    "log",
+    "log_usage",
+    "TimedLog",
+    "set_environment",
+    "disable_detailed_logging",
+    "patch_methods",
+]
+
+
+
+--- File: sphinx/source/lime.rst ---
+Lime
+====================
+
+.. autoclass:: captum.attr.LimeBase
+    :members:
+    :exclude-members: compute_convergence_delta
+.. autoclass:: captum.attr.Lime
+    :members:
+
+.. autofunction:: captum.attr._core.lime.get_exp_kernel_similarity_function
+
+
+
+--- File: website/RESOLUTIONS.md ---
+# `package.json#resolutions`: rationale
+
+Why each `resolutions` entry exists. Re-check every entry on the next
+Docusaurus or Node upgrade, and drop pins the dependency tree has outgrown.
+
+## Current pins
+
+- `webpack` `5.104.1`: compatibility. Docusaurus 3.10 breaks with
+  `webpack@5.105+` (see https://github.com/meta-pytorch/botorch/pull/3268), so `@docusaurus/*` stays on
+  `~3.9.0` and webpack on 5.104.1. Re-check when Docusaurus ships a fix.
+- `serialize-javascript` `>=7.0.3`: npm advisory 1113686 (XSS), reached via
+  `copy-webpack-plugin` under `@docusaurus/core`.
+- `tinypool` `>=2.1.2`: GHSA-5gmw-xhrv-c9v3 and GHSA-85c8-ppgw-ccpr
+  (critical). `@docusaurus/core` 3.9 asks for `^1.0.2`; the build output with
+  2.2.0 is byte-identical to the build with 1.1.1.
+- `uuid` `^11.1.1`: GHSA-w5hq-g745-h8pq, reached via
+  `webpack-dev-server > sockjs` (dev server only). `sockjs` only calls
+  `uuid.v4`, which 11.x keeps.
+- `websocket-driver` `^0.8.3`: GHSA-v36f-rjg3-3v46 (critical),
+  GHSA-9g4r-f5gq-qjrr, GHSA-c4gv-fww2-jp3r, GHSA-v674-7268-hvqh and
+  GHSA-7487-9gcw-9w8w, plus the buffering fixes in 0.8.2 and 0.8.3. Reached
+  via `webpack-dev-server > sockjs` (dev server only), which asks for
+  `^0.7.4`, a range no fixed release satisfies.
+
+## Dropped v1 pins
+
+The Docusaurus 1 site pinned `url-parse`, `tar`, `send`, `immer`,
+`loader-utils`, `fast-xml-parser`, `toml`, `form-data`, `got`, `qs`, `lodash`,
+`minimatch`, `lodash.template` and `uuid@>=14`. None is needed by the
+Docusaurus 3 tree: the npm bulk-advisory check of the new `yarn.lock` reports
+no advisories.
+
+
+
+--- File: website/tutorials.json ---
+{
+  "Introduction to Captum": [
+     {
+      "id": "Titanic_Basic_Interpret",
+      "title": "Getting started with Captum"
+    }
+  ],
+  "Attribution": [
+    {
+      "id": "IMDB_TorchText_Interpret",
+      "title": "Interpreting text models"
+    },
+    {
+      "id": "CIFAR_TorchVision_Interpret",
+      "title": "Intepreting vision with CIFAR"
+    },
+    {
+      "id": "TorchVision_Interpret",
+      "title": "Interpreting vision with Pretrained Models"
+    },
+    {
+      "id": "Resnet_TorchVision_Ablation",
+      "title": "Feature ablation on images with ResNet"
+    },
+    {
+      "id": "Multimodal_VQA_Interpret",
+      "title": "Interpreting multimodal models"
+    },
+    {
+      "id": "House_Prices_Regression_Interpret",
+      "title": "Interpreting a regression model of California house prices"
+    },
+    {
+      "id": "Segmentation_Interpret",
+      "title": "Interpreting semantic segmentation models"
+    },
+    {
+      "id": "Distributed_Attribution",
+      "title": "Using Captum with torch.distributed"
+    },
+    {
+      "id": "DLRM_Tutorial",
+      "title": "Interpreting Deep Learning Recommender Models"
+    },
+    {
+      "id": "Image_and_Text_Classification_LIME",
+      "title": "Interpreting vision and text models with LIME"
+    },
+    {
+      "id": "Llama2_LLM_Attribution",
+      "title": "Understanding Llama2 with Captum LLM Attribution"
+    },
+    {
+      "id": "Multimodal_Image_Segment_Attribution",
+      "title": "Image Segment Attribution for Multi-Modal LLMs"
+    },
+    {
+      "title": "Interpreting BERT",
+      "children": [
+        {
+          "id": "Bert_SQUAD_Interpret",
+          "title": "Interpreting question answering with BERT Part 1"
+        },
+        {
+          "id": "Bert_SQUAD_Interpret2",
+          "title": "Interpreting question answering with BERT Part 2"
+        }
+      ]
+    }
+  ],
+  "Robustness": [
+    {
+      "id": "CIFAR_Captum_Robustness",
+      "title": "Applying robustness attacks and metrics to CIFAR model and dataset"
+    }
+  ],
+  "Concept": [
+    {
+      "id": "TCAV_Image",
+      "title": "TCAV for image classification for googlenet model"
+    },
+    {
+      "id": "TCAV_NLP",
+      "title": "TCAV for NLP sentiment analysis model"
+    }
+  ],
+  "Influential Examples": [
+    {
+      "id": "TracInCP_Tutorial",
+      "title": "Identifying influential examples and mis-labelled examples with TracInCP"
+    }
+  ]
+}
+
+
+
+--- File: captum/_utils/common.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+from enum import Enum
+from functools import reduce
+from inspect import signature
+from typing import (
+    Any,
+    Callable,
+    cast,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    overload,
+    Sequence,
+    Tuple,
+    Union,
+)
+
+import numpy as np
+import torch
+from captum._utils.typing import (
+    BaselineType,
+    TargetType,
+    TensorOrTupleOfTensorsGeneric,
+    TupleOrTensorOrBoolGeneric,
+)
+from torch import device, Tensor
+from torch.futures import Future
+from torch.nn import Module
+
+
+def parse_version(v: str) -> Tuple[int, ...]:
+    """
+    Parse version strings into tuples for comparison.
+
+    Versions should be in the form of "<major>.<minor>.<patch>", "<major>.<minor>",
+    or "<major>". The "dev", "post" and other letter portions of the given version will
+    be ignored.
+
+    Args:
+
+        v (str): A version string.
+
+    Returns:
+        version_tuple (tuple[int]): A tuple of integer values to use for version
+            comparison.
+    """
+    version_list = [n for n in v.split(".") if n.isdigit()]
+    assert version_list != []
+    return tuple(map(int, version_list))
+
+
+class ExpansionTypes(Enum):
+    repeat = 1
+    repeat_interleave = 2
+
+
+def safe_div(
+    numerator: Tensor,
+    denom: Union[Tensor, int, float],
+    default_denom: Union[Tensor, int, float] = 1.0,
+) -> Tensor:
+    """
+    A simple utility function to perform `numerator / denom`
+    if the statement is undefined => result will be `numerator / default_denorm`
+    """
+    if isinstance(denom, (int, float)):
+        return numerator / (denom if denom != 0 else default_denom)
+
+    # convert default_denom to tensor if it is float
+    if not torch.is_tensor(default_denom):
+        default_denom = torch.tensor(
+            default_denom, dtype=denom.dtype, device=denom.device
+        )
+
+    return numerator / torch.where(denom != 0, denom, default_denom)
+
+
+@overload
+def _is_tuple(inputs: Tuple[Tensor, ...]) -> Literal[True]: ...
+
+
+@overload
+def _is_tuple(inputs: Tensor) -> Literal[False]: ...
+
+
+@overload
+def _is_tuple(
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+) -> bool: ...
+
+
+def _is_tuple(inputs: Union[Tensor, Tuple[Tensor, ...]]) -> bool:
+    return isinstance(inputs, tuple)
+
+
+def _validate_target(num_samples: int, target: TargetType) -> None:
+    if isinstance(target, list) or (
+        isinstance(target, torch.Tensor) and torch.numel(target) > 1
+    ):
+        assert num_samples == len(target), (
+            "The number of samples provied in the"
+            "input {} does not match with the number of targets. {}".format(
+                num_samples, len(target)
+            )
+        )
+
+
+def _validate_input(
+    inputs: Tuple[Tensor, ...],
+    baselines: Tuple[Union[Tensor, int, float], ...],
+    draw_baseline_from_distrib: bool = False,
+) -> None:
+    assert len(inputs) == len(baselines), (
+        "Input and baseline must have the same "
+        "dimensions, baseline has {} features whereas input has {}.".format(
+            len(baselines), len(inputs)
+        )
+    )
+
+    for input, baseline in zip(inputs, baselines):
+        if draw_baseline_from_distrib:
+            assert (
+                isinstance(baseline, (int, float))
+                or input.shape[1:] == baseline.shape[1:]
+            ), (
+                "The samples in input and baseline batches must have"
+                " the same shape or the baseline corresponding to the"
+                " input tensor must be a scalar."
+                " Found baseline: {} and input: {} ".format(baseline, input)
+            )
+        else:
+            assert (
+                isinstance(baseline, (int, float))
+                or input.shape == baseline.shape
+                or baseline.shape[0] == 1
+            ), (
+                "Baseline can be provided as a tensor for just one input and"
+                " broadcasted to the batch or input and baseline must have the"
+                " same shape or the baseline corresponding to each input tensor"
+                " must be a scalar. Found baseline: {} and input: {}".format(
+                    baseline, input
+                )
+            )
+
+
+def _zeros(inputs: Tuple[Tensor, ...]) -> Tuple[int, ...]:
+    """
+    Takes a tuple of tensors as input and returns a tuple that has the same
+    length as `inputs` with each element as the integer 0.
+    """
+    return tuple(0 if input.dtype is not torch.bool else False for input in inputs)
+
+
+def _format_baseline(
+    baselines: BaselineType, inputs: Tuple[Tensor, ...]
+) -> Tuple[Union[Tensor, int, float], ...]:
+    """
+    Converts baselines to tuple format, returning zeros if None,
+    or wrapping single values in a tuple.
+    """
+    if baselines is None:
+        return _zeros(inputs)
+
+    if not isinstance(baselines, tuple):
+        baselines = (baselines,)
+
+    for baseline in baselines:
+        assert isinstance(
+            baseline, (torch.Tensor, int, float)
+        ), "baseline input argument must be either a torch.Tensor or a number \
+            however {} detected".format(
+            type(baseline)
+        )
+
+    return baselines
+
+
+def _is_mask_valid(mask: Tensor, inp: Tensor) -> bool:
+    """
+    Checks whether the mask is valid for the given input.
+    """
+    if mask.dim() > inp.dim():
+        return False
+
+    for mask_d, inp_d in zip(mask.shape[::-1], inp.shape[::-1]):
+        if mask_d != 1 and mask_d != inp_d:
+            return False
+
+    return True
+
+
+def _format_feature_mask(
+    feature_mask: Union[None, Tensor, Tuple[Tensor, ...]],
+    inputs: Tuple[Tensor, ...],
+    start_idx: int = 0,
+) -> Tuple[Tensor, ...]:
+    """
+    Converts feature mask to tuple format, auto-generating default mask
+    from start_idx if None.
+    """
+    if feature_mask is None:
+        formatted_mask = []
+        current_num_features = start_idx
+        for inp in inputs:
+            # the following can handle empty tensor where numel is 0
+            # empty tensor will be added to the feature mask
+            num_features = torch.numel(inp[0:1])
+
+            formatted_mask.append(
+                current_num_features
+                + torch.reshape(
+                    torch.arange(num_features, device=inp.device),
+                    inp[0:1].shape,
+                )
+            )
+            current_num_features += num_features
+        formatted_mask = tuple(formatted_mask)
+
+    else:
+        formatted_mask = _format_tensor_into_tuples(feature_mask)
+
+    return formatted_mask
+
+
+@overload
+def _format_tensor_into_tuples(inputs: None) -> None: ...
+
+
+@overload
+def _format_tensor_into_tuples(
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+) -> Tuple[Tensor, ...]: ...
+
+
+def _format_tensor_into_tuples(
+    inputs: Union[None, Tensor, Tuple[Tensor, ...]],
+) -> Union[None, Tuple[Tensor, ...]]:
+    """
+    Converts tensor inputs to tuple format, returning None unchanged if None.
+    """
+    if inputs is None:
+        return None
+    if not isinstance(inputs, tuple):
+        assert isinstance(inputs, torch.Tensor), (
+            "`inputs` must be a torch.Tensor or a tuple[torch.Tensor] "
+            f"but found: {type(inputs)}"
+        )
+        inputs = (inputs,)
+    return inputs
+
+
+def _format_inputs(inputs: Any, unpack_inputs: bool = True) -> Any:
+    """
+    Returns inputs unchanged if already tuple/list
+    and unpack_inputs=True, otherwise wraps in tuple.
+    """
+    return (
+        inputs
+        if (isinstance(inputs, tuple) or isinstance(inputs, list)) and unpack_inputs
+        else (inputs,)
+    )
+
+
+def _format_float_or_tensor_into_tuples(
+    inputs: Union[float, Tensor, Tuple[Union[float, Tensor], ...]],
+) -> Tuple[Union[float, Tensor], ...]:
+    """
+    Converts float or tensor inputs to tuple format, wrapping single values in a tuple.
+    """
+    if not isinstance(inputs, tuple):
+        assert isinstance(
+            inputs, (torch.Tensor, float)
+        ), "`inputs` must have type float or torch.Tensor but {} found: ".format(
+            type(inputs)
+        )
+        inputs = (inputs,)
+    return inputs
+
+
+@overload
+def _format_additional_forward_args(
+    additional_forward_args: Union[Tensor, Tuple[Any, ...]],
+) -> Tuple[Any, ...]: ...
+
+
+@overload
+def _format_additional_forward_args(
+    additional_forward_args: None,
+) -> None: ...
+
+
+@overload
+def _format_additional_forward_args(
+    additional_forward_args: Optional[object],
+) -> Optional[Tuple[Any, ...]]: ...
+
+
+def _format_additional_forward_args(
+    additional_forward_args: Optional[object],
+) -> Optional[Tuple[Any, ...]]:
+    """
+    Converts additional forward args to tuple format, returning None unchanged if None.
+    """
+    if additional_forward_args is not None and not isinstance(
+        additional_forward_args, tuple
+    ):
+        additional_forward_args = (additional_forward_args,)
+    return additional_forward_args
+
+
+def _expand_additional_forward_args(
+    # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
+    additional_forward_args: Union[None, Tuple],
+    n_steps: int,
+    expansion_type: ExpansionTypes = ExpansionTypes.repeat,
+    # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
+) -> Union[None, Tuple]:
+    def _expand_tensor_forward_arg(
+        additional_forward_arg: Tensor,
+        n_steps: int,
+        expansion_type: ExpansionTypes = ExpansionTypes.repeat,
+    ) -> Tensor:
+        if len(additional_forward_arg.size()) == 0:
+            return additional_forward_arg
+        if expansion_type == ExpansionTypes.repeat:
+            return torch.cat([additional_forward_arg] * n_steps, dim=0)
+        elif expansion_type == ExpansionTypes.repeat_interleave:
+            return additional_forward_arg.repeat_interleave(n_steps, dim=0)
+        else:
+            raise NotImplementedError(
+                "Currently only `repeat` and `repeat_interleave`"
+                " expansion_types are supported"
+            )
+
+    if additional_forward_args is None:
+        return None
+
+    return tuple(
+        (
+            _expand_tensor_forward_arg(additional_forward_arg, n_steps, expansion_type)
+            if isinstance(additional_forward_arg, torch.Tensor)
+            else additional_forward_arg
+        )
+        for additional_forward_arg in additional_forward_args
+    )
+
+
+def _expand_target(
+    target: TargetType,
+    n_steps: int,
+    expansion_type: ExpansionTypes = ExpansionTypes.repeat,
+) -> TargetType:
+    if isinstance(target, list):
+        if expansion_type == ExpansionTypes.repeat:
+            return target * n_steps
+        elif expansion_type == ExpansionTypes.repeat_interleave:
+            expanded_target = []
+            for i in target:
+                expanded_target.extend([i] * n_steps)
+            return cast(Union[List[Tuple[int, ...]], List[int]], expanded_target)
+        else:
+            raise NotImplementedError(
+                "Currently only `repeat` and `repeat_interleave`"
+                " expansion_types are supported"
+            )
+
+    elif isinstance(target, torch.Tensor) and torch.numel(target) > 1:
+        if expansion_type == ExpansionTypes.repeat:
+            return torch.cat([target] * n_steps, dim=0)
+        elif expansion_type == ExpansionTypes.repeat_interleave:
+            return target.repeat_interleave(n_steps, dim=0)
+        else:
+            raise NotImplementedError(
+                "Currently only `repeat` and `repeat_interleave`"
+                " expansion_types are supported"
+            )
+
+    return target
+
+
+def _expand_feature_mask(
+    feature_mask: Union[Tensor, Tuple[Tensor, ...]], n_samples: int
+) -> Tuple[Tensor, ...]:
+    is_feature_mask_tuple = _is_tuple(feature_mask)
+    feature_mask = _format_tensor_into_tuples(feature_mask)
+    feature_mask_new = tuple(
+        (
+            feature_mask_elem.repeat_interleave(n_samples, dim=0)
+            if feature_mask_elem.size(0) > 1
+            else feature_mask_elem
+        )
+        for feature_mask_elem in feature_mask
+
+... [file ini memiliki total 991 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: captum/_utils/typing.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+from collections import UserDict
+from typing import (
+    Any,
+    List,
+    Literal,
+    Optional,
+    overload,
+    Protocol,
+    Tuple,
+    TYPE_CHECKING,
+    TypeVar,
+    Union,
+)
+
+from torch import Tensor
+from torch.nn import Module
+
+TensorOrTupleOfTensorsGeneric = TypeVar(
+    "TensorOrTupleOfTensorsGeneric", Tensor, Tuple[Tensor, ...]
+)
+TupleOrTensorOrBoolGeneric = TypeVar(
+    "TupleOrTensorOrBoolGeneric", Tuple[Tensor, ...], Tensor, bool
+)
+PassThroughOutputType = TypeVar("PassThroughOutputType")
+ModuleOrModuleList = TypeVar("ModuleOrModuleList", Module, List[Module])
+# Layer argument of the layer attribution classes that accept one layer or a
+# list of layers. `None` means the layer is set later, as `TCAV` does. Their
+# constructors also accept `Tensor | Module`, the type `Module.__getattr__`
+# gives submodules reached through containers.
+LayerOrLayers = TypeVar("LayerOrLayers", Module, list[Module], None)
+TargetType = Union[None, int, Tuple[int, ...], Tensor, List[Tuple[int, ...]], List[int]]
+BaselineTupleType = Union[None, Tuple[Union[Tensor, int, float], ...]]
+BaselineType = Union[None, Tensor, int, float, BaselineTupleType]
+
+# Output of a layer attribution: a tensor, a tuple of tensors, or a list of
+# those for several layers, depending on what the layers return at runtime.
+# Type checkers cannot know which, so callers get `Tensor` completion without
+# having to narrow.
+LayerAttributionOutput = Tensor | Any
+
+TensorLikeList1D = List[float]
+TensorLikeList2D = List[TensorLikeList1D]
+TensorLikeList3D = List[TensorLikeList2D]
+TensorLikeList4D = List[TensorLikeList3D]
+TensorLikeList5D = List[TensorLikeList4D]
+TensorLikeList = Union[
+    TensorLikeList1D,
+    TensorLikeList2D,
+    TensorLikeList3D,
+    TensorLikeList4D,
+    TensorLikeList5D,
+]
+
+if TYPE_CHECKING:
+    SliceIntType = slice[int, int, int]
+else:
+    try:
+        # Subscripted slice syntax is not supported in previous Python versions,
+        # falling back to slice type.
+        SliceIntType = slice[int, int, int]
+    except TypeError:
+        SliceIntType = slice
+
+BatchEncodingType = UserDict[Union[int, str], object]
+
+
+class TokenizerLike(Protocol):
+    """A protocol for tokenizer-like objects that can be used with Captum
+    LLM attribution methods."""
+
+    @overload
+    def encode(
+        self, text: str, add_special_tokens: bool = ..., return_tensors: None = ...
+    ) -> List[int]: ...
+
+    @overload
+    def encode(
+        self,
+        text: str,
+        add_special_tokens: bool = ...,
+        return_tensors: Literal["pt"] = ...,
+    ) -> Tensor: ...
+
+    def encode(
+        self,
+        text: str,
+        add_special_tokens: bool = True,
+        return_tensors: Optional[str] = None,
+    ) -> Union[List[int], Tensor]: ...
+
+    def decode(self, token_ids: Tensor) -> str: ...
+
+    @overload
+    def convert_ids_to_tokens(self, token_ids: List[int]) -> List[str]: ...
+    @overload
+    def convert_ids_to_tokens(self, token_ids: int) -> str: ...
+
+    def convert_ids_to_tokens(
+        self, token_ids: Union[List[int], int]
+    ) -> Union[List[str], str]: ...
+
+    @overload
+    def convert_tokens_to_ids(self, tokens: str) -> int: ...
+    @overload
+    def convert_tokens_to_ids(self, tokens: List[str]) -> List[int]: ...
+
+    def convert_tokens_to_ids(
+        self, tokens: Union[List[str], str]
+    ) -> Union[List[int], int]: ...
+
+    def __call__(
+        self,
+        text: Optional[Union[str, List[str], List[List[str]]]] = None,
+        add_special_tokens: bool = True,
+        return_offsets_mapping: bool = False,
+    ) -> BatchEncodingType: ...
+
+
+
+--- File: captum/attr/__init__.py ---
+#!/usr/bin/env python3
+
+# pyre-strict
+from captum.attr._core.dataloader_attr import DataLoaderAttribution
+from captum.attr._core.deep_lift import DeepLift, DeepLiftShap
+from captum.attr._core.feature_ablation import FeatureAblation
+from captum.attr._core.feature_permutation import FeaturePermutation
+from captum.attr._core.gradient_shap import GradientShap
+from captum.attr._core.guided_backprop_deconvnet import Deconvolution, GuidedBackprop
+from captum.attr._core.guided_grad_cam import GuidedGradCam
+from captum.attr._core.input_x_gradient import InputXGradient
+from captum.attr._core.integrated_gradients import IntegratedGradients
+from captum.attr._core.kernel_shap import (
+    BaselineKernelShap,
+    KernelShap,
+    RandomBaselineKernelShap,
+)
+from captum.attr._core.layer.grad_cam import LayerGradCam
+from captum.attr._core.layer.internal_influence import InternalInfluence
+from captum.attr._core.layer.layer_activation import LayerActivation
+from captum.attr._core.layer.layer_conductance import LayerConductance
+from captum.attr._core.layer.layer_deep_lift import LayerDeepLift, LayerDeepLiftShap
+from captum.attr._core.layer.layer_feature_ablation import LayerFeatureAblation
+from captum.attr._core.layer.layer_feature_permutation import LayerFeaturePermutation
+from captum.attr._core.layer.layer_gradient_shap import LayerGradientShap
+from captum.attr._core.layer.layer_gradient_x_activation import LayerGradientXActivation
+from captum.attr._core.layer.layer_integrated_gradients import LayerIntegratedGradients
+from captum.attr._core.layer.layer_lrp import LayerLRP
+from captum.attr._core.lime import Lime, LimeBase
+from captum.attr._core.llm_attr import (
+    LLMAttribution,
+    LLMAttributionResult,
+    LLMGradientAttribution,
+    RemoteLLMAttribution,
+)
+from captum.attr._core.lrp import LRP
+from captum.attr._core.neuron.neuron_conductance import NeuronConductance
+from captum.attr._core.neuron.neuron_deep_lift import NeuronDeepLift, NeuronDeepLiftShap
+from captum.attr._core.neuron.neuron_feature_ablation import NeuronFeatureAblation
+from captum.attr._core.neuron.neuron_gradient import NeuronGradient
+from captum.attr._core.neuron.neuron_gradient_shap import NeuronGradientShap
+from captum.attr._core.neuron.neuron_guided_backprop_deconvnet import (
+    NeuronDeconvolution,
+    NeuronGuidedBackprop,
+)
+from captum.attr._core.neuron.neuron_integrated_gradients import (
+    NeuronIntegratedGradients,
+)
+from captum.attr._core.noise_tunnel import NoiseTunnel
+from captum.attr._core.occlusion import Occlusion
+from captum.attr._core.remote_provider import RemoteLLMProvider, VLLMProvider
+from captum.attr._core.saliency import Saliency
+from captum.attr._core.shapley_value import ShapleyValues, ShapleyValueSampling
+from captum.attr._models.base import (
+    configure_interpretable_embedding_layer,
+    InterpretableEmbeddingBase,
+    remove_interpretable_embedding_layer,
+    TokenReferenceBase,
+)
+from captum.attr._utils import visualization
+from captum.attr._utils.attribution import (
+    Attribution,
+    GradientAttribution,
+    LayerAttribution,
+    NeuronAttribution,
+    PerturbationAttribution,
+)
+from captum.attr._utils.baselines import ProductBaselines
+from captum.attr._utils.class_summarizer import ClassSummarizer
+from captum.attr._utils.interpretable_input import (
+    ImageMaskInput,
+    InterpretableInput,
+    TextSegmentInput,
+    TextTemplateInput,
+    TextTokenInput,
+)
+from captum.attr._utils.stat import (
+    CommonStats,
+    Count,
+    Max,
+    Mean,
+    Min,
+    MSE,
+    StatValue,
+    StdDev,
+    Sum,
+    Var,
+)
+from captum.attr._utils.summarizer import Summarizer, SummarizerSingleTensor
+
+__all__ = [
+    "Attribution",
+    "GradientAttribution",
+    "PerturbationAttribution",
+    "NeuronAttribution",
+    "LayerAttribution",
+    "IntegratedGradients",
+    "DataLoaderAttribution",
+    "DeepLift",
+    "DeepLiftShap",
+    "InputXGradient",
+    "Saliency",
+    "GuidedBackprop",
+    "Deconvolution",
+    "GuidedGradCam",
+    "FeatureAblation",
+    "FeaturePermutation",
+    "Occlusion",
+    "ShapleyValueSampling",
+    "ShapleyValues",
+    "LimeBase",
+    "Lime",
+    "LRP",
+    "BaselineKernelShap",
+    "KernelShap",
+    "RandomBaselineKernelShap",
+    "LayerConductance",
+    "LayerGradientXActivation",
+    "LayerActivation",
+    "LayerFeaturePermutation",
+    "LayerFeatureAblation",
+    "LLMAttribution",
+    "LLMAttributionResult",
+    "LLMGradientAttribution",
+    "RemoteLLMAttribution",
+    "RemoteLLMProvider",
+    "VLLMProvider",
+    "InternalInfluence",
+    "InterpretableInput",
+    "LayerGradCam",
+    "LayerDeepLift",
+    "LayerDeepLiftShap",
+    "LayerGradientShap",
+    "LayerIntegratedGradients",
+    "LayerLRP",
+    "NeuronConductance",
+    "NeuronFeatureAblation",
+    "NeuronGradient",
+    "NeuronIntegratedGradients",
+    "NeuronDeepLift",
+    "NeuronDeepLiftShap",
+    "NeuronGradientShap",
+    "NeuronDeconvolution",
+    "NeuronGuidedBackprop",
+    "NoiseTunnel",
+    "ProductBaselines",
+    "GradientShap",
+    "ImageMaskInput",
+    "InterpretableEmbeddingBase",
+    "TextSegmentInput",
+    "TextTemplateInput",
+    "TextTokenInput",
+    "TokenReferenceBase",
+    "visualization",
+    "configure_interpretable_embedding_layer",
+    "remove_interpretable_embedding_layer",
+    "Summarizer",
+    "CommonStats",
+    "ClassSummarizer",
+    "Mean",
+    "StdDev",
+    "MSE",
+    "Var",
+    "Min",
+    "Max",
+    "Sum",
+    "Count",
+    "StatValue",
+    "SummarizerSingleTensor",
+]
+
+
+
+--- File: captum/log/__init__.pyi ---
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Typed interface of `captum.log` for type checkers. At runtime `captum.log`
+# resolves to `captum.log.dummy_log` in the open-source package.
+
+from collections.abc import Callable
+from types import TracebackType
+from typing import Any, TypeVar
+
+_F = TypeVar("_F", bound=Callable[..., Any])
+
+def log(*args: Any, **kwargs: Any) -> None: ...
+def log_usage(*log_args: Any, **log_kwargs: Any) -> Callable[[_F], _F]: ...
+def set_environment(env: None | list[str] | str) -> None: ...
+def disable_detailed_logging() -> None: ...
+def patch_methods(_: object, patch_log: bool = True) -> None: ...
+
+class TimedLog:
+    def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+    def __enter__(self) -> TimedLog: ...
+    def __exit__(
+        self,
+        exception_type: type[BaseException] | None,
+        exception_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool: ...
+
+__all__ = [
+    "log",
+    "log_usage",
+    "TimedLog",
+    "set_environment",
+    "disable_detailed_logging",
+    "patch_methods",
+]
+
+
+
+--- File: captum/log/dummy_log.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+from collections.abc import Callable
+from functools import wraps
+from inspect import iscoroutinefunction
+from types import TracebackType
+from typing import Any, List, Optional, Union
+
+
+def log(*args: Any, **kwargs: Any) -> None:
+    pass
+
+
+class TimedLog:
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        pass
+
+    def __enter__(self) -> "TimedLog":
+        return self
+
+    def __exit__(
+        self,
+        exception_type: Optional[BaseException],
+        exception_value: Optional[BaseException],
+        traceback: Optional[TracebackType],
+    ) -> bool:
+        return exception_value is not None
+
+
+def log_usage(*log_args: Any, **log_kwargs: Any) -> Callable[[Callable[..., Any]], Any]:
+
+    def _log_usage(func: Callable[..., Any]) -> Any:
+        if iscoroutinefunction(func):
+
+            @wraps(func)
+            async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
+                return await func(*args, **kwargs)
+
+            return async_wrapper
+        else:
+
+            @wraps(func)
+            def wrapper(*args: Any, **kwargs: Any) -> Any:
+                return func(*args, **kwargs)
+
+            return wrapper
+
+    return _log_usage
+
+
+def set_environment(env: Union[None, List[str], str]) -> None:
+    pass
+
+
+def disable_detailed_logging() -> None:
+    pass
+
+
+def patch_methods(_: object, patch_log: bool = True) -> None:
+    pass
+
+
+
+--- File: scripts/parse_sphinx.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+"""Build the Sphinx API docs and copy the rendered HTML into the
+Docusaurus static/ directory so it is served at /api/.
+
+Docusaurus serves anything under ``website/static/`` verbatim at the
+site root, so HTML at ``website/static/api/foo.html`` is reachable at
+``https://captum.ai/api/foo.html``. Under v1 the Sphinx HTML was
+wrapped in Docusaurus' ``<header>``/``<footer>`` via
+``wrapPagesHTML``. v3 has no such hook, so the Sphinx template
+``sphinx/source/_templates/layout.html`` renders a matching header and
+footer, and this script copies the Sphinx output as is.
+"""
+
+import argparse
+import os
+import shutil
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DEFAULT_INPUT_DIR = os.path.join(REPO_ROOT, "sphinx", "build", "html")
+DEFAULT_OUTPUT_DIR = os.path.join(REPO_ROOT, "website", "static", "api")
+
+
+def parse_sphinx(input_dir: str, output_dir: str) -> None:
+    """Mirror ``input_dir`` (Sphinx build output) into ``output_dir``.
+
+    We copy every file (HTML, CSS, JS, images, search index, etc.)
+    so that intra-Sphinx relative links keep working when served from
+    the Docusaurus static/api/ tree.
+    """
+    if not os.path.isdir(input_dir):
+        raise FileNotFoundError(
+            f"Sphinx build output not found: {input_dir!r}. "
+            "Run `make html` inside sphinx/ first."
+        )
+
+    if os.path.isdir(output_dir):
+        shutil.rmtree(output_dir)
+    shutil.copytree(input_dir, output_dir)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description=(
+            "Copy Sphinx-built API HTML into website/static/api/ so it is "
+            "served at /api/ by Docusaurus v3."
+        )
+    )
+    parser.add_argument(
+        "-i",
+        "--input_dir",
+        metavar="path",
+        default=DEFAULT_INPUT_DIR,
+        help="Sphinx HTML build directory (default: sphinx/build/html).",
+    )
+    parser.add_argument(
+        "-o",
+        "--output_dir",
+        metavar="path",
+        default=DEFAULT_OUTPUT_DIR,
+        help="Destination directory (default: website/static/api).",
+    )
+    args = parser.parse_args()
+    parse_sphinx(args.input_dir, args.output_dir)
+
+
+
+--- File: sphinx/source/index.rst ---
+:github_url: https://github.com/pytorch/captum
+
+Captum API Reference
+====================
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Contents:
+
+.. toctree::
+   :maxdepth: 2
+   :caption: API Reference
+
+   attribution
+   llm_attr
+   noise_tunnel
+   layer
+   neuron
+   metrics
+   robust
+   concept
+   influence
+   module
+   utilities
+   base_classes
+
+Indices and Tables
+==================
+
+* :ref:`genindex`
+* :ref:`search`
+
+
+
+--- File: sphinx/source/layer.rst ---
+Layer Attribution
+===========================
+
+Layer Conductance
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerConductance
+    :members:
+
+
+Layer Activation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerActivation
+    :members:
+
+Internal Influence
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.InternalInfluence
+    :members:
+
+Layer Gradient X Activation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerGradientXActivation
+    :members:
+
+GradCAM
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerGradCam
+    :members:
+
+Layer DeepLift
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerDeepLift
+    :members:
+
+Layer DeepLiftShap
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerDeepLiftShap
+    :members:
+
+Layer GradientShap
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerGradientShap
+    :members:
+
+Layer Integrated Gradients
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerIntegratedGradients
+    :members:
+
+Layer Feature Ablation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerFeatureAblation
+    :members:
+
+Layer Feature Permutation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerFeaturePermutation
+    :members:
+
+Layer LRP
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.LayerLRP
+    :members:
+
+
+
+--- File: captum/attr/_core/lrp.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+import typing
+from collections import defaultdict
+from typing import Any, cast, Dict, List, Literal, Optional, Tuple, Union
+
+import torch.nn as nn
+from captum._utils.common import (
+    _format_output,
+    _format_tensor_into_tuples,
+    _is_tuple,
+    _register_backward_hook,
+    _run_forward,
+)
+from captum._utils.gradient import (
+    apply_gradient_requirements,
+    undo_gradient_requirements,
+)
+from captum._utils.typing import TargetType, TensorOrTupleOfTensorsGeneric
+from captum.attr._utils.attribution import GradientAttribution
+from captum.attr._utils.common import _sum_rows
+from captum.attr._utils.custom_modules import Addition_Module
+from captum.attr._utils.lrp_rules import EpsilonRule, PropagationRule
+from captum.log import log_usage
+from torch import Tensor
+from torch.nn import Module
+from torch.utils.hooks import RemovableHandle
+
+
+class LRP(GradientAttribution):
+    r"""
+    Layer-wise relevance propagation is based on a backward propagation
+    mechanism applied sequentially to all layers of the model. Here, the
+    model output score represents the initial relevance which is decomposed
+    into values for each neuron of the underlying layers. The decomposition
+    is defined by rules that are chosen for each layer, involving its weights
+    and activations. Details on the model can be found in the original paper
+    [https://doi.org/10.1371/journal.pone.0130140]. The implementation is
+    inspired by the tutorial of the same group
+    [https://doi.org/10.1016/j.dsp.2017.10.011] and the publication by
+    Ancona et al. [https://openreview.net/forum?id=Sy21R9JAW].
+    """
+
+    verbose: bool = False
+    _original_state_dict: Dict[str, Any] = {}
+    layers: List[Module] = []
+    backward_handles: List[RemovableHandle] = []
+    forward_handles: List[RemovableHandle] = []
+
+    def __init__(self, model: Module) -> None:
+        r"""
+        Args:
+
+            model (Module): The forward function of the model or any modification of
+                it. Custom rules for a given layer need to be defined as attribute
+                `module.rule` and need to be of type PropagationRule. If no rule is
+                specified for a layer, a pre-defined default rule for the module type
+                is used.
+        """
+        GradientAttribution.__init__(self, model)
+        self.model = model
+        self._layers_with_added_rules: List[Module] = []
+        self._check_rules()
+
+    @property
+    def multiplies_by_inputs(self) -> bool:
+        return True
+
+    @typing.overload
+    @log_usage(part_of_slo=True)
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: Optional[object] = None,
+        *,
+        return_convergence_delta: Literal[True],
+        verbose: bool = False,
+    ) -> Tuple[TensorOrTupleOfTensorsGeneric, Tensor]: ...
+
+    @typing.overload
+    @log_usage(part_of_slo=True)
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: Optional[object] = None,
+        return_convergence_delta: Literal[False] = False,
+        verbose: bool = False,
+    ) -> TensorOrTupleOfTensorsGeneric: ...
+
+    @log_usage(part_of_slo=True)
+    def attribute(
+        self,
+        inputs: TensorOrTupleOfTensorsGeneric,
+        target: TargetType = None,
+        additional_forward_args: Optional[object] = None,
+        return_convergence_delta: bool = False,
+        verbose: bool = False,
+    ) -> Union[
+        TensorOrTupleOfTensorsGeneric, Tuple[TensorOrTupleOfTensorsGeneric, Tensor]
+    ]:
+        r"""
+        Args:
+
+            inputs (Tensor or tuple[Tensor, ...]): Input for which relevance is
+                        propagated. If model takes a single
+                        tensor as input, a single input tensor should be provided.
+                        If model takes multiple tensors as input, a tuple
+                        of the input tensors should be provided. It is assumed
+                        that for all given input tensors, dimension 0 corresponds
+                        to the number of examples, and if multiple input tensors
+                        are provided, the examples must be aligned appropriately.
+
+            target (int, tuple, Tensor, or list, optional): Output indices for
+                    which gradients are computed (for classification cases,
+                    this is usually the target class).
+                    If the network returns a scalar value per example,
+                    no target index is necessary.
+                    For general 2D outputs, targets can be either:
+
+                    - a single integer or a tensor containing a single
+                        integer, which is applied to all input examples
+
+                    - a list of integers or a 1D tensor, with length matching
+                        the number of examples in inputs (dim 0). Each integer
+                        is applied as the target for the corresponding example.
+
+                    For outputs with > 2 dimensions, targets can be either:
+
+                    - A single tuple, which contains #output_dims - 1
+                        elements. This target index is applied to all examples.
+
+                    - A list of tuples with length equal to the number of
+                        examples in inputs (dim 0), and each tuple containing
+                        #output_dims - 1 elements. Each tuple is applied as the
+                        target for the corresponding example.
+
+                    Default: None
+            additional_forward_args (tuple, optional): If the forward function
+                    requires additional arguments other than the inputs for
+                    which attributions should not be computed, this argument
+                    can be provided. It must be either a single additional
+                    argument of a Tensor or arbitrary (non-tuple) type or a tuple
+                    containing multiple additional arguments including tensors
+                    or any arbitrary python types. These arguments are provided to
+                    model in order, following the arguments in inputs.
+                    Note that attributions are not computed with respect
+                    to these arguments.
+                    Default: None
+
+            return_convergence_delta (bool, optional): Indicates whether to return
+                    convergence delta or not. If `return_convergence_delta`
+                    is set to True convergence delta will be returned in
+                    a tuple following attributions.
+                    Default: False
+
+            verbose (bool, optional): Indicates whether information on application
+                    of rules is printed during propagation.
+
+        Returns:
+            *Tensor* or *tuple[Tensor, ...]* of **attributions**
+            or 2-element tuple of **attributions**, **delta**:
+
+              - **attributions** (*Tensor* or *tuple[Tensor, ...]*):
+                        The propagated relevance values with respect to each
+                        input feature. The values are normalized by the output score
+                        value (sum(relevance)=1). To obtain values comparable to other
+                        methods or implementations these values need to be multiplied
+                        by the output score. Attributions will always
+                        be the same size as the provided inputs, with each value
+                        providing the attribution of the corresponding input index.
+                        If a single tensor is provided as inputs, a single tensor is
+                        returned. If a tuple is provided for inputs, a tuple of
+                        corresponding sized tensors is returned. The sum of attributions
+                        is one and not corresponding to the prediction score as in other
+                        implementations.
+
+              - **delta** (*Tensor*, returned if return_convergence_delta=True):
+                        Delta is calculated per example, meaning that the number of
+                        elements in returned delta tensor is equal to the number of
+                        of examples in the inputs.
+
+        Examples::
+
+                >>> # ImageClassifier takes a single input tensor of images Nx3x32x32,
+                >>> # and returns an Nx10 tensor of class probabilities. It has one
+                >>> # Conv2D and a ReLU layer.
+                >>> net = ImageClassifier()
+                >>> lrp = LRP(net)
+                >>> input = torch.randn(3, 3, 32, 32)
+                >>> # Attribution size matches input size: 3x3x32x32
+                >>> attribution = lrp.attribute(input, target=5)
+
+        """
+        self.verbose = verbose
+        self._original_state_dict = self.model.state_dict()
+        self.layers = []
+        self._get_layers(self.model)
+        self._layers_with_added_rules = []
+        self._check_and_attach_rules()
+        self.backward_handles: List[RemovableHandle] = []
+        self.forward_handles: List[RemovableHandle] = []
+
+        is_inputs_tuple = _is_tuple(inputs)
+        input_tuple = _format_tensor_into_tuples(inputs)
+        gradient_mask = apply_gradient_requirements(input_tuple)
+
+        try:
+            # 1. Forward pass: Change weights of layers according to selected rules.
+            output = self._compute_output_and_change_weights(
+                input_tuple,
+                target,
+                additional_forward_args,
+            )
+            # 2. Forward pass + backward pass: Register hooks to configure relevance
+            # propagation and execute back-propagation.
+            self._register_forward_hooks()
+            normalized_relevances = self.gradient_func(
+                self._forward_fn_wrapper, input_tuple, target, additional_forward_args
+            )
+            relevances = tuple(
+                normalized_relevance
+                * output.reshape((-1,) + (1,) * (normalized_relevance.dim() - 1))
+                for normalized_relevance in normalized_relevances
+            )
+        finally:
+            self._restore_model()
+
+        undo_gradient_requirements(input_tuple, gradient_mask)
+
+        if return_convergence_delta:
+            return (
+                cast(
+                    TensorOrTupleOfTensorsGeneric,
+                    _format_output(is_inputs_tuple, relevances),
+                ),
+                self.compute_convergence_delta(relevances, output),
+            )
+        else:
+            return _format_output(is_inputs_tuple, relevances)  # type: ignore
+
+    def attribute_future(self) -> None:
+        r"""
+        This method is not implemented for LRP.
+        """
+        raise NotImplementedError("attribute_future is not implemented for LRP")
+
+    def has_convergence_delta(self) -> bool:
+        return True
+
+    def compute_convergence_delta(
+        self, attributions: Union[Tensor, Tuple[Tensor, ...]], output: Tensor
+    ) -> Tensor:
+        """
+        Here, we use the completeness property of LRP: The relevance is conserved
+        during the propagation through the models' layers. Therefore, the difference
+        between the sum of attribution (relevance) values and model output is taken as
+        the convergence delta. It should be zero for functional attribution. However,
+        when rules with an epsilon value are used for stability reasons, relevance is
+        absorbed during propagation and the convergence delta is non-zero.
+
+        Args:
+
+            attributions (Tensor or tuple[Tensor, ...]): Attribution scores that
+                        are precomputed by an attribution algorithm.
+                        Attributions can be provided in form of a single tensor
+                        or a tuple of those. It is assumed that attribution
+                        tensor's dimension 0 corresponds to the number of
+                        examples, and if multiple input tensors are provided,
+                        the examples must be aligned appropriately.
+
+            output (Tensor): The output value with respect to which
+                        the attribution values are computed. This value corresponds to
+                        the target score of a classification model. The given tensor
+                        should only have a single element.
+
+        Returns:
+            *Tensor*:
+            - **delta** Difference of relevance in output layer and input layer.
+        """
+        if isinstance(attributions, tuple):
+            for attr in attributions:
+                summed_attr = cast(
+                    Tensor, sum(_sum_rows(attr) for attr in attributions)
+                )
+        else:
+            summed_attr = _sum_rows(attributions)
+        # pyrefly: ignore [unbound-name]
+        return output.flatten() - summed_attr.flatten()
+
+    def _get_layers(self, model: Module) -> None:
+        for layer in model.children():
+            if len(list(layer.children())) == 0:
+                self.layers.append(layer)
+            else:
+                self._get_layers(layer)
+
+    def _check_and_attach_rules(self) -> None:
+        for layer in self.layers:
+            if hasattr(layer, "rule"):
+                layer.activations = {}  # type: ignore
+                layer.rule.relevance_input = defaultdict(list)  # type: ignore
+                layer.rule.relevance_output = {}  # type: ignore
+                pass
+            elif type(layer) in SUPPORTED_LAYERS_WITH_RULES.keys():
+                layer.activations = {}  # type: ignore
+                layer.rule = SUPPORTED_LAYERS_WITH_RULES[type(layer)]()  # type: ignore
+                self._layers_with_added_rules.append(layer)
+                layer.rule.relevance_input = defaultdict(list)  # type: ignore
+                layer.rule.relevance_output = {}  # type: ignore
+            elif type(layer) in SUPPORTED_NON_LINEAR_LAYERS:
+                layer.rule = None  # type: ignore
+                self._layers_with_added_rules.append(layer)
+            else:
+                raise TypeError(
+                    (
+                        f"Module of type {type(layer)} has no rule defined and no"
+                        "default rule exists for this module type. Please, set a rule"
+                        "explicitly for this module and assure that it is appropriate"
+                        "for this type of layer."
+                    )
+                )
+
+    def _check_rules(self) -> None:
+        for module in self.model.modules():
+            if hasattr(module, "rule"):
+                if (
+                    not isinstance(module.rule, PropagationRule)
+                    and module.rule is not None
+                ):
+                    raise TypeError(
+                        (
+                            f"Please select propagation rules inherited from class "
+                            f"PropagationRule for module: {module}"
+                        )
+                    )
+
+    def _register_forward_hooks(self) -> None:
+        for layer in self.layers:
+            if type(layer) in SUPPORTED_NON_LINEAR_LAYERS:
+                backward_handles = _register_backward_hook(
+                    layer, PropagationRule.backward_hook_activation, self
+                )
+                self.backward_handles.extend(backward_handles)
+            else:
+                forward_handle = layer.register_forward_hook(
+                    layer.rule.forward_hook  # type: ignore
+                )
+                self.forward_handles.append(forward_handle)
+                if self.verbose:
+                    print(f"Applied {layer.rule} on layer {layer}")
+
+    def _register_weight_hooks(self) -> None:
+        for layer in self.layers:
+            if layer.rule is not None:
+                forward_handle = layer.register_forward_hook(
+                    layer.rule.forward_hook_weights  # type: ignore
+                )
+                self.forward_handles.append(forward_handle)
+
+    def _register_pre_hooks(self) -> None:
+        for layer in self.layers:
+            if layer.rule is not None:
+                forward_handle = layer.register_forward_pre_hook(
+                    layer.rule.forward_pre_hook_activations  # type: ignore
+                )
+                self.forward_handles.append(forward_handle)
+
+    def _compute_output_and_change_weights(
+        self,
+        inputs: Tuple[Tensor, ...],
+        target: TargetType,
+        additional_forward_args: Optional[object],
+    ) -> Tensor:
+        try:
+            self._register_weight_hooks()
+            output = _run_forward(self.model, inputs, target, additional_forward_args)
+        finally:
+            self._remove_forward_hooks()
+        # Register pre_hooks that pass the initial activations from before weight
+        # adjustments as inputs to the layers with adjusted weights. This procedure
+        # is important for graph generation in the 2nd forward pass.
+        self._register_pre_hooks()
+
+        # _run_forward may return future of Tensor,
+        # but we don't support it here now
+        # And it will fail before here.
+        return cast(Tensor, output)
+
+    def _remove_forward_hooks(self) -> None:
+        for forward_handle in self.forward_handles:
+            forward_handle.remove()
+
+... [file ini memiliki total 466 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: sphinx/source/module.rst ---
+Module
+====================
+.. toctree::
+
+    binary_concrete_stg
+    gaussian_stg
+
+
+
+--- File: sphinx/source/neuron.rst ---
+Neuron Attribution
+===========================
+
+Neuron Gradient
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronGradient
+    :members:
+
+Neuron Integrated Gradients
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronIntegratedGradients
+    :members:
+
+Neuron Conductance
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronConductance
+    :members:
+
+Neuron DeepLift
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronDeepLift
+    :members:
+
+Neuron DeepLiftShap
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronDeepLiftShap
+    :members:
+
+Neuron GradientShap
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronGradientShap
+    :members:
+
+Neuron Guided Backprop
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronGuidedBackprop
+    :members:
+
+Neuron Deconvolution
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronDeconvolution
+    :members:
+
+Neuron Feature Ablation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.attr.NeuronFeatureAblation
+    :members:
+    :exclude-members: compute_convergence_delta
+
+
+
+--- File: sphinx/source/robust.rst ---
+Robustness
+======================
+
+FGSM
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.robust.FGSM
+    :members:
+
+
+PGD
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.robust.PGD
+    :members:
+
+
+Attack Comparator
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.robust.AttackComparator
+    :members:
+
+
+Min Param Perturbation
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoclass:: captum.robust.MinParamPerturbation
+    :members:
+
+
+
+--- File: tutorials/TCAV_NLP.ipynb ---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Testing with Concept Activation Vectors (TCAV) on Sensitivity Classification Examples and a ConvNet model trained on IMDB DataSet"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "This tutorial shows how to apply TCAV, a concept-based model interpretability algorithm, on a sentiment classification task using a ConvNet model (https://captum.ai/tutorials/IMDB_TorchText_Interpret) that was trained using IMDB sensitivity dataset.\n",
+    "\n",
+    "More details about the approach can be found here: https://arxiv.org/pdf/1711.11279.pdf.\n",
+    "\n",
+    "In order to use TCAV, we need to predefine a list of concepts that we want our predictions to be test against.\n",
+    "\n",
+    "Concepts are human-understandable, high-level abstractions such as visually represented \"stripes\" in case of images or \"positive adjective concept\" such as \"amazing\", \"great\", \"awesome\" in case of text. Concepts are formatted and represented as input tensors and do not need to be part of the training or test datasets.\n",
+    "\n",
+    "Concepts are incorporated into the importance score computations using Concept Activation Vectors (CAVs). Traditionally, CAVs train linear classifiers and learn decision boundaries between different concepts using the activations of predefined concepts in a NN layer as inputs to the classifier that we train. The vector that is orthogonal to the learnt decision boundary and is pointing towards the direction of a concept is the CAV of that concept.\n",
+    "\n",
+    "TCAV measures the importance of a concept for a prediction based on the directional sensitivity (derivatives) of a concept in Neural Network (NN) layers. It is obtained by aggregating the dot product between the CAV of a given concept in a given layer, with the gradients of model predictions with respect to the given layer output. The aggregation can be performed based on either signs or magnitudes of the directional sensitivities of concepts across multiple examples belonging to a certain class. More details about the technique can be found in the above referenced paper.\n",
+    "\n",
+    "Note: Before running this tutorial, please install the spacy, numpy, scipy, sklearn, PIL, and matplotlib packages.\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import os\n",
+    "import glob\n",
+    "import random\n",
+    "\n",
+    "import torch\n",
+    "import torchtext\n",
+    "import spacy\n",
+    "import torch.nn as nn\n",
+    "import torch.nn.functional as F\n",
+    "import numpy as np\n",
+    "\n",
+    "import matplotlib.pyplot as plt\n",
+    "\n",
+    "from scipy.stats import ttest_ind\n",
+    "\n",
+    "from torch.utils.data import DataLoader, Dataset, IterableDataset\n",
+    "\n",
+    "# Captum imports\n",
+    "from captum.concept import TCAV\n",
+    "from captum.concept import Concept\n",
+    "from captum.concept._utils.common import concepts_to_str\n",
+    "\n",
+    "from torchtext.vocab import Vocab\n",
+    "\n",
+    "from captum.concept._utils.data_iterator import dataset_to_dataloader, CustomIterableDataset\n",
+    "\n",
+    "nlp = spacy.load('en')\n",
+    "\n",
+    "# fixing the seed for CAV training purposes and performing train/test split\n",
+    "random.seed(123)\n",
+    "np.random.seed(123)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": []
+    }
+   ],
+   "source": [
+    "device = torch.device(\"cuda:0\" if torch.cuda.is_available() else \"cpu\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Defining torchtext data `Field` so that we can load the vocabulary for the IMDB dataset the way that was done to train the IMDB model. "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": []
+    }
+   ],
+   "source": [
+    "TEXT = torchtext.data.Field(lower=True, tokenize='spacy')\n",
+    "Label = torchtext.data.LabelField(dtype = torch.float)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Reading the IMDB dataset the same way we did for training the sensitivity analysis model. This will help us to load the correct token for embedding mapping using Glove."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": []
+    }
+   ],
+   "source": [
+    "train, _ = torchtext.datasets.IMDB.splits(text_field=TEXT,\n",
+    "                                              label_field=Label,\n",
+    "                                              train='train',\n",
+    "                                              test='test',\n",
+    "                                              path='data/aclImdb')\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Loading token-to-embedding vectors from Glove and building the vocabulary using IMDB training dataset."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from torchtext import vocab\n",
+    "\n",
+    "MAX_VOCAB_SIZE = 25_000\n",
+    "\n",
+    "# If you prefer to use pre-downloaded glove vectors, you can load them with the following two command line\n",
+    "loaded_vectors = torchtext.vocab.Vectors('data/glove.6B.50d.txt')\n",
+    "\n",
+    "TEXT.build_vocab(train, vectors=loaded_vectors, max_size=len(loaded_vectors.stoi))\n",
+    "TEXT.vocab.set_vectors(stoi=loaded_vectors.stoi, vectors=loaded_vectors.vectors, dim=loaded_vectors.dim)\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Vocabulary Size:  101513\n"
+     ]
+    }
+   ],
+   "source": [
+    "print('Vocabulary Size: ', len(TEXT.vocab))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "A helper function that allows to read concept examples from an input file. We also define `const_len=7`, minimum and maximum length of tokens in text. The text is extended up to 7 tokens with padding, if it is short or is truncated up to 7 tokens if it is long."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def get_tensor_from_filename(filename):\n",
+    "    ds = torchtext.data.TabularDataset(path=filename,\n",
+    "                                       fields=[('text', torchtext.data.Field()),\n",
+    "                                               ('label', torchtext.data.Field())],\n",
+    "                                       format='csv')\n",
+    "    const_len = 7\n",
+    "    for concept in ds:\n",
+    "        concept.text = concept.text[:const_len]\n",
+    "        concept.text += ['pad'] * max(0, const_len - len(concept.text))\n",
+    "        text_indices = torch.tensor([TEXT.vocab.stoi[t] for t in concept.text], device=device)\n",
+    "        yield text_indices\n",
+    "        "
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "The function below allows us to create a concept instance using a file path where the concepts are stored, concept name and id."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def assemble_concept(name, id, concepts_path=\"data/tcav/text-sensitivity\"):\n",
+    "    dataset = CustomIterableDataset(get_tensor_from_filename, concepts_path)\n",
+    "    concept_iter = dataset_to_dataloader(dataset, batch_size=1)\n",
+    "    return Concept(id=id, name=name, data_iter=concept_iter)\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Let's define and visualize the concepts that we'd like to explore in this tutorial.\n",
+    "\n",
+    "For this tutorial we look into two concepts, `Positive Adjectives` and `Neutral`. `Positive Adjectives` concept defines a group of adjectives that convey positive emotions such as `good` or `lovely`. The `Neutral` concept spans broader domains / subjects and is distinct from the `Positive Adjectives` concept.\n",
+    "\n",
+    "The concept definition and the examples describing that concepts are left up to the user.\n",
+    "\n",
+    "Below we visualize examples from both `Positive Adjectives` and `Neutral` concepts. These concepts are curated for demonstration purposes. It is up to a user what to include into a concept."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def print_concept_sample(concept_iter):\n",
+    "    cnt = 0\n",
+    "    max_print = 10\n",
+    "    item = next(concept_iter)\n",
+    "    while cnt < max_print and item is not None:\n",
+    "        print(' '.join([TEXT.vocab.itos[item_elem] for item_elem in item[0]]))\n",
+    "        item = next(concept_iter)\n",
+    "        cnt += 1\n",
+    "\n",
+    "neutral_concept = assemble_concept('neutral', 0, concepts_path=\"data/tcav/text-sensitivity/neutral.csv\")\n",
+    "positive_concept = assemble_concept('positive-adjectives', 5, \\\n",
+    "                                    concepts_path=\"data/tcav/text-sensitivity/positive-adjectives.csv\")\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Both `Positive Adjective` and `Neutral` concepts have the same number of examples representing their corresponding concepts. The examples for the `Positive Adjective` concept are semi-hand curated and the context is neutralized whereas those for neutral concept are chosen randomly from the Gutenberg Poem Dataset (https://github.com/google-research-datasets/poem-sentiment/blob/master/data/train.tsv).\n",
+    "\n",
+    "You can consider also using Stanford Sentiment Tree Bank (SST, https://nlp.stanford.edu/sentiment/index.html) dataset with `neutral` labels. "
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Examples representing `Neutral` Concept"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "with pale blue <unk> in these peaceful\n",
+      "it flows so long as falls the\n",
+      "and that is why pad pad pad\n",
+      "when i peruse the conquered fame of\n",
+      "of inward strife for truth and <unk>\n",
+      "the red sword sealed their <unk> pad\n",
+      "and very venus of a <unk> pad\n",
+      "who the man pad pad pad pad\n",
+      "and so <unk> then a worthless <unk>\n",
+      "to hide the orb of <unk> every\n"
+     ]
+    },
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": []
+    }
+   ],
+   "source": [
+    "print_concept_sample(iter(neutral_concept.data_iter))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Examples representing `Positive Adjective` Concept"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "The `Positive Adjective` concept is surrounded by a neutral / uninformative context. It is important to note that we positioned positive adjectives in different locations in the text. This makes concept definitions more abstract and independent of the location. Apart from that as we can see the length of the text in the concepts in fixed to 7. This is because our sensitivity classifier was trained for a fixed sequence length of 7. This ensures that the activations for concept and prediction examples have the same shape."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      ". . so well . . .\n",
+      ". . so good . . .\n",
+      ". . . love it . pad\n",
+      ". . . like it . pad\n",
+      ". . even greater . . .\n",
+      ". antic . . . . .\n",
+      ". . . fantastical . . .\n",
+      ". grotesque . . . . .\n",
+      "fantastic . . . . . pad\n",
+      "grand . . . . . pad\n"
+     ]
+    }
+   ],
+   "source": [
+    "print_concept_sample(iter(positive_concept.data_iter))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Define and load a pre-trained ConvNet model"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Define the model, so that we can load associated weights into memory."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "class CNN(nn.Module):\n",
+    "    def __init__(self, vocab_size, embedding_dim, n_filters, filter_sizes, output_dim, \n",
+    "                 dropout, pad_idx):\n",
+    "        \n",
+    "        super().__init__()\n",
+    "                \n",
+    "        self.embedding = nn.Embedding(vocab_size, embedding_dim, padding_idx = pad_idx)\n",
+    "        \n",
+    "        self.convs = nn.ModuleList([\n",
+    "                                    nn.Conv2d(in_channels = 1, \n",
+    "                                              out_channels = n_filters, \n",
+    "                                              kernel_size = (fs, embedding_dim)) \n",
+    "                                    for fs in filter_sizes\n",
+    "                                    ])\n",
+    "        \n",
+    "        self.fc = nn.Linear(len(filter_sizes) * n_filters, output_dim)\n",
+    "\n",
+    "        self.dropout = nn.Dropout(dropout)\n",
+    "        \n",
+    "    def forward(self, text):\n",
+    "        \n",
+    "        #text = [sent len, batch size]\n",
+    "        \n",
+    "        #text = text.permute(1, 0)\n",
+    "                \n",
+    "        #text = [batch size, sent len]\n",
+    "        \n",
+    "        embedded = self.embedding(text)\n",
+    "\n",
+    "        #embedded = [batch size, sent len, emb dim]\n",
+    "        \n",
+    "        embedded = embedded.unsqueeze(1)\n",
+    "        \n",
+    "        #embedded = [batch size, 1, sent len, emb dim]\n",
+    "        \n",
+    "        conved = [F.relu(conv(embedded)).squeeze(3) for conv in self.convs]\n",
+    "            \n",
+    "        #conved_n = [batch size, n_filters, sent len - filter_sizes[n] + 1]\n",
+    "                \n",
+    "        pooled = [F.max_pool1d(conv, conv.shape[2]).squeeze(2) for conv in conved]\n",
+
+... [file ini memiliki total 841 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: captum/_utils/__init__.py ---
+
+
+
+--- File: captum/_utils/gradient.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+import threading
+import typing
+import warnings
+from collections import defaultdict
+from typing import (
+    Any,
+    Callable,
+    cast,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+)
+
+import torch
+from captum._utils.common import (
+    _reduce_list,
+    _run_forward,
+    _sort_key_list,
+    _verify_select_neuron,
+)
+from captum._utils.sample_gradient import SampleGradientWrapper
+from captum._utils.typing import (
+    ModuleOrModuleList,
+    SliceIntType,
+    TargetType,
+    TensorOrTupleOfTensorsGeneric,
+)
+from torch import device, Tensor
+from torch.nn import Module
+
+
+def apply_gradient_requirements(
+    inputs: Tuple[Tensor, ...], warn: bool = True
+) -> List[bool]:
+    """
+    Iterates through tuple on input tensors and sets requires_grad to be true on
+    each Tensor, and ensures all grads are set to zero. To ensure that the input
+    is returned to its initial state, a list of flags representing whether or not
+     a tensor originally required grad is returned.
+    """
+    assert isinstance(
+        inputs, (tuple, list)
+    ), "Inputs should be wrapped in a tuple or list prior to preparing for gradients"
+    grad_required = []
+    for index, input in enumerate(inputs):
+        assert isinstance(input, torch.Tensor), "Given input is not a torch.Tensor"
+        grad_required.append(input.requires_grad)
+        inputs_dtype = input.dtype
+        # Note: torch 1.2 doesn't support is_complex for dtype that's why we check
+        # on the existence of is_complex method.
+        if not inputs_dtype.is_floating_point and not (
+            hasattr(inputs_dtype, "is_complex") and inputs_dtype.is_complex
+        ):
+            if warn:
+                message = f"""Input Tensor {index} has a dtype of {inputs_dtype}.
+                    Gradients cannot be activated
+                    for these data types."""
+                warnings.warn(message, stacklevel=2)
+        elif not input.requires_grad:
+            if warn:
+                warnings.warn(
+                    "Input Tensor %d did not already require gradients, "
+                    "required_grads has been set automatically." % index,
+                    stacklevel=2,
+                )
+            input.requires_grad_()
+    return grad_required
+
+
+def undo_gradient_requirements(
+    inputs: Tuple[Tensor, ...], grad_required: List[bool]
+) -> None:
+    """
+    Iterates through list of tensors, zeros each gradient, and sets required
+    grad to false if the corresponding index in grad_required is False.
+    This method is used to undo the effects of prepare_gradient_inputs, making
+    grads not required for any input tensor that did not initially require
+    gradients.
+    """
+
+    assert isinstance(
+        inputs, tuple
+    ), "Inputs should be wrapped in a tuple prior to preparing for gradients."
+    assert len(inputs) == len(
+        grad_required
+    ), "Input tuple length should match gradient mask."
+    for index, input in enumerate(inputs):
+        assert isinstance(input, torch.Tensor), "Given input is not a torch.Tensor"
+        if not grad_required[index]:
+            input.requires_grad_(False)
+
+
+def compute_gradients(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    target_ind: TargetType = None,
+    additional_forward_args: Optional[object] = None,
+) -> Tuple[Tensor, ...]:
+    r"""
+    Computes gradients of the output with respect to inputs for an
+    arbitrary forward function.
+
+    Args:
+
+        forward_fn: forward function. This can be for example model's
+                    forward function.
+        input:      Input at which gradients are evaluated,
+                    will be passed to forward_fn.
+        target_ind: Index of the target class for which gradients
+                    must be computed (classification only).
+        additional_forward_args: Additional input arguments that forward
+                    function requires. It takes an empty tuple (no additional
+                    arguments) if no additional arguments are required
+    """
+    with torch.autograd.set_grad_enabled(True):
+        # runs forward pass
+        outputs = _run_forward(forward_fn, inputs, target_ind, additional_forward_args)
+        # _run_forward may return future of Tensor,
+        # but we don't support it here now
+        # And it will fail before here.
+        outputs = cast(Tensor, outputs)
+        assert outputs[0].numel() == 1, (
+            "Target not provided when necessary, cannot"
+            " take gradient with respect to multiple outputs."
+        )
+        # Passing a materialized all-ones grad_outputs keeps a single autograd root
+        # while matching torch.unbind(outputs) behavior
+        grads = torch.autograd.grad(
+            outputs, inputs, grad_outputs=torch.ones_like(outputs)
+        )
+    return grads
+
+
+def _neuron_gradients(
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    saved_layer: Dict[device, Tuple[Tensor, ...]],
+    key_list: List[device],
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    gradient_neuron_selector: Union[int, Tuple[Union[int, slice], ...], Callable],
+) -> Tuple[Tensor, ...]:
+    with torch.autograd.set_grad_enabled(True):
+        gradient_tensors = []
+        for key in key_list:
+            current_out_tensor = _verify_select_neuron(
+                saved_layer[key], gradient_neuron_selector
+            )
+            gradient_tensors.append(
+                torch.autograd.grad(
+                    (
+                        torch.unbind(current_out_tensor)
+                        if current_out_tensor.numel() > 1
+                        else current_out_tensor
+                    ),
+                    inputs,
+                )
+            )
+        _total_gradients = _reduce_list(gradient_tensors, sum)
+    return _total_gradients
+
+
+@typing.overload
+# pyre-fixme[43]: The implementation of `_forward_layer_eval` does not accept all
+#  possible arguments of overload defined on line `170`.
+def _forward_layer_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    layer: List[Module],
+    additional_forward_args: Optional[object] = None,
+    device_ids: Union[None, List[int]] = None,
+    attribute_to_layer_input: bool = False,
+    grad_enabled: bool = False,
+) -> List[Tuple[Tensor, ...]]: ...
+
+
+@typing.overload
+# pyre-fixme[43]: The implementation of `_forward_layer_eval` does not accept all
+#  possible arguments of overload defined on line `158`.
+def _forward_layer_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    layer: Module,
+    additional_forward_args: Optional[object] = None,
+    device_ids: Union[None, List[int]] = None,
+    attribute_to_layer_input: bool = False,
+    grad_enabled: bool = False,
+) -> Tuple[Tensor, ...]: ...
+
+
+def _forward_layer_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Union[Tensor, Tuple[Tensor, ...]],
+    layer: ModuleOrModuleList,
+    additional_forward_args: Optional[object] = None,
+    device_ids: Union[None, List[int]] = None,
+    attribute_to_layer_input: bool = False,
+    grad_enabled: bool = False,
+) -> Union[Tuple[Tensor, ...], List[Tuple[Tensor, ...]]]:
+    # pyrefly: ignore [no-matching-overload]
+    return _forward_layer_eval_with_neuron_grads(
+        forward_fn,
+        inputs,
+        # pyre-fixme[6]: For 3rd argument expected `Module` but got
+        #  `ModuleOrModuleList`.
+        layer,
+        additional_forward_args=additional_forward_args,
+        gradient_neuron_selector=None,
+        grad_enabled=grad_enabled,
+        device_ids=device_ids,
+        attribute_to_layer_input=attribute_to_layer_input,
+    )
+
+
+@typing.overload
+# pyre-fixme[43]: The implementation of `_forward_layer_distributed_eval` does not
+#  accept all possible arguments of overload defined on line `203`.
+def _forward_layer_distributed_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Any,
+    layer: ModuleOrModuleList,
+    target_ind: TargetType = None,
+    additional_forward_args: Optional[object] = None,
+    attribute_to_layer_input: bool = False,
+    forward_hook_with_return: Literal[False] = False,
+    require_layer_grads: bool = False,
+) -> Dict[Module, Dict[device, Tuple[Tensor, ...]]]: ...
+
+
+@typing.overload
+# pyre-fixme[43]: The implementation of `_forward_layer_distributed_eval` does not
+#  accept all possible arguments of overload defined on line `216`.
+def _forward_layer_distributed_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Any,
+    layer: ModuleOrModuleList,
+    target_ind: TargetType = None,
+    additional_forward_args: Optional[object] = None,
+    attribute_to_layer_input: bool = False,
+    *,
+    forward_hook_with_return: Literal[True],
+    require_layer_grads: bool = False,
+) -> Tuple[Dict[Module, Dict[device, Tuple[Tensor, ...]]], Tensor]: ...
+
+
+def _forward_layer_distributed_eval(
+    # pyre-fixme[24]: Generic type `Callable` expects 2 type parameters.
+    forward_fn: Callable,
+    inputs: Any,
+    layer: ModuleOrModuleList,
+    target_ind: TargetType = None,
+    additional_forward_args: Optional[object] = None,
+    attribute_to_layer_input: bool = False,
+    forward_hook_with_return: bool = False,
+    require_layer_grads: bool = False,
+) -> Union[
+    Tuple[Dict[Module, Dict[device, Tuple[Tensor, ...]]], Tensor],
+    Dict[Module, Dict[device, Tuple[Tensor, ...]]],
+]:
+    r"""
+    A helper function that allows to set a hook on model's `layer`, run the forward
+    pass and returns intermediate layer results, stored in a dictionary,
+    and optionally also the output of the forward function. The keys in the
+    dictionary are the device ids and the values are corresponding intermediate layer
+    results, either the inputs or the outputs of the layer depending on whether we set
+    `attribute_to_layer_input` to True or False.
+    This is especially useful when we execute forward pass in a distributed setting,
+    using `DataParallel`s for example.
+    """
+    saved_layer: Dict[Module, Dict[device, Tuple[Tensor, ...]]] = defaultdict(dict)
+    lock = threading.Lock()
+    # pyre-fixme[9]: all_layers has type `List[Module]`; used as
+    #  `Union[List[Variable[ModuleOrModuleList <: [Module, List[Module]]]],
+    #  Variable[ModuleOrModuleList <: [Module, List[Module]]]]`.
+    all_layers: List[Module] = [layer] if isinstance(layer, Module) else layer
+
+    # Set a forward hook on specified module and run forward pass to
+    # get layer output tensor(s).
+    # For DataParallel models, each partition adds entry to dictionary
+    # with key as device and value as corresponding Tensor.
+    # pyre-fixme[3]: Return type must be annotated.
+    # pyre-fixme[2]: Parameter must be annotated.
+    def hook_wrapper(original_module):
+        # pyre-fixme[53]: Captured variable `lock` is not annotated.
+        # pyre-fixme[53]: Captured variable `original_module` is not annotated.
+        # pyre-fixme[3]: Return type must be annotated.
+        # pyre-fixme[2]: Parameter must be annotated.
+        def forward_hook(module, inp, out=None):
+            eval_tsrs = inp if attribute_to_layer_input else out
+            raw_eval_tsrs = eval_tsrs
+            is_eval_tuple_or_list = isinstance(raw_eval_tsrs, (tuple, list))
+
+            if not is_eval_tuple_or_list:
+                eval_tsrs = (eval_tsrs,)
+            else:
+                eval_tsrs = tuple(
+                    eval_tsr
+                    for eval_tsr in raw_eval_tsrs
+                    if isinstance(eval_tsr, Tensor)
+                )
+            assert len(eval_tsrs) > 0, (
+                "Forward hook did not obtain any tensor inputs or outputs for "
+                "given layer."
+            )
+            if require_layer_grads:
+                apply_gradient_requirements(eval_tsrs, warn=False)
+            with lock:
+                # Note that cloning behaviour of `eval_tsr` is different
+                # when `forward_hook_with_return` is set to True. This is because
+                # otherwise `backward()` on the last output layer won't execute.
+                if forward_hook_with_return:
+                    saved_layer[original_module][eval_tsrs[0].device] = eval_tsrs
+                    if not is_eval_tuple_or_list:
+                        eval_tsrs_to_return = eval_tsrs[0].clone()
+                    elif isinstance(raw_eval_tsrs, list):
+                        eval_tsr_iter = iter(eval_tsr.clone() for eval_tsr in eval_tsrs)
+                        eval_tsrs_to_return = [
+                            (
+                                next(eval_tsr_iter)
+                                if isinstance(eval_tsr, Tensor)
+                                else eval_tsr
+                            )
+                            for eval_tsr in raw_eval_tsrs
+                        ]
+                    else:
+                        eval_tsr_iter = iter(eval_tsr.clone() for eval_tsr in eval_tsrs)
+                        eval_tsrs_to_return = tuple(
+                            (
+                                next(eval_tsr_iter)
+                                if isinstance(eval_tsr, Tensor)
+                                else eval_tsr
+                            )
+                            for eval_tsr in raw_eval_tsrs
+                        )
+                    return eval_tsrs_to_return
+                else:
+                    saved_layer[original_module][eval_tsrs[0].device] = tuple(
+                        eval_tsr.clone() for eval_tsr in eval_tsrs
+                    )
+
+        return forward_hook
+
+    all_hooks = []
+    try:
+        for single_layer in all_layers:
+            if attribute_to_layer_input:
+                all_hooks.append(
+                    single_layer.register_forward_pre_hook(hook_wrapper(single_layer))
+                )
+            else:
+                all_hooks.append(
+                    single_layer.register_forward_hook(hook_wrapper(single_layer))
+                )
+        output = _run_forward(
+            forward_fn,
+            inputs,
+            target=target_ind,
+            additional_forward_args=additional_forward_args,
+        )
+        # _run_forward may return future of Tensor,
+        # but we don't support it here now
+        # And it will fail before here.
+        output = cast(Tensor, output)
+    finally:
+        for hook in all_hooks:
+            hook.remove()
+
+    if len(saved_layer) == 0:
+        raise AssertionError("Forward hook did not obtain any outputs for given layer")
+
+    if forward_hook_with_return:
+        return saved_layer, output
+    return saved_layer
+
+
+def _gather_distributed_tensors(
+    saved_layer: Dict[device, Tuple[Tensor, ...]],
+    device_ids: Union[None, List[int]] = None,
+    key_list: Union[None, List[device]] = None,
+) -> Tuple[Tensor, ...]:
+    r"""
+    A helper function to concatenate intermediate layer results stored on
+    different devices in `saved_layer`. `saved_layer` is a dictionary that
+    contains `device_id` as a key and intermediate layer results (either
+
+... [file ini memiliki total 1065 baris, hanya menampilkan 400 baris pertama] ...
+
+
+--- File: captum/_utils/progress.py ---
+#!/usr/bin/env python3
+
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+# pyre-strict
+
+import typing
+from typing import (
+    Any,
+    Callable,
+    Iterable,
+    Iterator,
+    Optional,
+    Protocol,
+    runtime_checkable,
+    TextIO,
+    TypeVar,
+    Union,
+)
+
+from tqdm.auto import tqdm
+from typing_extensions import Self
+
+T = TypeVar("T")
+IterableType = TypeVar("IterableType", covariant=True)
+ProgressCallback = Callable[[Optional[int], float], None]
+
+
+@runtime_checkable
+class ForwardProgressListener(Protocol):
+    """Receives the planned and completed model forwards for an attribution."""
+
+    def on_plan(self, total: int) -> None: ...
+
+    def on_forward_complete(self) -> None: ...
+
+    def on_forward_failed(self) -> None: ...
+
+
+@runtime_checkable
+class SupportsForwardProgressPlan(Protocol):
+    """Attribution algorithm that can predict its model-forward count."""
+
+    def expected_forward_count(self, *args: Any, **kwargs: Any) -> int: ...
+
+
+@runtime_checkable
+class BaseProgress(Protocol):
+    """
+    Protocol defining the base progress bar interfaced with
+    context manager support.
+    Note: This protocol is based on the tqdm type stubs.
+    """
+
+    # pyrefly: ignore [not-a-type]
+    def __enter__(self) -> Self: ...
+
+    def __exit__(
+        self,
+        exc_type: object,
+        exc_value: object,
+        exc_traceback: object,
+    ) -> None: ...
+
+    def close(self) -> None: ...
+
+
+@runtime_checkable
+class IterableProgress(BaseProgress, Iterable[IterableType], Protocol[IterableType]):
+    """Protocol for progress bars that support iteration.
+
+    Note: This protocol is based on the tqdm type stubs.
+    """
+
+    ...
+
+
+@runtime_checkable
+class Progress(BaseProgress, Protocol):
+    """Protocol for progress bars that support manual updates.
+    Note: This protocol is based on the tqdm type stubs.
+    """
+
+    # This is a weird definition of Progress, but it's what tqdm does.
+    def update(self, n: float | None = 1) -> bool | None: ...
+
+
+class DisableErrorIOWrapper(object):
+    def __init__(self, wrapped: TextIO) -> None:
+        """
+        The wrapper around a TextIO object to ignore write errors like tqdm
+        https://github.com/tqdm/tqdm/blob/bcce20f771a16cb8e4ac5cc5b2307374a2c0e535/tqdm/utils.py#L131
+        """
+        self._wrapped = wrapped
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self._wrapped, name)
+
+    @staticmethod
+    def _wrapped_run(
+        func: Callable[..., T], *args: object, **kwargs: object
+    ) -> Union[T, None]:
+        try:
+            return func(*args, **kwargs)
+        except OSError as e:
+            if e.errno != 5:
+                raise
+        except ValueError as e:
+            if "closed" not in str(e):
+                raise
+        return None
+
+    def write(self, *args: object, **kwargs: object) -> Optional[int]:
+        return self._wrapped_run(self._wrapped.write, *args, **kwargs)
+
+    def flush(self, *args: object, **kwargs: object) -> None:
+        return self._wrapped_run(self._wrapped.flush, *args, **kwargs)
+
+
+class NullProgress(IterableProgress[IterableType], Progress):
+    """Passthrough class that implements the progress API.
+
+    This class implements the tqdm and SimpleProgressBar api but
+    does nothing. This class can be used as a stand-in for an
+    optional progressbar, most commonly in the case of nested
+    progress bars.
+    """
+
+    def __init__(
+        self,
+        iterable: Optional[Iterable[IterableType]] = None,
+        *args: Any,
+        **kwargs: Any,
+    ) -> None:
+        del args, kwargs
+        self.iterable = iterable
+
+    def __iter__(self) -> Iterator[IterableType]:
+        iterable = self.iterable
+        if not iterable:
+            yield from ()
+            return
+        for it in iterable:
+            yield it
+
+    # pyrefly: ignore [not-a-type]
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: object,
+        exc_value: object,
+        exc_traceback: object,
+    ) -> None:
+        self.close()
+
+    def update(self, n: float | None = 1) -> bool | None:
+        return None
+
+    def close(self) -> None:
+        pass
+
+
+@typing.overload
+def progress(
+    iterable: None = None,
+    desc: Optional[str] = None,
+    total: Optional[int] = None,
+    file: Optional[TextIO] = None,
+    mininterval: float = 0.5,
+    **kwargs: object,
+) -> Progress: ...
+
+
+@typing.overload
+def progress(
+    iterable: Iterable[IterableType],
+    desc: Optional[str] = None,
+    total: Optional[int] = None,
+    file: Optional[TextIO] = None,
+    mininterval: float = 0.5,
+    **kwargs: object,
+) -> IterableProgress[IterableType]: ...
+
+
+def progress(
+    iterable: Optional[Iterable[IterableType]] = None,
+    desc: Optional[str] = None,
+    total: Optional[int] = None,
+    file: Optional[TextIO] = None,
+    mininterval: float = 0.5,
+    **kwargs: object,
+) -> Union[Progress, IterableProgress[IterableType]]:
+    # pyrefly: ignore [bad-return, no-matching-overload]
+    return tqdm(
+        iterable,
+        desc=desc,
+        total=total,
+        file=file,
+        mininterval=mininterval,
+        **kwargs,
+    )
+
+
+
+... [Total ukuran kode sumber melebihi batas 150000 karakter, file berikutnya dilewati. Ini adalah batas yang sama untuk semua repositori.] ...
+
+
+INSTRUKSI:
+Hasilkan file README.md lengkap yang mencakup komponen berikut (jika dapat dipastikan dari materi yang diberikan):
+1. Deskripsi proyek (tujuan, fitur utama)
+2. Instalasi (perintah, prasyarat)
+3. Cara penggunaan (contoh kode, perintah CLI)
+4. Fitur utama (daftar)
+5. Prasyarat (versi runtime, sistem)
+6. Panduan kontribusi (jika ada petunjuk dalam kode)
+7. Lisensi (jika terlihat dari file LICENSE atau metadata)
+8. Kontak / penulis (jika tercatat dalam metadata)
+9. Badges (jika sesuai)
+10. Metadata paket (nama, versi, dependensi)
+11. Arsitektur (jika struktur folder dapat mencerminkan hal ini)
+
+Jika suatu komponen tidak dapat dipastikan dari materi yang diberikan, lewati atau tandai dengan jelas.
